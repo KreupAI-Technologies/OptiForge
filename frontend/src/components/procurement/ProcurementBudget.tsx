@@ -139,10 +139,10 @@ const ProcurementBudget: React.FC = () => {
     }
   };
 
-  const totalBudget = budgetLines.reduce((sum, line) => sum + line.budgetAmount, 0);
-  const totalSpent = budgetLines.reduce((sum, line) => sum + line.spentAmount, 0);
-  const totalCommitted = budgetLines.reduce((sum, line) => sum + line.committedAmount, 0);
-  const totalAvailable = budgetLines.reduce((sum, line) => sum + line.availableAmount, 0);
+  const totalBudget = budgetLines.reduce((sum, line) => sum + (Number(line.budgetAmount) || 0), 0);
+  const totalSpent = budgetLines.reduce((sum, line) => sum + (Number(line.spentAmount) || 0), 0);
+  const totalCommitted = budgetLines.reduce((sum, line) => sum + (Number(line.committedAmount) || 0), 0);
+  const totalAvailable = budgetLines.reduce((sum, line) => sum + (Number(line.availableAmount) || 0), 0);
 
   // Modal handlers
   const handleViewBudgetDetails = (budget: BudgetLine) => {

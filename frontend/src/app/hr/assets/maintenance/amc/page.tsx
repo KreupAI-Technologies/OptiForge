@@ -290,7 +290,7 @@ export default function Page() {
     active: contracts.filter(c => c.status === 'active').length,
     expiring: contracts.filter(c => c.status === 'expiring_soon').length,
     expired: contracts.filter(c => c.status === 'expired').length,
-    totalValue: contracts.filter(c => c.status === 'active' || c.status === 'expiring_soon').reduce((sum, c) => sum + c.contractValue, 0)
+    totalValue: contracts.filter(c => c.status === 'active' || c.status === 'expiring_soon').reduce((sum, c) => sum + (Number(c.contractValue) || 0), 0)
   }), [contracts]);
 
   const statusColors = {
@@ -364,7 +364,7 @@ export default function Page() {
         </div>
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
           <p className="text-sm font-medium text-purple-600">Total Value</p>
-          <p className="text-2xl font-bold text-purple-900 mt-1">₹{(stats.totalValue / 100000).toFixed(2)}L</p>
+          <p className="text-2xl font-bold text-purple-900 mt-1">₹{((Number(stats.totalValue) || 0) / 100000).toFixed(2)}L</p>
         </div>
       </div>
 

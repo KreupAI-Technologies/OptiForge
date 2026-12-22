@@ -583,35 +583,6 @@ export interface TrainingCost {
   createdAt: string;
 }
 
-export interface TrainingDashboard {
-  overview: {
-    totalPrograms: number;
-    activePrograms: number;
-    upcomingTrainings: number;
-    completedTrainings: number;
-  };
-  enrollments: {
-    totalEnrollments: number;
-    pendingApproval: number;
-    inProgress: number;
-    completed: number;
-  };
-  budget: {
-    totalBudget: number;
-    usedBudget: number;
-    availableBudget: number;
-    utilizationPercentage: number;
-  };
-  eLearning: {
-    totalCourses: number;
-    activeEnrollments: number;
-    completedCourses: number;
-    averageCompletion: number;
-  };
-  recentActivities: TrainingActivity[];
-  upcomingSchedules: TrainingSchedule[];
-}
-
 export interface TrainingActivity {
   id: string;
   type: string;
@@ -1332,12 +1303,6 @@ export class TrainingDevelopmentService {
   }
 
   // ========== Dashboard & Reports ==========
-
-  static async getDashboard(): Promise<TrainingDashboard> {
-    // TODO(needs-backend): no NestJS route for the training dashboard aggregate (hr/training-dashboard).
-    const response = await fetch('/api/hr/training/dashboard', { credentials: 'include' });
-    return response.json();
-  }
 
   static async getTrainingSummaryReport(options?: {
     fromDate?: string;

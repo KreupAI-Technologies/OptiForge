@@ -145,8 +145,8 @@ export default function CampaignTemplatesPage() {
   const stats = {
     totalTemplates: templates.length,
     favorites: templates.filter(t => t.isFavorite).length,
-    totalUsage: templates.reduce((sum, t) => sum + t.usageCount, 0),
-    avgUsage: templates.length > 0 ? Math.round(templates.reduce((sum, t) => sum + t.usageCount, 0) / (templates.length || 1)) : 0,
+    totalUsage: templates.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0),
+    avgUsage: templates.length > 0 ? Math.round(templates.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0) / (templates.length || 1)) : 0,
   };
 
   const getCategoryColor = (category: string) => {

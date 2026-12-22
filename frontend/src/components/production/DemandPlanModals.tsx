@@ -266,7 +266,7 @@ export function ForecastRunModal({ plan, onClose, onRan }: { plan: DemandPlanRow
                       )}
                     </td>
                     <td className="px-3 py-2 text-right">{i.historyMonths ?? '—'}</td>
-                    <td className="px-3 py-2 text-right">{i.totalForecast ?? ((i.forecastResults ?? []).length ? (i.forecastResults ?? []).reduce((s, p) => s + p.forecast, 0) : '—')}</td>
+                    <td className="px-3 py-2 text-right">{i.totalForecast ?? ((i.forecastResults ?? []).length ? (i.forecastResults ?? []).reduce((s, p) => s + (Number(p.forecast) || 0), 0) : '—')}</td>
                     <td className="px-3 py-2 text-right">{i.accuracy?.mape != null ? `${i.accuracy.mape}%` : '—'}</td>
                     <td className="px-3 py-2 text-right">{i.accuracy ? i.accuracy.bias : '—'}</td>
                     <td className="px-3 py-2 text-right">{i.accuracy ? i.accuracy.rmse : '—'}</td>

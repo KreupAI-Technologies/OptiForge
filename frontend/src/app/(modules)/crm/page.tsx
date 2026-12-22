@@ -144,7 +144,7 @@ export default function CRMDashboard() {
         const activeLeads = leads.filter(l => !['won', 'lost'].includes(l.status)).length
         const convertedLeads = leads.filter(l => l.status === 'won').length
         const openOpps = opportunities.filter(o => !['closed_won', 'closed_lost'].includes(o.stage))
-        const totalOppValue = openOpps.reduce((sum, o) => sum + o.amount, 0)
+        const totalOppValue = openOpps.reduce((sum, o) => sum + (Number(o.amount) || 0), 0)
         const conversionRate = leads.length > 0 ? (convertedLeads / leads.length) * 100 : 0
         const avgDealSize = openOpps.length > 0 ? totalOppValue / openOpps.length : 0
 
@@ -236,7 +236,7 @@ export default function CRMDashboard() {
               <KPICard
                 title="Pipeline Value"
                
-                value={`₹${(stats.opportunityValue / 10000000).toFixed(1)}Cr`}
+                value={`₹${((Number(stats.opportunityValue) || 0) / 10000000).toFixed(1)}Cr`}
                 icon={Target}
                 color="green"
                 description={`${stats.activeOpportunities} active`}
@@ -303,7 +303,7 @@ export default function CRMDashboard() {
                     <div className="flex items-center justify-between text-sm">
                       <div>
                         <p className="text-gray-600 text-xs">Est. Value</p>
-                        <p className="font-semibold text-gray-900">₹{(lead.value / 100000).toFixed(1)}L</p>
+                        <p className="font-semibold text-gray-900">₹{((Number(lead.value) || 0) / 100000).toFixed(1)}L</p>
                       </div>
                       <div className="text-right">
                         <p className="text-gray-600 text-xs">Last Contact</p>
@@ -346,7 +346,7 @@ export default function CRMDashboard() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-gray-600">Value</span>
-                        <span className="font-semibold text-gray-900">₹{(opp.value / 10000000).toFixed(2)}Cr</span>
+                        <span className="font-semibold text-gray-900">₹{((Number(opp.value) || 0) / 10000000).toFixed(2)}Cr</span>
                       </div>
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-gray-600">Probability</span>
@@ -389,7 +389,7 @@ export default function CRMDashboard() {
               <KPICard
                 title="Avg Deal Size"
                
-                value={`₹${(stats.avgDealSize / 100000).toFixed(1)}L`}
+                value={`₹${((Number(stats.avgDealSize) || 0) / 100000).toFixed(1)}L`}
                 icon={TrendingUp}
                 color="green"
               />

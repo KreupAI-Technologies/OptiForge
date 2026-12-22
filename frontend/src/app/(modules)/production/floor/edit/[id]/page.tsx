@@ -590,8 +590,11 @@ export default function ProductionFloorEditPage() {
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="">Select Shift</option>
+                {productionEntry.shift && !shifts.some((x) => x.startsWith(`${productionEntry.shift} - `)) && (
+                  <option value={productionEntry.shift}>{productionEntry.shift}</option>
+                )}
                 {shifts.map((shift) => (
-                  <option key={shift} value={shift}>
+                  <option key={shift} value={shift.split(' - ')[0]}>
                     {shift}
                   </option>
                 ))}

@@ -181,7 +181,7 @@ export default function DriverPerformancePage() {
   };
 
   const totalDrivers = performanceData.length;
-  const avgPerformanceScore = performanceData.reduce((sum, d) => sum + d.performanceScore, 0) / totalDrivers;
+  const avgPerformanceScore = performanceData.reduce((sum, d) => sum + (Number(d.performanceScore) || 0), 0) / totalDrivers;
   const excellentDrivers = performanceData.filter(d => d.performanceRating === 'excellent').length;
   const probationDrivers = performanceData.filter(d => d.status === 'probation').length;
 
@@ -387,7 +387,7 @@ export default function DriverPerformancePage() {
                     <div className="text-xs text-blue-600">Rest: {driver.restCompliance}%</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-bold text-gray-900">₹{(driver.totalRevenue / 1000).toFixed(0)}K</div>
+                    <div className="text-sm font-bold text-gray-900">₹{((Number(driver.totalRevenue) || 0) / 1000).toFixed(0)}K</div>
                     <div className="text-xs text-gray-600">₹{(driver.revenuePerTrip ?? 0).toLocaleString()}/trip</div>
                     <div className="text-xs text-gray-600">₹{driver.revenuePerKm}/km</div>
                     <div className="text-xs text-green-600">{driver.fuelEfficiency} km/L</div>

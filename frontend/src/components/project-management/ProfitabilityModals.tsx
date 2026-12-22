@@ -212,8 +212,8 @@ export function MarginAnalysisModal({ isOpen, onClose, project, projects }: Marg
 
   // Aggregate View
   if (!project && projects) {
-    const avgGrossMargin = projects.reduce((sum, p) => sum + p.grossMargin, 0) / (projects.length || 1);
-    const avgNetMargin = projects.reduce((sum, p) => sum + p.netMargin, 0) / (projects.length || 1);
+    const avgGrossMargin = projects.reduce((sum, p) => sum + (Number(p.grossMargin) || 0), 0) / (projects.length || 1);
+    const avgNetMargin = projects.reduce((sum, p) => sum + (Number(p.netMargin) || 0), 0) / (projects.length || 1);
     const belowTargetProjects = projects.filter(p => p.grossMargin < targetGrossMargin);
 
     return (

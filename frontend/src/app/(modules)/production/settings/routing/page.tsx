@@ -224,7 +224,7 @@ export default function RoutingSettingsPage() {
             <div>
               <p className="text-sm font-medium text-purple-600">Total Operations</p>
               <p className="text-3xl font-bold text-purple-900 mt-1">
-                {routings.filter(r => r.status === 'active').reduce((sum, r) => sum + r.totalOperations, 0)}
+                {routings.filter(r => r.status === 'active').reduce((sum, r) => sum + (Number(r.totalOperations) || 0), 0)}
               </p>
             </div>
             <div className="p-3 bg-purple-200 rounded-lg">
@@ -238,7 +238,7 @@ export default function RoutingSettingsPage() {
             <div>
               <p className="text-sm font-medium text-orange-600">Avg Cycle Time</p>
               <p className="text-3xl font-bold text-orange-900 mt-1">
-                {Math.round(routings.filter(r => r.status === 'active').reduce((sum, r) => sum + r.totalCycleTime, 0) /
+                {Math.round(routings.filter(r => r.status === 'active').reduce((sum, r) => sum + (Number(r.totalCycleTime) || 0), 0) /
                   routings.filter(r => r.status === 'active').length)}m
               </p>
             </div>

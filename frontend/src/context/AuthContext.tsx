@@ -37,7 +37,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1
 // Off by default so local dev keeps the real login flow. See middleware.ts.
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
 const DEMO_USER: User = {
-    id: 'demo-admin',
+    // Same as DEMO_ADMIN_ID in the backend; user ids go into uuid columns.
+    id: 'b3000000-0000-4000-8000-0000000000ad',
     username: 'admin',
     email: 'admin@manufacturingos.com',
     firstName: 'Demo',

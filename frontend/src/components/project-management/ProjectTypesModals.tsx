@@ -537,7 +537,7 @@ export function ViewTypeDetailsModal({ isOpen, onClose, type }: ViewTypeDetailsM
                   <p className="text-xs text-gray-600">Success Rate</p>
                 </div>
                 <div className="bg-cyan-50 rounded-lg p-3 text-center">
-                  <p className="text-xl font-bold text-cyan-600">₹{(type.totalRevenue / 10000000).toFixed(1)}Cr</p>
+                  <p className="text-xl font-bold text-cyan-600">₹{((Number(type.totalRevenue) || 0) / 10000000).toFixed(1)}Cr</p>
                   <p className="text-xs text-gray-600">Revenue</p>
                 </div>
               </div>

@@ -110,16 +110,16 @@ export default function StockAgingPage() {
     }
   };
 
-  const totalValue = agingItems.reduce((sum, item) => sum + item.totalValue, 0);
+  const totalValue = agingItems.reduce((sum, item) => sum + (Number(item.totalValue) || 0), 0);
   const deadStockValue = agingItems
     .filter(item => item.movementVelocity === 'dead')
-    .reduce((sum, item) => sum + item.totalValue, 0);
+    .reduce((sum, item) => sum + (Number(item.totalValue) || 0), 0);
   const slowMovingValue = agingItems
     .filter(item => item.movementVelocity === 'slow')
-    .reduce((sum, item) => sum + item.totalValue, 0);
+    .reduce((sum, item) => sum + (Number(item.totalValue) || 0), 0);
   const over180DaysValue = agingItems
     .filter(item => item.agingBucket === '180+')
-    .reduce((sum, item) => sum + item.totalValue, 0);
+    .reduce((sum, item) => sum + (Number(item.totalValue) || 0), 0);
 
   const bucketDistribution = {
     '0-30': agingItems.filter(item => item.agingBucket === '0-30').length,

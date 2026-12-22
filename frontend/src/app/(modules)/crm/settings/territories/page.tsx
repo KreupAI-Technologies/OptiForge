@@ -164,15 +164,15 @@ export default function TerritoriesPage() {
     },
     {
       label: 'Total Accounts',
-      value: territories.reduce((sum, t) => sum + t.performance.accounts, 0),
-      change: '+' + territories.reduce((sum, t) => sum + t.growth.accountsChange, 0),
+      value: territories.reduce((sum, t) => sum + (Number(t.performance.accounts) || 0), 0),
+      change: '+' + territories.reduce((sum, t) => sum + (Number(t.growth.accountsChange) || 0), 0),
       trend: 'up' as const,
       icon: Building2,
       color: 'from-purple-500 to-purple-600'
     },
     {
       label: 'Total Revenue',
-      value: '$' + (territories.reduce((sum, t) => sum + t.performance.revenue, 0) / 1000000).toFixed(1) + 'M',
+      value: '$' + (territories.reduce((sum, t) => sum + (Number(t.performance.revenue) || 0), 0) / 1000000).toFixed(1) + 'M',
       change: '+' + (territories.reduce((sum, t) => sum + (t.performance.revenue * t.growth.revenueChange / 100), 0) / 1000000).toFixed(1) + 'M',
       trend: 'up' as const,
       icon: DollarSign,
@@ -180,7 +180,7 @@ export default function TerritoriesPage() {
     },
     {
       label: 'Avg Quota Attainment',
-      value: (territories.length ? Math.round(territories.reduce((sum, t) => sum + t.performance.quotaAttainment, 0) / (territories.length || 1)) : 0) + '%',
+      value: (territories.length ? Math.round(territories.reduce((sum, t) => sum + (Number(t.performance.quotaAttainment) || 0), 0) / (territories.length || 1)) : 0) + '%',
       change: territories.filter(t => t.performance.quotaAttainment >= 100).length + ' over quota',
       icon: Target,
       color: 'from-orange-500 to-orange-600'
@@ -504,7 +504,7 @@ export default function TerritoriesPage() {
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Revenue</p>
                     <p className="text-2xl font-bold text-gray-900">
-                      ${(territory.performance.revenue / 1000000).toFixed(1)}M
+                      ${((Number(territory.performance.revenue) || 0) / 1000000).toFixed(1)}M
                     </p>
                     <div className="flex items-center gap-1 mt-1">
                       <ArrowUpRight className="w-3 h-3 text-green-600" />
@@ -514,7 +514,7 @@ export default function TerritoriesPage() {
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Avg Deal Size</p>
                     <p className="text-2xl font-bold text-gray-900">
-                      ${(territory.performance.avgDealSize / 1000).toFixed(0)}K
+                      ${((Number(territory.performance.avgDealSize) || 0) / 1000).toFixed(0)}K
                     </p>
                     <p className="text-xs text-gray-600 mt-1">Per deal</p>
                   </div>
@@ -559,10 +559,10 @@ export default function TerritoriesPage() {
                   </div>
                   <div className="flex items-center justify-between mt-1">
                     <span className="text-xs text-gray-600">
-                      ${(territory.performance.revenue / 1000000).toFixed(2)}M
+                      ${((Number(territory.performance.revenue) || 0) / 1000000).toFixed(2)}M
                     </span>
                     <span className="text-xs text-gray-600">
-                      ${(territory.performance.quota / 1000000).toFixed(2)}M
+                      ${((Number(territory.performance.quota) || 0) / 1000000).toFixed(2)}M
                     </span>
                   </div>
                 </div>

@@ -192,7 +192,7 @@ export function QualityControlDashboard({
   const [inspectionFilter, setInspectionFilter] = useState<'all' | 'pass' | 'fail' | 'hold'>('all');
   const [lastRefresh, setLastRefresh] = useState(new Date());
 
-  const defectTotal = defectData.reduce((a, b) => a + b.count, 0);
+  const defectTotal = defectData.reduce((a, b) => a + (Number(b.count) || 0), 0);
   const passCount = inspectionResults.filter((r) => r.status === 'pass').length;
 
   // Calculate SPC control limits
@@ -298,7 +298,7 @@ export function QualityControlDashboard({
               <ShieldCheck className="w-7 h-7 text-green-600" />
               Quality Control Dashboard
             </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1" suppressHydrationWarning>
               {productLine} | Last updated: {lastRefresh.toLocaleTimeString()}
             </p>
           </div>
@@ -470,7 +470,7 @@ export function QualityControlDashboard({
                     Defect Pareto
                   </h3>
                   <span className="text-sm text-gray-500 dark:text-gray-400">
-                    Total: {defectData.reduce((a, b) => a + b.count, 0)} defects
+                    Total: {defectData.reduce((a, b) => a + (Number(b.count) || 0), 0)} defects
                   </span>
                 </div>
                 <div className="h-64">
@@ -734,16 +734,16 @@ export function QualityControlDashboard({
               <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Total Defects</p>
                 <p className="text-3xl font-bold text-gray-900 dark:text-white">
-                  {defectData.reduce((a, b) => a + b.count, 0)}
+                  {defectData.reduce((a, b) => a + (Number(b.count) || 0), 0)}
                 </p>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Top 3 Categories</p>
                 <p className="text-3xl font-bold text-orange-600">
-                  {defectData.slice(0, 3).reduce((a, b) => a + b.count, 0)}
+                  {defectData.slice(0, 3).reduce((a, b) => a + (Number(b.count) || 0), 0)}
                 </p>
                 <p className="text-sm text-gray-400">
-                  ({defectTotal ? percentOf(defectData.slice(0, 3).reduce((a, b) => a + b.count, 0), defectTotal) : 0}% of total)
+                  ({defectTotal ? percentOf(defectData.slice(0, 3).reduce((a, b) => a + (Number(b.count) || 0), 0), defectTotal) : 0}% of total)
                 </p>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-xl p-3">

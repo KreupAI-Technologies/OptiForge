@@ -270,7 +270,7 @@ export default function POCreationEnhancedPage() {
 
   // Calculate totals
   const totals = useMemo(() => {
-    const subtotal = (formData.items ?? []).reduce((sum, item) => sum + item.amount, 0);
+    const subtotal = (formData.items ?? []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
     const totalDiscount = (formData.items ?? []).reduce((sum, item) => {
       return sum + (item.unitPrice * item.quantity * item.discount / 100);
     }, 0);

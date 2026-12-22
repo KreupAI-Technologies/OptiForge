@@ -118,8 +118,8 @@ export default function PartsReturnsPage() {
   const totalReturns = mockReturns.length;
   const pendingReturns = mockReturns.filter(r => r.status === 'pending' || r.status === 'inspected').length;
   const completedReturns = mockReturns.filter(r => r.status === 'completed' || r.status === 'restocked').length;
-  const totalReturnValue = mockReturns.reduce((sum, r) => sum + r.totalValue, 0);
-  const totalRefundAmount = mockReturns.reduce((sum, r) => sum + r.refundAmount, 0);
+  const totalReturnValue = mockReturns.reduce((sum, r) => sum + (Number(r.totalValue) || 0), 0);
+  const totalRefundAmount = mockReturns.reduce((sum, r) => sum + (Number(r.refundAmount) || 0), 0);
 
   const getStatusColor = (status: string) => {
     switch (status) {

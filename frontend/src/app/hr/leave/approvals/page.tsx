@@ -93,7 +93,7 @@ export default function LeaveApprovalsPage() {
     return daysUntil <= 2;
   }).length;
 
-  const totalDays = applications.reduce((sum, a) => sum + a.days, 0);
+  const totalDays = applications.reduce((sum, a) => sum + (Number(a.days) || 0), 0);
 
   // Check if application is urgent
   const isUrgent = (fromDate: string) => {

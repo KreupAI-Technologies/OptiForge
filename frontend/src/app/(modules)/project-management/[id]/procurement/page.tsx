@@ -163,10 +163,10 @@ export default function ProcurementDashboard() {
                     <div className="space-y-2">
                         <div className="flex justify-between text-xs font-bold">
                             <span className="text-gray-500">Reserved Items</span>
-                            <span className="text-gray-900">{materials.reduce((n, m) => n + m.reserved, 0)} / {materials.reduce((n, m) => n + m.totalQty, 0)}</span>
+                            <span className="text-gray-900">{materials.reduce((n, m) => n + (Number(m.reserved) || 0), 0)} / {materials.reduce((n, m) => n + (Number(m.totalQty) || 0), 0)}</span>
                         </div>
                         <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
-                            <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.min(100, (materials.reduce((n, m) => n + m.reserved, 0) / Math.max(1, materials.reduce((n, m) => n + m.totalQty, 0))) * 100)}%` }}></div>
+                            <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.min(100, (materials.reduce((n, m) => n + (Number(m.reserved) || 0), 0) / Math.max(1, materials.reduce((n, m) => n + (Number(m.totalQty) || 0), 0))) * 100)}%` }}></div>
                         </div>
                     </div>
                 </div>
@@ -181,7 +181,7 @@ export default function ProcurementDashboard() {
                             <span className="text-gray-900">{prs.filter((p) => !['Cancelled', 'Rejected', 'Fully Ordered'].includes(p.status)).length} Open PRs</span>
                         </div>
                         <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
-                            <div className="h-full bg-amber-500 rounded-full" style={{ width: `${Math.min(100, (materials.reduce((n, m) => n + m.ordered, 0) / Math.max(1, materials.reduce((n, m) => n + m.totalQty, 0))) * 100)}%` }}></div>
+                            <div className="h-full bg-amber-500 rounded-full" style={{ width: `${Math.min(100, (materials.reduce((n, m) => n + (Number(m.ordered) || 0), 0) / Math.max(1, materials.reduce((n, m) => n + (Number(m.totalQty) || 0), 0))) * 100)}%` }}></div>
                         </div>
                     </div>
                 </div>

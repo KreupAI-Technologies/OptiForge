@@ -360,7 +360,7 @@ export default function RoleHierarchyPage() {
               <div className="flex justify-between items-center">
                 <span className="text-xs text-purple-700">Total Users</span>
                 <span className="text-sm font-bold text-purple-900">
-                  {hierarchy.reduce((sum, r) => sum + r.userCount, 0)}
+                  {hierarchy.reduce((sum, r) => sum + (Number(r.userCount) || 0), 0)}
                 </span>
               </div>
             </div>

@@ -1604,7 +1604,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, survey }: ViewFullDetail
             </div>
             <div>
               <p className="text-sm text-gray-600">Estimated Budget</p>
-              <p className="text-2xl font-bold text-purple-600">₹{(survey.estimatedBudget / 100000).toFixed(2)}L</p>
+              <p className="text-2xl font-bold text-purple-600">₹{((Number(survey.estimatedBudget) || 0) / 100000).toFixed(2)}L</p>
             </div>
           </div>
         </div>

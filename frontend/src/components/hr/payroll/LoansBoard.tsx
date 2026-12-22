@@ -113,9 +113,9 @@ export default function LoansBoard({ view, title, subtitle }: { view: LoansView;
     if (view === 'recovery') {
       return [
         ['EMIs due', String(emis.length)],
-        ['Amount due', inr(emis.reduce((t, r) => t + r.emiAmount, 0))],
-        ['Principal', inr(emis.reduce((t, r) => t + r.principalAmount, 0))],
-        ['Interest', inr(emis.reduce((t, r) => t + r.interestAmount, 0))],
+        ['Amount due', inr(emis.reduce((t, r) => t + (Number(r.emiAmount) || 0), 0))],
+        ['Principal', inr(emis.reduce((t, r) => t + (Number(r.principalAmount) || 0), 0))],
+        ['Interest', inr(emis.reduce((t, r) => t + (Number(r.interestAmount) || 0), 0))],
       ];
     }
     const active = loans.filter((l) => ['Disbursed', 'Active'].includes(l.status));

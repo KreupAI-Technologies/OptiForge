@@ -315,9 +315,9 @@ export default function CustomerCategoryMasterPage() {
             <Users className="w-3 h-3" />
             {value} customers
           </div>
-          <div className="text-green-600">Sales: ₹{(row.totalSales / 1000000).toFixed(1)}M</div>
-          <div className="text-orange-600">Outstanding: ₹{(row.outstandingAmount / 1000000).toFixed(1)}M</div>
-          <div className="text-gray-500">Avg Order: ₹{(row.avgOrderValue / 1000).toFixed(0)}K</div>
+          <div className="text-green-600">Sales: ₹{((Number(row.totalSales) || 0) / 1000000).toFixed(1)}M</div>
+          <div className="text-orange-600">Outstanding: ₹{((Number(row.outstandingAmount) || 0) / 1000000).toFixed(1)}M</div>
+          <div className="text-gray-500">Avg Order: ₹{((Number(row.avgOrderValue) || 0) / 1000).toFixed(0)}K</div>
         </div>
       )
     },
@@ -442,11 +442,11 @@ export default function CustomerCategoryMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Total Sales
           </div>
-          <div className="text-2xl font-bold text-green-600">₹{(stats.totalSales / 10000000).toFixed(1)}Cr</div>
+          <div className="text-2xl font-bold text-green-600">₹{((Number(stats.totalSales) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Outstanding</div>
-          <div className="text-2xl font-bold text-orange-600">₹{(stats.totalOutstanding / 1000000).toFixed(1)}M</div>
+          <div className="text-2xl font-bold text-orange-600">₹{((Number(stats.totalOutstanding) || 0) / 1000000).toFixed(1)}M</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Discount</div>
@@ -454,7 +454,7 @@ export default function CustomerCategoryMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Order Value</div>
-          <div className="text-2xl font-bold text-teal-600">₹{(stats.avgOrderValue / 1000).toFixed(0)}K</div>
+          <div className="text-2xl font-bold text-teal-600">₹{((Number(stats.avgOrderValue) || 0) / 1000).toFixed(0)}K</div>
         </div>
       </div>
 

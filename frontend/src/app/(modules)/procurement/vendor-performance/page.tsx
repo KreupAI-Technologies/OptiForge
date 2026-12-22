@@ -128,7 +128,7 @@ export default function VendorPerformancePage() {
     .filter((v) => !topVendors.includes(v))
     .sort((a, b) => a.overallScore! - b.overallScore!)
     .slice(0, 3)
-  const deliveryTotal = (data?.deliveryDistribution ?? []).reduce((n, d) => n + d.value, 0)
+  const deliveryTotal = (data?.deliveryDistribution ?? []).reduce((n, d) => n + (Number(d.value) || 0), 0)
   const spendChange = stats && stats.previousSpend ? Math.round(((stats.totalSpend - stats.previousSpend) / stats.previousSpend) * 1000) / 10 : null
 
   return (

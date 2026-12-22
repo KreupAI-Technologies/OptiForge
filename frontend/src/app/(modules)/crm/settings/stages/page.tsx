@@ -128,10 +128,10 @@ export default function DealStagesPage() {
 
   const stats = {
     totalStages: stages.filter(s => s.isActive).length,
-    totalDeals: stages.reduce((sum, s) => sum + s.dealsCount, 0),
-    totalValue: stages.filter(s => s.probability > 0 && s.probability < 100).reduce((sum, s) => sum + s.totalValue, 0),
+    totalDeals: stages.reduce((sum, s) => sum + (Number(s.dealsCount) || 0), 0),
+    totalValue: stages.filter(s => s.probability > 0 && s.probability < 100).reduce((sum, s) => sum + (Number(s.totalValue) || 0), 0),
     avgConversion: Math.round(
-      stages.filter(s => s.probability > 0 && s.probability < 100).reduce((sum, s) => sum + s.conversionRate, 0) /
+      stages.filter(s => s.probability > 0 && s.probability < 100).reduce((sum, s) => sum + (Number(s.conversionRate) || 0), 0) /
       stages.filter(s => s.probability > 0 && s.probability < 100).length
     ),
   };
@@ -170,7 +170,7 @@ export default function DealStagesPage() {
 
           <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
             <CheckCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${(stats.totalValue / 1000000).toFixed(2)}M</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(2)}M</div>
             <div className="text-green-100">Pipeline Value</div>
           </div>
 
@@ -194,7 +194,7 @@ export default function DealStagesPage() {
                       {stage.name}
                     </div>
                     <div className="text-sm text-gray-700">
-                      {stage.dealsCount} deals • ${(stage.totalValue / 1000).toFixed(0)}K
+                      {stage.dealsCount} deals • ${((Number(stage.totalValue) || 0) / 1000).toFixed(0)}K
                     </div>
                     <div className="text-xs text-gray-600 mt-1">
                       {stage.probability}% probability
@@ -302,7 +302,7 @@ export default function DealStagesPage() {
                         <span className="text-xs font-medium">Total Value</span>
                       </div>
                       <div className="text-xl font-bold text-green-900">
-                        ${(stage.totalValue / 1000).toFixed(0)}K
+                        ${((Number(stage.totalValue) || 0) / 1000).toFixed(0)}K
                       </div>
                     </div>
 

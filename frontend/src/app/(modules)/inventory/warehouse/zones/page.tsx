@@ -151,8 +151,8 @@ export default function WarehouseZonesPage() {
       })),
     );
 
-  const totalCap = filtered.reduce((s, z) => s + z.capacity, 0);
-  const totalUsed = filtered.reduce((s, z) => s + z.used, 0);
+  const totalCap = filtered.reduce((s, z) => s + (Number(z.capacity) || 0), 0);
+  const totalUsed = filtered.reduce((s, z) => s + (Number(z.used) || 0), 0);
 
   return (
     <div className="min-h-screen bg-gray-50 px-3 py-2">

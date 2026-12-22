@@ -75,7 +75,7 @@ export default function SalesPerformanceReport() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
                 <ClickableKPICard
                     title="Total Revenue"
-                    value={`₹${(data.totalRevenue / 100000).toFixed(1)}L`}
+                    value={`₹${((Number(data.totalRevenue) || 0) / 100000).toFixed(1)}L`}
                     color="green"
                     description="Click for details"
                     onClick={() => router.push('/reports/sales/orders/status?status=All')}
@@ -116,7 +116,7 @@ export default function SalesPerformanceReport() {
                                     >
                                         <td className="px-4 py-3 text-sm font-medium text-blue-600">{prod.name}</td>
                                         <td className="px-4 py-3 text-sm text-right">{prod.units}</td>
-                                        <td className="px-4 py-3 text-sm text-right font-bold">₹{(prod.revenue / 1000).toFixed(0)}K</td>
+                                        <td className="px-4 py-3 text-sm text-right font-bold">₹{((Number(prod.revenue) || 0) / 1000).toFixed(0)}K</td>
                                     </ClickableTableRow>
                                 ))}
                             </tbody>
@@ -143,7 +143,7 @@ export default function SalesPerformanceReport() {
                                     >
                                         <td className="px-4 py-3 text-sm font-medium text-blue-600">{person.name}</td>
                                         <td className="px-4 py-3 text-sm text-right">{person.orders}</td>
-                                        <td className="px-4 py-3 text-sm text-right font-bold">₹{(person.revenue / 1000).toFixed(0)}K</td>
+                                        <td className="px-4 py-3 text-sm text-right font-bold">₹{((Number(person.revenue) || 0) / 1000).toFixed(0)}K</td>
                                     </ClickableTableRow>
                                 ))}
                             </tbody>

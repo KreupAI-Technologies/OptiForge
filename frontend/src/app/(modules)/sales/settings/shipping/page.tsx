@@ -324,7 +324,7 @@ export default function ShippingSettingsPage() {
     totalMethods: shippingMethods.filter(m => m.status === 'active').length,
     avgDeliveryDays: 4.5,
     withFreeShipping: shippingMethods.filter(m => m.freeShippingThreshold && m.status === 'active').length,
-    totalShipments: shippingMethods.reduce((sum, m) => sum + m.usageCount, 0)
+    totalShipments: shippingMethods.reduce((sum, m) => sum + (Number(m.usageCount) || 0), 0)
   }
 
   return (
@@ -388,7 +388,7 @@ export default function ShippingSettingsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-orange-100">Total Shipments</p>
-              <p className="text-3xl font-bold mt-1">{(stats.totalShipments / 1000).toFixed(1)}K</p>
+              <p className="text-3xl font-bold mt-1">{((Number(stats.totalShipments) || 0) / 1000).toFixed(1)}K</p>
               <p className="text-xs text-orange-100 mt-1">Delivered orders</p>
             </div>
             <Package className="h-10 w-10 text-orange-200" />

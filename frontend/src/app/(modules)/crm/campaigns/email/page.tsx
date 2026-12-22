@@ -129,14 +129,14 @@ export default function EmailCampaignsPage() {
 
   const stats = {
     totalCampaigns: campaigns.length,
-    totalSent: campaigns.reduce((sum, c) => sum + c.sent, 0),
+    totalSent: campaigns.reduce((sum, c) => sum + (Number(c.sent) || 0), 0),
     avgOpenRate: campaigns.filter(c => c.sent > 0).length > 0
       ? campaigns.filter(c => c.sent > 0).reduce((sum, c) => sum + ((c.opened / c.sent) * 100), 0) / campaigns.filter(c => c.sent > 0).length
       : 0,
     avgClickRate: campaigns.filter(c => c.sent > 0).length > 0
       ? campaigns.filter(c => c.sent > 0).reduce((sum, c) => sum + ((c.clicked / c.sent) * 100), 0) / campaigns.filter(c => c.sent > 0).length
       : 0,
-    totalUnsubscribed: campaigns.reduce((sum, c) => sum + c.unsubscribed, 0),
+    totalUnsubscribed: campaigns.reduce((sum, c) => sum + (Number(c.unsubscribed) || 0), 0),
   };
 
   const getStatusColor = (status: string) => {
@@ -163,7 +163,7 @@ export default function EmailCampaignsPage() {
 
           <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
             <Send className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{(stats.totalSent / 1000).toFixed(1)}K</div>
+            <div className="text-3xl font-bold mb-1">{((Number(stats.totalSent) || 0) / 1000).toFixed(1)}K</div>
             <div className="text-green-100">Emails Sent</div>
           </div>
 

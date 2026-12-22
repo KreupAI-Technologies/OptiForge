@@ -122,7 +122,7 @@ export default function InsuranceDocumentsPage() {
     total: sourceDocuments.length,
     active: sourceDocuments.filter(d => d.status === 'active').length,
     pending: sourceDocuments.filter(d => d.status === 'pending').length,
-    totalCoverage: sourceDocuments.filter(d => d.status === 'active').reduce((sum, d) => sum + d.coverageAmount, 0)
+    totalCoverage: sourceDocuments.filter(d => d.status === 'active').reduce((sum, d) => sum + (Number(d.coverageAmount) || 0), 0)
   };
 
   const statusColors = {
@@ -169,7 +169,7 @@ export default function InsuranceDocumentsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-blue-600">Total Coverage</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">₹{(stats.totalCoverage / 100000).toFixed(1)}L</p>
+              <p className="text-2xl font-bold text-blue-900 mt-1">₹{((Number(stats.totalCoverage) || 0) / 100000).toFixed(1)}L</p>
             </div>
           </div>
         </div>

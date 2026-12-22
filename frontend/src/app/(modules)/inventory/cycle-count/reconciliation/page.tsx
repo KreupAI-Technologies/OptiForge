@@ -171,7 +171,7 @@ export default function ReconciliationPage() {
   const pendingActions = reconciliationActions.filter(a => a.status === 'pending').length;
   const inProgressActions = reconciliationActions.filter(a => a.status === 'in-progress').length;
   const completionRate = totalActions > 0 ? (completedActions / totalActions) * 100 : 0;
-  const totalVarianceValue = reconciliationActions.reduce((sum, a) => sum + a.varianceValue, 0);
+  const totalVarianceValue = reconciliationActions.reduce((sum, a) => sum + (Number(a.varianceValue) || 0), 0);
 
   return (
     <div className="p-6 space-y-3">

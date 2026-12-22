@@ -147,7 +147,7 @@ const CapacityPlanningPage = () => {
   // Calculate Summary Statistics
   const calculateStats = () => {
     const totalWorkCenters = workCenters.length;
-    const totalCapacity = workCenters.reduce((sum, wc) => sum + wc.availableCapacityHours, 0);
+    const totalCapacity = workCenters.reduce((sum, wc) => sum + (Number(wc.availableCapacityHours) || 0), 0);
 
     // Average utilization, bottlenecks and overtime come from the live capacity plans.
     const utils = rawPlans

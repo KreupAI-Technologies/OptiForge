@@ -146,7 +146,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
 
     const validChanges = priceChanges.filter(c => c.productName && c.productId)
     const avgChange = validChanges.length > 0
-      ? validChanges.reduce((sum, c) => sum + c.changePercent, 0) / (validChanges.length || 1)
+      ? validChanges.reduce((sum, c) => sum + (Number(c.changePercent) || 0), 0) / (validChanges.length || 1)
       : 0
 
     const newVersion: Partial<PricingVersion> = {
@@ -405,7 +405,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                 <span className="text-blue-700">Avg Change:</span>
                 <span className="font-bold text-blue-900 ml-2">
                   {priceChanges.length > 0
-                    ? (priceChanges.reduce((sum, c) => sum + c.changePercent, 0) / (priceChanges.length || 1)).toFixed(1)
+                    ? (priceChanges.reduce((sum, c) => sum + (Number(c.changePercent) || 0), 0) / (priceChanges.length || 1)).toFixed(1)
                     : '0.0'}%
                 </span>
               </div>

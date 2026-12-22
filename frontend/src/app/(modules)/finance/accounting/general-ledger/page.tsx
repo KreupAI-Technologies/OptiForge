@@ -191,8 +191,8 @@ export default function GeneralLedgerPage() {
   });
 
   // Calculate statistics
-  const totalDebit = (ledgerData.entries ?? []).reduce((sum, e) => sum + e.debit, 0);
-  const totalCredit = (ledgerData.entries ?? []).reduce((sum, e) => sum + e.credit, 0);
+  const totalDebit = (ledgerData.entries ?? []).reduce((sum, e) => sum + (Number(e.debit) || 0), 0);
+  const totalCredit = (ledgerData.entries ?? []).reduce((sum, e) => sum + (Number(e.credit) || 0), 0);
   const netMovement = totalDebit - totalCredit;
   const reconciledCount = (ledgerData.entries ?? []).filter(e => e.reconciled).length;
 

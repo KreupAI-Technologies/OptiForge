@@ -42,10 +42,10 @@ export default function CarrierPerformancePage() {
     return list.sort((a, b) => key(b) - key(a));
   }, [data, sortBy]);
 
-  const shipments = rows.reduce((a, r) => a + r.score.shipments, 0);
-  const measured = rows.reduce((a, r) => a + r.score.measured, 0);
-  const onTime = rows.reduce((a, r) => a + r.score.onTime, 0);
-  const cost = rows.reduce((a, r) => a + r.score.freightCost, 0);
+  const shipments = rows.reduce((a, r) => a + (Number(r.score.shipments) || 0), 0);
+  const measured = rows.reduce((a, r) => a + (Number(r.score.measured) || 0), 0);
+  const onTime = rows.reduce((a, r) => a + (Number(r.score.onTime) || 0), 0);
+  const cost = rows.reduce((a, r) => a + (Number(r.score.freightCost) || 0), 0);
   const top = rows.filter((r) => r.score.measured > 0).sort((a, b) => (b.score.onTimeRate ?? 0) - (a.score.onTimeRate ?? 0))[0];
 
   const exportRows = () =>

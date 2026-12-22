@@ -222,7 +222,7 @@ export default function CostCenterMaster() {
     return (
       <div className="w-full">
         <div className="flex justify-between text-xs mb-1">
-          <span>Utilized: ${(budget.utilized / 1000000).toFixed(1)}M</span>
+          <span>Utilized: ${((Number(budget.utilized) || 0) / 1000000).toFixed(1)}M</span>
           <span>{utilization.toFixed(1)}%</span>
         </div>
         <div className="w-full bg-gray-200 rounded-full h-2">
@@ -274,7 +274,7 @@ export default function CostCenterMaster() {
               {getStatusBadge(node.status)}
             </div>
             <div className="text-sm text-gray-500 mt-1">
-              Manager: {node.manager} | Budget: ${(node.budget.annual / 1000000).toFixed(1)}M
+              Manager: {node.manager} | Budget: ${((Number(node.budget.annual) || 0) / 1000000).toFixed(1)}M
             </div>
           </div>
         </div>
@@ -447,7 +447,7 @@ export default function CostCenterMaster() {
                       <td className="px-3 py-2">
                         <div className="w-48">
                           <div className="text-sm font-medium mb-1">
-                            ${(cc.budget.annual / 1000000).toFixed(1)}M Annual
+                            ${((Number(cc.budget.annual) || 0) / 1000000).toFixed(1)}M Annual
                           </div>
                           {getBudgetUtilization(cc.budget)}
                         </div>

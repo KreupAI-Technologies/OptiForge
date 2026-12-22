@@ -88,12 +88,12 @@ export default function ForecastPage() {
     }
   }
 
-  const totalForecastRevenue = categoryForecasts.reduce((sum, cat) => sum + cat.forecastSales, 0)
-  const totalCurrentRevenue = categoryForecasts.reduce((sum, cat) => sum + cat.currentSales, 0)
+  const totalForecastRevenue = categoryForecasts.reduce((sum, cat) => sum + (Number(cat.forecastSales) || 0), 0)
+  const totalCurrentRevenue = categoryForecasts.reduce((sum, cat) => sum + (Number(cat.currentSales) || 0), 0)
   const overallGrowth = totalCurrentRevenue ? ((totalForecastRevenue - totalCurrentRevenue) / totalCurrentRevenue) * 100 : 0
 
   const nextMonthForecast = monthlyForecast.find(m => !m.actualRevenue)
-  const avgConfidence = categoryForecasts.length > 0 ? categoryForecasts.reduce((sum, cat) => sum + cat.confidence, 0) / (categoryForecasts.length || 1) : 0
+  const avgConfidence = categoryForecasts.length > 0 ? categoryForecasts.reduce((sum, cat) => sum + (Number(cat.confidence) || 0), 0) / (categoryForecasts.length || 1) : 0
 
   return (
     <div className="w-full h-full px-4 py-2">
@@ -130,7 +130,7 @@ export default function ForecastPage() {
             <p className="text-sm font-medium text-blue-100">Next Month Forecast</p>
             <Calendar className="h-5 w-5 text-blue-200" />
           </div>
-          <p className="text-3xl font-bold">₹{nextMonthForecast ? (nextMonthForecast.forecastRevenue / 100000).toFixed(1) : '0'}L</p>
+          <p className="text-3xl font-bold">₹{nextMonthForecast ? ((Number(nextMonthForecast.forecastRevenue) || 0) / 100000).toFixed(1) : '0'}L</p>
           <div className="flex items-center gap-2 mt-2">
             <div className="flex items-center gap-1">
               {getTrendIcon(nextMonthForecast?.trend || 'stable')}
@@ -199,11 +199,11 @@ export default function ForecastPage() {
                 <div className="flex-1 flex items-center gap-2">
                   {data.actualRevenue && (
                     <div className="text-blue-600 font-medium w-24 text-right">
-                      ₹{(data.actualRevenue / 1000).toFixed(0)}L
+                      ₹{((Number(data.actualRevenue) || 0) / 1000).toFixed(0)}L
                     </div>
                   )}
                   <div className="text-purple-600 font-semibold w-24 text-right">
-                    ₹{(data.forecastRevenue / 1000).toFixed(0)}L
+                    ₹{((Number(data.forecastRevenue) || 0) / 1000).toFixed(0)}L
                   </div>
                   <div className="text-gray-600 w-20 text-right">
                     {data.forecastOrders} orders
@@ -270,11 +270,11 @@ export default function ForecastPage() {
               <div className="grid grid-cols-2 gap-3 mb-2">
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <p className="text-xs text-blue-700 mb-1">Current Sales</p>
-                  <p className="font-semibold text-blue-900">₹{(forecast.currentSales / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-blue-900">₹{((Number(forecast.currentSales) || 0) / 100000).toFixed(2)}L</p>
                 </div>
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-xs text-green-700 mb-1">Forecast Sales</p>
-                  <p className="font-semibold text-green-900">₹{(forecast.forecastSales / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-green-900">₹{((Number(forecast.forecastSales) || 0) / 100000).toFixed(2)}L</p>
                 </div>
               </div>
 

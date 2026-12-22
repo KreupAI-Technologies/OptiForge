@@ -228,9 +228,9 @@ export default function JobCostingPage() {
   }
 
   const totalActiveJobs = jobs.filter(j => j.status === 'in_progress').length
-  const totalEstimatedCost = jobs.reduce((sum, j) => sum + j.estimatedCost.total, 0)
-  const totalActualCost = jobs.reduce((sum, j) => sum + j.actualCost.total, 0)
-  const totalBilling = jobs.reduce((sum, j) => sum + j.billingAmount, 0)
+  const totalEstimatedCost = jobs.reduce((sum, j) => sum + (Number(j.estimatedCost.total) || 0), 0)
+  const totalActualCost = jobs.reduce((sum, j) => sum + (Number(j.actualCost.total) || 0), 0)
+  const totalBilling = jobs.reduce((sum, j) => sum + (Number(j.billingAmount) || 0), 0)
 
   return (
     <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-teal-50 to-cyan-50 px-3 py-2">

@@ -146,7 +146,7 @@ export default function BOMVersionsPage() {
   // Summary stats
   const currentVersions = versions.filter(v => v.status === 'current').length;
   const totalVersions = versions.length;
-  const avgRevisionsPerProduct = versions.reduce((sum, v) => sum + v.revision, 0) / totalVersions;
+  const avgRevisionsPerProduct = versions.reduce((sum, v) => sum + (Number(v.revision) || 0), 0) / totalVersions;
 
   // Convert BOMVersion to ModalBOMVersion format
   const convertToModalVersion = (version: BOMVersion): ModalBOMVersion => ({

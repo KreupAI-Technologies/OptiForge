@@ -201,13 +201,13 @@ export default function ActivitiesPage() {
     [activities]
   );
 
-  const totalCount = activityStats.reduce((sum, stat) => sum + stat.count, 0);
+  const totalCount = activityStats.reduce((sum, stat) => sum + (Number(stat.count) || 0), 0);
   const totalStats = {
     totalActivities: totalCount,
-    totalCompleted: activityStats.reduce((sum, stat) => sum + stat.completed, 0),
-    totalPending: activityStats.reduce((sum, stat) => sum + stat.pending, 0),
-    totalOverdue: activityStats.reduce((sum, stat) => sum + stat.overdue, 0),
-    completionRate: totalCount > 0 ? (activityStats.reduce((sum, stat) => sum + stat.completed, 0) / totalCount) * 100 : 0,
+    totalCompleted: activityStats.reduce((sum, stat) => sum + (Number(stat.completed) || 0), 0),
+    totalPending: activityStats.reduce((sum, stat) => sum + (Number(stat.pending) || 0), 0),
+    totalOverdue: activityStats.reduce((sum, stat) => sum + (Number(stat.overdue) || 0), 0),
+    completionRate: totalCount > 0 ? (activityStats.reduce((sum, stat) => sum + (Number(stat.completed) || 0), 0) / totalCount) * 100 : 0,
   };
 
   return (

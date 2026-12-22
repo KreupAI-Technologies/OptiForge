@@ -154,8 +154,8 @@ export default function Page() {
       escape('Female Promoted') + ',' + escape(String(promotionData.femalePromoted)) + ',' + escape(promotionData.femalePromotionRate + '%'),
       '',
       'Compensation Equity',
-      escape('Avg Male Salary') + ',' + escape('₹' + (compensationData.avgMaleSalary / 100000).toFixed(1) + 'L'),
-      escape('Avg Female Salary') + ',' + escape('₹' + (compensationData.avgFemaleSalary / 100000).toFixed(1) + 'L'),
+      escape('Avg Male Salary') + ',' + escape('₹' + ((Number(compensationData.avgMaleSalary) || 0) / 100000).toFixed(1) + 'L'),
+      escape('Avg Female Salary') + ',' + escape('₹' + ((Number(compensationData.avgFemaleSalary) || 0) / 100000).toFixed(1) + 'L'),
       escape('Gender Pay Gap') + ',' + escape(compensationData.genderPayGap + '%'),
       '',
       'Training & Development',
@@ -179,10 +179,10 @@ export default function Page() {
     ? eeoCategories
     : eeoCategories.filter(c => (c.category ?? '').toLowerCase().includes(selectedCategory.toLowerCase()));
 
-  const totalEmployees = eeoCategories.reduce((sum, cat) => sum + cat.total, 0);
-  const totalMale = eeoCategories.reduce((sum, cat) => sum + cat.male, 0);
-  const totalFemale = eeoCategories.reduce((sum, cat) => sum + cat.female, 0);
-  const totalOther = eeoCategories.reduce((sum, cat) => sum + cat.other, 0);
+  const totalEmployees = eeoCategories.reduce((sum, cat) => sum + (Number(cat.total) || 0), 0);
+  const totalMale = eeoCategories.reduce((sum, cat) => sum + (Number(cat.male) || 0), 0);
+  const totalFemale = eeoCategories.reduce((sum, cat) => sum + (Number(cat.female) || 0), 0);
+  const totalOther = eeoCategories.reduce((sum, cat) => sum + (Number(cat.other) || 0), 0);
   const femalePercentage = percentOf(totalFemale, totalEmployees);
   const categoriesMeetingTarget = eeoCategories.filter(c => c.targetMet).length;
 
@@ -421,11 +421,11 @@ export default function Page() {
             <div className="grid grid-cols-2 gap-2">
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                 <p className="text-xs text-blue-600 uppercase font-medium mb-1">Avg Male Salary</p>
-                <p className="text-2xl font-bold text-blue-900">₹{(compensationData.avgMaleSalary / 100000).toFixed(1)}L</p>
+                <p className="text-2xl font-bold text-blue-900">₹{((Number(compensationData.avgMaleSalary) || 0) / 100000).toFixed(1)}L</p>
               </div>
               <div className="bg-pink-50 rounded-lg p-3 border border-pink-200">
                 <p className="text-xs text-pink-600 uppercase font-medium mb-1">Avg Female Salary</p>
-                <p className="text-2xl font-bold text-pink-900">₹{(compensationData.avgFemaleSalary / 100000).toFixed(1)}L</p>
+                <p className="text-2xl font-bold text-pink-900">₹{((Number(compensationData.avgFemaleSalary) || 0) / 100000).toFixed(1)}L</p>
               </div>
             </div>
             <div className={`rounded-lg p-3 border ${compensationData.compliant ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>

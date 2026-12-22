@@ -55,7 +55,7 @@ function DocumentDashboard({ stats }: { stats: DocumentDashboardStats | null }) 
     { label: 'Expired Documents', value: stats.expiredDocuments, icon: XCircle, color: 'red' },
     { label: 'Expiring Soon', value: stats.expiringDocuments, icon: AlertTriangle, color: 'orange' },
     { label: 'Published Policies', value: stats.publishedPolicies, icon: BookOpen, color: 'green' },
-    { label: 'Pending Acknowledgments', value: stats.pendingAcknowledgments, icon: Users, color: 'amber' },
+    { label: 'Policies to Acknowledge', value: stats.policiesToAcknowledge, icon: Users, color: 'amber' },
   ];
 
   return (

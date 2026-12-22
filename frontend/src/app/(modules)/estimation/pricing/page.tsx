@@ -118,9 +118,9 @@ export default function PricingPage() {
   const stats = {
     totalPriceLists: priceLists.length,
     activePriceLists: priceLists.filter((pl) => pl.status === 'active').length,
-    totalProducts: priceLists.reduce((sum, pl) => sum + pl.totalItems, 0),
+    totalProducts: priceLists.reduce((sum, pl) => sum + (Number(pl.totalItems) || 0), 0),
     averageMargin: priceLists.length
-      ? priceLists.reduce((sum, pl) => sum + pl.averageMargin, 0) / (priceLists.length || 1)
+      ? priceLists.reduce((sum, pl) => sum + (Number(pl.averageMargin) || 0), 0) / (priceLists.length || 1)
       : 0,
   };
 

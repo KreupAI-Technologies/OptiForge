@@ -100,8 +100,8 @@ export default function Page() {
     total: rows.length,
     active: rows.filter(c => c.status === 'active').length,
     blocked: rows.filter(c => c.status === 'blocked').length,
-    totalLimit: rows.reduce((sum, c) => sum + c.limit, 0),
-    totalSpent: rows.reduce((sum, c) => sum + c.spent, 0)
+    totalLimit: rows.reduce((sum, c) => sum + (Number(c.limit) || 0), 0),
+    totalSpent: rows.reduce((sum, c) => sum + (Number(c.spent) || 0), 0)
   };
 
   const statusColors = {
@@ -176,7 +176,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-600">Total Limit</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">₹{(stats.totalLimit / 100000).toFixed(1)}L</p>
+              <p className="text-2xl font-bold text-purple-900 mt-1">₹{((Number(stats.totalLimit) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <IndianRupee className="h-8 w-8 text-purple-600" />
           </div>
@@ -186,7 +186,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-orange-600">Total Spent</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">₹{(stats.totalSpent / 100000).toFixed(1)}L</p>
+              <p className="text-2xl font-bold text-orange-900 mt-1">₹{((Number(stats.totalSpent) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <AlertTriangle className="h-8 w-8 text-orange-600" />
           </div>

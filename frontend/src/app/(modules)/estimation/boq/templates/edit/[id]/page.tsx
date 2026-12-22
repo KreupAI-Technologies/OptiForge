@@ -135,7 +135,7 @@ export default function EditBOQTemplate() {
   };
 
   const calculateTotal = () => {
-    return items.reduce((sum, item) => sum + item.amount, 0);
+    return items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
   };
 
   const handleSave = async () => {

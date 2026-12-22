@@ -173,9 +173,9 @@ export default function AggregatePlanningPage() {
   };
   const currentPlan = plans.find(plan => plan.planNumber === selectedPlan) || plans[0] || emptyPlan;
 
-  const totalDemand = (currentPlan.months ?? []).reduce((sum, m) => sum + m.forecastedDemand, 0);
-  const totalProduction = (currentPlan.months ?? []).reduce((sum, m) => sum + m.productionPlan, 0);
-  const totalCost = (currentPlan.months ?? []).reduce((sum, m) => sum + m.totalCost, 0);
+  const totalDemand = (currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.forecastedDemand) || 0), 0);
+  const totalProduction = (currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.productionPlan) || 0), 0);
+  const totalCost = (currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.totalCost) || 0), 0);
   const avgCapacityUtilization = (currentPlan.months ?? []).length > 0
     ? (currentPlan.months ?? []).reduce((sum, m) =>
         sum + (m.regularTimeCapacity > 0 ? (m.regularTimeProduction / m.regularTimeCapacity * 100) : 0), 0) / (currentPlan.months ?? []).length
@@ -393,7 +393,7 @@ export default function AggregatePlanningPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm font-medium text-gray-900">₹{(month.totalCost / 100000).toFixed(1)}L</span>
+                    <span className="text-sm font-medium text-gray-900">₹{((Number(month.totalCost) || 0) / 100000).toFixed(1)}L</span>
                   </td>
                 </tr>
               ))}
@@ -404,13 +404,13 @@ export default function AggregatePlanningPage() {
                 <td className="px-3 py-2"></td>
                 <td className="px-3 py-2"></td>
                 <td className="px-3 py-2 text-sm text-gray-900 text-right">
-                  {(currentPlan.months ?? []).reduce((sum, m) => sum + m.regularTimeProduction, 0).toLocaleString()}
+                  {(currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.regularTimeProduction) || 0), 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2 text-sm text-orange-600 text-right">
-                  {(currentPlan.months ?? []).reduce((sum, m) => sum + m.overtimeProduction, 0).toLocaleString()}
+                  {(currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.overtimeProduction) || 0), 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2 text-sm text-purple-600 text-right">
-                  {(currentPlan.months ?? []).reduce((sum, m) => sum + m.subcontractingProduction, 0).toLocaleString()}
+                  {(currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.subcontractingProduction) || 0), 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2"></td>
                 <td className="px-3 py-2 text-sm text-gray-900 text-right">₹{(totalCost / 10000000).toFixed(2)}Cr</td>
@@ -446,55 +446,55 @@ export default function AggregatePlanningPage() {
                     <span className="text-sm font-medium text-gray-900">{month.month}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm text-gray-700">₹{(month.productionCost / 100000).toFixed(1)}L</span>
+                    <span className="text-sm text-gray-700">₹{((Number(month.productionCost) || 0) / 100000).toFixed(1)}L</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm text-gray-700">₹{(month.inventoryCost / 100000).toFixed(1)}L</span>
+                    <span className="text-sm text-gray-700">₹{((Number(month.inventoryCost) || 0) / 100000).toFixed(1)}L</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <span className={`text-sm ${month.overtimeCost > 0 ? 'text-orange-600' : 'text-gray-400'}`}>
-                      ₹{(month.overtimeCost / 100000).toFixed(1)}L
+                      ₹{((Number(month.overtimeCost) || 0) / 100000).toFixed(1)}L
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <span className={`text-sm ${month.subcontractingCost > 0 ? 'text-purple-600' : 'text-gray-400'}`}>
-                      ₹{(month.subcontractingCost / 100000).toFixed(1)}L
+                      ₹{((Number(month.subcontractingCost) || 0) / 100000).toFixed(1)}L
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <span className={`text-sm ${month.hiringCost > 0 ? 'text-green-600' : 'text-gray-400'}`}>
-                      ₹{(month.hiringCost / 100000).toFixed(1)}L
+                      ₹{((Number(month.hiringCost) || 0) / 100000).toFixed(1)}L
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <span className={`text-sm ${month.layoffCost > 0 ? 'text-red-600' : 'text-gray-400'}`}>
-                      ₹{(month.layoffCost / 100000).toFixed(1)}L
+                      ₹{((Number(month.layoffCost) || 0) / 100000).toFixed(1)}L
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm font-medium text-gray-900">₹{(month.totalCost / 100000).toFixed(1)}L</span>
+                    <span className="text-sm font-medium text-gray-900">₹{((Number(month.totalCost) || 0) / 100000).toFixed(1)}L</span>
                   </td>
                 </tr>
               ))}
               <tr className="bg-gray-50 font-bold">
                 <td className="px-3 py-2 text-sm text-gray-900">TOTAL</td>
                 <td className="px-3 py-2 text-sm text-gray-900 text-right">
-                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + m.productionCost, 0) / 10000000).toFixed(2)}Cr
+                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.productionCost) || 0), 0) / 10000000).toFixed(2)}Cr
                 </td>
                 <td className="px-3 py-2 text-sm text-gray-900 text-right">
-                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + m.inventoryCost, 0) / 100000).toFixed(1)}L
+                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.inventoryCost) || 0), 0) / 100000).toFixed(1)}L
                 </td>
                 <td className="px-3 py-2 text-sm text-orange-600 text-right">
-                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + m.overtimeCost, 0) / 100000).toFixed(1)}L
+                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.overtimeCost) || 0), 0) / 100000).toFixed(1)}L
                 </td>
                 <td className="px-3 py-2 text-sm text-purple-600 text-right">
-                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + m.subcontractingCost, 0) / 100000).toFixed(1)}L
+                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.subcontractingCost) || 0), 0) / 100000).toFixed(1)}L
                 </td>
                 <td className="px-3 py-2 text-sm text-green-600 text-right">
-                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + m.hiringCost, 0) / 100000).toFixed(1)}L
+                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.hiringCost) || 0), 0) / 100000).toFixed(1)}L
                 </td>
                 <td className="px-3 py-2 text-sm text-red-600 text-right">
-                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + m.layoffCost, 0) / 100000).toFixed(1)}L
+                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.layoffCost) || 0), 0) / 100000).toFixed(1)}L
                 </td>
                 <td className="px-3 py-2 text-sm text-gray-900 text-right">
                   ₹{(totalCost / 10000000).toFixed(2)}Cr

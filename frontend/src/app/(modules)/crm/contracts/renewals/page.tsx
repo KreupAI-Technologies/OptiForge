@@ -110,11 +110,11 @@ export default function ContractRenewalsPage() {
     totalRenewals: renewals.filter(r => r.daysUntilExpiry >= 0 && r.status !== 'renewed' && r.status !== 'lost').length,
     atRisk: renewals.filter(r => r.status === 'at_risk').length,
     committed: renewals.filter(r => r.status === 'committed').length,
-    totalValue: renewals.filter(r => r.daysUntilExpiry >= 0 && r.status !== 'lost').reduce((sum, r) => sum + r.proposedValue, 0),
+    totalValue: renewals.filter(r => r.daysUntilExpiry >= 0 && r.status !== 'lost').reduce((sum, r) => sum + (Number(r.proposedValue) || 0), 0),
     avgProbability: (() => {
       const active = renewals.filter(r => r.daysUntilExpiry >= 0 && r.status !== 'renewed' && r.status !== 'lost');
       if (active.length === 0) return 0;
-      return Math.round(active.reduce((sum, r) => sum + r.renewalProbability, 0) / (active.length || 1));
+      return Math.round(active.reduce((sum, r) => sum + (Number(r.renewalProbability) || 0), 0) / (active.length || 1));
     })(),
     expiring30Days: renewals.filter(r => r.daysUntilExpiry <= 30 && r.daysUntilExpiry >= 0 && r.status !== 'renewed').length,
   };
@@ -177,7 +177,7 @@ export default function ContractRenewalsPage() {
 
           <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
             <DollarSign className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${(stats.totalValue / 1000000).toFixed(1)}M</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
             <div className="text-purple-100 text-sm">Renewal Value</div>
           </div>
 
@@ -335,7 +335,7 @@ export default function ContractRenewalsPage() {
                     <span className="text-xs font-medium">Current</span>
                   </div>
                   <div className="text-2xl font-bold text-blue-900">
-                    ${(renewal.currentValue / 1000).toFixed(0)}K
+                    ${((Number(renewal.currentValue) || 0) / 1000).toFixed(0)}K
                   </div>
                   <div className="text-xs text-blue-700">Annual Value</div>
                 </div>
@@ -357,7 +357,7 @@ export default function ContractRenewalsPage() {
                   <div className={`text-2xl font-bold ${
                     renewal.valueChange > 0 ? 'text-green-900' : renewal.valueChange < 0 ? 'text-red-900' : 'text-gray-900'
                   }`}>
-                    ${(renewal.proposedValue / 1000).toFixed(0)}K
+                    ${((Number(renewal.proposedValue) || 0) / 1000).toFixed(0)}K
                   </div>
                   <div className={`text-xs ${
                     renewal.valueChange > 0 ? 'text-green-700' : renewal.valueChange < 0 ? 'text-red-700' : 'text-gray-700'

@@ -211,8 +211,8 @@ export default function PricingMarkupPage() {
     }
   }
 
-  const totalProducts = markupRules.reduce((sum, r) => sum + r.products, 0)
-  const avgMarkup = markupRules.length > 0 ? markupRules.reduce((sum, r) => sum + r.markupPercent, 0) / (markupRules.length || 1) : 0
+  const totalProducts = markupRules.reduce((sum, r) => sum + (Number(r.products) || 0), 0)
+  const avgMarkup = markupRules.length > 0 ? markupRules.reduce((sum, r) => sum + (Number(r.markupPercent) || 0), 0) / (markupRules.length || 1) : 0
   const activeRules = markupRules.filter(r => r.status === 'active').length
 
   return (
@@ -425,7 +425,9 @@ export default function PricingMarkupPage() {
                   </td>
                   <td className="px-3 py-2">
                     <p className="text-sm text-gray-900">
-                      ₹{(rule.minimumPrice! / 1000).toFixed(0)}K - ₹{(rule.maximumPrice! / 1000).toFixed(0)}K
+                      {rule.minimumPrice == null && rule.maximumPrice == null
+                        ? 'Any price'
+                        : `₹${((rule.minimumPrice ?? 0) / 1000).toFixed(0)}K ${rule.maximumPrice == null ? 'and above' : `- ₹${((Number(rule.maximumPrice) || 0) / 1000).toFixed(0)}K`}`}
                     </p>
                   </td>
                   <td className="px-3 py-2">
@@ -433,7 +435,7 @@ export default function PricingMarkupPage() {
                     <p className="text-xs text-gray-600">products</p>
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm text-gray-900">₹{(rule.avgSellingPrice / 1000).toFixed(1)}K</p>
+                    <p className="text-sm text-gray-900">₹{((Number(rule.avgSellingPrice) || 0) / 1000).toFixed(1)}K</p>
                     <p className="text-xs text-green-600">{Number(rule.avgMargin ?? 0).toFixed(1)}% margin</p>
                   </td>
                   <td className="px-3 py-2">

@@ -94,7 +94,7 @@ export default function ResourceAllocationPage() {
     return {
       booked: booked.length,
       full: ppl.filter((p) => p.allocation >= 100).length,
-      avg: booked.length ? Math.round(booked.reduce((s, p) => s + p.allocation, 0) / (booked.length || 1)) : 0,
+      avg: booked.length ? Math.round(booked.reduce((s, p) => s + (Number(p.allocation) || 0), 0) / (booked.length || 1)) : 0,
       departments: new Set(ppl.map((p) => p.department || 'Unassigned')).size,
       assignments: ppl.reduce((s, p) => s + (p.assignments ?? []).filter((a) => a.inWindow).length, 0),
     };

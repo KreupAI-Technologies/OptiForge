@@ -111,7 +111,7 @@ export default function Page() {
     approved: rows.filter(c => c.status === 'approved').length,
     rejected: rows.filter(c => c.status === 'rejected').length,
     avgEligibilityScore: rows.length
-      ? Math.round(rows.reduce((sum, c) => sum + c.eligibilityScore, 0) / (rows.length || 1))
+      ? Math.round(rows.reduce((sum, c) => sum + (Number(c.eligibilityScore) || 0), 0) / (rows.length || 1))
       : 0
   };
 
@@ -373,7 +373,7 @@ export default function Page() {
                       <div className="text-sm font-medium text-gray-900">{candidate.proposedDesignation}</div>
                       <div className="text-xs text-gray-600">{candidate.proposedDepartment}</div>
                       <div className="text-xs text-gray-900 font-semibold">
-                        ₹{(candidate.proposedCTC / 100000).toFixed(1)}L
+                        ₹{((Number(candidate.proposedCTC) || 0) / 100000).toFixed(1)}L
                       </div>
                     </div>
                   </td>
@@ -560,7 +560,7 @@ export default function Page() {
                     <div>
                       <p className="text-sm text-green-600">Proposed CTC</p>
                       <p className="font-bold text-green-900 text-lg">
-                        ₹{(selectedCandidate.proposedCTC / 100000).toFixed(1)}L per annum
+                        ₹{((Number(selectedCandidate.proposedCTC) || 0) / 100000).toFixed(1)}L per annum
                       </p>
                     </div>
                   </div>
@@ -739,7 +739,7 @@ export default function Page() {
                     required
                   />
                   <p className="text-sm text-gray-500 mt-1">
-                    Proposed CTC: ₹{(selectedCandidate.proposedCTC / 100000).toFixed(1)}L
+                    Proposed CTC: ₹{((Number(selectedCandidate.proposedCTC) || 0) / 100000).toFixed(1)}L
                   </p>
                 </div>
 

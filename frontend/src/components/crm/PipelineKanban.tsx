@@ -226,7 +226,7 @@ export function PipelineKanban({
       const stageOpps = getStageOpportunities(stageId);
       return {
         count: stageOpps.length,
-        value: stageOpps.reduce((sum, o) => sum + o.value, 0),
+        value: stageOpps.reduce((sum, o) => sum + (Number(o.value) || 0), 0),
         weightedValue: stageOpps.reduce((sum, o) => sum + o.value * (o.probability / 100), 0),
       };
     },
@@ -236,7 +236,7 @@ export function PipelineKanban({
   // Pipeline totals
   const pipelineTotals = useMemo(() => {
     return {
-      totalValue: filteredOpportunities.reduce((sum, o) => sum + o.value, 0),
+      totalValue: filteredOpportunities.reduce((sum, o) => sum + (Number(o.value) || 0), 0),
       weightedValue: filteredOpportunities.reduce(
         (sum, o) => sum + o.value * (o.probability / 100),
         0

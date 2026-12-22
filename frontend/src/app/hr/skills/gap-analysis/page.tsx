@@ -172,7 +172,7 @@ export default function SkillGapAnalysisPage() {
     criticalGaps: skillGaps.filter((g) => g.priority === SkillGapPriority.CRITICAL).length,
     highPriorityGaps: skillGaps.filter((g) => g.priority === SkillGapPriority.HIGH).length,
     averageGapPercentage: skillGaps.length
-      ? skillGaps.reduce((sum, g) => sum + g.gapPercentage, 0) / (skillGaps.length || 1)
+      ? skillGaps.reduce((sum, g) => sum + (Number(g.gapPercentage) || 0), 0) / (skillGaps.length || 1)
       : 0,
     totalEmployeesNeeded: skillGaps.reduce((sum, g) => sum + (g.employeesRequired - g.employeesWithSkill), 0),
   };

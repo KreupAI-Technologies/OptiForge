@@ -176,7 +176,7 @@ export default function KnowledgePage() {
   const stats = {
     total: articles.length,
     published: articles.filter((a) => a.status === 'published').length,
-    totalViews: articles.reduce((sum, a) => sum + a.views, 0),
+    totalViews: articles.reduce((sum, a) => sum + (Number(a.views) || 0), 0),
     avgHelpful: articles.length
       ? Math.round(articles.reduce((sum, a) => sum + (a.helpful / (a.helpful + a.notHelpful || 1) * 100), 0) / (articles.length || 1))
       : 0,

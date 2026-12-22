@@ -254,7 +254,7 @@ export default function PayablesPage() {
         const currentMonth = new Date().getMonth();
         return paymentDate.getMonth() === currentMonth && p.status === 'paid';
       })
-      .reduce((sum, p) => sum + p.paidAmount, 0),
+      .reduce((sum, p) => sum + (Number(p.paidAmount) || 0), 0),
   };
 
   // Show loading skeleton
@@ -295,7 +295,7 @@ export default function PayablesPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-blue-600">Total Payables</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">${(stats.totalPayables / 1000).toFixed(0)}K</p>
+                <p className="text-2xl font-bold text-blue-900 mt-1">${((Number(stats.totalPayables) || 0) / 1000).toFixed(0)}K</p>
               </div>
               <TrendingDown className="h-8 w-8 text-blue-600" />
             </div>
@@ -305,7 +305,7 @@ export default function PayablesPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-green-600">Paid This Month</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">${(stats.paidThisMonth / 1000).toFixed(0)}K</p>
+                <p className="text-2xl font-bold text-green-900 mt-1">${((Number(stats.paidThisMonth) || 0) / 1000).toFixed(0)}K</p>
               </div>
               <CheckCircle className="h-8 w-8 text-green-600" />
             </div>
@@ -315,7 +315,7 @@ export default function PayablesPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-yellow-600">Due This Week</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">${(stats.dueThisWeek / 1000).toFixed(0)}K</p>
+                <p className="text-2xl font-bold text-yellow-900 mt-1">${((Number(stats.dueThisWeek) || 0) / 1000).toFixed(0)}K</p>
               </div>
               <Clock className="h-8 w-8 text-yellow-600" />
             </div>
@@ -325,7 +325,7 @@ export default function PayablesPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-red-600">Overdue</p>
-                <p className="text-2xl font-bold text-red-900 mt-1">${(stats.overdue / 1000).toFixed(0)}K</p>
+                <p className="text-2xl font-bold text-red-900 mt-1">${((Number(stats.overdue) || 0) / 1000).toFixed(0)}K</p>
               </div>
               <AlertCircle className="h-8 w-8 text-red-600" />
             </div>

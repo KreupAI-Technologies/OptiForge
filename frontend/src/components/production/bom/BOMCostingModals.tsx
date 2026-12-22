@@ -100,8 +100,8 @@ export const RecalculateCostsModal: React.FC<RecalculateCostsModalProps> = ({
   ];
 
   // Calculate preview totals
-  const previewTotalOldCost = previewChanges.reduce((sum, item) => sum + item.totalOldCost, 0);
-  const previewTotalNewCost = previewChanges.reduce((sum, item) => sum + item.totalNewCost, 0);
+  const previewTotalOldCost = previewChanges.reduce((sum, item) => sum + (Number(item.totalOldCost) || 0), 0);
+  const previewTotalNewCost = previewChanges.reduce((sum, item) => sum + (Number(item.totalNewCost) || 0), 0);
   const previewTotalChange = previewTotalNewCost - previewTotalOldCost;
   const previewChangePercent = percentText(previewTotalChange, previewTotalOldCost, 2);
 

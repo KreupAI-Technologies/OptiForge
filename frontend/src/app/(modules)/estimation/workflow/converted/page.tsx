@@ -158,9 +158,9 @@ export default function EstimateWorkflowConvertedPage() {
   })
 
   const totalConverted = filteredEstimates.length
-  const totalEstimatedValue = filteredEstimates.reduce((sum, e) => sum + e.estimatedValue, 0)
-  const totalOrderValue = filteredEstimates.reduce((sum, e) => sum + e.finalOrderValue, 0)
-  const avgConversionTime = totalConverted > 0 ? filteredEstimates.reduce((sum, e) => sum + e.conversionTime, 0) / totalConverted : 0
+  const totalEstimatedValue = filteredEstimates.reduce((sum, e) => sum + (Number(e.estimatedValue) || 0), 0)
+  const totalOrderValue = filteredEstimates.reduce((sum, e) => sum + (Number(e.finalOrderValue) || 0), 0)
+  const avgConversionTime = totalConverted > 0 ? filteredEstimates.reduce((sum, e) => sum + (Number(e.conversionTime) || 0), 0) / totalConverted : 0
   const conversionRate = totalEstimatedValue > 0 ? ((totalOrderValue - totalEstimatedValue) / totalEstimatedValue) * 100 : 0
 
   return (
@@ -320,10 +320,10 @@ export default function EstimateWorkflowConvertedPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-600">₹{(estimate.estimatedValue / 100000).toFixed(2)}L</p>
+                    <p className="text-sm font-medium text-gray-600">₹{((Number(estimate.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm font-bold text-green-600">₹{(estimate.finalOrderValue / 100000).toFixed(2)}L</p>
+                    <p className="text-sm font-bold text-green-600">₹{((Number(estimate.finalOrderValue) || 0) / 100000).toFixed(2)}L</p>
                   </td>
                   <td className="px-3 py-2">
                     <div>

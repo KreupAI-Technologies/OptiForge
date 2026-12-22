@@ -119,7 +119,7 @@ export default function StockPage() {
 
   const stats = {
     totalItems: stockItems.length,
-    totalValue: stockItems.reduce((sum, item) => sum + item.totalValue, 0),
+    totalValue: stockItems.reduce((sum, item) => sum + (Number(item.totalValue) || 0), 0),
     lowStock: stockItems.filter((item) => item.status === 'low_stock').length,
     outOfStock: stockItems.filter((item) => item.status === 'out_of_stock').length,
   };
@@ -348,7 +348,7 @@ export default function StockPage() {
               <div>
                 <p className="text-sm font-medium text-green-600">Total Value</p>
                 <p className="text-2xl font-bold text-green-900 mt-1">
-                  ${(stats.totalValue / 1000).toFixed(0)}K
+                  ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
               <TrendingUp className="h-8 w-8 text-green-600" />

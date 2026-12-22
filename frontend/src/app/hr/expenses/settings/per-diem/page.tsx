@@ -155,7 +155,7 @@ export default function Page() {
     domesticRates: rates.filter(r => r.locationType === 'domestic').length,
     internationalRates: rates.filter(r => r.locationType === 'international').length,
     avgDomesticRate: domesticInr.length
-      ? Math.round(domesticInr.reduce((sum, r) => sum + r.totalDailyRate, 0) / (domesticInr.length || 1))
+      ? Math.round(domesticInr.reduce((sum, r) => sum + (Number(r.totalDailyRate) || 0), 0) / (domesticInr.length || 1))
       : 0,
     currenciesUsed: new Set(rates.map(r => r.currency)).size
   };
@@ -464,7 +464,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Domestic</p>
-              <p className="text-xl font-bold text-orange-600">₹{(stats.avgDomesticRate / 1000).toFixed(1)}k</p>
+              <p className="text-xl font-bold text-orange-600">₹{((Number(stats.avgDomesticRate) || 0) / 1000).toFixed(1)}k</p>
             </div>
             <DollarSign className="h-10 w-10 text-orange-400" />
           </div>

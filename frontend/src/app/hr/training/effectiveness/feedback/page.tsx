@@ -93,7 +93,7 @@ export default function FeedbackPage() {
   const avgSatisfaction = React.useMemo(() => {
     const rated = reviews.filter((r) => r.rating > 0);
     if (rated.length === 0) return 0;
-    return rated.reduce((s, r) => s + r.rating, 0) / (rated.length || 1);
+    return rated.reduce((s, r) => s + (Number(r.rating) || 0), 0) / (rated.length || 1);
   }, [reviews]);
 
   const sentimentBreakdown = React.useMemo(() => {

@@ -128,7 +128,7 @@ export default function RolesPage() {
   const totalRoles = roles.length;
   const activeRoles = roles.filter(r => r.status === 'active').length;
   const customRoles = roles.filter(r => r.roleType === 'custom').length;
-  const avgPermissions = roles.length > 0 ? Math.round(roles.reduce((sum, r) => sum + r.permissionsCount, 0) / (roles.length || 1)) : 0;
+  const avgPermissions = roles.length > 0 ? Math.round(roles.reduce((sum, r) => sum + (Number(r.permissionsCount) || 0), 0) / (roles.length || 1)) : 0;
 
   const getStatusBadgeClass = (status: string) => {
     switch (status) {

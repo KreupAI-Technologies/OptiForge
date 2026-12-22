@@ -68,6 +68,19 @@ export interface LeadActivity {
   };
 }
 
+/** The API keeps first/last name, leadSource and estimatedValue; the screens show name, source and value. */
+function toLead(row: any): Lead {
+  return {
+    ...row,
+    name: row.name ?? [row.firstName, row.lastName].filter((x) => x && x !== '-').join(' '),
+    company: row.company ?? '',
+    source: row.source ?? row.leadSource ?? '',
+    value: Number(row.value ?? row.estimatedValue) || 0,
+    assignedTo: row.assignedTo ?? '',
+    lastContact: row.lastContact ?? row.lastContactDate ?? row.updatedAt ?? '',
+  };
+}
+
 // ============================================================================
 // Lead Service Class
 // ============================================================================
@@ -117,14 +130,14 @@ export class LeadService {
     queryParams.set('limit', (filters?.limit ?? 1000).toString());
 
     const res = await this.request<Lead[] | { data?: Lead[] }>(`/crm/leads?${queryParams.toString()}`);
-    return Array.isArray(res) ? res : (res?.data ?? []);
+    return (Array.isArray(res) ? res : (res?.data ?? [])).map(toLead);
   }
 
   /**
    * Get lead by ID
    */
   static async getLeadById(id: string): Promise<Lead> {
-    return this.request<Lead>(`/crm/leads/${id}`);
+    return toLead(await this.request<Lead>(`/crm/leads/${id}`));
   }
 
   /**

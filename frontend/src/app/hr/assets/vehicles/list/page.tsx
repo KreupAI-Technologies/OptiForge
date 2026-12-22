@@ -187,7 +187,7 @@ export default function Page() {
     assigned: mockVehicles.filter(v => v.status === 'assigned').length,
     available: mockVehicles.filter(v => v.status === 'available').length,
     maintenance: mockVehicles.filter(v => v.status === 'maintenance').length,
-    totalValue: mockVehicles.reduce((sum, v) => sum + v.purchaseCost, 0)
+    totalValue: mockVehicles.reduce((sum, v) => sum + (Number(v.purchaseCost) || 0), 0)
   }), [mockVehicles]);
 
   const statusColors = {
@@ -251,7 +251,7 @@ export default function Page() {
         </div>
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
           <p className="text-sm font-medium text-purple-600">Fleet Value</p>
-          <p className="text-2xl font-bold text-purple-900 mt-1">₹{(stats.totalValue / 10000000).toFixed(2)}Cr</p>
+          <p className="text-2xl font-bold text-purple-900 mt-1">₹{((Number(stats.totalValue) || 0) / 10000000).toFixed(2)}Cr</p>
         </div>
       </div>
 
@@ -320,7 +320,7 @@ export default function Page() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Value</p>
-                  <p className="text-2xl font-bold text-blue-600">₹{(vehicle.purchaseCost / 100000).toFixed(2)}L</p>
+                  <p className="text-2xl font-bold text-blue-600">₹{((Number(vehicle.purchaseCost) || 0) / 100000).toFixed(2)}L</p>
                 </div>
               </div>
 

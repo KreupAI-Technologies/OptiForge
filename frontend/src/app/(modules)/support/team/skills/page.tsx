@@ -94,11 +94,11 @@ export default function TeamSkills() {
     (!q || (a.agentName ?? '').toLowerCase().includes(q) || (a.team ?? '').toLowerCase().includes(q) || (a.skills ?? []).some(s => (s.skillName ?? '').toLowerCase().includes(q))) &&
     (selectedCategory === 'All' || (a.skills ?? []).some(s => s.category === selectedCategory)),
   )
-  const totalSkills = matrix.reduce((n, a) => n + a.totalSkills, 0)
+  const totalSkills = matrix.reduce((n, a) => n + (Number(a.totalSkills) || 0), 0)
   const stats = [
     { label: 'Skills Recorded', value: totalSkills, icon: Award, tone: 'text-blue-600' },
-    { label: 'Expert Level', value: matrix.reduce((n, a) => n + a.expertLevel, 0), icon: Star, tone: 'text-purple-600' },
-    { label: 'Certifications', value: matrix.reduce((n, a) => n + a.certifications, 0), icon: CheckCircle, tone: 'text-green-600' },
+    { label: 'Expert Level', value: matrix.reduce((n, a) => n + (Number(a.expertLevel) || 0), 0), icon: Star, tone: 'text-purple-600' },
+    { label: 'Certifications', value: matrix.reduce((n, a) => n + (Number(a.certifications) || 0), 0), icon: CheckCircle, tone: 'text-green-600' },
     { label: 'Avg per Agent', value: matrix.length ? (totalSkills / matrix.length).toFixed(1) : '—', icon: BarChart3, tone: 'text-orange-600' },
     { label: 'Open High-Priority Gaps', value: gaps.filter(g => g.priority === 'High' && g.gap > 0).length, icon: AlertCircle, tone: 'text-red-600' },
   ]

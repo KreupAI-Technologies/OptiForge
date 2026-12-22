@@ -565,7 +565,7 @@ export default function ApprovalsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-600">Pending Value</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">${(stats.totalAmount / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-purple-900 mt-1">${((Number(stats.totalAmount) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <DollarSign className="h-8 w-8 text-purple-600" />
           </div>

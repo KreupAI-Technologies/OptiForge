@@ -163,8 +163,8 @@ function InvoicesPageContent() {
 
   // Calculate statistics
   const totalInvoices = invoices.length;
-  const totalRevenue = invoices.reduce((sum, inv) => sum + inv.totalAmount, 0);
-  const totalOutstanding = invoices.reduce((sum, inv) => sum + inv.balanceAmount, 0);
+  const totalRevenue = invoices.reduce((sum, inv) => sum + (Number(inv.totalAmount) || 0), 0);
+  const totalOutstanding = invoices.reduce((sum, inv) => sum + (Number(inv.balanceAmount) || 0), 0);
   const overdueCount = invoices.filter(inv => inv.status === 'Overdue').length;
 
   const formatCurrency = (amount: number) => {

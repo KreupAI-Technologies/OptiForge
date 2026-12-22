@@ -132,7 +132,7 @@ export default function AddBOQPage() {
   };
 
   const calculateEstimatedValue = (items: BOQItem[]) => {
-    const total = items.reduce((sum, item) => sum + item.totalAmount, 0);
+    const total = items.reduce((sum, item) => sum + (Number(item.totalAmount) || 0), 0);
     setFormData(prev => ({ ...prev, estimatedValue: total }));
   };
 

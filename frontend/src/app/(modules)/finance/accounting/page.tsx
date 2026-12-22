@@ -151,8 +151,8 @@ export default function AccountingPage() {
       const currentMonth = new Date().getMonth();
       return entryMonth === currentMonth;
     }).length,
-    totalCredits: entries.reduce((sum, e) => sum + e.creditAmount, 0),
-    totalDebits: entries.reduce((sum, e) => sum + e.debitAmount, 0),
+    totalCredits: entries.reduce((sum, e) => sum + (Number(e.creditAmount) || 0), 0),
+    totalDebits: entries.reduce((sum, e) => sum + (Number(e.debitAmount) || 0), 0),
   };
 
   const balance = stats.totalDebits - stats.totalCredits;
@@ -177,7 +177,7 @@ export default function AccountingPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-green-600">Total Credits</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">${(stats.totalCredits / 1000).toFixed(0)}K</p>
+                <p className="text-2xl font-bold text-green-900 mt-1">${((Number(stats.totalCredits) || 0) / 1000).toFixed(0)}K</p>
               </div>
               <ArrowDownCircle className="h-8 w-8 text-green-600" />
             </div>
@@ -187,7 +187,7 @@ export default function AccountingPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-yellow-600">Total Debits</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">${(stats.totalDebits / 1000).toFixed(0)}K</p>
+                <p className="text-2xl font-bold text-yellow-900 mt-1">${((Number(stats.totalDebits) || 0) / 1000).toFixed(0)}K</p>
               </div>
               <ArrowUpCircle className="h-8 w-8 text-yellow-600" />
             </div>

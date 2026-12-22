@@ -287,13 +287,13 @@ export default function EstimationAnalyticsWinLossPage() {
                   <td className="px-4 py-4 whitespace-nowrap text-center">
                     <div className="flex flex-col items-center">
                       <span className="text-sm font-semibold text-green-600">{data.won}</span>
-                      <span className="text-xs text-gray-500">₹{(data.totalWonValue / 10000000).toFixed(1)}Cr</span>
+                      <span className="text-xs text-gray-500">₹{((Number(data.totalWonValue) || 0) / 10000000).toFixed(1)}Cr</span>
                     </div>
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-center">
                     <div className="flex flex-col items-center">
                       <span className="text-sm font-semibold text-red-600">{data.lost}</span>
-                      <span className="text-xs text-gray-500">₹{(data.totalLostValue / 10000000).toFixed(1)}Cr</span>
+                      <span className="text-xs text-gray-500">₹{((Number(data.totalLostValue) || 0) / 10000000).toFixed(1)}Cr</span>
                     </div>
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-center">
@@ -313,15 +313,15 @@ export default function EstimationAnalyticsWinLossPage() {
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-right">
                     <div className="text-sm font-semibold text-gray-900">
-                      ₹{(data.totalWonValue / 10000000).toFixed(2)}Cr
+                      ₹{((Number(data.totalWonValue) || 0) / 10000000).toFixed(2)}Cr
                     </div>
-                    <div className="text-xs text-gray-500">Avg: ₹{(data.avgWinValue / 100000).toFixed(1)}L</div>
+                    <div className="text-xs text-gray-500">Avg: ₹{((Number(data.avgWinValue) || 0) / 100000).toFixed(1)}L</div>
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-right">
                     <div className="text-sm font-semibold text-gray-900">
-                      ₹{(data.totalLostValue / 10000000).toFixed(2)}Cr
+                      ₹{((Number(data.totalLostValue) || 0) / 10000000).toFixed(2)}Cr
                     </div>
-                    <div className="text-xs text-gray-500">Avg: ₹{(data.avgLossValue / 100000).toFixed(1)}L</div>
+                    <div className="text-xs text-gray-500">Avg: ₹{((Number(data.avgLossValue) || 0) / 100000).toFixed(1)}L</div>
                   </td>
                 </tr>
               ))}
@@ -361,7 +361,7 @@ export default function EstimationAnalyticsWinLossPage() {
                     <div className="flex items-center justify-between mt-1">
                       <span className="text-xs text-gray-500">{Number(reason.percentage ?? 0).toFixed(1)}% of losses</span>
                       {reason.avgValue > 0 && (
-                        <span className="text-xs text-gray-500">Avg: ₹{(reason.avgValue / 100000).toFixed(1)}L</span>
+                        <span className="text-xs text-gray-500">Avg: ₹{((Number(reason.avgValue) || 0) / 100000).toFixed(1)}L</span>
                       )}
                     </div>
                   </div>

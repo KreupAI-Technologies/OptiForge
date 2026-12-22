@@ -195,8 +195,8 @@ export default function StorageLocationsPage() {
   };
 
   const activeLocations = locations.filter(l => l.status === 'active').length;
-  const totalCapacity = locations.reduce((sum, l) => sum + l.capacity, 0);
-  const totalOccupancy = locations.reduce((sum, l) => sum + l.currentOccupancy, 0);
+  const totalCapacity = locations.reduce((sum, l) => sum + (Number(l.capacity) || 0), 0);
+  const totalOccupancy = locations.reduce((sum, l) => sum + (Number(l.currentOccupancy) || 0), 0);
   const avgUtilization = totalCapacity > 0 ? percentText(totalOccupancy, totalCapacity, 1) : '0.0';
 
   const filteredLocations = locations.filter(location => {

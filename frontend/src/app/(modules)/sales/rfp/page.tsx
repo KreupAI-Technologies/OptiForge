@@ -399,7 +399,7 @@ export default function RFPPage() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className="text-sm font-medium text-gray-900">
-                        ₹{(rfp.estimatedValue / 100000).toFixed(2)}L
+                        ₹{((Number(rfp.estimatedValue) || 0) / 100000).toFixed(2)}L
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">

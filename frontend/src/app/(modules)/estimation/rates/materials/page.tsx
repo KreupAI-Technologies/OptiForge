@@ -163,7 +163,7 @@ export default function MaterialsRatesPage() {
   }
 
   const totalMaterials = materialRates.length
-  const avgRate = totalMaterials > 0 ? materialRates.reduce((sum, m) => sum + m.currentRate, 0) / totalMaterials : 0
+  const avgRate = totalMaterials > 0 ? materialRates.reduce((sum, m) => sum + (Number(m.currentRate) || 0), 0) / totalMaterials : 0
   const increasedRates = materialRates.filter(m => m.rateChange > 0).length
   const decreasedRates = materialRates.filter(m => m.rateChange < 0).length
 

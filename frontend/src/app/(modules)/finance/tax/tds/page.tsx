@@ -244,8 +244,8 @@ export default function TDSManagementPage() {
   });
 
   // Calculate statistics
-  const totalTDSDeducted = tdsTransactions.reduce((sum, t) => sum + t.tdsAmount, 0);
-  const totalDeposited = tdsTransactions.filter(t => t.deposited).reduce((sum, t) => sum + t.tdsAmount, 0);
+  const totalTDSDeducted = tdsTransactions.reduce((sum, t) => sum + (Number(t.tdsAmount) || 0), 0);
+  const totalDeposited = tdsTransactions.filter(t => t.deposited).reduce((sum, t) => sum + (Number(t.tdsAmount) || 0), 0);
   const pendingDeposit = totalTDSDeducted - totalDeposited;
   const deducteeCount = new Set(tdsTransactions.map(t => t.pan)).size;
 

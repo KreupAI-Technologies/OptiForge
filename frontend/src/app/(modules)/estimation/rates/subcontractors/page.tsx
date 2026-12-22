@@ -166,10 +166,10 @@ export default function SubcontractorsRatesPage() {
 
   const totalSubcontractors = subcontractorRates.length
   const avgRating = totalSubcontractors > 0
-    ? subcontractorRates.reduce((sum, s) => sum + s.rating, 0) / totalSubcontractors
+    ? subcontractorRates.reduce((sum, s) => sum + (Number(s.rating) || 0), 0) / totalSubcontractors
     : 0
   const activeCount = subcontractorRates.filter(s => s.status === 'active').length
-  const totalProjects = subcontractorRates.reduce((sum, s) => sum + s.projectsCompleted, 0)
+  const totalProjects = subcontractorRates.reduce((sum, s) => sum + (Number(s.projectsCompleted) || 0), 0)
 
   return (
     <div className="w-full h-full px-4 py-2">

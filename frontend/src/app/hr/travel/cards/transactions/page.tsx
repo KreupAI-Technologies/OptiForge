@@ -135,12 +135,12 @@ export default function Page() {
 
   const stats = {
     totalTransactions: transactions.length,
-    totalAmount: transactions.reduce((sum, t) => sum + t.amount, 0),
+    totalAmount: transactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0),
     linked: transactions.filter(t => t.status === 'linked').length,
     unmatched: transactions.filter(t => t.status === 'unmatched').length,
     personal: transactions.filter(t => t.status === 'personal').length,
     disputed: transactions.filter(t => t.status === 'disputed').length,
-    linkedAmount: transactions.filter(t => t.status === 'linked').reduce((sum, t) => sum + t.amount, 0)
+    linkedAmount: transactions.filter(t => t.status === 'linked').reduce((sum, t) => sum + (Number(t.amount) || 0), 0)
   };
 
   const getStatusColor = (status: string) => {
@@ -357,7 +357,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Amount</p>
-              <p className="text-xl font-bold text-indigo-600">₹{(stats.totalAmount / 1000).toFixed(1)}k</p>
+              <p className="text-xl font-bold text-indigo-600">₹{((Number(stats.totalAmount) || 0) / 1000).toFixed(1)}k</p>
             </div>
             <Calendar className="h-10 w-10 text-indigo-400" />
           </div>
@@ -402,7 +402,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Linked Amt</p>
-              <p className="text-xl font-bold text-teal-600">₹{(stats.linkedAmount / 1000).toFixed(1)}k</p>
+              <p className="text-xl font-bold text-teal-600">₹{((Number(stats.linkedAmount) || 0) / 1000).toFixed(1)}k</p>
             </div>
             <CheckCircle className="h-10 w-10 text-teal-400" />
           </div>

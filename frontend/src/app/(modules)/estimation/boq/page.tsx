@@ -120,7 +120,7 @@ export default function BOQPage() {
     totalBOQs: boqs.length,
     approved: boqs.filter((b) => b.status === 'approved').length,
     underReview: boqs.filter((b) => b.status === 'under_review').length,
-    totalValue: boqs.reduce((sum, b) => sum + b.estimatedValue, 0),
+    totalValue: boqs.reduce((sum, b) => sum + (Number(b.estimatedValue) || 0), 0),
   };
 
   const [actionError, setActionError] = useState<string | null>(null);
@@ -196,7 +196,7 @@ export default function BOQPage() {
               <div>
                 <p className="text-sm font-medium text-purple-600">Total Value</p>
                 <p className="text-2xl font-bold text-purple-900 mt-1">
-                  ${(stats.totalValue / 1000).toFixed(0)}K
+                  ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
               <DollarSign className="h-8 w-8 text-purple-600" />

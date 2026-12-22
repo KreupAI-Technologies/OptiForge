@@ -146,7 +146,7 @@ export default function WriteOffsPage() {
 
   const totalWriteOffs = writeOffs.length;
   const pendingApproval = writeOffs.filter(w => w.status === 'pending-approval').length;
-  const totalValue = writeOffs.reduce((sum, w) => sum + w.totalValue, 0);
+  const totalValue = writeOffs.reduce((sum, w) => sum + (Number(w.totalValue) || 0), 0);
   const approvedThisMonth = writeOffs.filter(w => w.status === 'approved').length;
 
   const filteredWriteOffs = writeOffs.filter(wo => {
@@ -321,7 +321,7 @@ export default function WriteOffsPage() {
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-1 text-red-600 font-bold">
                       <TrendingDown className="w-5 h-5" />
-                      <span>₹{(wo.totalValue / 1000).toFixed(1)}K</span>
+                      <span>₹{((Number(wo.totalValue) || 0) / 1000).toFixed(1)}K</span>
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">

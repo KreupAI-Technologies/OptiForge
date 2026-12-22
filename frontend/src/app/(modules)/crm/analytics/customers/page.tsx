@@ -221,7 +221,7 @@ export default function CustomerAnalyticsPage() {
                         style={{ width: `${item.percentage}%` }}
                       ></div>
                     </div>
-                    <span className="text-xs text-gray-600 w-20 text-right">${(item.revenue / 1000).toFixed(0)}K</span>
+                    <span className="text-xs text-gray-600 w-20 text-right">${((Number(item.revenue) || 0) / 1000).toFixed(0)}K</span>
                   </div>
                 </div>
               ))}
@@ -251,7 +251,7 @@ export default function CustomerAnalyticsPage() {
                         style={{ width: `${item.percentage}%` }}
                       ></div>
                     </div>
-                    <span className="text-xs text-gray-600 w-20 text-right">${(item.revenue / 1000).toFixed(0)}K</span>
+                    <span className="text-xs text-gray-600 w-20 text-right">${((Number(item.revenue) || 0) / 1000).toFixed(0)}K</span>
                   </div>
                 </div>
               ))}
@@ -276,11 +276,11 @@ export default function CustomerAnalyticsPage() {
                   </div>
                   <div>
                     <div className="text-sm opacity-90">Revenue</div>
-                    <div className="text-xl font-bold">${(segment.revenue / 1000000).toFixed(2)}M</div>
+                    <div className="text-xl font-bold">${((Number(segment.revenue) || 0) / 1000000).toFixed(2)}M</div>
                   </div>
                   <div>
                     <div className="text-sm opacity-90">Avg LTV</div>
-                    <div className="text-xl font-bold">${(segment.avgLifetimeValue / 1000).toFixed(0)}K</div>
+                    <div className="text-xl font-bold">${((Number(segment.avgLifetimeValue) || 0) / 1000).toFixed(0)}K</div>
                   </div>
                 </div>
               </div>

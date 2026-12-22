@@ -71,7 +71,7 @@ export default function Page() {
     };
   }, []);
 
-  const totalEmployees = genderMetrics.reduce((sum, m) => sum + m.total, 0);
+  const totalEmployees = genderMetrics.reduce((sum, m) => sum + (Number(m.total) || 0), 0);
   const targetFemalePercentage = 30;
   const currentFemalePercentage = genderMetrics.find((m) => m.subcategory === 'Female')?.percentage ?? 0;
 

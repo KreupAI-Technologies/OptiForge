@@ -63,9 +63,9 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
   const selectedPeriod = periods[selectedPeriodIndex];
 
   // Calculate summary stats
-  const totalCommitted = periods.reduce((sum, p) => sum + p.committed, 0);
-  const totalTarget = periods.reduce((sum, p) => sum + p.target, 0);
-  const totalClosed = periods.reduce((sum, p) => sum + p.closed, 0);
+  const totalCommitted = periods.reduce((sum, p) => sum + (Number(p.committed) || 0), 0);
+  const totalTarget = periods.reduce((sum, p) => sum + (Number(p.target) || 0), 0);
+  const totalClosed = periods.reduce((sum, p) => sum + (Number(p.closed) || 0), 0);
   const avgAttainment =
     periods.reduce((sum, p) => sum + (p.committed + p.closed) / p.target, 0) / (periods.length || 1);
 
@@ -192,14 +192,14 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                       <div>
                         <p className="text-xs text-gray-600">Target</p>
                         <p className="text-lg font-bold text-gray-900">
-                          ${(period.target / 1000).toFixed(0)}K
+                          ${((Number(period.target) || 0) / 1000).toFixed(0)}K
                         </p>
                       </div>
 
                       <div>
                         <p className="text-xs text-green-600">Committed</p>
                         <p className="text-sm font-bold text-green-700">
-                          ${(period.committed / 1000).toFixed(0)}K
+                          ${((Number(period.committed) || 0) / 1000).toFixed(0)}K
                         </p>
                       </div>
 
@@ -207,7 +207,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                         <div>
                           <p className="text-xs text-emerald-600">Closed</p>
                           <p className="text-sm font-bold text-emerald-700">
-                            ${(period.closed / 1000).toFixed(0)}K
+                            ${((Number(period.closed) || 0) / 1000).toFixed(0)}K
                           </p>
                         </div>
                       )}
@@ -257,7 +257,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                   <p className="text-xs text-gray-600 mt-1">High confidence opportunities</p>
                 </div>
                 <p className="text-xl font-bold text-green-900">
-                  ${(selectedPeriod.committed / 1000).toFixed(0)}K
+                  ${((Number(selectedPeriod.committed) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
 
@@ -267,7 +267,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                   <p className="text-xs text-gray-600 mt-1">Moderate confidence opportunities</p>
                 </div>
                 <p className="text-xl font-bold text-blue-900">
-                  ${(selectedPeriod.bestCase / 1000).toFixed(0)}K
+                  ${((Number(selectedPeriod.bestCase) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
 
@@ -277,7 +277,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                   <p className="text-xs text-gray-600 mt-1">All opportunities in pipeline</p>
                 </div>
                 <p className="text-xl font-bold text-purple-900">
-                  ${(selectedPeriod.pipeline / 1000).toFixed(0)}K
+                  ${((Number(selectedPeriod.pipeline) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
 
@@ -288,7 +288,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                     <p className="text-xs text-gray-600 mt-1">Won deals this period</p>
                   </div>
                   <p className="text-xl font-bold text-emerald-900">
-                    ${(selectedPeriod.closed / 1000).toFixed(0)}K
+                    ${((Number(selectedPeriod.closed) || 0) / 1000).toFixed(0)}K
                   </p>
                 </div>
               )}
@@ -299,7 +299,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                   <p className="text-xs text-gray-600 mt-1">Goal for this period</p>
                 </div>
                 <p className="text-xl font-bold text-gray-900">
-                  ${(selectedPeriod.target / 1000).toFixed(0)}K
+                  ${((Number(selectedPeriod.target) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
             </div>
@@ -322,7 +322,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                 <div className="bg-white rounded-lg p-3 border border-purple-100">
                   <p className="text-sm text-gray-600 mb-2">Predicted Revenue</p>
                   <p className="text-3xl font-bold text-purple-900">
-                    ${(selectedPeriod.aiPrediction.expectedRevenue / 1000).toFixed(0)}K
+                    ${((Number(selectedPeriod.aiPrediction.expectedRevenue) || 0) / 1000).toFixed(0)}K
                   </p>
                   <div className="mt-3 flex items-center justify-between">
                     <span className="text-xs text-gray-600">vs Target</span>
@@ -410,7 +410,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                     <BarChart3 className="h-5 w-5 text-gray-600" />
                   </div>
                   <p className="text-2xl font-bold text-gray-900 mb-2">
-                    ${(scenario.revenue / 1000).toFixed(0)}K
+                    ${((Number(scenario.revenue) || 0) / 1000).toFixed(0)}K
                   </p>
                   <div className="mb-3">
                     <div className="flex items-center justify-between mb-1">

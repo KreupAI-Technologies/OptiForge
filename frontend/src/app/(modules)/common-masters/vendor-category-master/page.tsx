@@ -348,7 +348,7 @@ export default function VendorCategoryMasterPage() {
             <Truck className="w-3 h-3" />
             {value} vendors
           </div>
-          <div className="text-green-600">Purchases: ₹{(row.totalPurchases / 1000000).toFixed(1)}M</div>
+          <div className="text-green-600">Purchases: ₹{((Number(row.totalPurchases) || 0) / 1000000).toFixed(1)}M</div>
           <div className="text-orange-600">Pending: ₹{((row.pendingPayments || 0) / 1000000).toFixed(1)}M</div>
           <div className="text-gray-500">Avg PO: ₹{((row.averagePOValue || 0) / 1000).toFixed(0)}K</div>
         </div>
@@ -475,11 +475,11 @@ export default function VendorCategoryMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Total Purchases
           </div>
-          <div className="text-2xl font-bold text-green-600">₹{(stats.totalPurchases / 10000000).toFixed(1)}Cr</div>
+          <div className="text-2xl font-bold text-green-600">₹{((Number(stats.totalPurchases) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Pending Payments</div>
-          <div className="text-2xl font-bold text-orange-600">₹{(stats.totalPending / 1000000).toFixed(1)}M</div>
+          <div className="text-2xl font-bold text-orange-600">₹{((Number(stats.totalPending) || 0) / 1000000).toFixed(1)}M</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Grade A Categories</div>

@@ -191,7 +191,7 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
                     Account Value
                   </div>
                   <div className="text-2xl font-bold text-purple-900">
-                    ${(node.accountValue / 1000000).toFixed(1)}M
+                    ${((Number(node.accountValue) || 0) / 1000000).toFixed(1)}M
                   </div>
                 </div>
 
@@ -333,7 +333,7 @@ export default function CustomerHierarchyPage() {
             <div className="flex items-center justify-between mb-2">
               <Users className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{(stats.employees / 1000).toFixed(0)}K</div>
+            <div className="text-3xl font-bold mb-1">{((Number(stats.employees) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-blue-100">Total Employees</div>
           </div>
 
@@ -352,7 +352,7 @@ export default function CustomerHierarchyPage() {
               <DollarSign className="w-8 h-8 opacity-80" />
             </div>
             <div className="text-3xl font-bold mb-1">
-              ${(stats.accountValue / 1000000).toFixed(1)}M
+              ${((Number(stats.accountValue) || 0) / 1000000).toFixed(1)}M
             </div>
             <div className="text-orange-100">Account Value</div>
           </div>

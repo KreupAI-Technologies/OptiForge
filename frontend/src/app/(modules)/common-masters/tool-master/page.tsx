@@ -453,7 +453,7 @@ export default function ToolMasterPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Total Value</div>
-            <div className="text-2xl font-bold text-orange-600">₹{(stats.totalValue / 1000).toFixed(0)}K</div>
+            <div className="text-2xl font-bold text-orange-600">₹{((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</div>
           </div>
         </div>
       </div>

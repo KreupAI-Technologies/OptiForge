@@ -132,11 +132,11 @@ export default function EstimationAnalyticsPerformancePage() {
   }
 
   const estimatorCount = estimatorPerformance.length
-  const totalEstimates = estimatorPerformance.reduce((sum, e) => sum + e.totalEstimates, 0)
-  const totalValue = estimatorPerformance.reduce((sum, e) => sum + e.totalValue, 0)
+  const totalEstimates = estimatorPerformance.reduce((sum, e) => sum + (Number(e.totalEstimates) || 0), 0)
+  const totalValue = estimatorPerformance.reduce((sum, e) => sum + (Number(e.totalValue) || 0), 0)
   const avgWinRate = (
     estimatorCount > 0
-      ? estimatorPerformance.reduce((sum, e) => sum + e.winRate, 0) / estimatorCount
+      ? estimatorPerformance.reduce((sum, e) => sum + (Number(e.winRate) || 0), 0) / estimatorCount
       : 0
   ).toFixed(1)
   const measured = estimatorPerformance.filter((e) => e.accuracy !== null)
@@ -351,9 +351,9 @@ export default function EstimationAnalyticsPerformancePage() {
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-right">
                     <div className="text-sm font-semibold text-gray-900">
-                      ₹{(estimator.totalValue / 10000000).toFixed(2)}Cr
+                      ₹{((Number(estimator.totalValue) || 0) / 10000000).toFixed(2)}Cr
                     </div>
-                    <div className="text-xs text-gray-500">Avg: ₹{(estimator.avgValue / 100000).toFixed(1)}L</div>
+                    <div className="text-xs text-gray-500">Avg: ₹{((Number(estimator.avgValue) || 0) / 100000).toFixed(1)}L</div>
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-center">
                     <span className={`text-sm font-bold ${getPerformanceColor(estimator.accuracy, 'accuracy')}`}>
@@ -424,7 +424,7 @@ export default function EstimationAnalyticsPerformancePage() {
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-right">
                     <div className="text-sm font-semibold text-gray-900">
-                      ₹{(category.value / 10000000).toFixed(2)}Cr
+                      ₹{((Number(category.value) || 0) / 10000000).toFixed(2)}Cr
                     </div>
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-right">

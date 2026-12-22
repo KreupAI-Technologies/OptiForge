@@ -127,10 +127,10 @@ export default function DailyProgressPage() {
  const stats = {
   totalEntries: entries.length,
   todayEntries: todayEntries.length,
-  avgCompletion: entries.length ? Math.round(entries.reduce((sum, e) => sum + e.completionPercent, 0) / (entries.length || 1)) : 0,
-  totalLabor: entries.reduce((sum, e) => sum + e.laborDeployed, 0),
-  totalHours: entries.reduce((sum, e) => sum + e.hoursWorked, 0),
-  safetyIncidents: entries.reduce((sum, e) => sum + e.safetyIncidents, 0),
+  avgCompletion: entries.length ? Math.round(entries.reduce((sum, e) => sum + (Number(e.completionPercent) || 0), 0) / (entries.length || 1)) : 0,
+  totalLabor: entries.reduce((sum, e) => sum + (Number(e.laborDeployed) || 0), 0),
+  totalHours: entries.reduce((sum, e) => sum + (Number(e.hoursWorked) || 0), 0),
+  safetyIncidents: entries.reduce((sum, e) => sum + (Number(e.safetyIncidents) || 0), 0),
  };
 
  const formatDate = (dateString: string) => {
@@ -412,7 +412,7 @@ export default function DailyProgressPage() {
       <Camera className="w-5 h-5 text-blue-600" />
      </div>
      <p className="text-2xl font-bold text-blue-900">
-      {entries.reduce((sum, e) => sum + e.photos, 0)}
+      {entries.reduce((sum, e) => sum + (Number(e.photos) || 0), 0)}
      </p>
      <p className="text-xs text-gray-500 mt-1">total photos</p>
     </div>

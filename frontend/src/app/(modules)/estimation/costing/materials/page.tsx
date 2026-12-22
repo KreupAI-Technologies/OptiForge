@@ -149,10 +149,10 @@ export default function MaterialsCostingPage() {
     })
     return Array.from(byCat.entries()).map(([category, rows]) => {
       const avgCost = rows.length
-        ? Math.round(rows.reduce((s, r) => s + r.currentCost, 0) / (rows.length || 1))
+        ? Math.round(rows.reduce((s, r) => s + (Number(r.currentCost) || 0), 0) / (rows.length || 1))
         : 0
       const totalVariance = rows.length
-        ? rows.reduce((s, r) => s + r.variancePercent, 0) / (rows.length || 1)
+        ? rows.reduce((s, r) => s + (Number(r.variancePercent) || 0), 0) / (rows.length || 1)
         : 0
       const status: CategoryStats['status'] =
         totalVariance > 0.5 ? 'increasing' : totalVariance < -0.5 ? 'decreasing' : 'stable'
@@ -184,7 +184,7 @@ export default function MaterialsCostingPage() {
   }
 
   const totalMaterials = materialCosts.length
-  const avgVariance = totalMaterials ? materialCosts.reduce((sum, m) => sum + m.variancePercent, 0) / totalMaterials : 0
+  const avgVariance = totalMaterials ? materialCosts.reduce((sum, m) => sum + (Number(m.variancePercent) || 0), 0) / totalMaterials : 0
   const increasingCount = materialCosts.filter(m => m.status === 'increasing').length
   const volatileCount = materialCosts.filter(m => m.status === 'volatile').length
 

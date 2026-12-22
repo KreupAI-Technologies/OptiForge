@@ -105,7 +105,7 @@ function OrdersStatusContent() {
                                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-blue-600">{order.number}</td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">{order.date}</td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{order.customer}</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-medium">₹{(order.value / 1000).toFixed(0)}K</td>
+                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-medium">₹{((Number(order.value) || 0) / 1000).toFixed(0)}K</td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm">
                                         <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${order.status === 'Delivered' ? 'bg-green-100 text-green-800' :
                                                 order.status === 'Processing' || order.status === 'Pending' ? 'bg-orange-100 text-orange-800' :

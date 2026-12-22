@@ -454,7 +454,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
           </div>
           <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-3 rounded-xl text-white">
             <DollarSign className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">₹{(employee.salary / 1000).toFixed(0)}K</div>
+            <div className="text-3xl font-bold mb-1">₹{((Number(employee.salary) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-orange-100 text-sm">Monthly Salary</div>
           </div>
           <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 p-3 rounded-xl text-white">

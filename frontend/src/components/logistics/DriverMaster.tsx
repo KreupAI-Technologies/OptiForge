@@ -127,8 +127,8 @@ export default function DriverMaster() {
     active: drivers.filter(d => d.status === 'Active').length,
     onLeave: drivers.filter(d => d.status === 'On Leave').length,
     inactive: drivers.filter(d => d.status === 'Inactive').length,
-    avgRating: drivers.length ? (drivers.reduce((sum, d) => sum + d.rating, 0) / (drivers.length || 1)).toFixed(1) : '0',
-    totalTrips: drivers.reduce((sum, d) => sum + d.totalTrips, 0),
+    avgRating: drivers.length ? (drivers.reduce((sum, d) => sum + (Number(d.rating) || 0), 0) / (drivers.length || 1)).toFixed(1) : '0',
+    totalTrips: drivers.reduce((sum, d) => sum + (Number(d.totalTrips) || 0), 0),
     expiringSoon: drivers.filter(d => {
       const daysToExpiry = Math.floor((d.licenseExpiry.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
       return daysToExpiry <= 90 && daysToExpiry > 0;

@@ -222,7 +222,7 @@ export default function ShippingSchedulePage() {
                     <div>
                         <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Items</p>
                         <p className="text-2xl font-black text-gray-900 italic tracking-tighter">
-                            {scheduleData.reduce((sum, s) => sum + s.items, 0)}
+                            {scheduleData.reduce((sum, s) => sum + (Number(s.items) || 0), 0)}
                         </p>
                     </div>
                 </div>

@@ -211,7 +211,7 @@ export default function Page() {
             <TrendingUp className="h-8 w-8 text-green-600" />
             <span className="text-sm font-medium text-green-600">Total Expenses</span>
           </div>
-          <p className="text-3xl font-bold text-green-900">₹{(travelStats.totalExpenses / 100000).toFixed(2)}L</p>
+          <p className="text-3xl font-bold text-green-900">₹{((Number(travelStats.totalExpenses) || 0) / 100000).toFixed(2)}L</p>
           <p className="text-sm text-green-700 mt-1">+8% from last period</p>
         </div>
 
@@ -220,7 +220,7 @@ export default function Page() {
             <CreditCard className="h-8 w-8 text-purple-600" />
             <span className="text-sm font-medium text-purple-600">Avg Trip Cost</span>
           </div>
-          <p className="text-3xl font-bold text-purple-900">₹{(travelStats.avgTripCost / 1000).toFixed(1)}k</p>
+          <p className="text-3xl font-bold text-purple-900">₹{((Number(travelStats.avgTripCost) || 0) / 1000).toFixed(1)}k</p>
           <p className="text-sm text-purple-700 mt-1">Per trip average</p>
         </div>
 
@@ -242,7 +242,7 @@ export default function Page() {
             <div>
               <div className="flex justify-between items-center mb-1">
                 <span className="text-sm font-medium text-gray-700">Corporate Card</span>
-                <span className="text-sm font-bold text-blue-600">₹{(travelStats.cardExpenses / 100000).toFixed(1)}L (67%)</span>
+                <span className="text-sm font-bold text-blue-600">₹{((Number(travelStats.cardExpenses) || 0) / 100000).toFixed(1)}L (67%)</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div className="bg-blue-600 h-2 rounded-full" style={{width: '67%'}}></div>
@@ -251,7 +251,7 @@ export default function Page() {
             <div>
               <div className="flex justify-between items-center mb-1">
                 <span className="text-sm font-medium text-gray-700">Advance</span>
-                <span className="text-sm font-bold text-orange-600">₹{(travelStats.totalAdvances / 100000).toFixed(1)}L (31%)</span>
+                <span className="text-sm font-bold text-orange-600">₹{((Number(travelStats.totalAdvances) || 0) / 100000).toFixed(1)}L (31%)</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div className="bg-orange-600 h-2 rounded-full" style={{width: '31%'}}></div>
@@ -260,7 +260,7 @@ export default function Page() {
             <div>
               <div className="flex justify-between items-center mb-1">
                 <span className="text-sm font-medium text-gray-700">Cash</span>
-                <span className="text-sm font-bold text-green-600">₹{(travelStats.cashExpenses / 1000).toFixed(0)}k (2%)</span>
+                <span className="text-sm font-bold text-green-600">₹{((Number(travelStats.cashExpenses) || 0) / 1000).toFixed(0)}k (2%)</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div className="bg-green-600 h-2 rounded-full" style={{width: '2%'}}></div>
@@ -276,7 +276,7 @@ export default function Page() {
               <div key={item.category}>
                 <div className="flex justify-between items-center mb-1">
                   <span className="text-sm font-medium text-gray-700">{item.category}</span>
-                  <span className="text-sm font-bold text-gray-900">₹{(item.amount / 100000).toFixed(2)}L ({item.percentage}%)</span>
+                  <span className="text-sm font-bold text-gray-900">₹{((Number(item.amount) || 0) / 100000).toFixed(2)}L ({item.percentage}%)</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -309,8 +309,8 @@ export default function Page() {
                 <tr key={dept.name} className="hover:bg-gray-50">
                   <td className="px-3 py-2 text-sm font-semibold text-gray-900">{dept.name}</td>
                   <td className="px-3 py-2 text-sm text-gray-700">{dept.trips}</td>
-                  <td className="px-3 py-2 text-sm font-semibold text-gray-900">₹{(dept.expenses / 100000).toFixed(2)}L</td>
-                  <td className="px-3 py-2 text-sm text-gray-700">₹{(dept.avgCost / 1000).toFixed(1)}k</td>
+                  <td className="px-3 py-2 text-sm font-semibold text-gray-900">₹{((Number(dept.expenses) || 0) / 100000).toFixed(2)}L</td>
+                  <td className="px-3 py-2 text-sm text-gray-700">₹{((Number(dept.avgCost) || 0) / 1000).toFixed(1)}k</td>
                   <td className="px-3 py-2 text-sm text-gray-700">{percentText(dept.expenses, travelStats.totalExpenses, 1)}%</td>
                 </tr>
               ))}
@@ -338,7 +338,7 @@ export default function Page() {
                     <p className="text-xs text-gray-600">{traveler.trips} trips</p>
                   </div>
                 </div>
-                <span className="font-bold text-blue-600">₹{(traveler.expenses / 1000).toFixed(0)}k</span>
+                <span className="font-bold text-blue-600">₹{((Number(traveler.expenses) || 0) / 1000).toFixed(0)}k</span>
               </div>
             ))}
           </div>
@@ -361,7 +361,7 @@ export default function Page() {
                     <p className="text-xs text-gray-600">{dest.trips} trips</p>
                   </div>
                 </div>
-                <span className="font-bold text-green-600">₹{(dest.expenses / 1000).toFixed(0)}k</span>
+                <span className="font-bold text-green-600">₹{((Number(dest.expenses) || 0) / 1000).toFixed(0)}k</span>
               </div>
             ))}
           </div>
@@ -379,7 +379,7 @@ export default function Page() {
                   <span className="font-semibold text-gray-900 w-12">{month.month}</span>
                   <span className="text-sm text-gray-600">{month.trips} trips</span>
                 </div>
-                <span className="font-bold text-blue-600">₹{(month.expenses / 100000).toFixed(2)}L</span>
+                <span className="font-bold text-blue-600">₹{((Number(month.expenses) || 0) / 100000).toFixed(2)}L</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-3">
                 <div

@@ -84,11 +84,11 @@ export default function SalesPipelineManagement() {
   const lostDeals = deals.filter(d => d.stage === 'lost');
 
   const stats = {
-    totalValue: activeDeals.reduce((sum, d) => sum + d.value, 0),
+    totalValue: activeDeals.reduce((sum, d) => sum + (Number(d.value) || 0), 0),
     weightedValue: activeDeals.reduce((sum, d) => sum + (d.value * d.probability / 100), 0),
-    avgDealSize: activeDeals.length > 0 ? activeDeals.reduce((sum, d) => sum + d.value, 0) / (activeDeals.length || 1) : 0,
+    avgDealSize: activeDeals.length > 0 ? activeDeals.reduce((sum, d) => sum + (Number(d.value) || 0), 0) / (activeDeals.length || 1) : 0,
     totalDeals: activeDeals.length,
-    wonValue: wonDeals.reduce((sum, d) => sum + d.value, 0),
+    wonValue: wonDeals.reduce((sum, d) => sum + (Number(d.value) || 0), 0),
     avgSalesCycle: 45,
     winRate: deals.length > 0 ? percentOf(wonDeals.length, wonDeals.length + lostDeals.length) : 0
   };
@@ -98,7 +98,7 @@ export default function SalesPipelineManagement() {
   };
 
   const getStageValue = (stageId: string) => {
-    return getStageDeals(stageId).reduce((sum, d) => sum + d.value, 0);
+    return getStageDeals(stageId).reduce((sum, d) => sum + (Number(d.value) || 0), 0);
   };
 
   const handleDragStart = (deal: Deal) => {
@@ -148,7 +148,7 @@ export default function SalesPipelineManagement() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-blue-600">Pipeline Value</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">${(stats.totalValue / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-blue-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <DollarSign className="h-8 w-8 text-blue-600" />
           </div>
@@ -158,7 +158,7 @@ export default function SalesPipelineManagement() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-600">Weighted Value</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">${(stats.weightedValue / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-purple-900 mt-1">${((Number(stats.weightedValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <BarChart3 className="h-8 w-8 text-purple-600" />
           </div>
@@ -168,7 +168,7 @@ export default function SalesPipelineManagement() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-green-600">Avg Deal Size</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">${(stats.avgDealSize / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-green-900 mt-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <TrendingUp className="h-8 w-8 text-green-600" />
           </div>
@@ -188,7 +188,7 @@ export default function SalesPipelineManagement() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-emerald-600">Won This Month</p>
-              <p className="text-2xl font-bold text-emerald-900 mt-1">${(stats.wonValue / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-emerald-900 mt-1">${((Number(stats.wonValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <Award className="h-8 w-8 text-emerald-600" />
           </div>
@@ -253,7 +253,7 @@ export default function SalesPipelineManagement() {
                     <div className="font-semibold text-gray-900 text-sm mb-1">{deal.name}</div>
                     <div className="text-xs text-gray-500 mb-2">{deal.company}</div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-bold text-blue-600">${(deal.value / 1000).toFixed(0)}K</span>
+                      <span className="text-sm font-bold text-blue-600">${((Number(deal.value) || 0) / 1000).toFixed(0)}K</span>
                       <span className="text-xs text-gray-500">{deal.probability}%</span>
                     </div>
                     <div className="flex items-center justify-between text-xs">
@@ -320,7 +320,7 @@ export default function SalesPipelineManagement() {
             {stages.filter(s => !['won', 'lost'].includes(s.id)).map((stage) => {
               const stageDeals = getStageDeals(stage.id);
               const avgDays = stageDeals.length > 0
-                ? Math.round(stageDeals.reduce((sum, d) => sum + d.daysInStage, 0) / (stageDeals.length || 1))
+                ? Math.round(stageDeals.reduce((sum, d) => sum + (Number(d.daysInStage) || 0), 0) / (stageDeals.length || 1))
                 : 0;
               const maxDays = 30;
 
@@ -359,7 +359,7 @@ export default function SalesPipelineManagement() {
                     <div className="text-xs text-gray-500">{deal.company}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-bold text-green-600">${(deal.value / 1000).toFixed(0)}K</div>
+                    <div className="text-sm font-bold text-green-600">${((Number(deal.value) || 0) / 1000).toFixed(0)}K</div>
                     <div className="text-xs text-gray-500">{deal.owner}</div>
                   </div>
                 </div>
@@ -382,7 +382,7 @@ export default function SalesPipelineManagement() {
                     <div className="text-xs text-gray-500">{deal.company}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-bold text-red-600">${(deal.value / 1000).toFixed(0)}K</div>
+                    <div className="text-sm font-bold text-red-600">${((Number(deal.value) || 0) / 1000).toFixed(0)}K</div>
                     <div className="text-xs text-gray-500">{deal.owner}</div>
                   </div>
                 </div>

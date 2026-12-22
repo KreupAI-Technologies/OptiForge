@@ -93,7 +93,7 @@ export default function ProductionIntegrationPage() {
     syncedBatches: syncData.filter((b) => b.syncStatus === 'synced').length,
     pendingBatches: syncData.filter((b) => b.syncStatus === 'pending').length,
     failedBatches: syncData.filter((b) => b.syncStatus === 'failed').length,
-    totalProductionValue: syncData.reduce((s, b) => s + b.totalCost, 0),
+    totalProductionValue: syncData.reduce((s, b) => s + (Number(b.totalCost) || 0), 0),
     lastSyncTime: new Date().toLocaleString('en-IN'),
   }
 

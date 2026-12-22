@@ -120,12 +120,12 @@ export default function ARAgingPage() {
   }, [arData, searchTerm, ageFilter])
 
   const stats = useMemo(() => {
-    const total = arData.reduce((sum, r) => sum + r.totalOutstanding, 0)
-    const current = arData.reduce((sum, r) => sum + r.current, 0)
-    const days30to60 = arData.reduce((sum, r) => sum + r.days30to60, 0)
-    const days60to90 = arData.reduce((sum, r) => sum + r.days60to90, 0)
-    const days90to120 = arData.reduce((sum, r) => sum + r.days90to120, 0)
-    const over120 = arData.reduce((sum, r) => sum + r.over120, 0)
+    const total = arData.reduce((sum, r) => sum + (Number(r.totalOutstanding) || 0), 0)
+    const current = arData.reduce((sum, r) => sum + (Number(r.current) || 0), 0)
+    const days30to60 = arData.reduce((sum, r) => sum + (Number(r.days30to60) || 0), 0)
+    const days60to90 = arData.reduce((sum, r) => sum + (Number(r.days60to90) || 0), 0)
+    const days90to120 = arData.reduce((sum, r) => sum + (Number(r.days90to120) || 0), 0)
+    const over120 = arData.reduce((sum, r) => sum + (Number(r.over120) || 0), 0)
     const overdue = days30to60 + days60to90 + days90to120 + over120
     const overduePercentage = total > 0 ? (overdue / total) * 100 : 0
 
@@ -173,7 +173,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-blue-600 mb-1">Total Outstanding</p>
-              <p className="text-2xl font-bold text-blue-900">₹{(stats.total / 100000).toFixed(1)}L</p>
+              <p className="text-2xl font-bold text-blue-900">₹{((Number(stats.total) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <div className="h-12 w-12 bg-blue-500 rounded-lg flex items-center justify-center">
               <DollarSign className="h-6 w-6 text-white" />
@@ -185,7 +185,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-green-600 mb-1">Current (0-30)</p>
-              <p className="text-2xl font-bold text-green-900">₹{(stats.current / 100000).toFixed(1)}L</p>
+              <p className="text-2xl font-bold text-green-900">₹{((Number(stats.current) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <div className="h-12 w-12 bg-green-500 rounded-lg flex items-center justify-center">
               <Calendar className="h-6 w-6 text-white" />
@@ -197,7 +197,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-yellow-600 mb-1">30-60 days</p>
-              <p className="text-2xl font-bold text-yellow-900">₹{(stats.days30to60 / 100000).toFixed(1)}L</p>
+              <p className="text-2xl font-bold text-yellow-900">₹{((Number(stats.days30to60) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <div className="h-12 w-12 bg-yellow-500 rounded-lg flex items-center justify-center">
               <Clock className="h-6 w-6 text-white" />
@@ -209,7 +209,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-orange-600 mb-1">60-90 days</p>
-              <p className="text-2xl font-bold text-orange-900">₹{(stats.days60to90 / 100000).toFixed(1)}L</p>
+              <p className="text-2xl font-bold text-orange-900">₹{((Number(stats.days60to90) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <div className="h-12 w-12 bg-orange-500 rounded-lg flex items-center justify-center">
               <AlertTriangle className="h-6 w-6 text-white" />
@@ -332,42 +332,42 @@ export default function ARAgingPage() {
                 {/* Total Outstanding */}
                 <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
                   <h4 className="text-xs font-semibold text-blue-900 mb-2">Total Outstanding</h4>
-                  <p className="text-xl font-bold text-blue-900">₹{(record.totalOutstanding / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-bold text-blue-900">₹{((Number(record.totalOutstanding) || 0) / 100000).toFixed(2)}L</p>
                   <p className="text-xs text-blue-600 mt-1">{record.invoiceCount} invoices</p>
                 </div>
 
                 {/* Current */}
                 <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
                   <h4 className="text-xs font-semibold text-green-900 mb-2">Current (0-30)</h4>
-                  <p className="text-xl font-bold text-green-900">₹{(record.current / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-bold text-green-900">₹{((Number(record.current) || 0) / 100000).toFixed(2)}L</p>
                   <p className="text-xs text-green-600 mt-1">{percentText(record.current, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* 30-60 days */}
                 <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
                   <h4 className="text-xs font-semibold text-yellow-900 mb-2">30-60 days</h4>
-                  <p className="text-xl font-bold text-yellow-900">₹{(record.days30to60 / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-bold text-yellow-900">₹{((Number(record.days30to60) || 0) / 100000).toFixed(2)}L</p>
                   <p className="text-xs text-yellow-600 mt-1">{percentText(record.days30to60, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* 60-90 days */}
                 <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
                   <h4 className="text-xs font-semibold text-orange-900 mb-2">60-90 days</h4>
-                  <p className="text-xl font-bold text-orange-900">₹{(record.days60to90 / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-bold text-orange-900">₹{((Number(record.days60to90) || 0) / 100000).toFixed(2)}L</p>
                   <p className="text-xs text-orange-600 mt-1">{percentText(record.days60to90, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* 90-120 days */}
                 <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
                   <h4 className="text-xs font-semibold text-red-900 mb-2">90-120 days</h4>
-                  <p className="text-xl font-bold text-red-900">₹{(record.days90to120 / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-bold text-red-900">₹{((Number(record.days90to120) || 0) / 100000).toFixed(2)}L</p>
                   <p className="text-xs text-red-600 mt-1">{percentText(record.days90to120, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* Over 120 days */}
                 <div className="bg-gradient-to-br from-rose-50 to-rose-100 rounded-lg p-3 border border-rose-200">
                   <h4 className="text-xs font-semibold text-rose-900 mb-2">Over 120 days</h4>
-                  <p className="text-xl font-bold text-rose-900">₹{(record.over120 / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-bold text-rose-900">₹{((Number(record.over120) || 0) / 100000).toFixed(2)}L</p>
                   <p className="text-xs text-rose-600 mt-1">{percentText(record.over120, record.totalOutstanding, 0)}%</p>
                 </div>
               </div>
@@ -381,7 +381,7 @@ export default function ARAgingPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-600">Credit Limit</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{(record.creditLimit / 100000).toFixed(1)}L</p>
+                  <p className="text-sm font-semibold text-gray-900">₹{((Number(record.creditLimit) || 0) / 100000).toFixed(1)}L</p>
                   <p className={`text-xs font-semibold ${getUtilizationColor(getCreditUtilization(record.totalOutstanding, record.creditLimit))}`}>
                     {getCreditUtilization(record.totalOutstanding, record.creditLimit)}% utilized
                   </p>
@@ -392,7 +392,7 @@ export default function ARAgingPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-600">Last Payment</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{(record.lastPaymentAmount / 100000).toFixed(2)}L</p>
+                  <p className="text-sm font-semibold text-gray-900">₹{((Number(record.lastPaymentAmount) || 0) / 100000).toFixed(2)}L</p>
                   <p className="text-xs text-gray-500">{dateText(record.lastPaymentDate, 'en-IN')}</p>
                 </div>
               </div>

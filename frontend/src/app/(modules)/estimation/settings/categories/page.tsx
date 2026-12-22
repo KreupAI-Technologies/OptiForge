@@ -213,8 +213,8 @@ export default function EstimationCategoriesPage() {
   // Summary stats
   const totalCategories = categories.length;
   const activeCategories = categories.filter(c => c.status === 'active').length;
-  const totalEstimates = categories.reduce((sum, c) => sum + c.estimateCount, 0);
-  const totalValue = categories.reduce((sum, c) => sum + c.totalValue, 0);
+  const totalEstimates = categories.reduce((sum, c) => sum + (Number(c.estimateCount) || 0), 0);
+  const totalValue = categories.reduce((sum, c) => sum + (Number(c.totalValue) || 0), 0);
 
   return (
     <div className="w-full px-3 py-2">
@@ -405,7 +405,7 @@ export default function EstimationCategoriesPage() {
                           <CheckCircle2 className="h-3 w-3" />
                           Required
                         </div>
-                        <div className="text-xs text-gray-500">&gt;₹{(category.approvalThreshold / 1000).toFixed(0)}K</div>
+                        <div className="text-xs text-gray-500">&gt;₹{((Number(category.approvalThreshold) || 0) / 1000).toFixed(0)}K</div>
                       </div>
                     ) : (
                       <div className="flex items-center gap-1 text-xs text-gray-500">
@@ -417,7 +417,7 @@ export default function EstimationCategoriesPage() {
                   <td className="px-4 py-4">
                     <div>
                       <div className="text-sm font-medium text-gray-900">{category.estimateCount}</div>
-                      <div className="text-xs text-gray-500">₹{(category.totalValue / 100000).toFixed(1)}L</div>
+                      <div className="text-xs text-gray-500">₹{((Number(category.totalValue) || 0) / 100000).toFixed(1)}L</div>
                     </div>
                   </td>
                   <td className="px-4 py-4">

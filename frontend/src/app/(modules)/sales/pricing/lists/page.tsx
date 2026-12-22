@@ -128,7 +128,7 @@ export default function PriceListsPage() {
   const totalProducts = priceList.length;
   const priceIncreases = priceList.filter(p => p.priceChange > 0).length;
   const priceDecreases = priceList.filter(p => p.priceChange < 0).length;
-  const avgPrice = priceList.length > 0 ? priceList.reduce((sum, p) => sum + p.currentPrice, 0) / (priceList.length || 1) : 0;
+  const avgPrice = priceList.length > 0 ? priceList.reduce((sum, p) => sum + (Number(p.currentPrice) || 0), 0) / (priceList.length || 1) : 0;
 
   return (
     <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-50 px-3 py-2">

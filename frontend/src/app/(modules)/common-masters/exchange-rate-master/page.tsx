@@ -2,7 +2,7 @@
 
 import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, DollarSign, TrendingUp, RefreshCw, Clock, AlertTriangle, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { Plus, Search, Download, Filter, X, DollarSign, RefreshCw, Clock, AlertTriangle, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { commonMastersService } from '@/services/common-masters.service';
@@ -377,19 +377,6 @@ export default function ExchangeRateMasterPage() {
       )
     },
     {
-      id: 'usage',
-      header: 'Usage',
-      accessor: 'transactionsCount',
-      sortable: true,
-      render: (value, row) => (
-        <div className="text-xs">
-          <div className="font-medium text-gray-900">{value} transactions</div>
-          <div className="text-gray-500">₹{(row.totalAmountConverted / 1000000).toFixed(2)}M</div>
-          <div className="text-gray-400">Last: {dateText(row.lastUsedDate)}</div>
-        </div>
-      )
-    },
-    {
       id: 'validation',
       header: 'Limits',
       accessor: 'minRate',
@@ -617,7 +604,7 @@ export default function ExchangeRateMasterPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Total Rates</div>
             <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
@@ -635,16 +622,6 @@ export default function ExchangeRateMasterPage() {
               <RefreshCw className="w-3 h-3" /> Auto Update
             </div>
             <div className="text-2xl font-bold text-purple-600">{stats.autoUpdate}</div>
-          </div>
-          <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <div className="text-sm text-gray-600 mb-1">Total Transactions</div>
-            <div className="text-2xl font-bold text-orange-600">{stats.totalTransactions}</div>
-          </div>
-          <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
-              <TrendingUp className="w-3 h-3" /> Amount Converted
-            </div>
-            <div className="text-2xl font-bold text-emerald-600">₹{(stats.totalAmountConverted / 1000000).toFixed(1)}M</div>
           </div>
         </div>
       </div>

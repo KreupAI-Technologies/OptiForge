@@ -108,10 +108,10 @@ export default function ProposalsPage() {
 
   const stats = {
     totalProposals: proposals.length,
-    totalValue: proposals.reduce((sum, p) => sum + p.totalValue, 0),
+    totalValue: proposals.reduce((sum, p) => sum + (Number(p.totalValue) || 0), 0),
     accepted: proposals.filter(p => p.status === 'accepted').length,
     avgProbability: proposals.length > 0
-      ? Math.round(proposals.reduce((sum, p) => sum + p.probability, 0) / (proposals.length || 1))
+      ? Math.round(proposals.reduce((sum, p) => sum + (Number(p.probability) || 0), 0) / (proposals.length || 1))
       : 0,
   };
 
@@ -227,7 +227,7 @@ export default function ProposalsPage() {
 
           <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
             <DollarSign className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${(stats.totalValue / 1000000).toFixed(1)}M</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
             <div className="text-green-100">Total Value</div>
           </div>
 
@@ -385,7 +385,7 @@ export default function ProposalsPage() {
                     <span className="text-xs font-medium">Total Value</span>
                   </div>
                   <div className="text-2xl font-bold text-green-900">
-                    ${(proposal.totalValue / 1000).toFixed(0)}K
+                    ${((Number(proposal.totalValue) || 0) / 1000).toFixed(0)}K
                   </div>
                 </div>
 

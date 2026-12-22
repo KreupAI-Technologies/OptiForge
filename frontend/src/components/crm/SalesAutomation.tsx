@@ -103,10 +103,10 @@ export default function SalesAutomation() {
   const stats = {
     totalRules: rules.length,
     activeRules: rules.filter(r => r.status === 'active').length,
-    totalExecutions: rules.reduce((sum, r) => sum + r.executionCount, 0),
-    avgSuccessRate: rules.length ? Math.round(rules.reduce((sum, r) => sum + r.successRate, 0) / (rules.length || 1)) : 0,
+    totalExecutions: rules.reduce((sum, r) => sum + (Number(r.executionCount) || 0), 0),
+    avgSuccessRate: rules.length ? Math.round(rules.reduce((sum, r) => sum + (Number(r.successRate) || 0), 0) / (rules.length || 1)) : 0,
     rulesWithErrors: rules.filter(r => r.executionCount > 0 && r.successRate < 100).length,
-    leadsAutoAssigned: rules.filter(r => r.actions.includes('assign user')).reduce((sum, r) => sum + r.executionCount, 0)
+    leadsAutoAssigned: rules.filter(r => r.actions.includes('assign user')).reduce((sum, r) => sum + (Number(r.executionCount) || 0), 0)
   };
 
   return (

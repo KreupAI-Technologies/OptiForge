@@ -68,7 +68,7 @@ export function CriticalPathHighlight({
   const stats = useMemo(() => {
     const criticalTasks = tasks.filter(t => t.isCritical);
     const nearCriticalTasks = tasks.filter(t => !t.isCritical && t.slack <= 2);
-    const criticalDuration = criticalTasks.reduce((sum, t) => sum + t.duration, 0);
+    const criticalDuration = criticalTasks.reduce((sum, t) => sum + (Number(t.duration) || 0), 0);
     const totalDuration = Math.max(...tasks.map(t => {
       const daysDiff = (t.endDate.getTime() - tasks[0].startDate.getTime()) / (1000 * 60 * 60 * 24);
       return daysDiff;
@@ -201,7 +201,7 @@ export function CriticalPathHighlight({
               <span className="text-xs font-medium text-green-700 dark:text-green-400">Total Float</span>
             </div>
             <div className="text-2xl font-bold text-green-600">
-              {tasks.reduce((sum, t) => sum + t.slack, 0)} days
+              {tasks.reduce((sum, t) => sum + (Number(t.slack) || 0), 0)} days
             </div>
           </div>
         </div>

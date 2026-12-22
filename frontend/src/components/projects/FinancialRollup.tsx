@@ -11,8 +11,8 @@ export default function FinancialRollup() {
     const spent = Number(p.budgetSpent) || 0
     return { ...p, budget, spent, variance: budget - spent, used: budget > 0 ? (spent / budget) * 100 : 0 }
   })
-  const budget = rows.reduce((s, r) => s + r.budget, 0)
-  const spent = rows.reduce((s, r) => s + r.spent, 0)
+  const budget = rows.reduce((s, r) => s + (Number(r.budget) || 0), 0)
+  const spent = rows.reduce((s, r) => s + (Number(r.spent) || 0), 0)
   const over = rows.filter((r) => r.budget > 0 && r.spent > r.budget)
 
   return (

@@ -113,8 +113,8 @@ export default function QualityInspectionPage() {
   failed: mockInspections.filter(i => i.overallStatus === 'Failed').length,
   conditionalPass: mockInspections.filter(i => i.overallStatus === 'Conditional Pass').length,
   pending: mockInspections.filter(i => i.overallStatus === 'Pending').length,
-  totalDefects: mockInspections.reduce((sum, i) => sum + i.defects, 0),
-  criticalDefects: mockInspections.reduce((sum, i) => sum + i.criticalDefects, 0),
+  totalDefects: mockInspections.reduce((sum, i) => sum + (Number(i.defects) || 0), 0),
+  criticalDefects: mockInspections.reduce((sum, i) => sum + (Number(i.criticalDefects) || 0), 0),
  };
 
  const filteredInspections = mockInspections.filter((inspection) => {

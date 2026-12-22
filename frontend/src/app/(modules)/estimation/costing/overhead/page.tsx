@@ -142,8 +142,8 @@ export default function OverheadCostingPage() {
       byCat.get(key)!.push(c)
     })
     return Array.from(byCat.entries()).map(([category, rows]) => {
-      const budgeted = rows.reduce((s, r) => s + r.budgetedAmount, 0)
-      const actual = rows.reduce((s, r) => s + r.actualAmount, 0)
+      const budgeted = rows.reduce((s, r) => s + (Number(r.budgetedAmount) || 0), 0)
+      const actual = rows.reduce((s, r) => s + (Number(r.actualAmount) || 0), 0)
       const variance = actual - budgeted
       const variancePercent = budgeted ? (variance / budgeted) * 100 : 0
       return { category, budgeted, actual, variance, variancePercent, items: rows.length }
@@ -184,8 +184,8 @@ export default function OverheadCostingPage() {
     }
   }
 
-  const totalBudgeted = overheadCosts.reduce((sum, c) => sum + c.budgetedAmount, 0)
-  const totalActual = overheadCosts.reduce((sum, c) => sum + c.actualAmount, 0)
+  const totalBudgeted = overheadCosts.reduce((sum, c) => sum + (Number(c.budgetedAmount) || 0), 0)
+  const totalActual = overheadCosts.reduce((sum, c) => sum + (Number(c.actualAmount) || 0), 0)
   const totalVariance = totalActual - totalBudgeted
   const totalVariancePercent = totalBudgeted ? (totalVariance / totalBudgeted) * 100 : 0
 
@@ -309,11 +309,11 @@ export default function OverheadCostingPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Budgeted:</span>
-                    <span className="font-semibold text-gray-900">₹{(cat.budgeted / 100000).toFixed(1)}L</span>
+                    <span className="font-semibold text-gray-900">₹{((Number(cat.budgeted) || 0) / 100000).toFixed(1)}L</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Actual:</span>
-                    <span className="font-semibold text-gray-900">₹{(cat.actual / 100000).toFixed(1)}L</span>
+                    <span className="font-semibold text-gray-900">₹{((Number(cat.actual) || 0) / 100000).toFixed(1)}L</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Variance:</span>
@@ -376,10 +376,10 @@ export default function OverheadCostingPage() {
                     <p className="text-sm text-gray-900">{cost.allocationBasis}</p>
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{(cost.budgetedAmount / 1000).toFixed(0)}K</p>
+                    <p className="text-sm font-medium text-gray-900">₹{((Number(cost.budgetedAmount) || 0) / 1000).toFixed(0)}K</p>
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{(cost.actualAmount / 1000).toFixed(0)}K</p>
+                    <p className="text-sm font-medium text-gray-900">₹{((Number(cost.actualAmount) || 0) / 1000).toFixed(0)}K</p>
                   </td>
                   <td className="px-3 py-2">
                     <div>

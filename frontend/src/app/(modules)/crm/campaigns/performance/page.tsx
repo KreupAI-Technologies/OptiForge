@@ -100,14 +100,14 @@ export default function CampaignPerformancePage() {
 
   const count = performanceData.length || 1;
   const totals = {
-    sent: performanceData.reduce((sum, c) => sum + c.sent, 0),
-    opened: performanceData.reduce((sum, c) => sum + c.opened, 0),
-    clicked: performanceData.reduce((sum, c) => sum + c.clicked, 0),
-    converted: performanceData.reduce((sum, c) => sum + c.converted, 0),
-    revenue: performanceData.reduce((sum, c) => sum + c.revenue, 0),
-    avgOpenRate: performanceData.reduce((sum, c) => sum + c.openRate, 0) / count,
-    avgClickRate: performanceData.reduce((sum, c) => sum + c.clickRate, 0) / count,
-    avgConversionRate: performanceData.reduce((sum, c) => sum + c.conversionRate, 0) / count,
+    sent: performanceData.reduce((sum, c) => sum + (Number(c.sent) || 0), 0),
+    opened: performanceData.reduce((sum, c) => sum + (Number(c.opened) || 0), 0),
+    clicked: performanceData.reduce((sum, c) => sum + (Number(c.clicked) || 0), 0),
+    converted: performanceData.reduce((sum, c) => sum + (Number(c.converted) || 0), 0),
+    revenue: performanceData.reduce((sum, c) => sum + (Number(c.revenue) || 0), 0),
+    avgOpenRate: performanceData.reduce((sum, c) => sum + (Number(c.openRate) || 0), 0) / count,
+    avgClickRate: performanceData.reduce((sum, c) => sum + (Number(c.clickRate) || 0), 0) / count,
+    avgConversionRate: performanceData.reduce((sum, c) => sum + (Number(c.conversionRate) || 0), 0) / count,
   };
   const sentSafe = totals.sent || 1;
 
@@ -149,7 +149,7 @@ export default function CampaignPerformancePage() {
                 <Mail className="w-6 h-6 text-blue-600" />
               </div>
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">{(totals.sent / 1000).toFixed(1)}K</div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">{((Number(totals.sent) || 0) / 1000).toFixed(1)}K</div>
             <div className="text-sm text-gray-600 mb-2">Total Sent</div>
           </div>
 
@@ -179,7 +179,7 @@ export default function CampaignPerformancePage() {
                 <DollarSign className="w-6 h-6 text-green-600" />
               </div>
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">₹{(totals.revenue / 1000000).toFixed(2)}M</div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">₹{((Number(totals.revenue) || 0) / 1000000).toFixed(2)}M</div>
             <div className="text-sm text-gray-600 mb-2">Total Revenue</div>
           </div>
         </div>
@@ -311,7 +311,7 @@ export default function CampaignPerformancePage() {
 
               <div className="bg-teal-50 rounded-lg p-3">
                 <div className="text-xs text-teal-600 mb-1">Revenue</div>
-                <div className="text-lg font-bold text-teal-900">${(campaign.revenue / 1000).toFixed(0)}K</div>
+                <div className="text-lg font-bold text-teal-900">${((Number(campaign.revenue) || 0) / 1000).toFixed(0)}K</div>
               </div>
 
               <div className="bg-pink-50 rounded-lg p-3">

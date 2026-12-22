@@ -239,7 +239,7 @@ export default function WorkCentersSettingsPage() {
             <div>
               <p className="text-sm font-medium text-purple-600">Total Operators</p>
               <p className="text-3xl font-bold text-purple-900 mt-1">
-                {workCenters.reduce((sum, wc) => sum + wc.operators, 0)}
+                {workCenters.reduce((sum, wc) => sum + (Number(wc.operators) || 0), 0)}
               </p>
             </div>
             <div className="p-3 bg-purple-200 rounded-lg">
@@ -253,7 +253,7 @@ export default function WorkCentersSettingsPage() {
             <div>
               <p className="text-sm font-medium text-orange-600">Avg Efficiency</p>
               <p className="text-3xl font-bold text-orange-900 mt-1">
-                {workCenters.length > 0 ? (workCenters.reduce((sum, wc) => sum + wc.efficiency, 0) / (workCenters.length || 1)).toFixed(1) : 0}%
+                {workCenters.length > 0 ? (workCenters.reduce((sum, wc) => sum + (Number(wc.efficiency) || 0), 0) / (workCenters.length || 1)).toFixed(1) : 0}%
               </p>
             </div>
             <div className="p-3 bg-orange-200 rounded-lg">

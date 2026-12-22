@@ -438,10 +438,10 @@ export default function MachineMasterPage() {
   const stats = useMemo(() => {
     const runningMachines = machines.filter(m => m.operationalStatus === 'running');
     const avgOEE = runningMachines.length
-      ? runningMachines.reduce((sum, m) => sum + m.oee, 0) / (runningMachines.length || 1)
+      ? runningMachines.reduce((sum, m) => sum + (Number(m.oee) || 0), 0) / (runningMachines.length || 1)
       : 0;
     const avgUtilization = machines.length
-      ? machines.reduce((sum, m) => sum + m.utilizationRate, 0) / (machines.length || 1)
+      ? machines.reduce((sum, m) => sum + (Number(m.utilizationRate) || 0), 0) / (machines.length || 1)
       : 0;
     return {
       total: machines.length,
@@ -451,7 +451,7 @@ export default function MachineMasterPage() {
       breakdown: machines.filter(m => m.operationalStatus === 'breakdown').length,
       avgOEE: Math.round(avgOEE * 10) / 10,
       avgUtilization: Math.round(avgUtilization * 10) / 10,
-      totalValue: machines.reduce((sum, m) => sum + m.currentValue, 0),
+      totalValue: machines.reduce((sum, m) => sum + (Number(m.currentValue) || 0), 0),
     };
   }, [machines]);
 

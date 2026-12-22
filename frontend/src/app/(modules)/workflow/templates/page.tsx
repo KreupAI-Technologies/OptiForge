@@ -135,8 +135,8 @@ export default function WorkflowTemplatesPage() {
     total: templates.length,
     active: templates.filter((t) => t.status === 'active').length,
     draft: templates.filter((t) => t.status === 'draft').length,
-    totalUsage: templates.reduce((sum, t) => sum + t.usageCount, 0),
-    avgSuccessRate: (templates.reduce((sum, t) => sum + t.successRate, 0) / (templates.length || 1)).toFixed(1),
+    totalUsage: templates.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0),
+    avgSuccessRate: (templates.reduce((sum, t) => sum + (Number(t.successRate) || 0), 0) / (templates.length || 1)).toFixed(1),
   };
 
   const handleDeleteTemplate = async (template: WorkflowTemplate) => {

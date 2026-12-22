@@ -90,10 +90,10 @@ export default function RouteMaster() {
   const stats = {
     total: routes.length,
     active: routes.filter(r => r.status === 'Active').length,
-    totalDistance: routes.reduce((sum, r) => sum + r.distance, 0),
-    avgDistance: routes.length ? Math.round(routes.reduce((sum, r) => sum + r.distance, 0) / (routes.length || 1)) : 0,
-    totalToll: routes.reduce((sum, r) => sum + r.tollCharges, 0),
-    totalFuelCost: routes.reduce((sum, r) => sum + r.fuelCost, 0)
+    totalDistance: routes.reduce((sum, r) => sum + (Number(r.distance) || 0), 0),
+    avgDistance: routes.length ? Math.round(routes.reduce((sum, r) => sum + (Number(r.distance) || 0), 0) / (routes.length || 1)) : 0,
+    totalToll: routes.reduce((sum, r) => sum + (Number(r.tollCharges) || 0), 0),
+    totalFuelCost: routes.reduce((sum, r) => sum + (Number(r.fuelCost) || 0), 0)
   };
 
   const modeIcons = {

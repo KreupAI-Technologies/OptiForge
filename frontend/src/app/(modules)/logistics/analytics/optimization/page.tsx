@@ -473,9 +473,9 @@ export default function OptimizationAnalyticsPage() {
     }
   };
 
-  const totalRouteSavings = routeOptimizations.reduce((sum, r) => sum + r.costSaving, 0);
-  const totalLoadSavings = loadOptimizations.reduce((sum, l) => sum + l.costSaving, 0);
-  const totalDriverRevenue = driverOptimizations.reduce((sum, d) => sum + d.potentialRevenue, 0);
+  const totalRouteSavings = routeOptimizations.reduce((sum, r) => sum + (Number(r.costSaving) || 0), 0);
+  const totalLoadSavings = loadOptimizations.reduce((sum, l) => sum + (Number(l.costSaving) || 0), 0);
+  const totalDriverRevenue = driverOptimizations.reduce((sum, d) => sum + (Number(d.potentialRevenue) || 0), 0);
   const totalSavings = totalRouteSavings + totalLoadSavings + totalDriverRevenue;
 
   return (
@@ -549,7 +549,7 @@ export default function OptimizationAnalyticsPage() {
             <span className="text-2xl font-bold text-purple-900">₹{(totalLoadSavings / 1000).toFixed(0)}K</span>
           </div>
           <div className="text-sm font-medium text-purple-700">Load Optimization</div>
-          <div className="text-xs text-purple-600 mt-1">{loadOptimizations.reduce((sum, l) => sum + l.tripReduction, 0)} trips saved</div>
+          <div className="text-xs text-purple-600 mt-1">{loadOptimizations.reduce((sum, l) => sum + (Number(l.tripReduction) || 0), 0)} trips saved</div>
         </div>
 
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">

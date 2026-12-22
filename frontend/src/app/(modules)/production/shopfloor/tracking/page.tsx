@@ -158,8 +158,8 @@ export default function ShopFloorTrackingPage() {
 
   const runningStations = workStations.filter(s => s.status === 'running').length;
   const idleStations = workStations.filter(s => s.status === 'idle').length;
-  const avgEfficiency = workStations.filter(s => s.status === 'running').reduce((sum, s) => sum + s.efficiency, 0) / runningStations || 0;
-  const avgUtilization = workStations.reduce((sum, s) => sum + s.utilizationPercent, 0) / (workStations.length || 1);
+  const avgEfficiency = workStations.filter(s => s.status === 'running').reduce((sum, s) => sum + (Number(s.efficiency) || 0), 0) / runningStations || 0;
+  const avgUtilization = workStations.reduce((sum, s) => sum + (Number(s.utilizationPercent) || 0), 0) / (workStations.length || 1);
 
   const getStatusColor = (status: string) => {
     switch (status) {

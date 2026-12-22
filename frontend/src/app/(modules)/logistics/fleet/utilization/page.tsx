@@ -155,9 +155,9 @@ export default function FleetUtilizationPage() {
   };
 
   const totalVehicles = utilizationData.length;
-  const avgUtilization = utilizationData.reduce((sum, v) => sum + v.utilizationPercentage, 0) / (totalVehicles || 1);
-  const totalRevenue = utilizationData.reduce((sum, v) => sum + v.totalRevenue, 0);
-  const totalProfitability = utilizationData.reduce((sum, v) => sum + v.profitability, 0);
+  const avgUtilization = utilizationData.reduce((sum, v) => sum + (Number(v.utilizationPercentage) || 0), 0) / (totalVehicles || 1);
+  const totalRevenue = utilizationData.reduce((sum, v) => sum + (Number(v.totalRevenue) || 0), 0);
+  const totalProfitability = utilizationData.reduce((sum, v) => sum + (Number(v.profitability) || 0), 0);
   const avgProfitMargin = totalRevenue ? (totalProfitability / totalRevenue) * 100 : 0;
 
   const filteredData = utilizationData.filter(vehicle => {

@@ -234,7 +234,7 @@ export default function TaxReportsPage() {
   const filedReturns = taxReturns.filter(r => r.status === 'filed' || r.status === 'acknowledged').length
   const pendingReturns = taxReturns.filter(r => r.status === 'not_started' || r.status === 'in_progress').length
   const totalTaxFiled = taxReturns.filter(r => r.status === 'filed' || r.status === 'acknowledged')
-    .reduce((sum, r) => sum + r.taxAmount, 0)
+    .reduce((sum, r) => sum + (Number(r.taxAmount) || 0), 0)
 
   return (
     <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-green-50 to-emerald-50 px-3 py-2">

@@ -99,9 +99,9 @@ export default function FreightInvoicingPage() {
     partial: invoices.filter(i => i.status === 'partial').length,
     paid: invoices.filter(i => i.status === 'paid').length,
     overdue: invoices.filter(i => i.status === 'overdue').length,
-    totalBilled: invoices.filter(i => i.status !== 'cancelled').reduce((sum, i) => sum + i.totalAmount, 0),
-    totalReceived: invoices.reduce((sum, i) => sum + i.paidAmount, 0),
-    totalOutstanding: invoices.filter(i => i.status !== 'cancelled' && i.status !== 'paid').reduce((sum, i) => sum + i.balanceAmount, 0)
+    totalBilled: invoices.filter(i => i.status !== 'cancelled').reduce((sum, i) => sum + (Number(i.totalAmount) || 0), 0),
+    totalReceived: invoices.reduce((sum, i) => sum + (Number(i.paidAmount) || 0), 0),
+    totalOutstanding: invoices.filter(i => i.status !== 'cancelled' && i.status !== 'paid').reduce((sum, i) => sum + (Number(i.balanceAmount) || 0), 0)
   };
 
   const filteredInvoices = invoices.filter(invoice => {
@@ -204,7 +204,7 @@ export default function FreightInvoicingPage() {
         <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-xl p-3 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <DollarSign className="w-7 h-7 opacity-80" />
-            <span className="text-lg font-bold">�{(invoiceStats.totalBilled / 1000000).toFixed(1)}M</span>
+            <span className="text-lg font-bold">�{((Number(invoiceStats.totalBilled) || 0) / 1000000).toFixed(1)}M</span>
           </div>
           <p className="text-xs font-medium opacity-90">Total Billed</p>
         </div>
@@ -212,7 +212,7 @@ export default function FreightInvoicingPage() {
         <div className="bg-gradient-to-br from-green-400 to-green-500 text-white rounded-xl p-3 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <CheckCircle className="w-7 h-7 opacity-80" />
-            <span className="text-lg font-bold">�{(invoiceStats.totalReceived / 1000000).toFixed(1)}M</span>
+            <span className="text-lg font-bold">�{((Number(invoiceStats.totalReceived) || 0) / 1000000).toFixed(1)}M</span>
           </div>
           <p className="text-xs font-medium opacity-90">Received</p>
         </div>
@@ -220,7 +220,7 @@ export default function FreightInvoicingPage() {
         <div className="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-xl p-3 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <AlertTriangle className="w-7 h-7 opacity-80" />
-            <span className="text-lg font-bold">�{(invoiceStats.totalOutstanding / 1000000).toFixed(1)}M</span>
+            <span className="text-lg font-bold">�{((Number(invoiceStats.totalOutstanding) || 0) / 1000000).toFixed(1)}M</span>
           </div>
           <p className="text-xs font-medium opacity-90">Outstanding</p>
         </div>

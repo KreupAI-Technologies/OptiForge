@@ -225,7 +225,7 @@ export default function OutboundShippingPage() {
             <div>
               <p className="text-sm font-medium text-purple-600">Total Value</p>
               <p className="text-3xl font-bold text-purple-900 mt-1">
-                Rs.{(outboundShipments.reduce((sum, s) => sum + s.totalValue, 0) / 1000).toFixed(0)}K
+                Rs.{(outboundShipments.reduce((sum, s) => sum + (Number(s.totalValue) || 0), 0) / 1000).toFixed(0)}K
               </p>
             </div>
             <Package className="w-6 h-6 text-purple-700" />

@@ -176,18 +176,18 @@ export default function ProductionPage() {
   const completedOrders = productionOrders.filter(o => o.status === 'completed').length;
   const delayedOrders = productionOrders.filter(o => o.status === 'delayed').length;
 
-  const totalPlanned = productionOrders.reduce((sum, o) => sum + o.quantity, 0);
-  const totalProduced = productionOrders.reduce((sum, o) => sum + o.producedQty, 0);
+  const totalPlanned = productionOrders.reduce((sum, o) => sum + (Number(o.quantity) || 0), 0);
+  const totalProduced = productionOrders.reduce((sum, o) => sum + (Number(o.producedQty) || 0), 0);
   const productionEfficiency = totalPlanned > 0 ? percentOf(totalProduced, totalPlanned) : 0;
 
   const runningMachines = workCenters.filter(w => w.status === 'running').length;
   const totalMachines = workCenters.length;
-  const avgOEE = Math.round(workCenters.reduce((sum, w) => sum + w.oee, 0) / (workCenters.length || 1));
-  const avgUtilization = Math.round(workCenters.reduce((sum, w) => sum + w.utilizationRate, 0) / (workCenters.length || 1));
+  const avgOEE = Math.round(workCenters.reduce((sum, w) => sum + (Number(w.oee) || 0), 0) / (workCenters.length || 1));
+  const avgUtilization = Math.round(workCenters.reduce((sum, w) => sum + (Number(w.utilizationRate) || 0), 0) / (workCenters.length || 1));
 
-  const totalQualityProduced = qualityMetrics.reduce((sum, q) => sum + q.produced, 0);
-  const totalQualityPassed = qualityMetrics.reduce((sum, q) => sum + q.passed, 0);
-  const totalQualityRejected = qualityMetrics.reduce((sum, q) => sum + q.rejected, 0);
+  const totalQualityProduced = qualityMetrics.reduce((sum, q) => sum + (Number(q.produced) || 0), 0);
+  const totalQualityPassed = qualityMetrics.reduce((sum, q) => sum + (Number(q.passed) || 0), 0);
+  const totalQualityRejected = qualityMetrics.reduce((sum, q) => sum + (Number(q.rejected) || 0), 0);
   const overallDefectRate = totalQualityProduced > 0 ? percentText(totalQualityRejected, totalQualityProduced, 1) : '0.0';
   const firstPassYield = totalQualityProduced > 0 ? percentOf(totalQualityPassed, totalQualityProduced) : 0;
 

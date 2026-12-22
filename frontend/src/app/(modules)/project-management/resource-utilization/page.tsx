@@ -173,13 +173,13 @@ export default function ResourceUtilizationPage() {
  const withEfficiency = resources.filter(r => r.efficiency > 0);
  const overallMetrics = {
   totalResources: resources.filter(r => r.status === 'Active').length,
-  avgUtilization: resources.length ? resources.reduce((sum, r) => sum + r.utilization, 0) / (resources.length || 1) : 0,
-  totalCapacity: resources.reduce((sum, r) => sum + r.totalCapacity, 0),
-  allocatedCapacity: resources.reduce((sum, r) => sum + r.allocatedHours, 0),
+  avgUtilization: resources.length ? resources.reduce((sum, r) => sum + (Number(r.utilization) || 0), 0) / (resources.length || 1) : 0,
+  totalCapacity: resources.reduce((sum, r) => sum + (Number(r.totalCapacity) || 0), 0),
+  allocatedCapacity: resources.reduce((sum, r) => sum + (Number(r.allocatedHours) || 0), 0),
   availableCapacity: resources.reduce((sum, r) => sum + (r.totalCapacity - r.allocatedHours), 0),
-  totalRevenue: resources.reduce((sum, r) => sum + r.totalRevenue, 0),
-  totalCost: resources.reduce((sum, r) => sum + r.totalCost, 0),
-  avgEfficiency: withEfficiency.length ? withEfficiency.reduce((sum, r) => sum + r.efficiency, 0) / (withEfficiency.length || 1) : 0,
+  totalRevenue: resources.reduce((sum, r) => sum + (Number(r.totalRevenue) || 0), 0),
+  totalCost: resources.reduce((sum, r) => sum + (Number(r.totalCost) || 0), 0),
+  avgEfficiency: withEfficiency.length ? withEfficiency.reduce((sum, r) => sum + (Number(r.efficiency) || 0), 0) / (withEfficiency.length || 1) : 0,
  };
 
  // Distinct departments present in the data (drives the filter dropdown).
@@ -388,7 +388,7 @@ export default function ResourceUtilizationPage() {
        <div>
         <p className="text-sm text-gray-600">Total Revenue</p>
         <p className="text-2xl font-bold text-gray-900 mt-1">
-         ₹{(overallMetrics.totalRevenue / 100000).toFixed(1)}L
+         ₹{((Number(overallMetrics.totalRevenue) || 0) / 100000).toFixed(1)}L
         </p>
         <p className="text-xs text-green-600 mt-1">
          Profit: ₹{((overallMetrics.totalRevenue - overallMetrics.totalCost) / 100000).toFixed(1)}L
@@ -446,7 +446,7 @@ export default function ResourceUtilizationPage() {
            </span>
           </td>
           <td className="py-3 px-4 text-sm text-gray-900 text-right font-medium">
-           ₹{(dept.totalRevenue / 100000).toFixed(2)}L
+           ₹{((Number(dept.totalRevenue) || 0) / 100000).toFixed(2)}L
           </td>
           <td className="py-3 px-4 text-center">
            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${dept.efficiency >= 100 ? 'text-green-600 bg-green-50' : 'text-yellow-600 bg-yellow-50'}`}>
@@ -586,10 +586,10 @@ export default function ResourceUtilizationPage() {
           </td>
           <td className="px-3 py-2 whitespace-nowrap text-right">
            <div className="text-sm font-medium text-gray-900">
-            ₹{(resource.totalRevenue / 100000).toFixed(2)}L
+            ₹{((Number(resource.totalRevenue) || 0) / 100000).toFixed(2)}L
            </div>
            <div className="text-xs text-gray-500">
-            Cost: ₹{(resource.totalCost / 100000).toFixed(2)}L
+            Cost: ₹{((Number(resource.totalCost) || 0) / 100000).toFixed(2)}L
            </div>
           </td>
           <td className="px-3 py-2 whitespace-nowrap text-center">
@@ -678,7 +678,7 @@ export default function ResourceUtilizationPage() {
 
         <div className="flex items-center justify-between">
          <span className="text-sm text-gray-600">Revenue:</span>
-         <span className="text-sm font-medium text-gray-900">₹{(resource.totalRevenue / 100000).toFixed(2)}L</span>
+         <span className="text-sm font-medium text-gray-900">₹{((Number(resource.totalRevenue) || 0) / 100000).toFixed(2)}L</span>
         </div>
 
         <div className="flex items-center justify-between">

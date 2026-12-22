@@ -380,15 +380,15 @@ export default function BudgetsPage() {
   // Calculate statistics
   const totalBudgeted = budgets
     .filter(b => b.status === 'Active')
-    .reduce((sum, b) => sum + b.totalBudget, 0);
+    .reduce((sum, b) => sum + (Number(b.totalBudget) || 0), 0);
 
   const totalSpent = budgets
     .filter(b => b.status === 'Active')
-    .reduce((sum, b) => sum + b.spent, 0);
+    .reduce((sum, b) => sum + (Number(b.spent) || 0), 0);
 
   const totalRemaining = budgets
     .filter(b => b.status === 'Active')
-    .reduce((sum, b) => sum + b.remaining, 0);
+    .reduce((sum, b) => sum + (Number(b.remaining) || 0), 0);
 
   const overBudgetCount = budgets.filter(b => b.remaining < 0).length;
 

@@ -496,15 +496,15 @@ export function ImpactAnalysisModal({ isOpen, onClose, order }: ImpactAnalysisMo
               <div className="grid grid-cols-3 gap-2">
                 <div className="bg-blue-50 p-3 rounded-lg">
                   <p className="text-xs text-gray-600 mb-1">Original Budget</p>
-                  <p className="text-xl font-bold text-blue-700">₹{(order.originalBudget / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-bold text-blue-700">₹{((Number(order.originalBudget) || 0) / 100000).toFixed(2)}L</p>
                 </div>
                 <div className="bg-red-50 p-3 rounded-lg">
                   <p className="text-xs text-gray-600 mb-1">Cost Impact</p>
-                  <p className="text-xl font-bold text-red-700">+₹{(order.impactOnCost / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-bold text-red-700">+₹{((Number(order.impactOnCost) || 0) / 100000).toFixed(2)}L</p>
                 </div>
                 <div className="bg-purple-50 p-3 rounded-lg">
                   <p className="text-xs text-gray-600 mb-1">Revised Budget</p>
-                  <p className="text-xl font-bold text-purple-700">₹{(order.revisedBudget / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-bold text-purple-700">₹{((Number(order.revisedBudget) || 0) / 100000).toFixed(2)}L</p>
                 </div>
               </div>
 
@@ -1056,13 +1056,13 @@ interface FinancialImpactDashboardModalProps {
 export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: FinancialImpactDashboardModalProps) {
   if (!isOpen) return null;
 
-  const totalImpact = orders.reduce((sum, order) => sum + order.impactOnCost, 0);
+  const totalImpact = orders.reduce((sum, order) => sum + (Number(order.impactOnCost) || 0), 0);
   const approvedImpact = orders
     .filter((o) => o.status === 'Approved' || o.status === 'In Progress' || o.status === 'Completed')
-    .reduce((sum, order) => sum + order.impactOnCost, 0);
+    .reduce((sum, order) => sum + (Number(order.impactOnCost) || 0), 0);
   const pendingImpact = orders
     .filter((o) => o.status === 'Pending' || o.status === 'Under Review')
-    .reduce((sum, order) => sum + order.impactOnCost, 0);
+    .reduce((sum, order) => sum + (Number(order.impactOnCost) || 0), 0);
 
   const byType = orders.reduce((acc, order) => {
     acc[order.changeType] = (acc[order.changeType] || 0) + order.impactOnCost;
@@ -1151,7 +1151,7 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-bold text-red-600">₹{(order.impactOnCost / 100000).toFixed(2)}L</p>
+                      <p className="text-sm font-bold text-red-600">₹{((Number(order.impactOnCost) || 0) / 100000).toFixed(2)}L</p>
                       <p className="text-xs text-gray-500">{order.status}</p>
                     </div>
                   </div>
@@ -1167,7 +1167,7 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
                 const count = orders.filter((o) => o.status === status).length;
                 const statusImpact = orders
                   .filter((o) => o.status === status)
-                  .reduce((sum, o) => sum + o.impactOnCost, 0);
+                  .reduce((sum, o) => sum + (Number(o.impactOnCost) || 0), 0);
                 return (
                   <div key={status} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
                     <p className="text-xs text-gray-600">{status}</p>
@@ -1213,7 +1213,7 @@ interface ScheduleImpactAnalysisModalProps {
 export function ScheduleImpactAnalysisModal({ isOpen, onClose, orders }: ScheduleImpactAnalysisModalProps) {
   if (!isOpen) return null;
 
-  const totalScheduleImpact = orders.reduce((sum, order) => sum + order.impactOnSchedule, 0);
+  const totalScheduleImpact = orders.reduce((sum, order) => sum + (Number(order.impactOnSchedule) || 0), 0);
   const avgScheduleImpact = (totalScheduleImpact / orders.length).toFixed(1);
   const delayedOrders = orders.filter((o) => o.impactOnSchedule > 0);
   const acceleratedOrders = orders.filter((o) => o.impactOnSchedule < 0);
@@ -1243,14 +1243,14 @@ export function ScheduleImpactAnalysisModal({ isOpen, onClose, orders }: Schedul
               <p className="text-sm text-gray-600 mb-1">Delayed Orders</p>
               <p className="text-3xl font-bold text-red-700">{delayedOrders.length}</p>
               <p className="text-xs text-gray-500 mt-1">
-                +{delayedOrders.reduce((sum, o) => sum + o.impactOnSchedule, 0)} days total
+                +{delayedOrders.reduce((sum, o) => sum + (Number(o.impactOnSchedule) || 0), 0)} days total
               </p>
             </div>
             <div className="bg-green-50 border border-green-200 rounded-lg p-5">
               <p className="text-sm text-gray-600 mb-1">Accelerated Orders</p>
               <p className="text-3xl font-bold text-green-700">{acceleratedOrders.length}</p>
               <p className="text-xs text-gray-500 mt-1">
-                {acceleratedOrders.reduce((sum, o) => sum + o.impactOnSchedule, 0)} days saved
+                {acceleratedOrders.reduce((sum, o) => sum + (Number(o.impactOnSchedule) || 0), 0)} days saved
               </p>
             </div>
           </div>

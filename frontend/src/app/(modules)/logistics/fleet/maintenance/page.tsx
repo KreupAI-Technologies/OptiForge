@@ -277,7 +277,7 @@ export default function FleetMaintenancePage() {
       scheduled: jobs.filter((j) => j.status === 'scheduled').length,
       inProgress: jobs.filter((j) => j.status === 'in_progress').length,
       overdue: jobs.filter((j) => isOverdue(j, today)).length,
-      completedCost: jobs.filter((j) => j.status === 'completed').reduce((s, j) => s + j.totalCost, 0),
+      completedCost: jobs.filter((j) => j.status === 'completed').reduce((s, j) => s + (Number(j.totalCost) || 0), 0),
       completed: jobs.filter((j) => j.status === 'completed').length,
     }),
     [jobs, today],

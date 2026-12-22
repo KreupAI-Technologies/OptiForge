@@ -143,10 +143,10 @@ export default function CompOffPage() {
     );
 
     const totalStats = {
-        totalEarned: balances.reduce((sum, b) => sum + b.earnedHours, 0),
-        totalUsed: balances.reduce((sum, b) => sum + b.usedHours, 0),
-        totalBalance: balances.reduce((sum, b) => sum + b.balanceHours, 0),
-        expiringThisMonth: balances.reduce((sum, b) => sum + b.expiringHours, 0)
+        totalEarned: balances.reduce((sum, b) => sum + (Number(b.earnedHours) || 0), 0),
+        totalUsed: balances.reduce((sum, b) => sum + (Number(b.usedHours) || 0), 0),
+        totalBalance: balances.reduce((sum, b) => sum + (Number(b.balanceHours) || 0), 0),
+        expiringThisMonth: balances.reduce((sum, b) => sum + (Number(b.expiringHours) || 0), 0)
     };
 
     const getStatusColor = (status: string) => {

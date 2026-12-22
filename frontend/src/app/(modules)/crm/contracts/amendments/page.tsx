@@ -395,7 +395,7 @@ export default function ContractAmendmentsPage() {
                   <div className="text-xs text-gray-600 mt-1">
                     {amendment.originalValue && amendment.newValue && (
                       <span>
-                        ${(amendment.originalValue / 1000).toFixed(0)}K → ${(amendment.newValue / 1000).toFixed(0)}K
+                        ${((Number(amendment.originalValue) || 0) / 1000).toFixed(0)}K → ${((Number(amendment.newValue) || 0) / 1000).toFixed(0)}K
                       </span>
                     )}
                   </div>

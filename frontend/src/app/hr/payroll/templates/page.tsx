@@ -164,7 +164,7 @@ export default function PayrollTemplatesPage() {
   const stats = {
     total: templates.length,
     active: templates.filter(t => t.status === 'active').length,
-    totalAssigned: templates.reduce((sum, t) => sum + t.assignedCount, 0)
+    totalAssigned: templates.reduce((sum, t) => sum + (Number(t.assignedCount) || 0), 0)
   };
 
   return (

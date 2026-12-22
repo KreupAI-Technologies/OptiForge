@@ -164,7 +164,7 @@ export default function CustomerGrowthReport() {
                             <div className="flex justify-between items-start">
                                 <div>
                                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Avg LTV</p>
-                                    <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">${(data.ltv / 1000).toFixed(1)}K</p>
+                                    <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">${((Number(data.ltv) || 0) / 1000).toFixed(1)}K</p>
                                 </div>
                                 <div className="p-2 bg-purple-50 rounded-lg">
                                     <DollarSign className="w-5 h-5 text-purple-600" />

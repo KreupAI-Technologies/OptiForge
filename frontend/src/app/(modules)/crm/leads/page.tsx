@@ -312,7 +312,7 @@ export default function LeadsPage() {
     total: leads.length,
     newLeads: leads.filter((l) => l.status === 'new').length,
     qualified: leads.filter((l) => l.status === 'qualified').length,
-    totalValue: leads.reduce((sum, l) => sum + l.value, 0),
+    totalValue: leads.reduce((sum, l) => sum + (Number(l.value) || 0), 0),
   };
 
   // Enhanced Delete Handler
@@ -658,7 +658,7 @@ export default function LeadsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-indigo-600">Total Value</p>
-              <p className="text-2xl font-bold text-indigo-900 mt-1">${(stats.totalValue / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-indigo-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <TrendingUp className="h-8 w-8 text-indigo-600" />
           </div>

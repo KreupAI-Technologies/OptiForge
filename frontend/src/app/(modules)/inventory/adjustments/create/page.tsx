@@ -165,7 +165,7 @@ export default function CreateAdjustmentPage() {
   };
 
   const totalItems = adjustmentItems.length;
-  const totalValueImpact = adjustmentItems.reduce((sum, item) => sum + item.valueImpact, 0);
+  const totalValueImpact = adjustmentItems.reduce((sum, item) => sum + (Number(item.valueImpact) || 0), 0);
   const positiveAdjustments = adjustmentItems.filter(item => item.adjustment > 0).length;
   const negativeAdjustments = adjustmentItems.filter(item => item.adjustment < 0).length;
 

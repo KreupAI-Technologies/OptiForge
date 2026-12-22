@@ -140,10 +140,10 @@ export default function CampaignAutomationPage() {
   const stats = {
     totalAutomations: automations.length,
     active: automations.filter(a => a.status === 'active').length,
-    activeContacts: automations.reduce((sum, a) => sum + a.activeContacts, 0),
-    completedContacts: automations.reduce((sum, a) => sum + a.completedContacts, 0),
+    activeContacts: automations.reduce((sum, a) => sum + (Number(a.activeContacts) || 0), 0),
+    completedContacts: automations.reduce((sum, a) => sum + (Number(a.completedContacts) || 0), 0),
     avgConversionRate: automations.filter(a => a.completedContacts > 0).length > 0
-      ? automations.filter(a => a.completedContacts > 0).reduce((sum, a) => sum + a.conversionRate, 0) / automations.filter(a => a.completedContacts > 0).length
+      ? automations.filter(a => a.completedContacts > 0).reduce((sum, a) => sum + (Number(a.conversionRate) || 0), 0) / automations.filter(a => a.completedContacts > 0).length
       : 0,
   };
 
@@ -214,7 +214,7 @@ export default function CampaignAutomationPage() {
 
           <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
             <CheckCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{(stats.completedContacts / 1000).toFixed(1)}K</div>
+            <div className="text-3xl font-bold mb-1">{((Number(stats.completedContacts) || 0) / 1000).toFixed(1)}K</div>
             <div className="text-orange-100">Completed</div>
           </div>
 

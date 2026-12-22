@@ -80,19 +80,19 @@ export default function PayrollReport() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard
                     title="Total Payroll"
-                    value={`$${(data.totalPayroll / 1000).toFixed(0)}K`}
+                    value={`$${((Number(data.totalPayroll) || 0) / 1000).toFixed(0)}K`}
                     icon={DollarSign}
                     onClick={() => router.push('/reports/hr/payroll/department')}
                 />
                 <ClickableKPICard
                     title="Total Deductions"
-                    value={`$${(data.totalDeductions / 1000).toFixed(0)}K`}
+                    value={`$${((Number(data.totalDeductions) || 0) / 1000).toFixed(0)}K`}
                     icon={TrendingUp}
                     onClick={() => router.push('/reports/hr/payroll/department?status=Deductions')}
                 />
                 <ClickableKPICard
                     title="Net Payroll"
-                    value={`$${(data.netPayroll / 1000).toFixed(0)}K`}
+                    value={`$${((Number(data.netPayroll) || 0) / 1000).toFixed(0)}K`}
                     icon={DollarSign}
                     onClick={() => router.push('/reports/hr/payroll/department')}
                 />
@@ -113,7 +113,7 @@ export default function PayrollReport() {
                                 <div key={idx}>
                                     <div className="flex justify-between mb-2">
                                         <span className="font-medium">{item.type}</span>
-                                        <span className="font-semibold">${(item.amount / 1000).toFixed(0)}K</span>
+                                        <span className="font-semibold">${((Number(item.amount) || 0) / 1000).toFixed(0)}K</span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2">
                                         <div className="bg-red-600 h-2 rounded-full" style={{ width: `${(item.amount / data.totalDeductions) * 100}%` }} />
@@ -148,9 +148,9 @@ export default function PayrollReport() {
                                 >
                                     <td className="px-4 py-3 text-sm font-medium">{dept.dept}</td>
                                     <td className="px-4 py-3 text-center text-sm">{dept.employees}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-blue-600">${(dept.gross / 1000).toFixed(0)}K</td>
-                                    <td className="px-4 py-3 text-sm text-right text-red-600">${(dept.deductions / 1000).toFixed(0)}K</td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold text-green-600">${(dept.net / 1000).toFixed(0)}K</td>
+                                    <td className="px-4 py-3 text-sm text-right text-blue-600">${((Number(dept.gross) || 0) / 1000).toFixed(0)}K</td>
+                                    <td className="px-4 py-3 text-sm text-right text-red-600">${((Number(dept.deductions) || 0) / 1000).toFixed(0)}K</td>
+                                    <td className="px-4 py-3 text-sm text-right font-semibold text-green-600">${((Number(dept.net) || 0) / 1000).toFixed(0)}K</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>

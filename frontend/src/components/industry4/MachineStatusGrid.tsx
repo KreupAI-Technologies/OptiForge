@@ -324,7 +324,7 @@ export function MachineStatusGrid({
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs text-indigo-200">
+            <span className="text-xs text-indigo-200" suppressHydrationWarning>
               Updated: {lastUpdate.toLocaleTimeString()}
             </span>
             <button

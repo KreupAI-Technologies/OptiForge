@@ -253,7 +253,7 @@ export default function PartsRequisitionPage() {
 
   const calculateStats = () => {
     const pendingApproval = requisitions.filter(r => r.status === 'submitted').length;
-    const totalValue = requisitions.reduce((sum, req) => sum + req.totalValue, 0);
+    const totalValue = requisitions.reduce((sum, req) => sum + (Number(req.totalValue) || 0), 0);
     const urgentRequests = requisitions.filter(r => r.priority === 'urgent').length;
     const inProcurement = requisitions.filter(r => r.status === 'in_procurement').length;
     const completedToday = requisitions.filter(r => 
@@ -329,7 +329,7 @@ export default function PartsRequisitionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-2xl font-bold text-gray-900">₹{(stats.totalValue / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <Package className="w-8 h-8 text-green-600" />
           </div>
@@ -536,14 +536,14 @@ export default function PartsRequisitionPage() {
                         {requisition.totalItems} items
                       </div>
                       <div className="text-sm font-medium text-gray-900">
-                        ₹{(requisition.totalValue / 1000).toFixed(1)}K
+                        ₹{((Number(requisition.totalValue) || 0) / 1000).toFixed(1)}K
                       </div>
                       <div className="text-xs text-gray-500">
-                        Est: ₹{(requisition.estimatedCost / 1000).toFixed(1)}K
+                        Est: ₹{((Number(requisition.estimatedCost) || 0) / 1000).toFixed(1)}K
                       </div>
                       {requisition.actualCost > 0 && (
                         <div className="text-xs text-green-600">
-                          Actual: ₹{(requisition.actualCost / 1000).toFixed(1)}K
+                          Actual: ₹{((Number(requisition.actualCost) || 0) / 1000).toFixed(1)}K
                         </div>
                       )}
                     </div>
@@ -738,16 +738,16 @@ export default function PartsRequisitionPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Estimated Cost:</span>
-                    <span className="font-medium">₹{(selectedRequisition.estimatedCost / 1000).toFixed(1)}K</span>
+                    <span className="font-medium">₹{((Number(selectedRequisition.estimatedCost) || 0) / 1000).toFixed(1)}K</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Total Value:</span>
-                    <span className="font-medium">₹{(selectedRequisition.totalValue / 1000).toFixed(1)}K</span>
+                    <span className="font-medium">₹{((Number(selectedRequisition.totalValue) || 0) / 1000).toFixed(1)}K</span>
                   </div>
                   {selectedRequisition.actualCost > 0 && (
                     <div className="flex justify-between">
                       <span className="text-gray-600">Actual Cost:</span>
-                      <span className="font-medium text-green-600">₹{(selectedRequisition.actualCost / 1000).toFixed(1)}K</span>
+                      <span className="font-medium text-green-600">₹{((Number(selectedRequisition.actualCost) || 0) / 1000).toFixed(1)}K</span>
                     </div>
                   )}
                   {selectedRequisition.supplier && (

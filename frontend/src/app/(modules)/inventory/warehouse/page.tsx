@@ -149,9 +149,9 @@ const InventoryWarehousePage = () => {
     }
   }
 
-  const totalCapacity = warehouses.reduce((sum, wh) => sum + wh.capacity, 0)
+  const totalCapacity = warehouses.reduce((sum, wh) => sum + (Number(wh.capacity) || 0), 0)
   const activeWarehouses = warehouses.filter(wh => wh.status === 'active').length
-  const totalStockValue = warehouses.reduce((sum, wh) => sum + wh.currentStockValue, 0)
+  const totalStockValue = warehouses.reduce((sum, wh) => sum + (Number(wh.currentStockValue) || 0), 0)
   const usedCapacity = warehouses.reduce((sum, wh) => sum + (wh.capacity * wh.utilizationPercent / 100), 0)
   const avgUtilization = totalCapacity > 0 ? percentOf(usedCapacity, totalCapacity) : 0
 

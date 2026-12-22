@@ -99,8 +99,8 @@ export default function Page() {
   });
 
   const stats = useMemo(() => ({
-    totalStatement: filteredReconciliation.reduce((sum, r) => sum + r.statementAmount, 0),
-    totalRecorded: filteredReconciliation.reduce((sum, r) => sum + r.recordedAmount, 0),
+    totalStatement: filteredReconciliation.reduce((sum, r) => sum + (Number(r.statementAmount) || 0), 0),
+    totalRecorded: filteredReconciliation.reduce((sum, r) => sum + (Number(r.recordedAmount) || 0), 0),
     totalDifference: filteredReconciliation.reduce((sum, r) => sum + Math.abs(r.difference), 0),
     completed: rows.filter(r => r.status === 'completed').length,
     pending: rows.filter(r => r.status === 'pending').length,

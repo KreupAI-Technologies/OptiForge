@@ -121,7 +121,7 @@ export default function RecurringTransactionsPage() {
     completedRecurring: transactions.filter((t) => t.status === 'completed').length,
     totalMonthlyValue: transactions
       .filter((t) => t.frequency === 'monthly')
-      .reduce((sum, t) => sum + t.amount, 0),
+      .reduce((sum, t) => sum + (Number(t.amount) || 0), 0),
     upcomingThisWeek: 0,
   }
 

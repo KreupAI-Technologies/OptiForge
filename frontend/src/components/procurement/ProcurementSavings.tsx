@@ -125,8 +125,8 @@ const ProcurementSavings: React.FC = () => {
     return colors[type] || 'bg-gray-100 text-gray-800';
   };
 
-  const totalTargetSavings = savingsInitiatives.reduce((sum, i) => sum + i.targetSavings, 0);
-  const totalActualSavings = savingsInitiatives.reduce((sum, i) => sum + i.actualSavings, 0);
+  const totalTargetSavings = savingsInitiatives.reduce((sum, i) => sum + (Number(i.targetSavings) || 0), 0);
+  const totalActualSavings = savingsInitiatives.reduce((sum, i) => sum + (Number(i.actualSavings) || 0), 0);
   const totalInitiatives = savingsInitiatives.length;
 
   // Status of the initiative portfolio, from the initiatives themselves.
@@ -137,7 +137,7 @@ const ProcurementSavings: React.FC = () => {
   const onHold = live.filter((i) => i.status === 'on-hold');
   const overdue = active.filter((i) => i.endDate && i.endDate.slice(0, 10) < today);
   const remaining = (rows: SavingsInitiative[]) => rows.reduce((n, i) => n + Math.max(0, i.targetSavings - i.actualSavings), 0);
-  const projected = active.reduce((n, i) => n + i.projectedSavings, 0);
+  const projected = active.reduce((n, i) => n + (Number(i.projectedSavings) || 0), 0);
   const best = live
     .filter((i) => i.targetSavings > 0)
     .sort((a, b) => b.actualSavings / b.targetSavings - a.actualSavings / a.targetSavings)[0];
@@ -366,7 +366,7 @@ const ProcurementSavings: React.FC = () => {
           <div className="rounded-lg p-3 border-l-4 border-green-500 bg-gray-50">
             <div className="text-sm font-medium text-gray-600">Completed</div>
             <div className="text-2xl font-bold text-gray-900">{completed.length}</div>
-            <div className="text-xs text-gray-600 mt-1">{money(completed.reduce((n, i) => n + i.actualSavings, 0))} saved</div>
+            <div className="text-xs text-gray-600 mt-1">{money(completed.reduce((n, i) => n + (Number(i.actualSavings) || 0), 0))} saved</div>
           </div>
           <div className="rounded-lg p-3 border-l-4 border-amber-500 bg-gray-50">
             <div className="text-sm font-medium text-gray-600">Past end date, still active</div>

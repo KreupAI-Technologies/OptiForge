@@ -99,7 +99,7 @@ export default function AutomatedWorkflowsPage() {
     totalWorkflows: workflows.length,
     activeWorkflows: workflows.filter((w) => w.status === 'active').length,
     pausedWorkflows: workflows.filter((w) => w.status === 'paused').length,
-    totalExecutions: workflows.reduce((sum, w) => sum + w.executionCount, 0),
+    totalExecutions: workflows.reduce((sum, w) => sum + (Number(w.executionCount) || 0), 0),
     averageSuccessRate: 0,
   }
 

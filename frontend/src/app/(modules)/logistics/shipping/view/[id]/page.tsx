@@ -207,7 +207,7 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
           <div className="flex items-center justify-between mb-2">
             <DollarSign className="w-8 h-8 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">₹{(shipment.totalCharges / 1000).toFixed(1)}K</div>
+          <div className="text-3xl font-bold mb-1">₹{((Number(shipment.totalCharges) || 0) / 1000).toFixed(1)}K</div>
           <div className="text-orange-100 text-sm">Total Charges</div>
         </div>
 

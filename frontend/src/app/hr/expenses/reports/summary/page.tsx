@@ -230,7 +230,7 @@ export default function ExpenseSummaryPage() {
             <p className="text-sm text-blue-700">Total Amount</p>
             <DollarSign className="h-8 w-8 text-blue-400" />
           </div>
-          <p className="text-3xl font-bold text-blue-900">₹{(yearlyTotals.totalAmount / 10000000).toFixed(2)}Cr</p>
+          <p className="text-3xl font-bold text-blue-900">₹{((Number(yearlyTotals.totalAmount) || 0) / 10000000).toFixed(2)}Cr</p>
           <p className="text-xs text-blue-600 mt-1">All categories</p>
         </div>
 
@@ -240,7 +240,7 @@ export default function ExpenseSummaryPage() {
             <TrendingUp className="h-8 w-8 text-green-400" />
           </div>
           <p className="text-3xl font-bold text-green-900">{approvalRate}%</p>
-          <p className="text-xs text-green-600 mt-1">₹{(yearlyTotals.approvedAmount / 100000).toFixed(1)}L approved</p>
+          <p className="text-xs text-green-600 mt-1">₹{((Number(yearlyTotals.approvedAmount) || 0) / 100000).toFixed(1)}L approved</p>
         </div>
 
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg shadow-sm border border-orange-200 p-3">
@@ -309,19 +309,19 @@ export default function ExpenseSummaryPage() {
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{month.month}</td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-700">{month.totalClaims}</td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-semibold text-gray-900">
-                    ₹{(month.totalAmount / 100000).toFixed(1)}L
+                    ₹{((Number(month.totalAmount) || 0) / 100000).toFixed(1)}L
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-green-600">
-                    ₹{(month.approvedAmount / 100000).toFixed(1)}L
+                    ₹{((Number(month.approvedAmount) || 0) / 100000).toFixed(1)}L
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-red-600">
-                    ₹{(month.rejectedAmount / 1000).toFixed(0)}k
+                    ₹{((Number(month.rejectedAmount) || 0) / 1000).toFixed(0)}k
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-orange-600">
-                    ₹{(month.pendingAmount / 1000).toFixed(0)}k
+                    ₹{((Number(month.pendingAmount) || 0) / 1000).toFixed(0)}k
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-700">
-                    ₹{(month.avgClaimAmount / 1000).toFixed(1)}k
+                    ₹{((Number(month.avgClaimAmount) || 0) / 1000).toFixed(1)}k
                   </td>
                 </tr>
               ))}
@@ -331,16 +331,16 @@ export default function ExpenseSummaryPage() {
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-purple-900">TOTAL</td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-purple-900">{yearlyTotals.totalClaims}</td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-purple-900">
-                  ₹{(yearlyTotals.totalAmount / 10000000).toFixed(2)}Cr
+                  ₹{((Number(yearlyTotals.totalAmount) || 0) / 10000000).toFixed(2)}Cr
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-green-700">
-                  ₹{(yearlyTotals.approvedAmount / 10000000).toFixed(2)}Cr
+                  ₹{((Number(yearlyTotals.approvedAmount) || 0) / 10000000).toFixed(2)}Cr
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-red-700">
-                  ₹{(yearlyTotals.rejectedAmount / 100000).toFixed(1)}L
+                  ₹{((Number(yearlyTotals.rejectedAmount) || 0) / 100000).toFixed(1)}L
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-orange-700">
-                  ₹{(yearlyTotals.pendingAmount / 100000).toFixed(1)}L
+                  ₹{((Number(yearlyTotals.pendingAmount) || 0) / 100000).toFixed(1)}L
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-purple-900">
                   ₹{(avgClaimAmount / 1000).toFixed(1)}k
@@ -366,7 +366,7 @@ export default function ExpenseSummaryPage() {
                   <span className="text-xs text-gray-500 ml-2">({cat.totalClaims} claims)</span>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-semibold text-gray-900">₹{(cat.totalAmount / 100000).toFixed(1)}L</div>
+                  <div className="text-sm font-semibold text-gray-900">₹{((Number(cat.totalAmount) || 0) / 100000).toFixed(1)}L</div>
                   <div className="text-xs text-gray-500">{cat.percentageOfTotal}%</div>
                 </div>
               </div>
@@ -388,7 +388,7 @@ export default function ExpenseSummaryPage() {
             <h3 className="text-sm font-semibold text-green-900">Approved</h3>
             <TrendingUp className="h-5 w-5 text-green-600" />
           </div>
-          <p className="text-2xl font-bold text-green-900">₹{(yearlyTotals.approvedAmount / 10000000).toFixed(2)}Cr</p>
+          <p className="text-2xl font-bold text-green-900">₹{((Number(yearlyTotals.approvedAmount) || 0) / 10000000).toFixed(2)}Cr</p>
           <p className="text-sm text-green-700 mt-1">{approvalRate}% of total claims</p>
         </div>
 
@@ -397,7 +397,7 @@ export default function ExpenseSummaryPage() {
             <h3 className="text-sm font-semibold text-red-900">Rejected</h3>
             <TrendingDown className="h-5 w-5 text-red-600" />
           </div>
-          <p className="text-2xl font-bold text-red-900">₹{(yearlyTotals.rejectedAmount / 100000).toFixed(1)}L</p>
+          <p className="text-2xl font-bold text-red-900">₹{((Number(yearlyTotals.rejectedAmount) || 0) / 100000).toFixed(1)}L</p>
           <p className="text-sm text-red-700 mt-1">{rejectionRate}% of total claims</p>
         </div>
 
@@ -406,7 +406,7 @@ export default function ExpenseSummaryPage() {
             <h3 className="text-sm font-semibold text-orange-900">Pending</h3>
             <Calendar className="h-5 w-5 text-orange-600" />
           </div>
-          <p className="text-2xl font-bold text-orange-900">₹{(yearlyTotals.pendingAmount / 100000).toFixed(1)}L</p>
+          <p className="text-2xl font-bold text-orange-900">₹{((Number(yearlyTotals.pendingAmount) || 0) / 100000).toFixed(1)}L</p>
           <p className="text-sm text-orange-700 mt-1">{yearlyTotals.totalAmount > 0 ? percentOf(yearlyTotals.pendingAmount, yearlyTotals.totalAmount) : 0}% of total claims</p>
         </div>
       </div>

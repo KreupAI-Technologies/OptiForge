@@ -1,6 +1,6 @@
 import { JwtService } from '@nestjs/jwt';
 import { ACCESS_COOKIE } from '../../modules/auth/auth-cookies';
-import { isDemoModeEnabled } from '../config/demo-mode';
+import { DEMO_ADMIN_ID, isDemoModeEnabled } from '../config/demo-mode';
 
 /** Who is on the other end of a socket, taken from the same token as the API. */
 export interface SocketIdentity {
@@ -19,7 +19,7 @@ export interface HandshakeLike {
 
 /** The demo deployment's stand-in user, matching JwtAuthGuard's. */
 const DEMO_IDENTITY: SocketIdentity = {
-  userId: 'demo-admin',
+  userId: DEMO_ADMIN_ID,
   companyId: 'b3000000-0000-4000-8000-000000000001',
   isSystemAdmin: true,
 };

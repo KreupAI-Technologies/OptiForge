@@ -123,9 +123,9 @@ export default function Page() {
   const filteredAccessories = accessories.filter(a => selectedCategory === 'all' || a.category === selectedCategory);
 
   const stats = useMemo(() => ({
-    totalItems: filteredAccessories.reduce((sum, a) => sum + a.quantity, 0),
-    allocated: filteredAccessories.reduce((sum, a) => sum + a.allocated, 0),
-    available: filteredAccessories.reduce((sum, a) => sum + a.available, 0),
+    totalItems: filteredAccessories.reduce((sum, a) => sum + (Number(a.quantity) || 0), 0),
+    allocated: filteredAccessories.reduce((sum, a) => sum + (Number(a.allocated) || 0), 0),
+    available: filteredAccessories.reduce((sum, a) => sum + (Number(a.available) || 0), 0),
     lowStock: filteredAccessories.filter(a => a.status === 'low_stock' || a.status === 'out_of_stock').length
   }), [filteredAccessories]);
 

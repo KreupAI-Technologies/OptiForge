@@ -127,7 +127,7 @@ export default function CustomStatusesPage() {
     return {
       total: categoryStatuses.length,
       active: categoryStatuses.filter(s => s.isActive).length,
-      usage: categoryStatuses.reduce((sum, s) => sum + s.usageCount, 0)
+      usage: categoryStatuses.reduce((sum, s) => sum + (Number(s.usageCount) || 0), 0)
     };
   };
 

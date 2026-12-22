@@ -107,15 +107,15 @@ export default function TechniciansAnalyticsPage() {
   const stats = {
     total: activeTechs.length,
     avgRating: hasActive
-      ? (activeTechs.reduce((sum, t) => sum + t.rating, 0) / (activeTechs.length || 1)).toFixed(2)
+      ? (activeTechs.reduce((sum, t) => sum + (Number(t.rating) || 0), 0) / (activeTechs.length || 1)).toFixed(2)
       : '0.00',
-    totalServices: activeTechs.reduce((sum, t) => sum + t.totalServices, 0),
-    totalFTF: activeTechs.reduce((sum, t) => sum + t.ftfCount, 0),
+    totalServices: activeTechs.reduce((sum, t) => sum + (Number(t.totalServices) || 0), 0),
+    totalFTF: activeTechs.reduce((sum, t) => sum + (Number(t.ftfCount) || 0), 0),
     topPerformer: hasActive
       ? activeTechs.reduce((best, current) => (current.rating > best.rating ? current : best))
       : null,
     avgCompletionRate: hasActive
-      ? (activeTechs.reduce((sum, t) => sum + t.completionRate, 0) / (activeTechs.length || 1)).toFixed(1)
+      ? (activeTechs.reduce((sum, t) => sum + (Number(t.completionRate) || 0), 0) / (activeTechs.length || 1)).toFixed(1)
       : '0.0'
   };
 

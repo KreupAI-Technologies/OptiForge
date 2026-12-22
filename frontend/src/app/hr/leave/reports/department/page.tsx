@@ -217,11 +217,11 @@ export default function DepartmentReportPage() {
   ];
 
   const overallStats = useMemo(() => {
-    const totalEmployees = departmentData.reduce((sum, d) => sum + d.totalEmployees, 0);
-    const totalLeaves = departmentData.reduce((sum, d) => sum + d.totalLeaveDays, 0);
-    const totalPending = departmentData.reduce((sum, d) => sum + d.pendingApplications, 0);
+    const totalEmployees = departmentData.reduce((sum, d) => sum + (Number(d.totalEmployees) || 0), 0);
+    const totalLeaves = departmentData.reduce((sum, d) => sum + (Number(d.totalLeaveDays) || 0), 0);
+    const totalPending = departmentData.reduce((sum, d) => sum + (Number(d.pendingApplications) || 0), 0);
     const avgUtilization = departmentData.length > 0
-      ? departmentData.reduce((sum, d) => sum + d.utilizationRate, 0) / (departmentData.length || 1)
+      ? departmentData.reduce((sum, d) => sum + (Number(d.utilizationRate) || 0), 0) / (departmentData.length || 1)
       : 0;
     return { totalEmployees, totalLeaves, totalPending, avgUtilization };
   }, [departmentData]);
@@ -338,12 +338,12 @@ export default function DepartmentReportPage() {
             <tfoot>
               <tr className="bg-gray-50 font-semibold">
                 <td className="py-3 px-4 text-gray-900">Total</td>
-                <td className="text-right py-3 px-4 text-blue-600">{leaveTypeBreakdown.reduce((s, d) => s + d.EL, 0)}</td>
-                <td className="text-right py-3 px-4 text-green-600">{leaveTypeBreakdown.reduce((s, d) => s + d.CL, 0)}</td>
-                <td className="text-right py-3 px-4 text-red-600">{leaveTypeBreakdown.reduce((s, d) => s + d.SL, 0)}</td>
-                <td className="text-right py-3 px-4 text-purple-600">{leaveTypeBreakdown.reduce((s, d) => s + d.PL, 0)}</td>
-                <td className="text-right py-3 px-4 text-pink-600">{leaveTypeBreakdown.reduce((s, d) => s + d.ML, 0)}</td>
-                <td className="text-right py-3 px-4 text-orange-600">{leaveTypeBreakdown.reduce((s, d) => s + d.CO, 0)}</td>
+                <td className="text-right py-3 px-4 text-blue-600">{leaveTypeBreakdown.reduce((s, d) => s + (Number(d.EL) || 0), 0)}</td>
+                <td className="text-right py-3 px-4 text-green-600">{leaveTypeBreakdown.reduce((s, d) => s + (Number(d.CL) || 0), 0)}</td>
+                <td className="text-right py-3 px-4 text-red-600">{leaveTypeBreakdown.reduce((s, d) => s + (Number(d.SL) || 0), 0)}</td>
+                <td className="text-right py-3 px-4 text-purple-600">{leaveTypeBreakdown.reduce((s, d) => s + (Number(d.PL) || 0), 0)}</td>
+                <td className="text-right py-3 px-4 text-pink-600">{leaveTypeBreakdown.reduce((s, d) => s + (Number(d.ML) || 0), 0)}</td>
+                <td className="text-right py-3 px-4 text-orange-600">{leaveTypeBreakdown.reduce((s, d) => s + (Number(d.CO) || 0), 0)}</td>
                 <td className="text-right py-3 px-4 text-gray-900">
                   {leaveTypeBreakdown.reduce((s, d) => s + d.EL + d.CL + d.SL + d.PL + d.ML + d.CO, 0)}
                 </td>

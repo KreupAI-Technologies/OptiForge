@@ -170,7 +170,7 @@ export default function MilestonesPage() {
   const overdue = milestones.filter(m => m.status === 'overdue').length;
   const atRisk = milestones.filter(m => m.status === 'at_risk').length;
   const avgProgress = totalMilestones > 0
-    ? Math.round(milestones.reduce((sum, m) => sum + m.progress, 0) / totalMilestones)
+    ? Math.round(milestones.reduce((sum, m) => sum + (Number(m.progress) || 0), 0) / totalMilestones)
     : 0;
 
   const getStatusColor = (status: string) => {
@@ -347,7 +347,7 @@ export default function MilestonesPage() {
             <div>
               <p className="text-green-600 text-xs font-medium">Achieved</p>
               <p className="text-2xl font-bold text-green-900 mt-1">{achieved}</p>
-              <p className="text-xs text-green-600 mt-1">{Math.round((achieved/totalMilestones)*100)}% complete</p>
+              <p className="text-xs text-green-600 mt-1">{totalMilestones ? Math.round((achieved/totalMilestones)*100) : 0}% complete</p>
             </div>
             <CheckCircle2 className="h-10 w-10 text-green-600 opacity-50" />
           </div>

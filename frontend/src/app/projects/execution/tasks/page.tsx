@@ -129,11 +129,11 @@ export default function TaskManagementPage() {
       return t.status !== 'completed' && diffDays >= 0 && diffDays <= 7;
     }).length;
 
-    const totalEstimatedHours = rows.reduce((sum, t) => sum + t.estimatedHours, 0);
-    const totalActualHours = rows.reduce((sum, t) => sum + t.actualHours, 0);
-    const totalRemainingHours = rows.reduce((sum, t) => sum + t.remainingHours, 0);
+    const totalEstimatedHours = rows.reduce((sum, t) => sum + (Number(t.estimatedHours) || 0), 0);
+    const totalActualHours = rows.reduce((sum, t) => sum + (Number(t.actualHours) || 0), 0);
+    const totalRemainingHours = rows.reduce((sum, t) => sum + (Number(t.remainingHours) || 0), 0);
 
-    const avgProgress = totalTasks > 0 ? rows.reduce((sum, t) => sum + t.progressPercent, 0) / totalTasks : 0;
+    const avgProgress = totalTasks > 0 ? rows.reduce((sum, t) => sum + (Number(t.progressPercent) || 0), 0) / totalTasks : 0;
 
     return {
       totalTasks,

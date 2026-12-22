@@ -124,8 +124,8 @@ export default function EstimateWorkflowDraftsPage() {
   }
 
   const totalDrafts = drafts.length
-  const avgCompletion = totalDrafts > 0 ? drafts.reduce((sum, d) => sum + d.completionPercent, 0) / totalDrafts : 0
-  const totalValue = drafts.reduce((sum, d) => sum + d.estimatedValue, 0)
+  const avgCompletion = totalDrafts > 0 ? drafts.reduce((sum, d) => sum + (Number(d.completionPercent) || 0), 0) / totalDrafts : 0
+  const totalValue = drafts.reduce((sum, d) => sum + (Number(d.estimatedValue) || 0), 0)
   const nearComplete = drafts.filter(d => d.completionPercent >= 80).length
 
   return (
@@ -237,7 +237,7 @@ export default function EstimateWorkflowDraftsPage() {
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   <DollarSign className="h-4 w-4 text-gray-400" />
-                  <span className="text-gray-900 font-semibold">₹{(draft.estimatedValue / 100000).toFixed(2)}L</span>
+                  <span className="text-gray-900 font-semibold">₹{((Number(draft.estimatedValue) || 0) / 100000).toFixed(2)}L</span>
                   <span className="text-gray-600">• {draft.items} items</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">

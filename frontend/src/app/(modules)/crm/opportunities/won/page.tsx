@@ -95,17 +95,17 @@ export default function WonOpportunitiesPage() {
   // Calculate statistics
   const stats = {
     totalWon: opportunities.length,
-    totalRevenue: opportunities.reduce((sum, opp) => sum + opp.value, 0),
-    avgDealSize: opportunities.reduce((sum, opp) => sum + opp.value, 0) / (opportunities.length || 1),
+    totalRevenue: opportunities.reduce((sum, opp) => sum + (Number(opp.value) || 0), 0),
+    avgDealSize: opportunities.reduce((sum, opp) => sum + (Number(opp.value) || 0), 0) / (opportunities.length || 1),
     avgDaysToClose: Math.round(
-      opportunities.reduce((sum, opp) => sum + opp.daysToClose, 0) / (opportunities.length || 1)
+      opportunities.reduce((sum, opp) => sum + (Number(opp.daysToClose) || 0), 0) / (opportunities.length || 1)
     ),
     totalDiscount: opportunities.reduce(
       (sum, opp) => sum + (opp.initialValue - opp.finalValue),
       0
     ),
     avgDiscountPercent: (
-      opportunities.reduce((sum, opp) => sum + opp.discountPercent, 0) / (opportunities.length || 1)
+      opportunities.reduce((sum, opp) => sum + (Number(opp.discountPercent) || 0), 0) / (opportunities.length || 1)
     ).toFixed(1),
   };
 
@@ -179,7 +179,7 @@ export default function WonOpportunitiesPage() {
             <div>
               <p className="text-sm font-medium text-emerald-600">Total Revenue</p>
               <p className="text-3xl font-bold text-emerald-900 mt-1">
-                ${(stats.totalRevenue / 1000).toFixed(0)}K
+                ${((Number(stats.totalRevenue) || 0) / 1000).toFixed(0)}K
               </p>
             </div>
             <DollarSign className="h-10 w-10 text-emerald-600" />
@@ -191,7 +191,7 @@ export default function WonOpportunitiesPage() {
             <div>
               <p className="text-sm font-medium text-blue-600">Avg Deal Size</p>
               <p className="text-2xl font-bold text-blue-900 mt-1">
-                ${(stats.avgDealSize / 1000).toFixed(0)}K
+                ${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K
               </p>
             </div>
             <Target className="h-8 w-8 text-blue-600" />
@@ -252,7 +252,7 @@ export default function WonOpportunitiesPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-lg font-bold text-green-600">
-                    ${(performer.value / 1000).toFixed(0)}K
+                    ${((Number(performer.value) || 0) / 1000).toFixed(0)}K
                   </p>
                 </div>
               </div>
@@ -405,12 +405,12 @@ export default function WonOpportunitiesPage() {
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-sm font-medium text-green-600 mb-1">Deal Value</p>
                   <p className="text-3xl font-bold text-green-900 mb-2">
-                    ${(opp.value / 1000).toFixed(0)}K
+                    ${((Number(opp.value) || 0) / 1000).toFixed(0)}K
                   </p>
                   {opp.discountPercent > 0 && (
                     <div className="text-sm">
                       <p className="text-gray-500 line-through">
-                        ${(opp.initialValue / 1000).toFixed(0)}K
+                        ${((Number(opp.initialValue) || 0) / 1000).toFixed(0)}K
                       </p>
                       <p className="text-amber-600 font-semibold">
                         {Number(opp.discountPercent ?? 0).toFixed(1)}% discount

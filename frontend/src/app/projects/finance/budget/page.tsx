@@ -96,11 +96,11 @@ export default function ProjectBudgetPage() {
 
   // Calculate statistics
   const stats = useMemo(() => {
-    const totalBudget = rows.reduce((sum, item) => sum + item.budgetAmount, 0);
-    const totalCommitted = rows.reduce((sum, item) => sum + item.committedAmount, 0);
-    const totalSpent = rows.reduce((sum, item) => sum + item.actualSpent, 0);
-    const totalForecast = rows.reduce((sum, item) => sum + item.forecastToComplete, 0);
-    const totalVariance = rows.reduce((sum, item) => sum + item.variance, 0);
+    const totalBudget = rows.reduce((sum, item) => sum + (Number(item.budgetAmount) || 0), 0);
+    const totalCommitted = rows.reduce((sum, item) => sum + (Number(item.committedAmount) || 0), 0);
+    const totalSpent = rows.reduce((sum, item) => sum + (Number(item.actualSpent) || 0), 0);
+    const totalForecast = rows.reduce((sum, item) => sum + (Number(item.forecastToComplete) || 0), 0);
+    const totalVariance = rows.reduce((sum, item) => sum + (Number(item.variance) || 0), 0);
     const available = totalBudget - totalCommitted;
     const utilizationPercent = totalBudget > 0 ? (totalCommitted / totalBudget) * 100 : 0;
     const estimateAtCompletion = totalSpent + totalForecast;
@@ -219,7 +219,7 @@ export default function ProjectBudgetPage() {
             <p className="text-blue-700 text-sm font-medium">Total Budget</p>
             <DollarSign className="h-5 w-5 text-blue-600" />
           </div>
-          <p className="text-2xl font-bold text-blue-900">₹{(stats.totalBudget / 10000000).toFixed(2)}Cr</p>
+          <p className="text-2xl font-bold text-blue-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(2)}Cr</p>
           <p className="text-xs text-blue-600 mt-1">{rows.length} items</p>
         </div>
 
@@ -228,7 +228,7 @@ export default function ProjectBudgetPage() {
             <p className="text-teal-700 text-sm font-medium">Committed</p>
             <Package className="h-5 w-5 text-teal-600" />
           </div>
-          <p className="text-2xl font-bold text-teal-900">₹{(stats.totalCommitted / 10000000).toFixed(2)}Cr</p>
+          <p className="text-2xl font-bold text-teal-900">₹{((Number(stats.totalCommitted) || 0) / 10000000).toFixed(2)}Cr</p>
           <p className="text-xs text-teal-600 mt-1">{Number(stats.utilizationPercent ?? 0).toFixed(1)}% utilized</p>
         </div>
 
@@ -237,7 +237,7 @@ export default function ProjectBudgetPage() {
             <p className="text-purple-700 text-sm font-medium">Actual Spent</p>
             <TrendingDown className="h-5 w-5 text-purple-600" />
           </div>
-          <p className="text-2xl font-bold text-purple-900">₹{(stats.totalSpent / 10000000).toFixed(2)}Cr</p>
+          <p className="text-2xl font-bold text-purple-900">₹{((Number(stats.totalSpent) || 0) / 10000000).toFixed(2)}Cr</p>
           <p className="text-xs text-purple-600 mt-1">{(stats.totalBudget > 0 ? (stats.totalSpent / stats.totalBudget) * 100 : 0).toFixed(1)}% of budget</p>
         </div>
 
@@ -246,7 +246,7 @@ export default function ProjectBudgetPage() {
             <p className="text-green-700 text-sm font-medium">Available</p>
             <CheckCircle className="h-5 w-5 text-green-600" />
           </div>
-          <p className="text-2xl font-bold text-green-900">₹{(stats.available / 100000).toFixed(0)}L</p>
+          <p className="text-2xl font-bold text-green-900">₹{((Number(stats.available) || 0) / 100000).toFixed(0)}L</p>
           <p className="text-xs text-green-600 mt-1">Unallocated funds</p>
         </div>
 
@@ -255,7 +255,7 @@ export default function ProjectBudgetPage() {
             <p className="text-orange-700 text-sm font-medium">Forecast EAC</p>
             <Clock className="h-5 w-5 text-orange-600" />
           </div>
-          <p className="text-2xl font-bold text-orange-900">₹{(stats.estimateAtCompletion / 10000000).toFixed(2)}Cr</p>
+          <p className="text-2xl font-bold text-orange-900">₹{((Number(stats.estimateAtCompletion) || 0) / 10000000).toFixed(2)}Cr</p>
           <p className="text-xs text-orange-600 mt-1">Est. at completion</p>
         </div>
 
@@ -371,7 +371,7 @@ export default function ProjectBudgetPage() {
                   {getStatusIcon(item.status)}
                   {item.variance >= 0 ? (
                     <span className="text-sm font-medium text-green-700">
-                      +₹{(item.variance / 100000).toFixed(1)}L ({Number(item.variancePercent ?? 0).toFixed(1)}%)
+                      +₹{((Number(item.variance) || 0) / 100000).toFixed(1)}L ({Number(item.variancePercent ?? 0).toFixed(1)}%)
                     </span>
                   ) : (
                     <span className="text-sm font-medium text-red-700">
@@ -387,7 +387,7 @@ export default function ProjectBudgetPage() {
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
                 <p className="text-xs text-blue-600 font-medium mb-1">Budget Amount</p>
                 <p className="text-lg font-bold text-blue-900">
-                  ₹{(item.budgetAmount / 100000).toFixed(2)}L
+                  ₹{((Number(item.budgetAmount) || 0) / 100000).toFixed(2)}L
                 </p>
                 <p className="text-xs text-blue-700 mt-1">Approved budget</p>
               </div>
@@ -395,7 +395,7 @@ export default function ProjectBudgetPage() {
               <div className="bg-teal-50 rounded-lg p-3 border border-teal-100">
                 <p className="text-xs text-teal-600 font-medium mb-1">Committed</p>
                 <p className="text-lg font-bold text-teal-900">
-                  ₹{(item.committedAmount / 100000).toFixed(2)}L
+                  ₹{((Number(item.committedAmount) || 0) / 100000).toFixed(2)}L
                 </p>
                 <p className="text-xs text-teal-700 mt-1">
                   {(item.budgetAmount > 0 ? (item.committedAmount / item.budgetAmount) * 100 : 0).toFixed(0)}% committed
@@ -405,7 +405,7 @@ export default function ProjectBudgetPage() {
               <div className="bg-purple-50 rounded-lg p-3 border border-purple-100">
                 <p className="text-xs text-purple-600 font-medium mb-1">Actual Spent</p>
                 <p className="text-lg font-bold text-purple-900">
-                  ₹{(item.actualSpent / 100000).toFixed(2)}L
+                  ₹{((Number(item.actualSpent) || 0) / 100000).toFixed(2)}L
                 </p>
                 <p className="text-xs text-purple-700 mt-1">
                   {(item.budgetAmount > 0 ? (item.actualSpent / item.budgetAmount) * 100 : 0).toFixed(0)}% spent
@@ -415,7 +415,7 @@ export default function ProjectBudgetPage() {
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-100">
                 <p className="text-xs text-orange-600 font-medium mb-1">Forecast to Complete</p>
                 <p className="text-lg font-bold text-orange-900">
-                  ₹{(item.forecastToComplete / 100000).toFixed(2)}L
+                  ₹{((Number(item.forecastToComplete) || 0) / 100000).toFixed(2)}L
                 </p>
                 <p className="text-xs text-orange-700 mt-1">Remaining cost</p>
               </div>

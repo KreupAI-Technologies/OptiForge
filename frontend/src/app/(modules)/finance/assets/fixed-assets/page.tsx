@@ -236,15 +236,15 @@ export default function FixedAssetsPage() {
   // Calculate statistics
   const totalGrossValue = fixedAssets
     .filter(a => a.status !== 'Disposed')
-    .reduce((sum, asset) => sum + asset.purchaseValue, 0);
+    .reduce((sum, asset) => sum + (Number(asset.purchaseValue) || 0), 0);
 
   const totalDepreciation = fixedAssets
     .filter(a => a.status !== 'Disposed')
-    .reduce((sum, asset) => sum + asset.accumulatedDepreciation, 0);
+    .reduce((sum, asset) => sum + (Number(asset.accumulatedDepreciation) || 0), 0);
 
   const totalNetValue = fixedAssets
     .filter(a => a.status !== 'Disposed')
-    .reduce((sum, asset) => sum + asset.netBookValue, 0);
+    .reduce((sum, asset) => sum + (Number(asset.netBookValue) || 0), 0);
 
   const maintenanceCount = fixedAssets.filter(a => a.status === 'Under Maintenance').length;
 

@@ -98,7 +98,7 @@ export default function BonusBoard({ view, title, subtitle }: { view: BonusView;
 
   const approveAll = async () => {
     const drafts = shown.filter((c) => c.status === 'Draft');
-    if (!drafts.length || !window.confirm(`Approve ${drafts.length} draft bonus(es) totalling ${inr(drafts.reduce((t, c) => t + c.finalAmount, 0))}?`)) return;
+    if (!drafts.length || !window.confirm(`Approve ${drafts.length} draft bonus(es) totalling ${inr(drafts.reduce((t, c) => t + (Number(c.finalAmount) || 0), 0))}?`)) return;
     setBusy(true);
     setError(null);
     const failed: string[] = [];
@@ -138,9 +138,9 @@ export default function BonusBoard({ view, title, subtitle }: { view: BonusView;
         );
 
   const totals = {
-    draft: calcs.filter((c) => c.status === 'Draft').reduce((t, c) => t + c.finalAmount, 0),
-    approved: calcs.filter((c) => c.status === 'Approved').reduce((t, c) => t + c.finalAmount, 0),
-    paid: calcs.filter((c) => c.status === 'Paid').reduce((t, c) => t + c.finalAmount, 0),
+    draft: calcs.filter((c) => c.status === 'Draft').reduce((t, c) => t + (Number(c.finalAmount) || 0), 0),
+    approved: calcs.filter((c) => c.status === 'Approved').reduce((t, c) => t + (Number(c.finalAmount) || 0), 0),
+    paid: calcs.filter((c) => c.status === 'Paid').reduce((t, c) => t + (Number(c.finalAmount) || 0), 0),
   };
   const btn = 'px-2 py-1 text-xs rounded border disabled:opacity-50';
 

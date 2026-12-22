@@ -237,7 +237,7 @@ export default function FinishMaster() {
     total: finishes.length,
     active: finishes.filter(f => f.status === 'Active').length,
     categories: new Set(finishes.map(f => f.category)).size,
-    avgPrice: Math.round(finishes.reduce((sum, f) => sum + f.pricePerUnit, 0) / (finishes.length || 1))
+    avgPrice: Math.round(finishes.reduce((sum, f) => sum + (Number(f.pricePerUnit) || 0), 0) / (finishes.length || 1))
   };
 
   return (

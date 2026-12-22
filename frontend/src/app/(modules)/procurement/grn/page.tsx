@@ -167,7 +167,7 @@ export default function ProcurementGRNPage() {
     pendingInspection: grns.filter(g => g.status === 'under_inspection').length,
     approvedToday: grns.filter(g => g.status === 'accepted' && g.inspectionDate === today).length,
     rejected: grns.filter(g => g.status === 'rejected').length,
-    totalValueReceived: grns.filter(g => g.status === 'accepted' || g.status === 'partially_accepted').reduce((sum, g) => sum + g.invoiceValue, 0)
+    totalValueReceived: grns.filter(g => g.status === 'accepted' || g.status === 'partially_accepted').reduce((sum, g) => sum + (Number(g.invoiceValue) || 0), 0)
   }
 
   const getStatusBadge = (status: string) => {

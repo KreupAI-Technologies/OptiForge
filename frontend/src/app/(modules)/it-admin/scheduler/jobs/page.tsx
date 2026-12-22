@@ -76,8 +76,8 @@ export default function ScheduledJobsPage() {
   const modules = useMemo(() => Array.from(new Set(jobs.map((j) => j.module))).sort(), [jobs]);
   const shown = jobs.filter((j) => moduleFilter === 'all' || j.module === moduleFilter);
   const failing = jobs.filter((j) => j.lastRun?.status === 'failed').length;
-  const runs = jobs.reduce((s, j) => s + j.runs30d, 0);
-  const failed = jobs.reduce((s, j) => s + j.failed30d, 0);
+  const runs = jobs.reduce((s, j) => s + (Number(j.runs30d) || 0), 0);
+  const failed = jobs.reduce((s, j) => s + (Number(j.failed30d) || 0), 0);
 
   const runNow = async (job: ScheduledJobDto) => {
     if (!window.confirm(`Run ${job.jobName} now? It works across all companies.`)) return;

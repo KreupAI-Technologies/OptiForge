@@ -366,7 +366,7 @@ export default function BranchMaster() {
                     {branch.performance?.revenue && (
                       <div className="text-sm">
                         <div className="font-medium">
-                          ₹{(branch.performance.revenue / 1000000).toFixed(1)}M
+                          ₹{((Number(branch.performance.revenue) || 0) / 1000000).toFixed(1)}M
                         </div>
                         <div className="text-xs text-gray-500">
                           Profit: {branch.performance.profit &&

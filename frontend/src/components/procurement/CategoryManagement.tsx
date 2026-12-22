@@ -107,8 +107,8 @@ const CategoryManagement: React.FC = () => {
     }
     return row;
   });
-  const totalTarget = categories.reduce((sum, c) => sum + c.savingsTarget, 0);
-  const totalAchieved = categories.reduce((sum, c) => sum + c.actualSavings, 0);
+  const totalTarget = categories.reduce((sum, c) => sum + (Number(c.savingsTarget) || 0), 0);
+  const totalAchieved = categories.reduce((sum, c) => sum + (Number(c.actualSavings) || 0), 0);
   const attention = categories.flatMap((c) => {
     const out: { name: string; issue: string; severity: 'high' | 'medium' | 'low' }[] = [];
     if (c.utilization !== null && c.utilization > 90)
@@ -310,9 +310,9 @@ const CategoryManagement: React.FC = () => {
         <div className="bg-white rounded-lg shadow p-3">
           <div className="flex items-center justify-between mb-2">
             <DollarSign className="h-8 w-8 text-green-500" />
-            <span className="text-sm text-gray-500">{money(categories.reduce((s, c) => s + c.spent, 0))} spent</span>
+            <span className="text-sm text-gray-500">{money(categories.reduce((s, c) => s + (Number(c.spent) || 0), 0))} spent</span>
           </div>
-          <p className="text-2xl font-bold">{money(categories.reduce((sum, cat) => sum + cat.budget, 0))}</p>
+          <p className="text-2xl font-bold">{money(categories.reduce((sum, cat) => sum + (Number(cat.budget) || 0), 0))}</p>
           <p className="text-sm text-gray-600">Total Category Budget</p>
         </div>
         <div className="bg-white rounded-lg shadow p-3">
@@ -320,7 +320,7 @@ const CategoryManagement: React.FC = () => {
             <Users className="h-8 w-8 text-purple-500" />
             <span className="text-sm text-gray-500">Total</span>
           </div>
-          <p className="text-2xl font-bold">{categories.reduce((sum, cat) => sum + cat.suppliers, 0)}</p>
+          <p className="text-2xl font-bold">{categories.reduce((sum, cat) => sum + (Number(cat.suppliers) || 0), 0)}</p>
           <p className="text-sm text-gray-600">Assigned Suppliers</p>
         </div>
         <div className="bg-white rounded-lg shadow p-3">

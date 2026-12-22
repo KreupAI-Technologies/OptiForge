@@ -102,7 +102,7 @@ export default function WarrantyClaimsReport() {
                 />
                 <ClickableKPICard
                     title="Claim Value"
-                    value={`$${(data.claimValue / 1000).toFixed(0)}K`}
+                    value={`$${((Number(data.claimValue) || 0) / 1000).toFixed(0)}K`}
                     color="purple"
                 />
             </div>
@@ -128,7 +128,7 @@ export default function WarrantyClaimsReport() {
                                     <td className="px-4 py-3 text-sm font-medium text-blue-600">{prod.product}</td>
                                     <td className="px-4 py-3 text-center"><Badge variant="outline">{prod.claims}</Badge></td>
                                     <td className="px-4 py-3 text-center text-green-600 font-semibold">{prod.approved}</td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold">${(prod.value / 1000).toFixed(0)}K</td>
+                                    <td className="px-4 py-3 text-sm text-right font-semibold">${((Number(prod.value) || 0) / 1000).toFixed(0)}K</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>

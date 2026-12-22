@@ -342,7 +342,7 @@ export default function DispatchManagementPage() {
                   <td className="px-3 py-2">
                     <div className="font-medium text-gray-900">{dispatch.dispatchId}</div>
                     <div className="text-sm text-gray-600">Load: {dispatch.loadId}</div>
-                    <div className="text-xs text-gray-500 mt-1">{dispatch.shipments} shipments • {(dispatch.totalWeight / 1000).toFixed(1)}T</div>
+                    <div className="text-xs text-gray-500 mt-1">{dispatch.shipments} shipments • {((Number(dispatch.totalWeight) || 0) / 1000).toFixed(1)}T</div>
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex items-center space-x-2 text-sm font-medium text-gray-900">

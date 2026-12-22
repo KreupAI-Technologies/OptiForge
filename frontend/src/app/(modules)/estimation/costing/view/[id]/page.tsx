@@ -143,10 +143,10 @@ export default function ViewCostingPage() {
   ];
 
   const categoryTotals = {
-    materials: costItems.filter(i => i.category === 'materials').reduce((sum, i) => sum + i.totalCost, 0),
-    labor: costItems.filter(i => i.category === 'labor').reduce((sum, i) => sum + i.totalCost, 0),
-    equipment: costItems.filter(i => i.category === 'equipment').reduce((sum, i) => sum + i.totalCost, 0),
-    overhead: costItems.filter(i => i.category === 'overhead').reduce((sum, i) => sum + i.totalCost, 0),
+    materials: costItems.filter(i => i.category === 'materials').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0),
+    labor: costItems.filter(i => i.category === 'labor').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0),
+    equipment: costItems.filter(i => i.category === 'equipment').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0),
+    overhead: costItems.filter(i => i.category === 'overhead').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0),
   };
 
   return (
@@ -214,11 +214,11 @@ export default function ViewCostingPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
               <p className="text-xs font-medium text-blue-600 uppercase mb-1">Total Cost</p>
-              <p className="text-2xl font-bold text-blue-900">₹{(costing.totalCost / 10000000).toFixed(2)}Cr</p>
+              <p className="text-2xl font-bold text-blue-900">₹{((Number(costing.totalCost) || 0) / 10000000).toFixed(2)}Cr</p>
             </div>
             <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
               <p className="text-xs font-medium text-purple-600 uppercase mb-1">Final Price</p>
-              <p className="text-2xl font-bold text-purple-900">₹{(costing.finalPrice / 10000000).toFixed(2)}Cr</p>
+              <p className="text-2xl font-bold text-purple-900">₹{((Number(costing.finalPrice) || 0) / 10000000).toFixed(2)}Cr</p>
             </div>
             <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
               <p className="text-xs font-medium text-green-600 uppercase mb-1">Margin %</p>

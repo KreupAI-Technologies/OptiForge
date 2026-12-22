@@ -134,7 +134,7 @@ export default function Page() {
     pending: sourceComplaints.filter(c => c.status === 'filed' || c.status === 'preliminary_inquiry' || c.status === 'formal_inquiry').length,
     resolved: sourceComplaints.filter(c => c.status === 'resolved' || c.status === 'closed').length,
     icMembers: committee.count,
-    trainingAttendees: trainingData.filter(t => (t.date ?? '').startsWith(thisYear)).reduce((sum, t) => sum + t.attendees, 0),
+    trainingAttendees: trainingData.filter(t => (t.date ?? '').startsWith(thisYear)).reduce((sum, t) => sum + (Number(t.attendees) || 0), 0),
     avgResolution: avgResolutionDays(sourceComplaints)
   };
 

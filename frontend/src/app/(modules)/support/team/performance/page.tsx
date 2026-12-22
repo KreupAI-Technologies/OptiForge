@@ -115,7 +115,7 @@ export default function TeamPerformance() {
         avgResolutionTime: hours.length ? `${mean(hours)}h` : '—',
         avgCSAT: mean(agents.map((a) => a.metrics.customerSatisfaction)),
         slaCompliance: mean(agents.map((a) => a.metrics.slaCompliance)),
-        totalResolved: agents.reduce((n, a) => n + a.metrics.ticketsResolved, 0),
+        totalResolved: agents.reduce((n, a) => n + (Number(a.metrics.ticketsResolved) || 0), 0),
         rank: 0,
       }
     })
@@ -124,15 +124,15 @@ export default function TeamPerformance() {
 
   const hasPerf = performanceData.length > 0
   const overallStats = {
-    totalResolved: performanceData.reduce((sum, agent) => sum + agent.metrics.ticketsResolved, 0),
-    avgCSAT: hasPerf ? (performanceData.reduce((sum, agent) => sum + agent.metrics.customerSatisfaction, 0) / (performanceData.length || 1)).toFixed(1) : '0.0',
-    avgSLA: hasPerf ? (performanceData.reduce((sum, agent) => sum + agent.metrics.slaCompliance, 0) / (performanceData.length || 1)).toFixed(1) : '0.0',
+    totalResolved: performanceData.reduce((sum, agent) => sum + (Number(agent.metrics.ticketsResolved) || 0), 0),
+    avgCSAT: hasPerf ? (performanceData.reduce((sum, agent) => sum + (Number(agent.metrics.customerSatisfaction) || 0), 0) / (performanceData.length || 1)).toFixed(1) : '0.0',
+    avgSLA: hasPerf ? (performanceData.reduce((sum, agent) => sum + (Number(agent.metrics.slaCompliance) || 0), 0) / (performanceData.length || 1)).toFixed(1) : '0.0',
     topPerformer: hasPerf
       ? performanceData.reduce((prev, current) =>
           current.metrics.productivityScore > prev.metrics.productivityScore ? current : prev
         )
       : null,
-    avgProductivity: hasPerf ? (performanceData.reduce((sum, agent) => sum + agent.metrics.productivityScore, 0) / (performanceData.length || 1)).toFixed(0) : '0'
+    avgProductivity: hasPerf ? (performanceData.reduce((sum, agent) => sum + (Number(agent.metrics.productivityScore) || 0), 0) / (performanceData.length || 1)).toFixed(0) : '0'
   }
 
   const filteredData = selectedTeam === 'All'

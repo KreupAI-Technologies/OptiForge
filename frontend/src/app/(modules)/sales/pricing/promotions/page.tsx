@@ -181,8 +181,8 @@ export default function PromotionsPage() {
 
   const stats = {
     activePromotions: promotions.filter(p => p.status === 'active').length,
-    totalRevenue: promotions.reduce((sum, p) => sum + p.revenue, 0),
-    totalClaims: promotions.reduce((sum, p) => sum + p.claimedCount, 0),
+    totalRevenue: promotions.reduce((sum, p) => sum + (Number(p.revenue) || 0), 0),
+    totalClaims: promotions.reduce((sum, p) => sum + (Number(p.claimedCount) || 0), 0),
     scheduledPromotions: promotions.filter(p => p.status === 'scheduled').length
   }
 
@@ -213,7 +213,7 @@ export default function PromotionsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-100">Total Revenue</p>
-              <p className="text-3xl font-bold mt-1">₹{(stats.totalRevenue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-3xl font-bold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
               <p className="text-xs text-purple-100 mt-1">From promotions</p>
             </div>
             <TrendingUp className="h-10 w-10 text-purple-200" />
@@ -330,7 +330,7 @@ export default function PromotionsPage() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Min Purchase</p>
-                  <p className="font-semibold text-gray-900">₹{(promo.minPurchase / 1000).toFixed(0)}K</p>
+                  <p className="font-semibold text-gray-900">₹{((Number(promo.minPurchase) || 0) / 1000).toFixed(0)}K</p>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Target Audience</p>
@@ -385,7 +385,7 @@ export default function PromotionsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs text-purple-700 mb-1">Revenue Generated</p>
-                      <p className="font-semibold text-purple-900">₹{(promo.revenue / 100000).toFixed(2)}L</p>
+                      <p className="font-semibold text-purple-900">₹{((Number(promo.revenue) || 0) / 100000).toFixed(2)}L</p>
                     </div>
                     <TrendingUp className="h-6 w-6 text-purple-600" />
                   </div>

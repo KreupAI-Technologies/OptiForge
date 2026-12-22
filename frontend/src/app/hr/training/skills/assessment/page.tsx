@@ -118,7 +118,7 @@ export default function AssessmentPage() {
   const total = assessments.length;
   const pendingReviews = assessments.filter((a) => a.status !== 'Completed').length;
   const avgScore = total > 0
-    ? (assessments.reduce((sum, a) => sum + a.score, 0) / total).toFixed(1)
+    ? (assessments.reduce((sum, a) => sum + (Number(a.score) || 0), 0) / total).toFixed(1)
     : '0.0';
   const certifiedPros = assessments.filter((a) => a.status === 'Completed' && a.score >= 4).length;
 

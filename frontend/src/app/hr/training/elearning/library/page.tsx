@@ -106,10 +106,10 @@ export default function ELearningLibraryPage() {
 
   const stats = {
     total: mockCourses.filter(c => c.status === 'active').length,
-    totalEnrolled: mockCourses.reduce((sum, c) => sum + c.enrolled, 0),
-    avgRating: (mockCourses.reduce((sum, c) => sum + c.rating, 0) / (mockCourses.length || 1)).toFixed(1),
+    totalEnrolled: mockCourses.reduce((sum, c) => sum + (Number(c.enrolled) || 0), 0),
+    avgRating: (mockCourses.reduce((sum, c) => sum + (Number(c.rating) || 0), 0) / (mockCourses.length || 1)).toFixed(1),
     withCertification: mockCourses.filter(c => c.certification).length,
-    totalHours: mockCourses.reduce((sum, c) => sum + c.duration, 0)
+    totalHours: mockCourses.reduce((sum, c) => sum + (Number(c.duration) || 0), 0)
   };
 
   const getCategoryColor = (category: string) => {

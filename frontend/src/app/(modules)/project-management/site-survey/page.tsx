@@ -128,8 +128,8 @@ export default function SiteSurveyPage() {
   completed: mockSurveys.filter(s => s.status === 'Completed').length,
   inProgress: mockSurveys.filter(s => s.status === 'In Progress').length,
   scheduled: mockSurveys.filter(s => s.status === 'Scheduled').length,
-  totalPhotos: mockSurveys.reduce((sum, s) => sum + s.photosCount, 0),
-  avgCompletion: mockSurveys.length > 0 ? (mockSurveys.reduce((sum, s) => sum + s.completionPercent, 0) / (mockSurveys.length || 1)).toFixed(0) : '0',
+  totalPhotos: mockSurveys.reduce((sum, s) => sum + (Number(s.photosCount) || 0), 0),
+  avgCompletion: mockSurveys.length > 0 ? (mockSurveys.reduce((sum, s) => sum + (Number(s.completionPercent) || 0), 0) / (mockSurveys.length || 1)).toFixed(0) : '0',
  };
 
  const filteredSurveys = mockSurveys.filter((survey) => {
@@ -622,7 +622,7 @@ export default function SiteSurveyPage() {
        </div>
        <div className="text-right">
         <p className="text-sm text-gray-600">Est. Budget</p>
-        <p className="font-bold text-gray-900">₹{(survey.estimatedBudget / 100000).toFixed(2)}L</p>
+        <p className="font-bold text-gray-900">₹{((Number(survey.estimatedBudget) || 0) / 100000).toFixed(2)}L</p>
        </div>
       </div>
 

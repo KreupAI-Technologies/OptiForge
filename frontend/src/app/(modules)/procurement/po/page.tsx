@@ -178,7 +178,7 @@ export default function PurchaseOrdersPage() {
     totalPOs: purchaseOrders.length,
     pendingPOs: purchaseOrders.filter((po) => po.status === 'pending_approval' || po.status === 'approved').length,
     deliveredPOs: purchaseOrders.filter((po) => po.status === 'fully_received').length,
-    totalValue: purchaseOrders.reduce((sum, po) => sum + po.grandTotal, 0),
+    totalValue: purchaseOrders.reduce((sum, po) => sum + (Number(po.grandTotal) || 0), 0),
   };
 
   const [actionError, setActionError] = useState<string | null>(null);
@@ -255,7 +255,7 @@ export default function PurchaseOrdersPage() {
               <div>
                 <p className="text-sm font-medium text-purple-600">Total Value</p>
                 <p className="text-2xl font-bold text-purple-900 mt-1">
-                  ${(stats.totalValue / 1000).toFixed(0)}K
+                  ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
               <DollarSign className="h-8 w-8 text-purple-600" />

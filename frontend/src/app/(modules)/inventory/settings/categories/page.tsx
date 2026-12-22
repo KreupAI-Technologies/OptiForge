@@ -111,7 +111,7 @@ export default function InventoryCategoriesPage() {
   };
 
   const activeCategories = categories.filter(c => c.status === 'active').length;
-  const totalItems = categories.reduce((sum, c) => sum + c.itemCount, 0);
+  const totalItems = categories.reduce((sum, c) => sum + (Number(c.itemCount) || 0), 0);
   const parentCategories = categories.filter(c => !c.parentCategory).length;
 
   const filteredCategories = categories.filter(category => {

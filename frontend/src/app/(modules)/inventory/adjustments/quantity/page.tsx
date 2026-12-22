@@ -188,9 +188,9 @@ export default function QuantityAdjustmentsPage() {
   };
 
   const totalAdjustments = adjustments.length;
-  const totalIncreases = adjustments.filter(a => a.adjustmentType === 'increase').reduce((sum, a) => sum + a.adjustment, 0);
+  const totalIncreases = adjustments.filter(a => a.adjustmentType === 'increase').reduce((sum, a) => sum + (Number(a.adjustment) || 0), 0);
   const totalDecreases = adjustments.filter(a => a.adjustmentType === 'decrease').reduce((sum, a) => sum + Math.abs(a.adjustment), 0);
-  const netValueImpact = adjustments.reduce((sum, a) => sum + a.valueImpact, 0);
+  const netValueImpact = adjustments.reduce((sum, a) => sum + (Number(a.valueImpact) || 0), 0);
 
   const filteredAdjustments = adjustments.filter(adj => {
     const matchesSearch = (adj.adjustmentNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -387,7 +387,7 @@ export default function QuantityAdjustmentsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <span className={`font-medium ${adj.valueImpact >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      ₹{Math.abs(adj.valueImpact / 1000).toFixed(1)}K
+                      ₹{Math.abs((Number(adj.valueImpact) || 0) / 1000).toFixed(1)}K
                     </span>
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-900">

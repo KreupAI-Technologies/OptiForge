@@ -311,7 +311,7 @@ export default function AssignmentRulesPage() {
             <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
               <div className="text-sm text-purple-600 font-medium">Total Assignments</div>
               <div className="text-2xl font-bold text-purple-900 mt-1">
-                {rules.reduce((sum, r) => sum + r.totalAssignments, 0)}
+                {rules.reduce((sum, r) => sum + (Number(r.totalAssignments) || 0), 0)}
               </div>
             </div>
             <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
@@ -319,7 +319,7 @@ export default function AssignmentRulesPage() {
               <div className="text-2xl font-bold text-orange-900 mt-1">
                 {Math.round(
                   rules.reduce((sum, r) =>
-                    sum + (r.assignees ?? []).reduce((s, a) => s + a.currentLoad, 0) / (r.assignees ?? []).length, 0
+                    sum + (r.assignees ?? []).reduce((s, a) => s + (Number(a.currentLoad) || 0), 0) / (r.assignees ?? []).length, 0
                   ) / rules.length
                 )}%
               </div>

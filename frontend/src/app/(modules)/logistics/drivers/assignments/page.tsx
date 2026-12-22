@@ -387,7 +387,7 @@ export default function DriverAssignmentsPage() {
                     <div className="text-sm text-gray-900">{assignment.totalTripsAssigned} trips</div>
                     <div className="text-xs text-green-600">✓ {assignment.completedTrips} completed</div>
                     <div className="text-xs text-gray-600">{(assignment.totalDistance ?? 0).toLocaleString()} km</div>
-                    <div className="text-xs text-blue-600">₹{(assignment.totalRevenue / 1000).toFixed(0)}K revenue</div>
+                    <div className="text-xs text-blue-600">₹{((Number(assignment.totalRevenue) || 0) / 1000).toFixed(0)}K revenue</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="text-sm text-gray-900">{assignment.workingHours}h/week</div>

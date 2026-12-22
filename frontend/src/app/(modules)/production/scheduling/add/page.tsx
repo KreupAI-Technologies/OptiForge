@@ -293,7 +293,7 @@ const ProductionSchedulingAddPage = () => {
           };
         });
 
-      const allocated = wos.reduce((sum, wo) => sum + wo.estimatedHours, 0);
+      const allocated = wos.reduce((sum, wo) => sum + (Number(wo.estimatedHours) || 0), 0);
       const wcUtil = percentOf(allocated, CAPACITY_HOURS);
       if (wcUtil > 90) {
         conflictList.push(`${workCenter} capacity at ${wcUtil}% - approaching limit`);

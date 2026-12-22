@@ -60,7 +60,7 @@ const LoginAuditLogsPage = () => {
   useEffect(() => {
     const loadLogs = async () => {
       try {
-        const res = await ItAdminService.getAuditLogs({ action: 'login', limit: '100' });
+        const res = await ItAdminService.getAuditLogs({ action: 'Login', limit: '100' });
         const data = Array.isArray(res?.data) ? res.data : [];
         const mapped: LoginAuditLog[] = data.map((log) => ({
           id: log.id,

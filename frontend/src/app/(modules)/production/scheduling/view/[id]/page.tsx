@@ -192,7 +192,7 @@ export default function ProductionSchedulingViewPage() {
       const ends = wos.map((w) => w.plannedEndDate).filter(Boolean).sort();
       const startDate = sch.startDate || starts[0] || '';
       const endDate = sch.endDate || ends[ends.length - 1] || '';
-      const scheduledHours = sch.scheduledHours || wos.reduce((t, w) => t + w.estimatedHours, 0);
+      const scheduledHours = sch.scheduledHours || wos.reduce((t, w) => t + (Number(w.estimatedHours) || 0), 0);
       setSchedule({
         ...sch,
         startDate,

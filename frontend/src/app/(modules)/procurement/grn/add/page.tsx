@@ -450,7 +450,7 @@ const GRNAddPage = () => {
     if (formData.invoice_value <= 0) newErrors.invoice_value = 'Invoice value must be greater than 0';
 
     // Validate at least one item is being received
-    const totalReceiving = (formData.line_items ?? []).reduce((sum, item) => sum + item.receiving_now, 0);
+    const totalReceiving = (formData.line_items ?? []).reduce((sum, item) => sum + (Number(item.receiving_now) || 0), 0);
     if (totalReceiving === 0) {
       newErrors.line_items = 'At least one item must have receiving quantity > 0';
     }

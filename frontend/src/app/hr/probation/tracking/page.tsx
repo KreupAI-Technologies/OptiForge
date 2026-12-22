@@ -67,7 +67,7 @@ export default function Page() {
     // Average over probationers with at least one completed review.
     avgPerformance: (() => {
       const rated = rows.filter(e => e.reviewsCompleted > 0);
-      return rated.length ? Math.round(rated.reduce((sum, e) => sum + e.performanceScore, 0) / (rated.length || 1)) : 0;
+      return rated.length ? Math.round(rated.reduce((sum, e) => sum + (Number(e.performanceScore) || 0), 0) / (rated.length || 1)) : 0;
     })()
   };
 

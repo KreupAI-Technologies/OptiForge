@@ -287,14 +287,14 @@ const TreeNode: React.FC<TreeNodeProps> = ({
                     <div className="bg-green-50 rounded p-2">
                       <p className="text-xs text-green-600 mb-1">Revenue</p>
                       <p className="text-lg font-bold text-green-900">
-                        ${(node.annualRevenue / 1000000).toFixed(1)}M
+                        ${((Number(node.annualRevenue) || 0) / 1000000).toFixed(1)}M
                       </p>
                     </div>
                   )}
                   <div className="bg-purple-50 rounded p-2">
                     <p className="text-xs text-purple-600 mb-1">Account Value</p>
                     <p className="text-lg font-bold text-purple-900">
-                      ${(node.accountValue / 1000000).toFixed(1)}M
+                      ${((Number(node.accountValue) || 0) / 1000000).toFixed(1)}M
                     </p>
                   </div>
                   <div className="bg-orange-50 rounded p-2">
@@ -391,7 +391,7 @@ export const AccountHierarchyTree: React.FC<AccountHierarchyTreeProps> = ({
         </div>
         <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
           <Users className="w-6 h-6 mb-2 opacity-80" />
-          <p className="text-2xl font-bold">{(stats.employees / 1000).toFixed(0)}K</p>
+          <p className="text-2xl font-bold">{((Number(stats.employees) || 0) / 1000).toFixed(0)}K</p>
           <p className="text-sm text-blue-100">Employees</p>
         </div>
         <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
@@ -401,7 +401,7 @@ export const AccountHierarchyTree: React.FC<AccountHierarchyTreeProps> = ({
         </div>
         <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
           <DollarSign className="w-6 h-6 mb-2 opacity-80" />
-          <p className="text-2xl font-bold">${(stats.accountValue / 1000000).toFixed(1)}M</p>
+          <p className="text-2xl font-bold">${((Number(stats.accountValue) || 0) / 1000000).toFixed(1)}M</p>
           <p className="text-sm text-orange-100">Account Value</p>
         </div>
         <div className="bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg p-3 text-white">

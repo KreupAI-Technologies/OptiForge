@@ -313,7 +313,7 @@ function SummaryStats({ recommendations }: { recommendations: Recommendation[] }
     .filter(r => r.status === 'implemented')
     .reduce((sum, r) => sum + (r.estimatedSavings || 0), 0);
   const avgConfidence = Math.round(
-    recommendations.reduce((sum, r) => sum + r.confidence, 0) / (recommendations.length || 1)
+    recommendations.reduce((sum, r) => sum + (Number(r.confidence) || 0), 0) / (recommendations.length || 1)
   );
 
   return (

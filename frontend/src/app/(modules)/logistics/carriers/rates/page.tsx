@@ -90,9 +90,9 @@ export default function CarrierRatesPage() {
   const rateStats = {
     totalRates: carrierRates.length,
     activeRates: carrierRates.filter(r => r.isActive).length,
-    avgBaseRate: Math.round(carrierRates.reduce((sum, r) => sum + r.baseRate, 0) / (carrierRates.length || 1)),
-    avgPerKgRate: Math.round(carrierRates.reduce((sum, r) => sum + r.perKgRate, 0) / (carrierRates.length || 1)),
-    avgFuelSurcharge: (carrierRates.reduce((sum, r) => sum + r.fuelSurcharge, 0) / (carrierRates.length || 1)).toFixed(1),
+    avgBaseRate: Math.round(carrierRates.reduce((sum, r) => sum + (Number(r.baseRate) || 0), 0) / (carrierRates.length || 1)),
+    avgPerKgRate: Math.round(carrierRates.reduce((sum, r) => sum + (Number(r.perKgRate) || 0), 0) / (carrierRates.length || 1)),
+    avgFuelSurcharge: (carrierRates.reduce((sum, r) => sum + (Number(r.fuelSurcharge) || 0), 0) / (carrierRates.length || 1)).toFixed(1),
     rateIncreases: carrierRates.filter(r => r.rateChange > 0).length,
     rateDecreases: carrierRates.filter(r => r.rateChange < 0).length
   };

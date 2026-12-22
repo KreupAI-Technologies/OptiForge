@@ -474,7 +474,7 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
     {
       name: 'Current Plan',
       type: 'current',
-      totalCost: (currentPlan.months ?? []).reduce((sum: number, m: any) => sum + m.totalCost, 0),
+      totalCost: (currentPlan.months ?? []).reduce((sum: number, m: any) => sum + (Number(m.totalCost) || 0), 0),
       avgCapacityUtilization: 85,
       avgWorkforce: 148,
       overtimeHours: 1500,
@@ -579,7 +579,7 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
                   >
                     <p className="text-sm font-medium text-gray-600">{scenario.name}</p>
                     <p className="text-2xl font-bold text-gray-900 mt-1">
-                      ₹{(scenario.totalCost / 10000000).toFixed(1)}Cr
+                      ₹{((Number(scenario.totalCost) || 0) / 10000000).toFixed(1)}Cr
                     </p>
                     {scenario.type === 'current' && (
                       <span className="inline-block mt-2 px-2 py-0.5 bg-blue-600 text-white text-xs rounded-full">

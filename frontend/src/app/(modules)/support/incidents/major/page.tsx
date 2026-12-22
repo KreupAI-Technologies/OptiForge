@@ -104,7 +104,7 @@ const MajorIncidentsPage = () => {
     investigating: incidents.filter(i => i.status === 'Investigating').length,
     monitoring: incidents.filter(i => i.status === 'Monitoring').length,
     resolved: incidents.filter(i => i.status === 'Resolved').length,
-    avgProgress: Math.round(incidents.filter(i => i.status !== 'Resolved').reduce((sum, i) => sum + i.resolutionProgress, 0) / incidents.filter(i => i.status !== 'Resolved').length),
+    avgProgress: Math.round(incidents.filter(i => i.status !== 'Resolved').reduce((sum, i) => sum + (Number(i.resolutionProgress) || 0), 0) / (incidents.filter(i => i.status !== 'Resolved').length || 1)),
   };
 
   const filteredIncidents = incidents.filter(incident => {

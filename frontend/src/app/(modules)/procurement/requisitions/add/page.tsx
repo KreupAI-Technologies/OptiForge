@@ -294,7 +294,7 @@ export default function AddRequisitionPage() {
 
   const handleDeleteItem = (id: string) => {
     const updatedItems = (form.items ?? []).filter(i => i.id !== id)
-    const newTotal = updatedItems.reduce((sum, item) => sum + item.totalPrice, 0)
+    const newTotal = updatedItems.reduce((sum, item) => sum + (Number(item.totalPrice) || 0), 0)
     setForm({
       ...form,
       items: updatedItems,

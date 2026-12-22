@@ -477,8 +477,8 @@ export default function InvoiceManagement() {
   const stats = {
     total: invoices.length,
     pending: invoices.filter((i) => i.status === 'pending').length,
-    totalAmount: invoices.reduce((sum, i) => sum + i.amount, 0),
-    outstanding: invoices.filter((i) => i.isPosted).reduce((sum, i) => sum + i.balance, 0),
+    totalAmount: invoices.reduce((sum, i) => sum + (Number(i.amount) || 0), 0),
+    outstanding: invoices.filter((i) => i.isPosted).reduce((sum, i) => sum + (Number(i.balance) || 0), 0),
     matchingRate: invoices.length ? percentOf(matchedCount, invoices.length) : 0,
   }
 

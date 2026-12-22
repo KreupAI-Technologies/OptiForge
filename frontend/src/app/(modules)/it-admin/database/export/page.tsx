@@ -16,7 +16,7 @@ export default function DatabaseExportPage() {
     () => (data ?? []).filter((t) => (t.table ?? '').toLowerCase().includes(search.trim().toLowerCase())),
     [data, search],
   );
-  const totalRows = (data ?? []).reduce((a, t) => a + t.rows, 0);
+  const totalRows = (data ?? []).reduce((a, t) => a + (Number(t.rows) || 0), 0);
 
   const download = async (key: string, fn: () => Promise<{ blob: Blob; filename: string }>) => {
     setBusy(key);

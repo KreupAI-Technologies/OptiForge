@@ -590,7 +590,7 @@ export default function CustomerPortalViewPage() {
                     <DollarSign className="w-8 h-8 text-green-600" />
                   </div>
                   <div className="text-3xl font-bold mb-1">
-                    ${(mockInvoices.reduce((sum, inv) => sum + inv.amount, 0) / 1000).toFixed(0)}K
+                    ${(mockInvoices.reduce((sum, inv) => sum + (Number(inv.amount) || 0), 0) / 1000).toFixed(0)}K
                   </div>
                   <div className="text-sm text-gray-600">Total Invoiced</div>
                 </div>
@@ -833,19 +833,19 @@ export default function CustomerPortalViewPage() {
                     <div className="bg-green-50 rounded-lg p-3">
                       <div className="text-sm text-green-600 mb-1">Paid</div>
                       <div className="text-2xl font-bold text-green-900">
-                        ${mockInvoices.filter(i => i.status === 'paid').reduce((sum, i) => sum + i.amount, 0).toLocaleString()}
+                        ${mockInvoices.filter(i => i.status === 'paid').reduce((sum, i) => sum + (Number(i.amount) || 0), 0).toLocaleString()}
                       </div>
                     </div>
                     <div className="bg-yellow-50 rounded-lg p-3">
                       <div className="text-sm text-yellow-600 mb-1">Pending</div>
                       <div className="text-2xl font-bold text-yellow-900">
-                        ${mockInvoices.filter(i => i.status === 'pending').reduce((sum, i) => sum + i.amount, 0).toLocaleString()}
+                        ${mockInvoices.filter(i => i.status === 'pending').reduce((sum, i) => sum + (Number(i.amount) || 0), 0).toLocaleString()}
                       </div>
                     </div>
                     <div className="bg-red-50 rounded-lg p-3">
                       <div className="text-sm text-red-600 mb-1">Overdue</div>
                       <div className="text-2xl font-bold text-red-900">
-                        ${mockInvoices.filter(i => i.status === 'overdue').reduce((sum, i) => sum + i.amount, 0).toLocaleString()}
+                        ${mockInvoices.filter(i => i.status === 'overdue').reduce((sum, i) => sum + (Number(i.amount) || 0), 0).toLocaleString()}
                       </div>
                     </div>
                   </div>
@@ -922,7 +922,7 @@ export default function CustomerPortalViewPage() {
                       <div>
                         <div className="text-sm text-blue-600 mb-1">Total Payments Received</div>
                         <div className="text-2xl font-bold text-blue-900">
-                          ${mockReceipts.reduce((sum, r) => sum + r.amount, 0).toLocaleString()}
+                          ${mockReceipts.reduce((sum, r) => sum + (Number(r.amount) || 0), 0).toLocaleString()}
                         </div>
                       </div>
                       <Receipt className="w-12 h-12 text-blue-600 opacity-50" />
@@ -1018,13 +1018,13 @@ export default function CustomerPortalViewPage() {
                     <div className="bg-red-50 rounded-lg p-3">
                       <div className="text-sm text-red-600 mb-1">Total Debits</div>
                       <div className="text-xl font-bold text-red-900">
-                        ${statementTransactions.reduce((sum, t) => sum + t.debit, 0).toLocaleString()}
+                        ${statementTransactions.reduce((sum, t) => sum + (Number(t.debit) || 0), 0).toLocaleString()}
                       </div>
                     </div>
                     <div className="bg-green-50 rounded-lg p-3">
                       <div className="text-sm text-green-600 mb-1">Total Credits</div>
                       <div className="text-xl font-bold text-green-900">
-                        ${statementTransactions.reduce((sum, t) => sum + t.credit, 0).toLocaleString()}
+                        ${statementTransactions.reduce((sum, t) => sum + (Number(t.credit) || 0), 0).toLocaleString()}
                       </div>
                     </div>
                     <div className="bg-orange-50 rounded-lg p-3">
@@ -1124,10 +1124,10 @@ export default function CustomerPortalViewPage() {
                           Total:
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-red-600 font-bold">
-                          ${statementTransactions.reduce((sum, t) => sum + t.debit, 0).toLocaleString()}
+                          ${statementTransactions.reduce((sum, t) => sum + (Number(t.debit) || 0), 0).toLocaleString()}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-green-600 font-bold">
-                          ${statementTransactions.reduce((sum, t) => sum + t.credit, 0).toLocaleString()}
+                          ${statementTransactions.reduce((sum, t) => sum + (Number(t.credit) || 0), 0).toLocaleString()}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-bold">
                           ${(customerInfo.currentBalance ?? 0).toLocaleString()}

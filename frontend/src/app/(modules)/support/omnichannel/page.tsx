@@ -98,7 +98,7 @@ function OmnichannelSupportPageContent() {
     waiting: queueItems.length,
     assigned: conversations.filter((c) => c.assignedTo).length,
     avgWaitTime: queueItems.length
-      ? Math.round(queueItems.reduce((sum, q) => sum + q.waitTime, 0) / (queueItems.length || 1))
+      ? Math.round(queueItems.reduce((sum, q) => sum + (Number(q.waitTime) || 0), 0) / (queueItems.length || 1))
       : 0,
     longestWait: queueItems.reduce((m, q) => Math.max(m, q.waitTime), 0),
   }

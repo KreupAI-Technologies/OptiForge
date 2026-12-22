@@ -240,7 +240,7 @@ function VendorRow({
           </div>
           <div className="text-center">
             <p className="text-gray-500 text-xs">Spend</p>
-            <p className="font-semibold">${(vendor.totalSpend / 1000000).toFixed(1)}M</p>
+            <p className="font-semibold">${((Number(vendor.totalSpend) || 0) / 1000000).toFixed(1)}M</p>
           </div>
           <div className="text-center">
             <p className="text-gray-500 text-xs">On-Time</p>
@@ -302,7 +302,7 @@ function RiskSummary({ vendors }: { vendors: Vendor[] }) {
       critical: vendors.filter(v => v.overallRisk === 'critical').length,
     };
     const totalAlerts = vendors.reduce((sum, v) => sum + (v.alerts ?? []).length, 0);
-    const avgRiskScore = Math.round(vendors.reduce((sum, v) => sum + v.riskScore, 0) / (vendors.length || 1));
+    const avgRiskScore = Math.round(vendors.reduce((sum, v) => sum + (Number(v.riskScore) || 0), 0) / (vendors.length || 1));
 
     return { byRisk, totalAlerts, avgRiskScore };
   }, [vendors]);

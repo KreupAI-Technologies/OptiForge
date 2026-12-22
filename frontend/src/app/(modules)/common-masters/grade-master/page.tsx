@@ -160,7 +160,7 @@ export default function GradeMasterPage() {
       render: (value) => (
         <div className="text-sm">
           <div className="font-mono font-medium text-gray-900">
-            ₹{(value.minSalary / 100000).toFixed(1)}L - ₹{(value.maxSalary / 100000).toFixed(1)}L
+            ₹{((Number(value.minSalary) || 0) / 100000).toFixed(1)}L - ₹{((Number(value.maxSalary) || 0) / 100000).toFixed(1)}L
           </div>
           <div className="text-xs text-gray-500">
             Mid: ₹{((value.minSalary + value.maxSalary) / 200000).toFixed(1)}L

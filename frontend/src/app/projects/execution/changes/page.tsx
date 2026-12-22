@@ -139,7 +139,7 @@ export default function ChangeRequestsPage() {
 
     const totalCostImpact = rows
       .filter(c => c.status === 'approved' || c.status === 'implemented')
-      .reduce((sum, c) => sum + c.impactCost, 0);
+      .reduce((sum, c) => sum + (Number(c.impactCost) || 0), 0);
 
     return {
       totalRequests,
@@ -268,7 +268,7 @@ export default function ChangeRequestsPage() {
         </div>
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
           <p className="text-orange-600 text-xs font-medium">Cost Impact</p>
-          <p className="text-lg font-bold text-orange-900 mt-1">₹{(stats.totalCostImpact / 100000).toFixed(1)}L</p>
+          <p className="text-lg font-bold text-orange-900 mt-1">₹{((Number(stats.totalCostImpact) || 0) / 100000).toFixed(1)}L</p>
         </div>
       </div>
 

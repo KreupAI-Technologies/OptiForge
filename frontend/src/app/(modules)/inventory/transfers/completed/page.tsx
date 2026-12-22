@@ -107,7 +107,7 @@ export default function CompletedTransfersPage() {
   const totalCompleted = completedTransfers.length;
   const fullyReceived = completedTransfers.filter(t => t.status === 'completed').length;
   const partiallyReceived = completedTransfers.filter(t => t.status === 'partially-received').length;
-  const totalItems = completedTransfers.reduce((sum, t) => sum + t.totalQuantity, 0);
+  const totalItems = completedTransfers.reduce((sum, t) => sum + (Number(t.totalQuantity) || 0), 0);
 
   const filteredTransfers = completedTransfers.filter(transfer => {
     const matchesSearch = (transfer.transferNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||

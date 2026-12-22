@@ -45,14 +45,14 @@ export default function Page() {
     return 'bg-red-500';
   };
 
-  const totalPositions = rows.reduce((sum, d) => sum + d.totalPositions, 0);
-  const totalCritical = rows.reduce((sum, d) => sum + d.criticalPositions, 0);
-  const totalCovered = rows.reduce((sum, d) => sum + d.coveredPositions, 0);
-  const totalUncovered = rows.reduce((sum, d) => sum + d.uncoveredPositions, 0);
+  const totalPositions = rows.reduce((sum, d) => sum + (Number(d.totalPositions) || 0), 0);
+  const totalCritical = rows.reduce((sum, d) => sum + (Number(d.criticalPositions) || 0), 0);
+  const totalCovered = rows.reduce((sum, d) => sum + (Number(d.coveredPositions) || 0), 0);
+  const totalUncovered = rows.reduce((sum, d) => sum + (Number(d.uncoveredPositions) || 0), 0);
   const overallCoverage = totalPositions ? percentOf(totalCovered, totalPositions) : 0;
-  const totalSuccessors = rows.reduce((sum, d) => sum + d.totalSuccessors, 0);
+  const totalSuccessors = rows.reduce((sum, d) => sum + (Number(d.totalSuccessors) || 0), 0);
   const avgSuccessors = (totalPositions ? totalSuccessors / totalPositions : 0).toFixed(1);
-  const totalReadyNow = rows.reduce((sum, d) => sum + d.readyNow, 0);
+  const totalReadyNow = rows.reduce((sum, d) => sum + (Number(d.readyNow) || 0), 0);
 
   return (
     <div className="w-full h-full px-3 py-2">

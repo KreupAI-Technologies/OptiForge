@@ -105,10 +105,10 @@ export default function ContractsPage() {
   const stats = {
     totalContracts: contracts.length,
     activeContracts: contracts.filter(c => c.status === 'active').length,
-    totalValue: contracts.filter(c => c.status === 'active').reduce((sum, c) => sum + c.value, 0),
+    totalValue: contracts.filter(c => c.status === 'active').reduce((sum, c) => sum + (Number(c.value) || 0), 0),
     recurringRevenue: contracts.filter(c => c.status === 'active' && c.recurringValue).reduce((sum, c) => sum + (c.recurringValue || 0), 0),
     pendingRenewal: contracts.filter(c => c.status === 'pending_renewal').length,
-    outstanding: contracts.reduce((sum, c) => sum + c.outstandingAmount, 0),
+    outstanding: contracts.reduce((sum, c) => sum + (Number(c.outstandingAmount) || 0), 0),
   };
 
   const getStatusColor = (status: string) => {
@@ -207,13 +207,13 @@ export default function ContractsPage() {
 
           <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
             <DollarSign className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${(stats.totalValue / 1000000).toFixed(1)}M</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
             <div className="text-purple-100 text-sm">Total Value</div>
           </div>
 
           <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg p-3 text-white">
             <TrendingUp className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${(stats.recurringRevenue / 1000).toFixed(0)}K</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.recurringRevenue) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-teal-100 text-sm">MRR/ARR</div>
           </div>
 
@@ -225,7 +225,7 @@ export default function ContractsPage() {
 
           <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-lg p-3 text-white">
             <AlertCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${(stats.outstanding / 1000).toFixed(0)}K</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.outstanding) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-red-100 text-sm">Outstanding</div>
           </div>
         </div>
@@ -361,11 +361,11 @@ export default function ContractsPage() {
                     <span className="text-xs font-medium">Total Value</span>
                   </div>
                   <div className="text-2xl font-bold text-green-900">
-                    ${(contract.value / 1000).toFixed(0)}K
+                    ${((Number(contract.value) || 0) / 1000).toFixed(0)}K
                   </div>
                   {contract.recurringValue && (
                     <div className="text-xs text-green-700 mt-1">
-                      ${(contract.recurringValue / 1000).toFixed(1)}K {contract.billingCycle}
+                      ${((Number(contract.recurringValue) || 0) / 1000).toFixed(1)}K {contract.billingCycle}
                     </div>
                   )}
                 </div>
@@ -391,7 +391,7 @@ export default function ContractsPage() {
                     <span className="text-xs font-medium">Invoiced</span>
                   </div>
                   <div className="text-2xl font-bold text-purple-900">
-                    ${(contract.totalInvoiced / 1000).toFixed(0)}K
+                    ${((Number(contract.totalInvoiced) || 0) / 1000).toFixed(0)}K
                   </div>
                   <div className="text-xs text-purple-700">
                     {percentText(contract.totalInvoiced, contract.value, 0)}% of total
@@ -413,7 +413,7 @@ export default function ContractsPage() {
                   <div className={`text-2xl font-bold ${
                     contract.outstandingAmount > 0 ? 'text-red-900' : 'text-gray-900'
                   }`}>
-                    ${(contract.outstandingAmount / 1000).toFixed(1)}K
+                    ${((Number(contract.outstandingAmount) || 0) / 1000).toFixed(1)}K
                   </div>
                   <div className={`text-xs ${
                     contract.outstandingAmount > 0 ? 'text-red-700' : 'text-gray-600'

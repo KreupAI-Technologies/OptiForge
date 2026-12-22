@@ -720,7 +720,7 @@ export default function ViewOpportunityPage() {
                       <tr className="bg-blue-50">
                         <td colSpan={3} className="px-3 py-2 text-sm font-bold text-gray-900 text-right">Grand Total</td>
                         <td className="px-3 py-2 text-lg font-bold text-blue-900 text-right">
-                          ${products.reduce((sum, p) => sum + p.total, 0).toLocaleString()}
+                          ${products.reduce((sum, p) => sum + (Number(p.total) || 0), 0).toLocaleString()}
                         </td>
                       </tr>
                     )}

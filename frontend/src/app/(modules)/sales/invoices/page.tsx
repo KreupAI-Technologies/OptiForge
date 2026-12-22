@@ -108,8 +108,8 @@ export default function InvoicesPage() {
   // Collection rate: share of the posted value already received. Days to pay: invoice date
   // to the last change on fully paid invoices (when the settling receipt posted).
   const posted = invoices.filter((i) => i.isPosted);
-  const postedValue = posted.reduce((s, i) => s + i.totalAmount, 0);
-  const received = posted.reduce((s, i) => s + i.amountPaid, 0);
+  const postedValue = posted.reduce((s, i) => s + (Number(i.totalAmount) || 0), 0);
+  const received = posted.reduce((s, i) => s + (Number(i.amountPaid) || 0), 0);
   const collectionRate = postedValue > 0 ? percentOf(received, postedValue) : null;
   const paid = invoices.filter((i) => bucketOf(i) === 'paid');
   const avgDaysToPay = paid.length
@@ -203,7 +203,7 @@ export default function InvoicesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-yellow-100 text-sm font-medium">Pending Invoices</p>
-                  <p className="text-3xl font-bold mt-2">₹{(summaryData.pending.total / 100000).toFixed(1)}L</p>
+                  <p className="text-3xl font-bold mt-2">₹{((Number(summaryData.pending.total) || 0) / 100000).toFixed(1)}L</p>
                   <p className="text-yellow-100 text-xs mt-1">{summaryData.pending.count} invoices</p>
                 </div>
                 <div className="bg-white/20 p-3 rounded-lg">
@@ -218,7 +218,7 @@ export default function InvoicesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-green-100 text-sm font-medium">Paid Invoices</p>
-                  <p className="text-3xl font-bold mt-2">₹{(summaryData.paid.total / 10000000).toFixed(2)}Cr</p>
+                  <p className="text-3xl font-bold mt-2">₹{((Number(summaryData.paid.total) || 0) / 10000000).toFixed(2)}Cr</p>
                   <p className="text-green-100 text-xs mt-1">{summaryData.paid.count} invoices</p>
                 </div>
                 <div className="bg-white/20 p-3 rounded-lg">
@@ -233,7 +233,7 @@ export default function InvoicesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-red-100 text-sm font-medium">Overdue Invoices</p>
-                  <p className="text-3xl font-bold mt-2">₹{(summaryData.overdue.total / 100000).toFixed(1)}L</p>
+                  <p className="text-3xl font-bold mt-2">₹{((Number(summaryData.overdue.total) || 0) / 100000).toFixed(1)}L</p>
                   <p className="text-red-100 text-xs mt-1">{summaryData.overdue.count} invoices</p>
                 </div>
                 <div className="bg-white/20 p-3 rounded-lg">
@@ -248,7 +248,7 @@ export default function InvoicesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-purple-100 text-sm font-medium">Credit Notes</p>
-                  <p className="text-3xl font-bold mt-2">₹{(summaryData.creditNotes.total / 100000).toFixed(1)}L</p>
+                  <p className="text-3xl font-bold mt-2">₹{((Number(summaryData.creditNotes.total) || 0) / 100000).toFixed(1)}L</p>
                   <p className="text-purple-100 text-xs mt-1">{summaryData.creditNotes.count} notes</p>
                 </div>
                 <div className="bg-white/20 p-3 rounded-lg">
@@ -357,7 +357,7 @@ export default function InvoicesPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Total Invoiced</p>
-              <p className="text-2xl font-bold text-gray-900">₹{(invoices.reduce((t, i) => t + i.totalAmount, 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-2xl font-bold text-gray-900">₹{(invoices.reduce((t, i) => t + (Number(i.totalAmount) || 0), 0) / 10000000).toFixed(2)}Cr</p>
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Collection Rate</p>

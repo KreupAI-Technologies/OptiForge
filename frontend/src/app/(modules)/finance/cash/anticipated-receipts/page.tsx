@@ -274,13 +274,13 @@ export default function AnticipatedReceiptsPage() {
   };
 
   const stats = {
-    totalExpected: receipts.reduce((sum, r) => sum + r.expectedAmount, 0),
-    totalReceived: receipts.reduce((sum, r) => sum + r.receivedAmount, 0),
-    totalPending: receipts.reduce((sum, r) => sum + r.balanceAmount, 0),
+    totalExpected: receipts.reduce((sum, r) => sum + (Number(r.expectedAmount) || 0), 0),
+    totalReceived: receipts.reduce((sum, r) => sum + (Number(r.receivedAmount) || 0), 0),
+    totalPending: receipts.reduce((sum, r) => sum + (Number(r.balanceAmount) || 0), 0),
     overdueCount: receipts.filter((r) => r.status === 'Overdue').length,
     thisWeek: receipts.filter((r) => r.daysUntilDue >= 0 && r.daysUntilDue <= 7).length,
     avgConfidence: receipts.length
-      ? receipts.reduce((sum, r) => sum + r.confidenceLevel, 0) / (receipts.length || 1)
+      ? receipts.reduce((sum, r) => sum + (Number(r.confidenceLevel) || 0), 0) / (receipts.length || 1)
       : 0,
   };
 

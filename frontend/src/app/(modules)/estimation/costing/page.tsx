@@ -121,7 +121,7 @@ export default function CostingPage() {
     total: estimations.length,
     approved: estimations.filter((e) => e.status === 'approved').length,
     pending: estimations.filter((e) => e.status === 'pending_approval').length,
-    totalValue: estimations.reduce((sum, e) => sum + e.finalPrice, 0),
+    totalValue: estimations.reduce((sum, e) => sum + (Number(e.finalPrice) || 0), 0),
   };
 
   const [actionError, setActionError] = useState<string | null>(null);
@@ -197,7 +197,7 @@ export default function CostingPage() {
               <div>
                 <p className="text-sm font-medium text-purple-600">Total Value</p>
                 <p className="text-2xl font-bold text-purple-900 mt-1">
-                  ${(stats.totalValue / 1000).toFixed(0)}K
+                  ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
               <DollarSign className="h-8 w-8 text-purple-600" />

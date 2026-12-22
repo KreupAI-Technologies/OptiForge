@@ -831,7 +831,7 @@ export default function StrategicSourcing() {
                     <div key={q} className={`p-3 rounded-lg border ${QUADRANT_STYLE[q]}`}>
                       <div className="text-sm font-medium capitalize mb-1">{q === 'unassessed' ? 'Not evaluated' : `${q} risk`}</div>
                       <div className="text-2xl font-bold text-gray-900">{rows.length}</div>
-                      <div className="text-sm text-gray-600">{money(rows.reduce((n, r) => n + r.value, 0))} spend</div>
+                      <div className="text-sm text-gray-600">{money(rows.reduce((n, r) => n + (Number(r.value) || 0), 0))} spend</div>
                     </div>
                   )
                 })}

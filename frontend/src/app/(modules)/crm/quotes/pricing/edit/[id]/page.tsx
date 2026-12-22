@@ -501,7 +501,7 @@ export default function EditPricingRulePage() {
                   <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
                     <div className="text-sm text-green-700 mb-1">Total Savings</div>
                     <div className="text-2xl font-bold text-green-900">
-                      ${(stats.totalSavings / 1000).toFixed(0)}K
+                      ${((Number(stats.totalSavings) || 0) / 1000).toFixed(0)}K
                     </div>
                   </div>
 

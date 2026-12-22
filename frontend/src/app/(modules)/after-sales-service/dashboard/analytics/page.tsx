@@ -131,8 +131,8 @@ export default function AnalyticsDashboard() {
   const renewals = data?.contractRenewals ?? [];
   const types = data?.serviceTypes ?? [];
   const engineers = data?.engineers ?? [];
-  const totalContracts = renewals.reduce((s, r) => s + r.count, 0);
-  const totalJobs = types.reduce((s, t) => s + t.count, 0);
+  const totalContracts = renewals.reduce((s, r) => s + (Number(r.count) || 0), 0);
+  const totalJobs = types.reduce((s, t) => s + (Number(t.count) || 0), 0);
 
   const kpis = useMemo(
     () => ({
@@ -391,7 +391,7 @@ export default function AnalyticsDashboard() {
                       style={{
                         background: `conic-gradient(${types
                           .map((t, i) => {
-                            const start = (types.slice(0, i).reduce((s, x) => s + x.count, 0) / totalJobs) * 360;
+                            const start = (types.slice(0, i).reduce((s, x) => s + (Number(x.count) || 0), 0) / totalJobs) * 360;
                             const end = start + (t.count / totalJobs) * 360;
                             return `${TYPE_HEX[i % TYPE_HEX.length]} ${start}deg ${end}deg`;
                           })
@@ -425,7 +425,7 @@ export default function AnalyticsDashboard() {
                   <div className="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between">
                     <span className="text-sm font-medium text-gray-700">Total job value</span>
                     <span className="text-lg font-bold text-gray-900">
-                      {formatCurrency(types.reduce((s, t) => s + t.revenue, 0))}
+                      {formatCurrency(types.reduce((s, t) => s + (Number(t.revenue) || 0), 0))}
                     </span>
                   </div>
                 </>

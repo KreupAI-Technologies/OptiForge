@@ -201,7 +201,7 @@ export default function DowntimeDashboardPage() {
   const ongoingDowntime = downtimeEvents.filter(e => e.status === 'ongoing').length;
   const totalEvents = downtimeEvents.length;
   const criticalEvents = downtimeEvents.filter(e => e.severity === 'critical').length;
-  const totalProductionLoss = downtimeEvents.reduce((sum, e) => sum + e.productionLoss, 0);
+  const totalProductionLoss = downtimeEvents.reduce((sum, e) => sum + (Number(e.productionLoss) || 0), 0);
 
   const getCategoryColor = (category: string) => {
     switch (category) {
@@ -583,7 +583,7 @@ export default function DowntimeDashboardPage() {
                       </div>
                       <div>
                         <p className="text-gray-500">Cost Impact</p>
-                        <p className="font-semibold text-orange-600">₹{(event.costImpact / 1000).toFixed(0)}K</p>
+                        <p className="font-semibold text-orange-600">₹{((Number(event.costImpact) || 0) / 1000).toFixed(0)}K</p>
                       </div>
                       <div>
                         <p className="text-gray-500">Reported By</p>

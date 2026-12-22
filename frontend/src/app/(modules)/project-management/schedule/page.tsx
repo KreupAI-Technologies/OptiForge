@@ -604,7 +604,7 @@ export default function ScheduleGanttPage() {
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
      <p className="text-sm text-gray-600">Overall Progress</p>
      <p className="text-2xl font-bold text-purple-900 mt-1">
-      {Math.round(tasks.reduce((sum, t) => sum + t.progress, 0) / (tasks.length || 1))}%
+      {Math.round(tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / (tasks.length || 1))}%
      </p>
     </div>
    </div>

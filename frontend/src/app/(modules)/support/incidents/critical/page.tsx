@@ -100,7 +100,7 @@ const CriticalIncidentsPage = () => {
     warRoom: incidents.filter(i => i.warRoom).length,
     slaBreach: incidents.filter(i => i.slaStatus === 'Breached').length,
     avgCriticality: incidents.length
-      ? Math.round(incidents.reduce((sum, i) => sum + i.criticalityScore, 0) / (incidents.length || 1))
+      ? Math.round(incidents.reduce((sum, i) => sum + (Number(i.criticalityScore) || 0), 0) / (incidents.length || 1))
       : 0,
   };
 

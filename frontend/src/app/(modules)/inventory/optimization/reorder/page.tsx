@@ -298,7 +298,7 @@ export default function ReorderOptimizationPage() {
             <div>
               <p className="text-sm font-medium text-blue-600">Avg Service Level</p>
               <p className="text-3xl font-bold text-blue-900 mt-1">
-                {(reorderData.length ? reorderData.reduce((sum, d) => sum + d.serviceLevel, 0) / (reorderData.length || 1) : 0).toFixed(0)}%
+                {(reorderData.length ? reorderData.reduce((sum, d) => sum + (Number(d.serviceLevel) || 0), 0) / (reorderData.length || 1) : 0).toFixed(0)}%
               </p>
             </div>
             <Calculator className="w-6 h-6 text-blue-700" />

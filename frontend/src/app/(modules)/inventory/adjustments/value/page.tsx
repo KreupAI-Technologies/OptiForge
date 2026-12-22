@@ -115,7 +115,7 @@ export default function ValueAdjustmentsPage() {
   const totalAdjustments = adjustments.length;
   const totalIncreases = adjustments.filter(a => a.adjustmentType === 'increase').length;
   const totalDecreases = adjustments.filter(a => a.adjustmentType === 'decrease').length;
-  const netValueImpact = adjustments.reduce((sum, a) => sum + a.totalImpact, 0);
+  const netValueImpact = adjustments.reduce((sum, a) => sum + (Number(a.totalImpact) || 0), 0);
 
   const filteredAdjustments = adjustments.filter(adj => {
     const matchesSearch = (adj.adjustmentNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -300,7 +300,7 @@ export default function ValueAdjustmentsPage() {
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className={`flex items-center space-x-1 font-bold ${adj.adjustmentType === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
                       {adj.adjustmentType === 'increase' ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
-                      <span>₹{Math.abs(adj.totalImpact / 1000).toFixed(1)}K</span>
+                      <span>₹{Math.abs((Number(adj.totalImpact) || 0) / 1000).toFixed(1)}K</span>
                     </div>
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-900">

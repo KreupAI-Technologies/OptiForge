@@ -103,8 +103,8 @@ export default function DeadStockPage() {
   };
 
   const totalItems = deadStockData.length;
-  const totalValue = deadStockData.reduce((sum, item) => sum + item.valueAtCost, 0);
-  const totalPotentialLoss = deadStockData.reduce((sum, item) => sum + item.potentialLoss, 0);
+  const totalValue = deadStockData.reduce((sum, item) => sum + (Number(item.valueAtCost) || 0), 0);
+  const totalPotentialLoss = deadStockData.reduce((sum, item) => sum + (Number(item.potentialLoss) || 0), 0);
   const criticalItems = deadStockData.filter(item => item.daysSinceMovement > 365).length;
 
   const filteredData = deadStockData.filter(item => {

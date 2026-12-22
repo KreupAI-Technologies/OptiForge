@@ -189,8 +189,8 @@ export default function LogisticsShippingPage() {
     ).length,
     delayed: shipmentOrders.filter(s => s.status === 'delayed').length,
     totalShipments: shipmentOrders.length,
-    totalValue: shipmentOrders.reduce((sum, s) => sum + s.shipping_cost, 0),
-    avgWeight: (shipmentOrders.reduce((sum, s) => sum + s.weight_kg, 0) / (shipmentOrders.length || 1)).toFixed(1)
+    totalValue: shipmentOrders.reduce((sum, s) => sum + (Number(s.shipping_cost) || 0), 0),
+    avgWeight: (shipmentOrders.reduce((sum, s) => sum + (Number(s.weight_kg) || 0), 0) / (shipmentOrders.length || 1)).toFixed(1)
   };
 
   // Get unique destinations for filter

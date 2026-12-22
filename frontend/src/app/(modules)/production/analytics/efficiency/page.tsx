@@ -167,15 +167,15 @@ export default function EfficiencyAnalytics() {
       const half = Math.floor(sorted.length / 2)
       const delta = half ? average(sorted.slice(half).map((r) => r.efficiencyPercentage)) - average(sorted.slice(0, half).map((r) => r.efficiencyPercentage)) : 0
       const eff = average(rows.map((r) => r.efficiencyPercentage))
-      const nonProductive = rows.reduce((s, r) => s + r.nonProductiveHours, 0)
-      const hours = rows.reduce((s, r) => s + r.actualHours, 0)
+      const nonProductive = rows.reduce((s, r) => s + (Number(r.nonProductiveHours) || 0), 0)
+      const hours = rows.reduce((s, r) => s + (Number(r.actualHours) || 0), 0)
       return {
         id: k,
         department: centerName(k === 'unassigned' ? null : k),
         efficiency: eff,
         target: TARGET,
         laborHours: Math.round(hours * 10) / 10,
-        outputUnits: rows.reduce((s, r) => s + r.actualOutput, 0),
+        outputUnits: rows.reduce((s, r) => s + (Number(r.actualOutput) || 0), 0),
         variance: Math.round((eff - TARGET) * 10) / 10,
         trend: delta > 1 ? 'improving' : delta < -1 ? 'declining' : 'stable',
         bottlenecks: hours > 0 && nonProductive / hours > 0.1 ? [`${Math.round(nonProductive)} h non-productive`] : ['None recorded'],
@@ -197,16 +197,16 @@ export default function EfficiencyAnalytics() {
     }))
     const labour = departmentData.map((d) => {
       const rows = productivity.filter((r) => (r.workCenterId || 'unassigned') === d.id)
-      const planned = rows.reduce((s, r) => s + r.plannedHours, 0)
-      const actual = rows.reduce((s, r) => s + r.actualHours, 0)
-      const cost = rows.reduce((s, r) => s + r.laborCost, 0)
+      const planned = rows.reduce((s, r) => s + (Number(r.plannedHours) || 0), 0)
+      const actual = rows.reduce((s, r) => s + (Number(r.actualHours) || 0), 0)
+      const cost = rows.reduce((s, r) => s + (Number(r.laborCost) || 0), 0)
       return {
         id: `lab-${d.id}`,
         resourceName: `${d.department} labour`,
         type: 'labor' as const,
         plannedCapacity: Math.round(planned * 10) / 10,
         actualUtilization: Math.round(actual * 10) / 10,
-        idleTime: Math.round(rows.reduce((s, r) => s + r.nonProductiveHours, 0) * 10) / 10,
+        idleTime: Math.round(rows.reduce((s, r) => s + (Number(r.nonProductiveHours) || 0), 0) * 10) / 10,
         efficiency: d.efficiency,
         costPerHour: actual ? Math.round(cost / actual) : 0,
         totalCost: Math.round(cost),

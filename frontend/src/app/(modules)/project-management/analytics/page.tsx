@@ -253,7 +253,7 @@ export default function ProjectAnalyticsPage() {
  const busiestResource = [...resourceUtilization].sort((a, b) => b.utilization - a.utilization)[0];
  const bestSuccessType = [...projectTypeMetrics].sort((a, b) => b.successRate - a.successRate)[0];
 
- const revenueInsight = `Total revenue of ₹${(metrics.totalRevenue / 10000000).toFixed(1)}Cr at a ${metrics.profitMargin}% margin (₹${(totalProfit / 10000000).toFixed(1)}Cr profit).${topRevenueType ? ` ${topRevenueType.type} is the top revenue contributor.` : ''}`;
+ const revenueInsight = `Total revenue of ₹${((Number(metrics.totalRevenue) || 0) / 10000000).toFixed(1)}Cr at a ${metrics.profitMargin}% margin (₹${(totalProfit / 10000000).toFixed(1)}Cr profit).${topRevenueType ? ` ${topRevenueType.type} is the top revenue contributor.` : ''}`;
  const resourceInsight = busiestResource
   ? `${busiestResource.department} is at ${busiestResource.utilization}% utilization${busiestResource.utilization >= 80 ? ' — consider hiring or reallocating resources for upcoming projects.' : ' and has spare capacity.'}`
   : 'Resource utilization data is being collected.';
@@ -553,8 +553,8 @@ export default function ProjectAnalyticsPage() {
       </span>
      </div>
      <p className="text-sm text-gray-600">Total Revenue</p>
-     <p className="text-2xl font-bold text-gray-900 mt-1">₹{(metrics.totalRevenue / 10000000).toFixed(1)}Cr</p>
-     <p className="text-xs text-gray-500 mt-1">Cost: ₹{(metrics.totalCost / 10000000).toFixed(1)}Cr</p>
+     <p className="text-2xl font-bold text-gray-900 mt-1">₹{((Number(metrics.totalRevenue) || 0) / 10000000).toFixed(1)}Cr</p>
+     <p className="text-xs text-gray-500 mt-1">Cost: ₹{((Number(metrics.totalCost) || 0) / 10000000).toFixed(1)}Cr</p>
     </div>
 
     <div
@@ -755,7 +755,7 @@ export default function ProjectAnalyticsPage() {
         <div className="grid grid-cols-3 gap-2 text-xs">
          <div className="bg-gray-50 p-2 rounded">
           <p className="text-gray-500">Revenue</p>
-          <p className="font-semibold text-gray-900">₹{(type.revenue / 10000000).toFixed(1)}Cr</p>
+          <p className="font-semibold text-gray-900">₹{((Number(type.revenue) || 0) / 10000000).toFixed(1)}Cr</p>
          </div>
          <div className="bg-gray-50 p-2 rounded">
           <p className="text-gray-500">Avg Duration</p>
@@ -840,10 +840,10 @@ export default function ProjectAnalyticsPage() {
         <tr key={index} className="hover:bg-gray-50">
          <td className="px-4 py-3 text-sm font-medium text-gray-900">{project.name}</td>
          <td className="px-4 py-3 text-sm text-right text-gray-900">
-          ₹{(project.revenue / 100000).toFixed(1)}L
+          ₹{((Number(project.revenue) || 0) / 100000).toFixed(1)}L
          </td>
          <td className="px-4 py-3 text-sm text-right text-green-600 font-medium">
-          ₹{(project.profit / 100000).toFixed(1)}L
+          ₹{((Number(project.profit) || 0) / 100000).toFixed(1)}L
          </td>
          <td className="px-4 py-3 text-sm text-right">
           <span className={`font-semibold ${

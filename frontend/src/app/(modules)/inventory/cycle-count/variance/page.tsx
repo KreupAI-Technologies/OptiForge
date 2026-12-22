@@ -172,7 +172,7 @@ export default function VariancePage() {
   const totalVariances = varianceItems.length;
   const positiveVariances = varianceItems.filter(item => item.variance > 0).length;
   const negativeVariances = varianceItems.filter(item => item.variance < 0).length;
-  const totalVarianceValue = varianceItems.reduce((sum, item) => sum + item.varianceValue, 0);
+  const totalVarianceValue = varianceItems.reduce((sum, item) => sum + (Number(item.varianceValue) || 0), 0);
   const criticalCount = varianceItems.filter(item => item.severity === 'critical').length;
 
   const filteredItems = varianceItems.filter(item => {

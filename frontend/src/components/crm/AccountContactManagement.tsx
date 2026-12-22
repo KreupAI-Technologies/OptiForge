@@ -101,9 +101,9 @@ export default function AccountContactManagement() {
   const stats = {
     totalAccounts: accounts.length,
     strategicAccounts: accounts.filter(a => a.tier === 'strategic').length,
-    avgHealthScore: accounts.length ? Math.round(accounts.reduce((sum, a) => sum + a.healthScore, 0) / (accounts.length || 1)) : 0,
+    avgHealthScore: accounts.length ? Math.round(accounts.reduce((sum, a) => sum + (Number(a.healthScore) || 0), 0) / (accounts.length || 1)) : 0,
     totalContacts: accounts.reduce((sum, a) => sum + (a.contacts?.length ?? 0), 0),
-    totalDealValue: accounts.reduce((sum, a) => sum + a.dealValue, 0),
+    totalDealValue: accounts.reduce((sum, a) => sum + (Number(a.dealValue) || 0), 0),
     activeAccounts: accounts.filter(a => a.status === 'active').length
   };
 
@@ -172,7 +172,7 @@ export default function AccountContactManagement() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-orange-600">Deal Value</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">${(stats.totalDealValue / 1000000).toFixed(1)}M</p>
+              <p className="text-2xl font-bold text-orange-900 mt-1">${((Number(stats.totalDealValue) || 0) / 1000000).toFixed(1)}M</p>
             </div>
             <Award className="h-8 w-8 text-orange-600" />
           </div>
@@ -243,7 +243,7 @@ export default function AccountContactManagement() {
             <div className="grid grid-cols-2 gap-2 mb-2">
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Revenue</p>
-                <p className="text-sm font-bold text-gray-900">${(account.revenue / 1000000).toFixed(0)}M</p>
+                <p className="text-sm font-bold text-gray-900">${((Number(account.revenue) || 0) / 1000000).toFixed(0)}M</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Employees</p>
@@ -251,7 +251,7 @@ export default function AccountContactManagement() {
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Deal Value</p>
-                <p className="text-sm font-bold text-indigo-600">${(account.dealValue / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-bold text-indigo-600">${((Number(account.dealValue) || 0) / 1000).toFixed(0)}K</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Health Score</p>

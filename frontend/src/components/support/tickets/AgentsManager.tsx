@@ -143,9 +143,9 @@ export function AgentsManager() {
   const totals = {
     agents: rows.length,
     available: rows.filter((r) => r.status === 'Available').length,
-    open: rows.reduce((s, r) => s + r.openTickets, 0),
-    overdue: rows.reduce((s, r) => s + r.overdueTickets, 0),
-    resolvedToday: rows.reduce((s, r) => s + r.resolvedToday, 0),
+    open: rows.reduce((s, r) => s + (Number(r.openTickets) || 0), 0),
+    overdue: rows.reduce((s, r) => s + (Number(r.overdueTickets) || 0), 0),
+    resolvedToday: rows.reduce((s, r) => s + (Number(r.resolvedToday) || 0), 0),
   };
 
   return (

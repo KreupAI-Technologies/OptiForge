@@ -138,7 +138,7 @@ export default function ProcurementRequisitionsPage() {
     pendingApprovals: requisitions.filter(r => r.status === 'pending_approval').length,
     approved: requisitions.filter(r => r.status === 'approved').length,
     inProgress: requisitions.filter(r => r.status === 'draft' || r.status === 'pending_approval').length,
-    totalValue: requisitions.reduce((sum, r) => sum + r.totalValue, 0)
+    totalValue: requisitions.reduce((sum, r) => sum + (Number(r.totalValue) || 0), 0)
   }
 
   const getPriorityBadge = (priority: string) => {

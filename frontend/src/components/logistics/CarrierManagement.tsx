@@ -10,10 +10,10 @@ const pct = (v: number | null) => (v == null ? '—' : `${v}%`);
 export default function CarrierManagement() {
   const { data, loading, error, retry } = useLoader<CarrierScorecardRow[]>(() => logisticsInsightsService.carrierScorecard());
   const rows = (data ?? []).slice().sort((a, b) => b.score.shipments - a.score.shipments);
-  const shipments = rows.reduce((a, r) => a + r.score.shipments, 0);
-  const measured = rows.reduce((a, r) => a + r.score.measured, 0);
-  const onTime = rows.reduce((a, r) => a + r.score.onTime, 0);
-  const cost = rows.reduce((a, r) => a + r.score.freightCost, 0);
+  const shipments = rows.reduce((a, r) => a + (Number(r.score.shipments) || 0), 0);
+  const measured = rows.reduce((a, r) => a + (Number(r.score.measured) || 0), 0);
+  const onTime = rows.reduce((a, r) => a + (Number(r.score.onTime) || 0), 0);
+  const cost = rows.reduce((a, r) => a + (Number(r.score.freightCost) || 0), 0);
   return (
     <LiveTabShell
       title="Carrier Management"

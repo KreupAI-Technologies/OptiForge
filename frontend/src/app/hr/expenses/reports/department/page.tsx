@@ -190,7 +190,7 @@ export default function DepartmentExpensesPage() {
             <p className="text-sm text-purple-700">Total Expenses</p>
             <DollarSign className="h-8 w-8 text-purple-400" />
           </div>
-          <p className="text-3xl font-bold text-purple-900">₹{(totals.totalExpenses / 10000000).toFixed(2)}Cr</p>
+          <p className="text-3xl font-bold text-purple-900">₹{((Number(totals.totalExpenses) || 0) / 10000000).toFixed(2)}Cr</p>
           <p className="text-xs text-purple-600 mt-1">All departments</p>
         </div>
 
@@ -281,8 +281,8 @@ export default function DepartmentExpensesPage() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-2xl font-bold text-gray-900">₹{(dept.totalExpenses / 100000).toFixed(1)}L</p>
-                <p className="text-sm text-gray-500">₹{(dept.avgPerEmployee / 1000).toFixed(1)}k per employee</p>
+                <p className="text-2xl font-bold text-gray-900">₹{((Number(dept.totalExpenses) || 0) / 100000).toFixed(1)}L</p>
+                <p className="text-sm text-gray-500">₹{((Number(dept.avgPerEmployee) || 0) / 1000).toFixed(1)}k per employee</p>
               </div>
             </div>
 
@@ -290,38 +290,38 @@ export default function DepartmentExpensesPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-xs text-blue-700 mb-1">Travel</p>
-                <p className="text-sm font-semibold text-blue-900">₹{(dept.travelExpenses / 1000).toFixed(0)}k</p>
+                <p className="text-sm font-semibold text-blue-900">₹{((Number(dept.travelExpenses) || 0) / 1000).toFixed(0)}k</p>
                 <p className="text-xs text-blue-600">{percentOf(dept.travelExpenses, dept.totalExpenses)}%</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-3">
                 <p className="text-xs text-purple-700 mb-1">Accommodation</p>
-                <p className="text-sm font-semibold text-purple-900">₹{(dept.accommodationExpenses / 1000).toFixed(0)}k</p>
+                <p className="text-sm font-semibold text-purple-900">₹{((Number(dept.accommodationExpenses) || 0) / 1000).toFixed(0)}k</p>
                 <p className="text-xs text-purple-600">{percentOf(dept.accommodationExpenses, dept.totalExpenses)}%</p>
               </div>
               <div className="bg-green-50 rounded-lg p-3">
                 <p className="text-xs text-green-700 mb-1">Meals</p>
-                <p className="text-sm font-semibold text-green-900">₹{(dept.mealsExpenses / 1000).toFixed(0)}k</p>
+                <p className="text-sm font-semibold text-green-900">₹{((Number(dept.mealsExpenses) || 0) / 1000).toFixed(0)}k</p>
                 <p className="text-xs text-green-600">{percentOf(dept.mealsExpenses, dept.totalExpenses)}%</p>
               </div>
               <div className="bg-orange-50 rounded-lg p-3">
                 <p className="text-xs text-orange-700 mb-1">Supplies</p>
-                <p className="text-sm font-semibold text-orange-900">₹{(dept.suppliesExpenses / 1000).toFixed(0)}k</p>
+                <p className="text-sm font-semibold text-orange-900">₹{((Number(dept.suppliesExpenses) || 0) / 1000).toFixed(0)}k</p>
                 <p className="text-xs text-orange-600">{percentOf(dept.suppliesExpenses, dept.totalExpenses)}%</p>
               </div>
               <div className="bg-indigo-50 rounded-lg p-3">
                 <p className="text-xs text-indigo-700 mb-1">Communication</p>
-                <p className="text-sm font-semibold text-indigo-900">₹{(dept.communicationExpenses / 1000).toFixed(0)}k</p>
+                <p className="text-sm font-semibold text-indigo-900">₹{((Number(dept.communicationExpenses) || 0) / 1000).toFixed(0)}k</p>
                 <p className="text-xs text-indigo-600">{percentOf(dept.communicationExpenses, dept.totalExpenses)}%</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-700 mb-1">Other</p>
-                <p className="text-sm font-semibold text-gray-900">₹{(dept.otherExpenses / 1000).toFixed(0)}k</p>
+                <p className="text-sm font-semibold text-gray-900">₹{((Number(dept.otherExpenses) || 0) / 1000).toFixed(0)}k</p>
                 <p className="text-xs text-gray-600">{percentOf(dept.otherExpenses, dept.totalExpenses)}%</p>
               </div>
               <div className="bg-yellow-50 rounded-lg p-3">
                 <p className="text-xs text-yellow-700 mb-1">Top Spender</p>
                 <p className="text-xs font-medium text-yellow-900 truncate">{dept.topSpender}</p>
-                <p className="text-xs text-yellow-600">₹{(dept.topSpenderAmount / 1000).toFixed(0)}k</p>
+                <p className="text-xs text-yellow-600">₹{((Number(dept.topSpenderAmount) || 0) / 1000).toFixed(0)}k</p>
               </div>
             </div>
           </div>
@@ -338,7 +338,7 @@ export default function DepartmentExpensesPage() {
           <div>
             <div className="flex justify-between items-center mb-2">
               <span className="text-sm font-medium text-gray-700">Travel</span>
-              <span className="text-sm font-semibold text-gray-900">₹{(totals.travelExpenses / 100000).toFixed(1)}L</span>
+              <span className="text-sm font-semibold text-gray-900">₹{((Number(totals.travelExpenses) || 0) / 100000).toFixed(1)}L</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-3">
               <div
@@ -351,7 +351,7 @@ export default function DepartmentExpensesPage() {
           <div>
             <div className="flex justify-between items-center mb-2">
               <span className="text-sm font-medium text-gray-700">Accommodation</span>
-              <span className="text-sm font-semibold text-gray-900">₹{(totals.accommodationExpenses / 100000).toFixed(1)}L</span>
+              <span className="text-sm font-semibold text-gray-900">₹{((Number(totals.accommodationExpenses) || 0) / 100000).toFixed(1)}L</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-3">
               <div
@@ -364,7 +364,7 @@ export default function DepartmentExpensesPage() {
           <div>
             <div className="flex justify-between items-center mb-2">
               <span className="text-sm font-medium text-gray-700">Supplies</span>
-              <span className="text-sm font-semibold text-gray-900">₹{(totals.suppliesExpenses / 100000).toFixed(1)}L</span>
+              <span className="text-sm font-semibold text-gray-900">₹{((Number(totals.suppliesExpenses) || 0) / 100000).toFixed(1)}L</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-3">
               <div
@@ -377,7 +377,7 @@ export default function DepartmentExpensesPage() {
           <div>
             <div className="flex justify-between items-center mb-2">
               <span className="text-sm font-medium text-gray-700">Communication</span>
-              <span className="text-sm font-semibold text-gray-900">₹{(totals.communicationExpenses / 100000).toFixed(1)}L</span>
+              <span className="text-sm font-semibold text-gray-900">₹{((Number(totals.communicationExpenses) || 0) / 100000).toFixed(1)}L</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-3">
               <div
@@ -390,7 +390,7 @@ export default function DepartmentExpensesPage() {
           <div>
             <div className="flex justify-between items-center mb-2">
               <span className="text-sm font-medium text-gray-700">Meals</span>
-              <span className="text-sm font-semibold text-gray-900">₹{(totals.mealsExpenses / 100000).toFixed(1)}L</span>
+              <span className="text-sm font-semibold text-gray-900">₹{((Number(totals.mealsExpenses) || 0) / 100000).toFixed(1)}L</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-3">
               <div

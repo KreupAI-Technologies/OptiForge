@@ -346,7 +346,7 @@ export default function ViewPendingEstimatePage() {
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-base font-semibold text-gray-900">{category}</h3>
                     <span className="text-sm text-gray-600">
-                      {items.length} items · ₹{items.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}
+                      {items.length} items · ₹{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
                     </span>
                   </div>
 
@@ -380,7 +380,7 @@ export default function ViewPendingEstimatePage() {
                             {category} Subtotal:
                           </td>
                           <td className="px-4 py-3 text-sm font-bold text-gray-900 text-right">
-                            ₹{items.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}
+                            ₹{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
                           </td>
                         </tr>
                       </tfoot>

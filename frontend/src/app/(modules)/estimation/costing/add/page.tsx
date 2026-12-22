@@ -165,10 +165,10 @@ export default function AddCostingPage() {
   const calculateAllCosts = () => {
     const items = formData.items;
 
-    const materialCost = items.filter(i => i.category === 'materials').reduce((sum, i) => sum + i.totalCost, 0);
-    const laborCost = items.filter(i => i.category === 'labor').reduce((sum, i) => sum + i.totalCost, 0);
-    const equipmentCost = items.filter(i => i.category === 'equipment').reduce((sum, i) => sum + i.totalCost, 0);
-    const overheadCost = items.filter(i => i.category === 'overhead').reduce((sum, i) => sum + i.totalCost, 0);
+    const materialCost = items.filter(i => i.category === 'materials').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
+    const laborCost = items.filter(i => i.category === 'labor').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
+    const equipmentCost = items.filter(i => i.category === 'equipment').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
+    const overheadCost = items.filter(i => i.category === 'overhead').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
 
     const subtotal = materialCost + laborCost + equipmentCost + overheadCost;
     const manufacturingOverhead = subtotal * (formData.manufacturingOverheadPercent / 100);

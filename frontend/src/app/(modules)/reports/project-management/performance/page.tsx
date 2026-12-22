@@ -154,7 +154,7 @@ export default function ProjectPerformanceReport() {
                                 >
                                     <td className="px-4 py-3 text-sm font-medium text-blue-600">{proj.name}</td>
                                     <td className="px-4 py-3 text-sm text-right">
-                                        <div>${(proj.budget / 1000).toFixed(0)}K / ${(proj.actual / 1000).toFixed(0)}K</div>
+                                        <div>${((Number(proj.budget) || 0) / 1000).toFixed(0)}K / ${((Number(proj.actual) || 0) / 1000).toFixed(0)}K</div>
                                         <div className={`text-xs ${proj.actual > proj.budget ? 'text-red-600' : 'text-green-600'}`}>
                                             {proj.actual > proj.budget ? '+' : ''}{((proj.actual - proj.budget) / 1000).toFixed(0)}K
                                         </div>

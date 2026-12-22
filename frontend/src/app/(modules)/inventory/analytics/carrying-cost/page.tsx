@@ -73,8 +73,8 @@ export default function CarryingCostPage() {
     })();
   }, []);
 
-  const totalInventoryValue = costData.reduce((sum, item) => sum + item.avgInventoryValue, 0);
-  const totalCarryingCost = costData.reduce((sum, item) => sum + item.totalCarryingCost, 0);
+  const totalInventoryValue = costData.reduce((sum, item) => sum + (Number(item.avgInventoryValue) || 0), 0);
+  const totalCarryingCost = costData.reduce((sum, item) => sum + (Number(item.totalCarryingCost) || 0), 0);
   const avgCarryingCostRate = totalInventoryValue > 0
     ? percentText(totalCarryingCost, totalInventoryValue, 1)
     : '0.0';
@@ -138,7 +138,7 @@ export default function CarryingCostPage() {
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
           <div className="flex items-center justify-between mb-2">
             <TrendingUp className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">₹{(highestCostItem.totalCarryingCost / 1000).toFixed(0)}K</span>
+            <span className="text-2xl font-bold text-orange-900">₹{((Number(highestCostItem.totalCarryingCost) || 0) / 1000).toFixed(0)}K</span>
           </div>
           <div className="text-sm font-medium text-orange-700">Highest Cost Item</div>
           <div className="text-xs text-orange-600 mt-1 truncate">{highestCostItem.itemCode}</div>
@@ -243,16 +243,16 @@ export default function CarryingCostPage() {
                   ₹{totalInventoryValue.toLocaleString()}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
-                  ₹{costData.reduce((sum, item) => sum + item.storageCost, 0).toLocaleString()}
+                  ₹{costData.reduce((sum, item) => sum + (Number(item.storageCost) || 0), 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
-                  ₹{costData.reduce((sum, item) => sum + item.capitalCost, 0).toLocaleString()}
+                  ₹{costData.reduce((sum, item) => sum + (Number(item.capitalCost) || 0), 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
-                  ₹{costData.reduce((sum, item) => sum + item.insuranceCost, 0).toLocaleString()}
+                  ₹{costData.reduce((sum, item) => sum + (Number(item.insuranceCost) || 0), 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
-                  ₹{costData.reduce((sum, item) => sum + item.obsolescenceCost, 0).toLocaleString()}
+                  ₹{costData.reduce((sum, item) => sum + (Number(item.obsolescenceCost) || 0), 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-red-600">
                   ₹{totalCarryingCost.toLocaleString()}
@@ -274,7 +274,7 @@ export default function CarryingCostPage() {
             <Warehouse className="w-6 h-6 text-blue-600" />
           </div>
           <div className="text-2xl font-bold text-blue-600 mb-2">
-            ₹{costData.reduce((sum, item) => sum + item.storageCost, 0).toLocaleString()}
+            ₹{costData.reduce((sum, item) => sum + (Number(item.storageCost) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600">Warehouse space, utilities, handling</div>
         </div>
@@ -285,7 +285,7 @@ export default function CarryingCostPage() {
             <DollarSign className="w-6 h-6 text-green-600" />
           </div>
           <div className="text-2xl font-bold text-green-600 mb-2">
-            ₹{costData.reduce((sum, item) => sum + item.capitalCost, 0).toLocaleString()}
+            ₹{costData.reduce((sum, item) => sum + (Number(item.capitalCost) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600">Opportunity cost of tied-up capital</div>
         </div>
@@ -296,7 +296,7 @@ export default function CarryingCostPage() {
             <Package className="w-6 h-6 text-purple-600" />
           </div>
           <div className="text-2xl font-bold text-purple-600 mb-2">
-            ₹{costData.reduce((sum, item) => sum + item.insuranceCost, 0).toLocaleString()}
+            ₹{costData.reduce((sum, item) => sum + (Number(item.insuranceCost) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600">Coverage for inventory risks</div>
         </div>
@@ -307,7 +307,7 @@ export default function CarryingCostPage() {
             <TrendingUp className="w-6 h-6 text-orange-600" />
           </div>
           <div className="text-2xl font-bold text-orange-600 mb-2">
-            ₹{costData.reduce((sum, item) => sum + item.obsolescenceCost, 0).toLocaleString()}
+            ₹{costData.reduce((sum, item) => sum + (Number(item.obsolescenceCost) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600">Depreciation, expiry, damage</div>
         </div>

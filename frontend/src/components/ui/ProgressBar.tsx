@@ -141,7 +141,7 @@ export const MultiProgressBar: React.FC<MultiProgressBarProps> = ({
     indigo: 'bg-indigo-600'
   }
 
-  const total = segments.reduce((sum, seg) => sum + seg.value, 0)
+  const total = segments.reduce((sum, seg) => sum + (Number(seg.value) || 0), 0)
 
   return (
     <div className={`w-full ${className}`}>

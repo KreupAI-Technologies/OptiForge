@@ -335,7 +335,7 @@ export default function MultiLevelBOMPage() {
             <span className="text-sm font-medium text-purple-900">Total Cost</span>
             <IndianRupee className="h-5 w-5 text-purple-600" />
           </div>
-          <div className="text-2xl font-bold text-purple-900">₹{(totals.totalCost / 1000).toFixed(1)}K</div>
+          <div className="text-2xl font-bold text-purple-900">₹{((Number(totals.totalCost) || 0) / 1000).toFixed(1)}K</div>
           <div className="text-xs text-purple-700 mt-1">Manufacturing cost</div>
         </div>
 

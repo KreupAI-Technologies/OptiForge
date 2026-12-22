@@ -13,6 +13,12 @@
  */
 export const DEMO_DEPLOYMENT_ENV = 'demo';
 
+/**
+ * Id of the stand-in user. A real UUID, because user ids are looked up in and
+ * written to uuid columns.
+ */
+export const DEMO_ADMIN_ID = 'b3000000-0000-4000-8000-0000000000ad';
+
 type Env = Record<string, string | undefined>;
 
 export function isDemoModeEnabled(env: Env = process.env): boolean {

@@ -215,7 +215,7 @@ export default function OpportunityDetailPage() {
                 Amount
               </div>
               <div className="text-2xl font-bold text-green-900 mt-1">
-                ₹{(opportunity.amount / 100000).toFixed(2)}L
+                ₹{((Number(opportunity.amount) || 0) / 100000).toFixed(2)}L
               </div>
             </div>
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">

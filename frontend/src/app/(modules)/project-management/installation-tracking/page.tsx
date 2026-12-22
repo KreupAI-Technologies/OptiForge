@@ -114,7 +114,7 @@ export default function InstallationTrackingPage() {
   notStarted: mockActivities.filter(a => a.status === 'Not Started').length,
   delayed: mockActivities.filter(a => a.status === 'Delayed').length,
   onHold: mockActivities.filter(a => a.status === 'On Hold').length,
-  avgProgress: (mockActivities.reduce((sum, a) => sum + a.progress, 0) / (mockActivities.length || 1)).toFixed(1),
+  avgProgress: (mockActivities.reduce((sum, a) => sum + (Number(a.progress) || 0), 0) / (mockActivities.length || 1)).toFixed(1),
  };
 
  const filteredActivities = mockActivities.filter((activity) => {

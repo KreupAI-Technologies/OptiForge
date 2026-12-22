@@ -131,7 +131,7 @@ export function RatingsBoard() {
       (!search || [r.customerName, r.technician, r.reference, r.comment].some((v) => v?.toLowerCase().includes(search.toLowerCase()))),
   );
   const dist = useMemo(() => [5, 4, 3, 2, 1].map((n) => ({ n, count: rows.filter((r) => r.score === n).length })), [rows]);
-  const avg = rows.length ? Math.round((rows.reduce((s, r) => s + r.score, 0) / (rows.length || 1)) * 10) / 10 : null;
+  const avg = rows.length ? Math.round((rows.reduce((s, r) => s + (Number(r.score) || 0), 0) / (rows.length || 1)) * 10) / 10 : null;
   const byTech = useMemo(() => {
     const m = new Map<string, number[]>();
     for (const r of rows) if (r.technician) m.set(r.technician, [...(m.get(r.technician) ?? []), r.score]);

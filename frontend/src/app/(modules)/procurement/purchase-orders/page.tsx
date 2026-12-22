@@ -159,7 +159,7 @@ export default function PurchaseOrdersPage() {
 
       const mappedOrders: PurchaseOrder[] = (response.data ?? []).map(po => {
         // Calculate delivery status percentage
-        const totalQty = (po.items ?? []).reduce((sum, item) => sum + item.quantity, 0)
+        const totalQty = (po.items ?? []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
         const receivedQty = (po.items ?? []).reduce((sum, item) => sum + (item.receivedQuantity || 0), 0)
         const deliveryStatus = totalQty > 0 ? percentOf(receivedQty, totalQty) : 0
 
@@ -378,7 +378,7 @@ export default function PurchaseOrdersPage() {
     pending: purchaseOrders.filter(o => o.status === 'pending_approval').length,
     active: purchaseOrders.filter(o => ['approved', 'sent', 'acknowledged'].includes(o.status)).length,
     delivered: purchaseOrders.filter(o => ['partially_delivered', 'delivered'].includes(o.status)).length,
-    totalValue: purchaseOrders.reduce((sum, o) => sum + o.totalAmount, 0)
+    totalValue: purchaseOrders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0)
   }
 
   return (
@@ -472,7 +472,7 @@ export default function PurchaseOrdersPage() {
             <div>
               <p className="text-sm text-gray-500">Total Value</p>
               <p className="text-2xl font-bold text-indigo-600">
-                ${(stats.totalValue / 1000000).toFixed(1)}M
+                ${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M
               </p>
             </div>
             <DollarSign className="h-8 w-8 text-indigo-400" />
@@ -936,7 +936,7 @@ export default function PurchaseOrdersPage() {
                     <div>
                       <p className="text-xs text-gray-500">Amount</p>
                       <p className="text-lg font-semibold text-gray-900">
-                        ${(order.totalAmount / 1000).toFixed(0)}K
+                        ${((Number(order.totalAmount) || 0) / 1000).toFixed(0)}K
                       </p>
                     </div>
                     <div>

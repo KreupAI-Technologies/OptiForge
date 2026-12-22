@@ -104,8 +104,8 @@ export default function OTApprovalPage() {
     // exposed yet (this view only loads pending requests). See NEEDS-BACKEND.
     approvedToday: 0,
     rejectedToday: 0,
-    totalHours: rows.reduce((sum, r) => sum + r.overtimeHours, 0),
-    totalAmount: rows.reduce((sum, r) => sum + r.calculatedAmount, 0)
+    totalHours: rows.reduce((sum, r) => sum + (Number(r.overtimeHours) || 0), 0),
+    totalAmount: rows.reduce((sum, r) => sum + (Number(r.calculatedAmount) || 0), 0)
   };
 
   const handleApprovalAction = (request: OvertimeApproval, action: 'approve' | 'reject') => {

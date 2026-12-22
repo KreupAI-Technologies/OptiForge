@@ -73,9 +73,9 @@ export default function Page() {
 
   const stats = {
     totalEmployees: reportData.length,
-    totalAssets: reportData.reduce((sum, emp) => sum + emp.totalAssets, 0),
-    totalValue: reportData.reduce((sum, emp) => sum + emp.totalValue, 0),
-    avgAssetsPerEmployee: (reportData.reduce((sum, emp) => sum + emp.totalAssets, 0) / (reportData.length || 1)).toFixed(1)
+    totalAssets: reportData.reduce((sum, emp) => sum + (Number(emp.totalAssets) || 0), 0),
+    totalValue: reportData.reduce((sum, emp) => sum + (Number(emp.totalValue) || 0), 0),
+    avgAssetsPerEmployee: (reportData.reduce((sum, emp) => sum + (Number(emp.totalAssets) || 0), 0) / (reportData.length || 1)).toFixed(1)
   };
 
   return (
@@ -112,7 +112,7 @@ export default function Page() {
         </div>
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
           <p className="text-sm font-medium text-orange-600">Total Value</p>
-          <p className="text-2xl font-bold text-orange-900 mt-1">₹{(stats.totalValue / 100000).toFixed(2)}L</p>
+          <p className="text-2xl font-bold text-orange-900 mt-1">₹{((Number(stats.totalValue) || 0) / 100000).toFixed(2)}L</p>
         </div>
       </div>
 

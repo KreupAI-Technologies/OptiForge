@@ -108,9 +108,9 @@ export default function ProjectsDashboard() {
     const active = activeProjects.filter(p => p.status === 'in_progress').length
     const completed = activeProjects.filter(p => p.status === 'completed').length
     const delayed = activeProjects.filter(p => p.status === 'delayed').length
-    const totalBudget = activeProjects.reduce((s, p) => s + p.budget, 0)
-    const totalSpent = activeProjects.reduce((s, p) => s + p.spent, 0)
-    const avgCompletionRate = total ? Math.round((activeProjects.reduce((s, p) => s + p.progress, 0) / total) * 10) / 10 : 0
+    const totalBudget = activeProjects.reduce((s, p) => s + (Number(p.budget) || 0), 0)
+    const totalSpent = activeProjects.reduce((s, p) => s + (Number(p.spent) || 0), 0)
+    const avgCompletionRate = total ? Math.round((activeProjects.reduce((s, p) => s + (Number(p.progress) || 0), 0) / total) * 10) / 10 : 0
     return {
       totalProjects: total,
       activeProjects: active,
@@ -118,7 +118,7 @@ export default function ProjectsDashboard() {
       delayedProjects: delayed,
       totalBudget,
       totalSpent,
-      resourcesAllocated: activeProjects.reduce((s, p) => s + p.team, 0),
+      resourcesAllocated: activeProjects.reduce((s, p) => s + (Number(p.team) || 0), 0),
       avgCompletionRate,
       onTimeDelivery: total ? Math.round(((total - delayed) / total) * 1000) / 10 : 0,
       budgetUtilization: totalBudget ? Math.round((totalSpent / totalBudget) * 1000) / 10 : 0,
@@ -203,7 +203,7 @@ export default function ProjectsDashboard() {
               <div>
                 <p className="text-sm font-medium text-green-600">Budget Utilization</p>
                 <p className="text-2xl font-bold text-green-900 mt-1">{stats.budgetUtilization}%</p>
-                <p className="text-xs text-green-700 mt-1">₹{(stats.totalSpent / 10000000).toFixed(1)}Cr spent</p>
+                <p className="text-xs text-green-700 mt-1">₹{((Number(stats.totalSpent) || 0) / 10000000).toFixed(1)}Cr spent</p>
               </div>
               <DollarSign className="h-10 w-10 text-green-600" />
             </div>
@@ -278,11 +278,11 @@ export default function ProjectsDashboard() {
                       <div className="flex items-center justify-between text-sm mt-3">
                         <div>
                           <p className="text-gray-600 text-xs">Budget</p>
-                          <p className="font-semibold text-gray-900">₹{(project.budget / 10000000).toFixed(1)}Cr</p>
+                          <p className="font-semibold text-gray-900">₹{((Number(project.budget) || 0) / 10000000).toFixed(1)}Cr</p>
                         </div>
                         <div className="text-right">
                           <p className="text-gray-600 text-xs">Spent</p>
-                          <p className="font-semibold text-gray-900">₹{(project.spent / 10000000).toFixed(1)}Cr</p>
+                          <p className="font-semibold text-gray-900">₹{((Number(project.spent) || 0) / 10000000).toFixed(1)}Cr</p>
                         </div>
                         <div className="text-right">
                           <p className="text-gray-600 text-xs">Team</p>

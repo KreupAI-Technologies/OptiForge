@@ -122,8 +122,8 @@ export default function ProjectHoursPage() {
     const totalStats = {
         totalProjects: projects.length,
         activeProjects: projects.filter(p => p.status === 'Active').length,
-        totalBudgetHours: projects.reduce((sum, p) => sum + p.budgetHours, 0),
-        totalUsedHours: projects.reduce((sum, p) => sum + p.usedHours, 0)
+        totalBudgetHours: projects.reduce((sum, p) => sum + (Number(p.budgetHours) || 0), 0),
+        totalUsedHours: projects.reduce((sum, p) => sum + (Number(p.usedHours) || 0), 0)
     };
 
     return (

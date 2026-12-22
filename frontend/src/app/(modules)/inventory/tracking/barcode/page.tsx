@@ -344,7 +344,7 @@ export default function BarcodeTrackingPage() {
             <div>
               <p className="text-sm font-medium text-purple-600">Total Scans</p>
               <p className="text-3xl font-bold text-purple-900 mt-1">
-                {barcodeItems.reduce((sum, item) => sum + item.scanCount, 0)}
+                {barcodeItems.reduce((sum, item) => sum + (Number(item.scanCount) || 0), 0)}
               </p>
             </div>
             <Scan className="w-6 h-6 text-purple-700" />

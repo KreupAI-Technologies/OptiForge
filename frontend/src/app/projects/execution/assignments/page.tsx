@@ -129,10 +129,10 @@ export default function TaskAssignmentsPage() {
   const totalAssignments = assignments.length;
   const activeAssignments = assignments.filter(a => a.status === 'in-progress' || a.status === 'assigned').length;
   const completedAssignments = assignments.filter(a => a.status === 'completed').length;
-  const totalEstimated = assignments.reduce((sum, a) => sum + a.estimatedHours, 0);
-  const totalActual = assignments.reduce((sum, a) => sum + a.actualHours, 0);
+  const totalEstimated = assignments.reduce((sum, a) => sum + (Number(a.estimatedHours) || 0), 0);
+  const totalActual = assignments.reduce((sum, a) => sum + (Number(a.actualHours) || 0), 0);
   const avgUtilization = assignments.length
-    ? Math.round(assignments.reduce((sum, a) => sum + a.utilizationPercent, 0) / (assignments.length || 1))
+    ? Math.round(assignments.reduce((sum, a) => sum + (Number(a.utilizationPercent) || 0), 0) / (assignments.length || 1))
     : 0;
 
   return (

@@ -128,7 +128,7 @@ export default function SoftwareAssets() {
           { label: 'Software Titles', value: stats.totalSoftware, icon: Package, tone: 'text-blue-600' },
           { label: 'Total Licences', value: stats.totalLicenses, icon: Users, tone: 'text-purple-600' },
           { label: 'In Use', value: stats.usedLicenses, icon: CheckCircle, tone: 'text-green-600' },
-          { label: 'Annual Cost', value: `$${(stats.totalAnnualCost / 1000).toFixed(1)}k`, icon: DollarSign, tone: 'text-green-600' },
+          { label: 'Annual Cost', value: `$${((Number(stats.totalAnnualCost) || 0) / 1000).toFixed(1)}k`, icon: DollarSign, tone: 'text-green-600' },
           { label: 'Compliant', value: stats.compliant, icon: Shield, tone: 'text-green-600' },
           { label: 'Renewing ≤60d', value: stats.renewingSoon, icon: Calendar, tone: 'text-orange-600' },
         ].map(card => (

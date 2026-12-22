@@ -103,7 +103,7 @@ export default function CommissioningPage() {
   scheduled: mockActivities.filter(a => a.status === 'Scheduled').length,
   failed: mockActivities.filter(a => a.status === 'Failed').length,
   certificatesIssued: mockActivities.filter(a => a.certificateIssued).length,
-  avgProgress: (mockActivities.reduce((sum, a) => sum + a.progress, 0) / (mockActivities.length || 1)).toFixed(1),
+  avgProgress: (mockActivities.reduce((sum, a) => sum + (Number(a.progress) || 0), 0) / (mockActivities.length || 1)).toFixed(1),
  };
 
  const filteredActivities = mockActivities.filter((activity) => {

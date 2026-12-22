@@ -111,7 +111,7 @@ export default function LeavePage() {
         setLeaveRequests(applications.map(transformLeaveApplication));
 
         // Calculate average leave days
-        const totalDays = applications.reduce((sum, app) => sum + app.totalDays, 0);
+        const totalDays = applications.reduce((sum, app) => sum + (Number(app.totalDays) || 0), 0);
         const avgDays = applications.length > 0 ? totalDays / applications.length : 0;
 
         setStats({

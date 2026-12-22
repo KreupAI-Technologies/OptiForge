@@ -362,7 +362,7 @@ export default function MaintenanceRequestsPage() {
                     )}
                   </div>
                   <div>
-                    <span className="font-semibold">Est. Cost:</span> ₹{(request.estimatedCost / 1000).toFixed(0)}K
+                    <span className="font-semibold">Est. Cost:</span> ₹{((Number(request.estimatedCost) || 0) / 1000).toFixed(0)}K
                   </div>
                 </div>
                 {request.assignedTo && (

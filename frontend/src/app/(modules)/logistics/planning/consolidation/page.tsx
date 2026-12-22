@@ -144,8 +144,8 @@ export default function ConsolidationPlanningPage() {
 
   const totalOpportunities = opportunities.length;
   const activeOpportunities = opportunities.filter(o => o.status === 'identified' || o.status === 'planned' || o.status === 'confirmed').length;
-  const totalPotentialSavings = opportunities.filter(o => o.status !== 'rejected' && o.status !== 'consolidated').reduce((sum, o) => sum + o.potentialSavings, 0);
-  const avgUtilization = totalOpportunities ? (opportunities.reduce((sum, o) => sum + o.utilizationPercentage, 0) / totalOpportunities).toFixed(1) : '0.0';
+  const totalPotentialSavings = opportunities.filter(o => o.status !== 'rejected' && o.status !== 'consolidated').reduce((sum, o) => sum + (Number(o.potentialSavings) || 0), 0);
+  const avgUtilization = totalOpportunities ? (opportunities.reduce((sum, o) => sum + (Number(o.utilizationPercentage) || 0), 0) / totalOpportunities).toFixed(1) : '0.0';
 
   const filteredOpportunities = opportunities.filter(opportunity => {
     const matchesSearch = (opportunity.consolidationId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -310,7 +310,7 @@ export default function ConsolidationPlanningPage() {
                       <Package className="w-4 h-4 text-gray-400" />
                       <span className="text-sm font-bold text-gray-900">{opportunity.numberOfShipments}</span>
                     </div>
-                    <div className="text-xs text-gray-600">{(opportunity.totalWeight / 1000).toFixed(1)}T</div>
+                    <div className="text-xs text-gray-600">{((Number(opportunity.totalWeight) || 0) / 1000).toFixed(1)}T</div>
                     <div className="text-xs text-gray-600">{opportunity.totalVolume}m³</div>
                   </td>
                   <td className="px-3 py-2">
@@ -319,7 +319,7 @@ export default function ConsolidationPlanningPage() {
                       <span>{opportunity.estimatedVehicleType}</span>
                     </div>
                     <div className="text-xs text-gray-600 mt-1">
-                      Cap: {(opportunity.vehicleCapacityWeight / 1000).toFixed(1)}T / {opportunity.vehicleCapacityVolume}m³
+                      Cap: {((Number(opportunity.vehicleCapacityWeight) || 0) / 1000).toFixed(1)}T / {opportunity.vehicleCapacityVolume}m³
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -342,10 +342,10 @@ export default function ConsolidationPlanningPage() {
                   <td className="px-3 py-2">
                     <div className="flex items-center space-x-1 text-sm font-bold text-green-600">
                       <TrendingDown className="w-4 h-4" />
-                      <span>₹{(opportunity.potentialSavings / 1000).toFixed(1)}K</span>
+                      <span>₹{((Number(opportunity.potentialSavings) || 0) / 1000).toFixed(1)}K</span>
                     </div>
                     <div className="text-xs text-gray-600 mt-1">
-                      ₹{(opportunity.currentCost / 1000).toFixed(1)}K → ₹{(opportunity.consolidatedCost / 1000).toFixed(1)}K
+                      ₹{((Number(opportunity.currentCost) || 0) / 1000).toFixed(1)}K → ₹{((Number(opportunity.consolidatedCost) || 0) / 1000).toFixed(1)}K
                     </div>
                     <div className="text-xs text-gray-500">
                       {percentText(opportunity.potentialSavings, opportunity.currentCost, 0)}% reduction

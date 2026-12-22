@@ -128,8 +128,8 @@ export default function TaxSettingsPage() {
 
   const stats = {
     totalRates: taxRates.filter(t => t.status === 'active').length,
-    avgRate: taxRates.filter(t => t.status === 'active').reduce((sum, t) => sum + t.rate, 0) / taxRates.filter(t => t.status === 'active').length,
-    totalUsage: taxRates.reduce((sum, t) => sum + t.usageCount, 0),
+    avgRate: taxRates.filter(t => t.status === 'active').reduce((sum, t) => sum + (Number(t.rate) || 0), 0) / (taxRates.filter(t => t.status === 'active').length || 1),
+    totalUsage: taxRates.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0),
     hsnCodes: taxRates.filter(t => t.hsnCode && t.status === 'active').length
   }
 
@@ -194,7 +194,7 @@ export default function TaxSettingsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-orange-100">Total Usage</p>
-              <p className="text-3xl font-bold mt-1">{(stats.totalUsage / 1000).toFixed(1)}K</p>
+              <p className="text-3xl font-bold mt-1">{((Number(stats.totalUsage) || 0) / 1000).toFixed(1)}K</p>
               <p className="text-xs text-orange-100 mt-1">Times applied</p>
             </div>
             <CheckCircle className="h-10 w-10 text-orange-200" />

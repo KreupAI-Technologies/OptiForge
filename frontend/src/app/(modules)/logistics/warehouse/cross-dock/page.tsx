@@ -85,8 +85,8 @@ export default function CrossDockPage() {
     loading: crossDockOps.filter(op => op.status === 'loading').length,
     completed: crossDockOps.filter(op => op.status === 'completed').length,
     delayed: crossDockOps.filter(op => op.status === 'delayed').length,
-    avgDwellTime: Math.round(crossDockOps.filter(op => op.dwellTime > 0).reduce((sum, op) => sum + op.dwellTime, 0) / crossDockOps.filter(op => op.dwellTime > 0).length),
-    totalItems: crossDockOps.reduce((sum, op) => sum + op.itemCount, 0)
+    avgDwellTime: Math.round(crossDockOps.filter(op => op.dwellTime > 0).reduce((sum, op) => sum + (Number(op.dwellTime) || 0), 0) / (crossDockOps.filter(op => op.dwellTime > 0).length || 1)),
+    totalItems: crossDockOps.reduce((sum, op) => sum + (Number(op.itemCount) || 0), 0)
   };
 
   const filteredOps = crossDockOps.filter(op => {

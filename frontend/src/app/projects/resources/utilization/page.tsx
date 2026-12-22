@@ -135,12 +135,12 @@ export default function ResourceUtilizationPage() {
   const totalResources = resources.length;
   const avgUtilization = totalResources === 0
     ? 0
-    : Math.round(resources.reduce((sum, r) => sum + r.utilizationPct, 0) / totalResources);
+    : Math.round(resources.reduce((sum, r) => sum + (Number(r.utilizationPct) || 0), 0) / totalResources);
   const optimalCount = resources.filter(r => r.status === 'optimal' || r.status === 'at-capacity').length;
   const underUtilizedCount = resources.filter(r => r.status === 'under-utilized').length;
   const overUtilizedCount = resources.filter(r => r.status === 'over-utilized').length;
-  const totalBillableHours = resources.reduce((sum, r) => sum + r.billableHours, 0);
-  const totalRevenue = resources.reduce((sum, r) => sum + r.revenueGenerated, 0);
+  const totalBillableHours = resources.reduce((sum, r) => sum + (Number(r.billableHours) || 0), 0);
+  const totalRevenue = resources.reduce((sum, r) => sum + (Number(r.revenueGenerated) || 0), 0);
 
   const getStatusColor = (status: string) => {
     switch (status) {

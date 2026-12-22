@@ -1325,6 +1325,24 @@ export interface ResourceWorkload {
     };
 }
 
+const NAMED_COSTS = ['material', 'labor', 'subcontractor', 'equipment', 'overhead'];
+
+/** Cost lines by name, with everything the screens have no line for under `other`, and a total. */
+function costBreakdown(raw: any) {
+    const n = (k: string) => Number(raw?.[k]) || 0;
+    const known = new Set([...NAMED_COSTS, 'subcontract', 'other', 'total']);
+    const other = n('other') + Object.keys(raw ?? {}).filter((k) => !known.has(k)).reduce((sum, k) => sum + n(k), 0);
+    const parts = {
+        material: n('material'),
+        labor: n('labor'),
+        subcontractor: n('subcontractor') + n('subcontract'),
+        equipment: n('equipment'),
+        overhead: n('overhead'),
+        other,
+    };
+    return { ...parts, total: n('total') || Object.values(parts).reduce((sum, v) => sum + v, 0) };
+}
+
 class ProjectManagementService {
     private siteVisits: SiteVisit[] = [
         { id: '1', projectId: 'proj-001', date: '2025-01-24', time: '10:00 AM', location: 'Taj Hotels', contactName: 'Client Representative', status: 'Confirmed' },
@@ -2285,7 +2303,14 @@ class ProjectManagementService {
     deleteCustomerAcceptance(id: string) { return this.pmDelete('customer-acceptance', id); }
 
     // Profitability
-    listProfitability(companyId = 'default') { return this.pmList<PmProjectProfitability>('profitability', companyId); }
+    async listProfitability(companyId = 'default') {
+        const rows = await this.pmList<PmProjectProfitability>('profitability', companyId);
+        return rows.map((r) => ({
+            ...r,
+            directCosts: costBreakdown(r.directCosts),
+            indirectCosts: costBreakdown(r.indirectCosts),
+        }));
+    }
     createProfitability(data: Partial<PmProjectProfitability>) { return this.pmCreate<PmProjectProfitability>('profitability', data); }
     updateProfitability(id: string, data: Partial<PmProjectProfitability>) { return this.pmUpdate<PmProjectProfitability>('profitability', id, data); }
     deleteProfitability(id: string) { return this.pmDelete('profitability', id); }

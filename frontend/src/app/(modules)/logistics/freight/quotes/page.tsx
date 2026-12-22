@@ -100,7 +100,7 @@ export default function FreightQuotesPage() {
         pending: quotes.filter(q => q.status === 'Pending').length,
         approved: quotes.filter(q => q.status === 'Approved').length,
         rejected: quotes.filter(q => q.status === 'Rejected').length,
-        totalValue: quotes.reduce((sum, q) => sum + q.amount, 0),
+        totalValue: quotes.reduce((sum, q) => sum + (Number(q.amount) || 0), 0),
         avgResponseTime: '—',
     };
 
@@ -244,7 +244,7 @@ export default function FreightQuotesPage() {
                         <div>
                             <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Total Value</p>
                             <p className="text-xl font-black text-white mt-1 italic tracking-tighter">
-                                ${(quoteStats.totalValue / 1000000).toFixed(2)}M
+                                ${((Number(quoteStats.totalValue) || 0) / 1000000).toFixed(2)}M
                             </p>
                         </div>
                         <div className="p-2 bg-gray-800 rounded-lg text-green-500">

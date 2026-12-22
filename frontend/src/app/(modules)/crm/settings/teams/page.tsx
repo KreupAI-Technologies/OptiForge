@@ -317,14 +317,14 @@ export default function TeamsPage() {
     },
     {
       label: 'Team Revenue',
-      value: '$' + (teams.reduce((sum, t) => sum + t.performance.totalRevenue, 0) / 1000000).toFixed(1) + 'M',
+      value: '$' + (teams.reduce((sum, t) => sum + (Number(t.performance.totalRevenue) || 0), 0) / 1000000).toFixed(1) + 'M',
       subtitle: 'Total YTD',
       icon: DollarSign,
       color: 'from-green-500 to-green-600'
     },
     {
       label: 'Avg Quota Attainment',
-      value: (teams.length ? Math.round(teams.reduce((sum, t) => sum + t.performance.quotaAttainment, 0) / (teams.length || 1)) : 0) + '%',
+      value: (teams.length ? Math.round(teams.reduce((sum, t) => sum + (Number(t.performance.quotaAttainment) || 0), 0) / (teams.length || 1)) : 0) + '%',
       subtitle: `${members.filter(m => m.performance.quotaAttainment >= 100).length} over quota`,
       icon: Target,
       color: 'from-orange-500 to-orange-600'
@@ -481,13 +481,13 @@ export default function TeamsPage() {
                     <div>
                       <p className="text-xs text-gray-500 mb-1">Revenue</p>
                       <p className="text-lg font-bold text-gray-900">
-                        ${(team.performance.totalRevenue / 1000000).toFixed(1)}M
+                        ${((Number(team.performance.totalRevenue) || 0) / 1000000).toFixed(1)}M
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 mb-1">Quota</p>
                       <p className="text-lg font-bold text-gray-900">
-                        ${(team.performance.totalQuota / 1000000).toFixed(1)}M
+                        ${((Number(team.performance.totalQuota) || 0) / 1000000).toFixed(1)}M
                       </p>
                     </div>
                     <div>
@@ -662,7 +662,7 @@ export default function TeamsPage() {
                       <div>
                         <p className="text-xs text-gray-500">Revenue</p>
                         <p className="text-lg font-bold text-gray-900">
-                          ${(member.performance.revenue / 1000000).toFixed(2)}M
+                          ${((Number(member.performance.revenue) || 0) / 1000000).toFixed(2)}M
                         </p>
                       </div>
                       <div>

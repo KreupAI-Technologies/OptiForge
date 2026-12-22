@@ -182,11 +182,11 @@ export default function Page() {
   });
 
   const stats = useMemo(() => ({
-    totalItems: stationery.reduce((sum, s) => sum + s.totalQuantity, 0),
-    available: stationery.reduce((sum, s) => sum + s.available, 0),
+    totalItems: stationery.reduce((sum, s) => sum + (Number(s.totalQuantity) || 0), 0),
+    available: stationery.reduce((sum, s) => sum + (Number(s.available) || 0), 0),
     lowStock: stationery.filter(s => s.status === 'low_stock' || s.status === 'reorder').length,
     outOfStock: stationery.filter(s => s.status === 'out_of_stock').length,
-    totalValue: stationery.reduce((sum, s) => sum + s.totalValue, 0)
+    totalValue: stationery.reduce((sum, s) => sum + (Number(s.totalValue) || 0), 0)
   }), [stationery]);
 
   const statusColors = {

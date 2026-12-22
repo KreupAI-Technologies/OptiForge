@@ -83,11 +83,11 @@ export default function KnowledgeBaseIntegration() {
     return () => { cancelled = true; clearTimeout(handle) }
   }, [searchQuery])
 
-  const totalViews = articles.reduce((sum, art) => sum + art.views, 0)
-  const totalHelpful = articles.reduce((sum, art) => sum + art.helpful, 0)
+  const totalViews = articles.reduce((sum, art) => sum + (Number(art.views) || 0), 0)
+  const totalHelpful = articles.reduce((sum, art) => sum + (Number(art.helpful) || 0), 0)
   const rated = articles.map(rating).filter((r): r is number => r !== null)
   const avgRating = rated.length ? rated.reduce((a, b) => a + b, 0) / (rated.length || 1) : null
-  const totalAttached = articles.reduce((sum, art) => sum + art.attachedToTickets, 0)
+  const totalAttached = articles.reduce((sum, art) => sum + (Number(art.attachedToTickets) || 0), 0)
 
   return (
     <div className="space-y-3">

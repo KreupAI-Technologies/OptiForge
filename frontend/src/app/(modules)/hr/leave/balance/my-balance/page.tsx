@@ -126,9 +126,9 @@ export default function MyBalancePage() {
         setTransactions(allTransactions.filter((t) => t.employeeId === employeeId && String(t.year) === selectedYear));
     }, [allBalances, allTransactions, employeeId, selectedYear]);
 
-    const totalAvailable = leaveBalances.reduce((sum, b) => sum + b.available, 0);
-    const totalUsed = leaveBalances.reduce((sum, b) => sum + b.used, 0);
-    const totalPending = leaveBalances.reduce((sum, b) => sum + b.pending, 0);
+    const totalAvailable = leaveBalances.reduce((sum, b) => sum + (Number(b.available) || 0), 0);
+    const totalUsed = leaveBalances.reduce((sum, b) => sum + (Number(b.used) || 0), 0);
+    const totalPending = leaveBalances.reduce((sum, b) => sum + (Number(b.pending) || 0), 0);
 
     const getBalanceColor = (available: number, max: number) => {
         const ratio = available / max;

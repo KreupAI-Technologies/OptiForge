@@ -140,9 +140,9 @@ export default function MaintenanceHistoryPage() {
   });
 
   const totalRecords = maintenanceHistory.length;
-  const totalCost = maintenanceHistory.reduce((sum, r) => sum + r.cost, 0);
-  const totalDowntime = maintenanceHistory.reduce((sum, r) => sum + r.downtime, 0);
-  const avgDuration = totalRecords > 0 ? maintenanceHistory.reduce((sum, r) => sum + r.duration, 0) / totalRecords : 0;
+  const totalCost = maintenanceHistory.reduce((sum, r) => sum + (Number(r.cost) || 0), 0);
+  const totalDowntime = maintenanceHistory.reduce((sum, r) => sum + (Number(r.downtime) || 0), 0);
+  const avgDuration = totalRecords > 0 ? maintenanceHistory.reduce((sum, r) => sum + (Number(r.duration) || 0), 0) / totalRecords : 0;
 
   const getTypeColor = (type: string) => {
     switch (type) {
@@ -361,7 +361,7 @@ export default function MaintenanceHistoryPage() {
                     <span className="text-sm text-gray-900">{record.technician}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm font-semibold text-gray-900">₹{(record.cost / 1000).toFixed(1)}K</span>
+                    <span className="text-sm font-semibold text-gray-900">₹{((Number(record.cost) || 0) / 1000).toFixed(1)}K</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`text-sm font-semibold ${record.downtime > 0 ? 'text-red-600' : 'text-green-600'}`}>

@@ -185,7 +185,7 @@ export default function ContactsPage() {
     total: contacts.length,
     active: contacts.filter((c) => c.status === 'active').length,
     vip: contacts.filter((c) => c.status === 'vip').length,
-    totalValue: contacts.reduce((sum, c) => sum + c.value, 0),
+    totalValue: contacts.reduce((sum, c) => sum + (Number(c.value) || 0), 0),
   };
 
   // Get unique values for filters
@@ -614,7 +614,7 @@ export default function ContactsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-indigo-600">Total Value</p>
-                <p className="text-2xl font-bold text-indigo-900 mt-1">${(stats.totalValue / 1000).toFixed(0)}K</p>
+                <p className="text-2xl font-bold text-indigo-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
               </div>
               <TrendingUp className="h-8 w-8 text-indigo-600" />
             </div>

@@ -315,7 +315,7 @@ export default function MilestoneTemplatesPage() {
        <div>
         <p className="text-sm text-gray-600">Total Milestones</p>
         <p className="text-2xl font-bold text-gray-900 mt-1">
-         {effectiveTemplates.reduce((sum, t) => sum + t.totalMilestones, 0)}
+         {effectiveTemplates.reduce((sum, t) => sum + (Number(t.totalMilestones) || 0), 0)}
         </p>
         <p className="text-xs text-gray-500 mt-1">Across all templates</p>
        </div>
@@ -347,7 +347,7 @@ export default function MilestoneTemplatesPage() {
        <div>
         <p className="text-sm text-gray-600">Total Usage</p>
         <p className="text-2xl font-bold text-gray-900 mt-1">
-         {effectiveTemplates.reduce((sum, t) => sum + t.usageCount, 0)}
+         {effectiveTemplates.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0)}
         </p>
         <p className="text-xs text-gray-500 mt-1">Projects created</p>
        </div>

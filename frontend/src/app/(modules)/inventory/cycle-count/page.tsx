@@ -151,8 +151,8 @@ export default function CycleCountPage() {
   const scheduledCount = cycleCounts.filter(c => c.status === 'scheduled').length;
   const inProgressCount = cycleCounts.filter(c => c.status === 'in-progress').length;
   const completedCount = cycleCounts.filter(c => c.status === 'completed').length;
-  const totalVariances = cycleCounts.reduce((sum, c) => sum + c.variancesFound, 0);
-  const avgAccuracy = cycleCounts.filter(c => c.accuracy > 0).reduce((sum, c) => sum + c.accuracy, 0) / 
+  const totalVariances = cycleCounts.reduce((sum, c) => sum + (Number(c.variancesFound) || 0), 0);
+  const avgAccuracy = cycleCounts.filter(c => c.accuracy > 0).reduce((sum, c) => sum + (Number(c.accuracy) || 0), 0) / 
                        cycleCounts.filter(c => c.accuracy > 0).length;
 
   const filteredCounts = cycleCounts.filter(count => {
@@ -258,7 +258,7 @@ export default function CycleCountPage() {
       .slice(0, 10);
 
     const totalVariance = (session.items ?? []).reduce((sum, item) => sum + Math.abs(item.variance), 0);
-    const totalExpected = (session.items ?? []).reduce((sum, item) => sum + item.expectedQuantity, 0);
+    const totalExpected = (session.items ?? []).reduce((sum, item) => sum + (Number(item.expectedQuantity) || 0), 0);
     const variancePercentage = totalExpected > 0 ? (totalVariance / totalExpected) * 100 : 0;
 
     // Group by the item's actual category (derived from the counted items, not fabricated).
@@ -267,7 +267,7 @@ export default function CycleCountPage() {
       const categoryItems = (session.items ?? []).filter(item => (item.category || 'Uncategorized') === category);
       return {
         category,
-        variance: categoryItems.reduce((sum, item) => sum + item.variance, 0),
+        variance: categoryItems.reduce((sum, item) => sum + (Number(item.variance) || 0), 0),
         count: categoryItems.filter(item => item.variance !== 0).length
       };
     });
@@ -277,7 +277,7 @@ export default function CycleCountPage() {
       zone,
       variance: session.items
         .filter(item => item.zone === zone)
-        .reduce((sum, item) => sum + item.variance, 0),
+        .reduce((sum, item) => sum + (Number(item.variance) || 0), 0),
       count: session.items
         .filter(item => item.zone === zone && item.variance !== 0).length
     }));

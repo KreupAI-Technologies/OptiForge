@@ -159,8 +159,8 @@ export default function SpecialPricingPage() {
 
   const stats = {
     activeContracts: specialPrices.filter(p => p.status === 'active').length,
-    totalRevenue: specialPrices.reduce((sum, p) => sum + p.totalRevenue, 0),
-    avgDiscount: specialPrices.reduce((sum, p) => sum + p.discountPercent, 0) / (specialPrices.length || 1),
+    totalRevenue: specialPrices.reduce((sum, p) => sum + (Number(p.totalRevenue) || 0), 0),
+    avgDiscount: specialPrices.reduce((sum, p) => sum + (Number(p.discountPercent) || 0), 0) / (specialPrices.length || 1),
     pendingApprovals: specialPrices.filter(p => p.status === 'pending_approval').length
   }
 
@@ -191,7 +191,7 @@ export default function SpecialPricingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-100">Total Revenue</p>
-              <p className="text-3xl font-bold mt-1">₹{(stats.totalRevenue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-3xl font-bold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
               <p className="text-xs text-purple-100 mt-1">From special pricing</p>
             </div>
             <TrendingDown className="h-10 w-10 text-purple-200" />
@@ -327,7 +327,7 @@ export default function SpecialPricingPage() {
               {price.totalRevenue > 0 && (
                 <div className="bg-blue-50 rounded-lg p-3 mb-2">
                   <p className="text-xs text-blue-600 mb-1">Total Revenue Generated</p>
-                  <p className="font-semibold text-blue-900">₹{(price.totalRevenue / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-blue-900">₹{((Number(price.totalRevenue) || 0) / 100000).toFixed(2)}L</p>
                 </div>
               )}
 

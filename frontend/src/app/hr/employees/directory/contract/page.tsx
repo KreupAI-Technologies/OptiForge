@@ -129,7 +129,7 @@ export default function ContractEmployeesPage() {
     const active = contractEmployees.filter(e => e.status === 'active').length;
     const expiringSoon = contractEmployees.filter(e => e.status === 'expiring_soon').length;
     const expired = contractEmployees.filter(e => e.status === 'expired').length;
-    const totalValue = contractEmployees.reduce((sum, e) => sum + e.contractValue, 0);
+    const totalValue = contractEmployees.reduce((sum, e) => sum + (Number(e.contractValue) || 0), 0);
     return {
       total: contractEmployees.length,
       active,
@@ -347,7 +347,7 @@ export default function ContractEmployeesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Value</p>
-              <p className="text-xl font-bold text-blue-600">₹{(stats.totalValue / 1000000).toFixed(1)}M</p>
+              <p className="text-xl font-bold text-blue-600">₹{((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</p>
             </div>
             <Building2 className="w-8 h-8 text-blue-400" />
           </div>

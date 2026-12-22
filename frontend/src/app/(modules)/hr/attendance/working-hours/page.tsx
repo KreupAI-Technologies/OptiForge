@@ -143,7 +143,7 @@ export default function WorkingHoursPage() {
         }
     };
 
-    const totalEmployees = workingHours.reduce((sum, wh) => sum + wh.employeeCount, 0);
+    const totalEmployees = workingHours.reduce((sum, wh) => sum + (Number(wh.employeeCount) || 0), 0);
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-3">

@@ -190,7 +190,7 @@ export default function InventoryPage() {
   }, []);
 
   // Calculate statistics
-  const totalItems = stockItems.reduce((sum, item) => sum + item.currentStock, 0);
+  const totalItems = stockItems.reduce((sum, item) => sum + (Number(item.currentStock) || 0), 0);
   const totalValue = stockItems.reduce((sum, item) => sum + (item.currentStock * item.unitCost), 0);
   const criticalItems = stockItems.filter(item => item.status === 'critical').length;
   const lowStockItems = stockItems.filter(item => item.status === 'low' || item.status === 'critical').length;

@@ -51,7 +51,7 @@ export default function Page() {
     overdue: rows.filter(e => e.probationStatus === 'overdue').length,
     avgRating: (() => {
       const rated = rows.filter(e => e.overallRating > 0);
-      return rated.length ? (rated.reduce((sum, e) => sum + e.overallRating, 0) / (rated.length || 1)).toFixed(1) : '—';
+      return rated.length ? (rated.reduce((sum, e) => sum + (Number(e.overallRating) || 0), 0) / (rated.length || 1)).toFixed(1) : '—';
     })(),
     pendingReviews: rows.reduce((sum, e) => sum + (e.reviewsRequired - e.reviewsCompleted), 0)
   };

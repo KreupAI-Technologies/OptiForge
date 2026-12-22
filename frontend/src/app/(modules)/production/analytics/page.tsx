@@ -242,8 +242,8 @@ export default function ProductionAnalyticsPage() {
     });
     const avg = (xs: number[]) => (xs.length ? r1(xs.reduce((x, y) => x + y, 0) / (xs.length || 1)) : 0);
     return Array.from(groups.entries()).map(([shift, rows]) => {
-      const good = rows.reduce((x, r) => x + r.goodCount, 0);
-      const total = rows.reduce((x, r) => x + r.totalCount, 0);
+      const good = rows.reduce((x, r) => x + (Number(r.goodCount) || 0), 0);
+      const total = rows.reduce((x, r) => x + (Number(r.totalCount) || 0), 0);
       return {
         shift,
         production: good,
@@ -785,7 +785,7 @@ export default function ProductionAnalyticsPage() {
             <div className="flex justify-between text-gray-600">
               <span>Total Defects:</span>
               <span className="font-semibold text-gray-900">
-                {defectData.reduce((sum, d) => sum + d.count, 0).toLocaleString()}
+                {defectData.reduce((sum, d) => sum + (Number(d.count) || 0), 0).toLocaleString()}
               </span>
             </div>
           </div>
@@ -850,7 +850,7 @@ export default function ProductionAnalyticsPage() {
                   Total
                 </text>
                 <text x="50" y="54" textAnchor="middle" fontSize="5" fill="#374151" fontWeight="bold">
-                  {downtimeData.reduce((sum, d) => sum + d.hours, 0).toFixed(1)}h
+                  {downtimeData.reduce((sum, d) => sum + (Number(d.hours) || 0), 0).toFixed(1)}h
                 </text>
               </svg>
             </div>
@@ -944,14 +944,14 @@ export default function ProductionAnalyticsPage() {
           <div className="p-4 bg-blue-50 rounded-lg">
             <div className="text-sm text-blue-700 mb-1">Total Production (All Shifts)</div>
             <div className="text-lg font-bold text-blue-900">
-              {shiftPerformance.reduce((sum, s) => sum + s.production, 0).toLocaleString()} units
+              {shiftPerformance.reduce((sum, s) => sum + (Number(s.production) || 0), 0).toLocaleString()} units
             </div>
             <div className="text-sm text-blue-600">vs Target: 15,000 units</div>
           </div>
           <div className="p-4 bg-red-50 rounded-lg">
             <div className="text-sm text-red-700 mb-1">Total Downtime (All Shifts)</div>
             <div className="text-lg font-bold text-red-900">
-              {shiftPerformance.reduce((sum, s) => sum + s.downtime, 0).toFixed(1)} hours
+              {shiftPerformance.reduce((sum, s) => sum + (Number(s.downtime) || 0), 0).toFixed(1)} hours
             </div>
             <div className="text-sm text-red-600">Across 24 hour operation</div>
           </div>

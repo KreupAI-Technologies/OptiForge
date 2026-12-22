@@ -76,7 +76,7 @@ export default function Page() {
 
   const stats = {
     totalAssets: reportData.length,
-    totalValue: reportData.reduce((sum, asset) => sum + asset.purchaseCost, 0),
+    totalValue: reportData.reduce((sum, asset) => sum + (Number(asset.purchaseCost) || 0), 0),
     active: reportData.filter(a => a.status === 'active').length,
     maintenance: reportData.filter(a => a.status === 'maintenance').length,
     retired: reportData.filter(a => a.status === 'retired').length
@@ -133,7 +133,7 @@ export default function Page() {
         </div>
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
           <p className="text-sm font-medium text-purple-600">Total Value</p>
-          <p className="text-2xl font-bold text-purple-900 mt-1">₹{(stats.totalValue / 100000).toFixed(2)}L</p>
+          <p className="text-2xl font-bold text-purple-900 mt-1">₹{((Number(stats.totalValue) || 0) / 100000).toFixed(2)}L</p>
         </div>
       </div>
 

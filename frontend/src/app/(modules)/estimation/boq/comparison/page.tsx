@@ -253,7 +253,7 @@ export default function BOQComparisonPage() {
             <CheckCircle className="h-6 w-6 text-blue-600" />
             <h3 className="font-semibold text-blue-900">Best Value</h3>
           </div>
-          <p className="text-2xl font-bold text-blue-900 mb-1">₹{(bestValueVersion.totalCost / 100000).toFixed(2)}L</p>
+          <p className="text-2xl font-bold text-blue-900 mb-1">₹{((Number(bestValueVersion.totalCost) || 0) / 100000).toFixed(2)}L</p>
           <p className="text-sm text-blue-700">{bestValueVersion.versionName}</p>
           <p className="text-xs text-blue-600 mt-1">Optimal price-quality balance</p>
         </div>
@@ -305,7 +305,7 @@ export default function BOQComparisonPage() {
                 {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
                     <p className={`font-bold ${version.totalCost === getLowestCost() ? 'text-green-600' : 'text-gray-900'}`}>
-                      ₹{(version.totalCost / 100000).toFixed(2)}L
+                      ₹{((Number(version.totalCost) || 0) / 100000).toFixed(2)}L
                     </p>
                     {version.totalCost !== getLowestCost() && (
                       <p className="text-xs text-red-600 mt-1">
@@ -321,7 +321,7 @@ export default function BOQComparisonPage() {
                 <td className="py-3 px-4 font-medium text-gray-700">Material Cost</td>
                 {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
-                    <p className="text-gray-900">₹{(version.materialCost / 100000).toFixed(2)}L</p>
+                    <p className="text-gray-900">₹{((Number(version.materialCost) || 0) / 100000).toFixed(2)}L</p>
                     <p className="text-xs text-gray-600">{percentText(version.materialCost, version.totalCost, 0)}%</p>
                   </td>
                 ))}
@@ -332,7 +332,7 @@ export default function BOQComparisonPage() {
                 <td className="py-3 px-4 font-medium text-gray-700">Labor Cost</td>
                 {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
-                    <p className="text-gray-900">₹{(version.laborCost / 100000).toFixed(2)}L</p>
+                    <p className="text-gray-900">₹{((Number(version.laborCost) || 0) / 100000).toFixed(2)}L</p>
                     <p className="text-xs text-gray-600">{percentText(version.laborCost, version.totalCost, 0)}%</p>
                   </td>
                 ))}
@@ -343,7 +343,7 @@ export default function BOQComparisonPage() {
                 <td className="py-3 px-4 font-medium text-gray-700">Overhead</td>
                 {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center text-gray-900">
-                    ₹{(version.overheadCost / 1000).toFixed(0)}K
+                    ₹{((Number(version.overheadCost) || 0) / 1000).toFixed(0)}K
                   </td>
                 ))}
               </tr>
@@ -437,7 +437,7 @@ export default function BOQComparisonPage() {
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
               <span className="text-green-700">Cost:</span>
-              <span className="font-semibold text-green-900">₹{(bestValueVersion.totalCost / 100000).toFixed(2)}L</span>
+              <span className="font-semibold text-green-900">₹{((Number(bestValueVersion.totalCost) || 0) / 100000).toFixed(2)}L</span>
             </div>
             <div className="flex justify-between">
               <span className="text-green-700">Delivery:</span>

@@ -527,13 +527,13 @@ export function ResourceLoadingModal({ isOpen, onClose }: ResourceLoadingModalPr
             <div className="bg-blue-50 p-3 rounded-lg">
               <p className="text-sm text-blue-600 mb-1">Total Capacity</p>
               <p className="text-2xl font-bold text-blue-900">
-                {resources.reduce((sum, r) => sum + r.capacity, 0)}h
+                {resources.reduce((sum, r) => sum + (Number(r.capacity) || 0), 0)}h
               </p>
             </div>
             <div className="bg-purple-50 p-3 rounded-lg">
               <p className="text-sm text-purple-600 mb-1">Total Allocated</p>
               <p className="text-2xl font-bold text-purple-900">
-                {resources.reduce((sum, r) => sum + r.allocation, 0)}h
+                {resources.reduce((sum, r) => sum + (Number(r.allocation) || 0), 0)}h
               </p>
             </div>
           </div>
@@ -1120,7 +1120,7 @@ export function BaselineComparisonModal({ isOpen, onClose }: BaselineComparisonM
   }, [isOpen])
   const baselinedAt = variances[0]?.baselinedAt
   const group = (st: string) => variances.filter((v) => v.status === st)
-  const sum = (vs: BaselineVariance[]) => vs.reduce((n, v) => n + v.variance, 0)
+  const sum = (vs: BaselineVariance[]) => vs.reduce((n, v) => n + (Number(v.variance) || 0), 0)
   const saveBaseline = async () => {
     try {
       const r = await scheduleService.saveBaseline()

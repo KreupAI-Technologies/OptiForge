@@ -82,7 +82,7 @@ function ARAgingBucketDetailContent() {
                 <Card>
                     <CardContent className="pt-6">
                         <p className="text-sm text-gray-600">Total Amount</p>
-                        <p className="text-2xl font-bold text-blue-600">₹{(invoicesData.reduce((s, i) => s + i.amount, 0) / 100000).toFixed(2)}L</p>
+                        <p className="text-2xl font-bold text-blue-600">₹{(invoicesData.reduce((s, i) => s + (Number(i.amount) || 0), 0) / 100000).toFixed(2)}L</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -94,7 +94,7 @@ function ARAgingBucketDetailContent() {
                 <Card>
                     <CardContent className="pt-6">
                         <p className="text-sm text-gray-600">Avg Age</p>
-                        <p className="text-2xl font-bold text-orange-600">{invoicesData.length ? Math.round(invoicesData.reduce((s, i) => s + i.age, 0) / (invoicesData.length || 1)) : 0} days</p>
+                        <p className="text-2xl font-bold text-orange-600">{invoicesData.length ? Math.round(invoicesData.reduce((s, i) => s + (Number(i.age) || 0), 0) / (invoicesData.length || 1)) : 0} days</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -145,7 +145,7 @@ function ARAgingBucketDetailContent() {
                                         <Badge variant="outline">{item.age} days</Badge>
                                     </td>
                                     <td className="px-4 py-3 text-sm text-right font-semibold">
-                                        ₹{(item.amount / 1000).toFixed(0)}K
+                                        ₹{((Number(item.amount) || 0) / 1000).toFixed(0)}K
                                     </td>
                                 </ClickableTableRow>
                             ))}

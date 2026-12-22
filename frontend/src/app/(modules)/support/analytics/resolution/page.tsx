@@ -7,7 +7,7 @@ import { humanise } from '@/services/support-desk.service'
 export default function ResolutionAnalytics() {
   const { filters, setFilters, data, loading, error, reload } = useSupportAnalytics()
   const s = data?.summary
-  const resolvedCount = (data?.resolutionBands ?? []).reduce((n, b) => n + b.count, 0)
+  const resolvedCount = (data?.resolutionBands ?? []).reduce((n, b) => n + (Number(b.count) || 0), 0)
   const slowest = [...(data?.byCategory ?? [])].filter(c => c.avgResolutionMinutes != null).sort((a, b) => (b.avgResolutionMinutes ?? 0) - (a.avgResolutionMinutes ?? 0))
 
   return (

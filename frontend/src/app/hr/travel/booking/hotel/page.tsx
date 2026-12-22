@@ -126,8 +126,8 @@ export default function HotelBookingPage() {
     confirmed: bookings.filter(b => b.bookingStatus === 'confirmed').length,
     pending: bookings.filter(b => b.bookingStatus === 'pending').length,
     cancelled: bookings.filter(b => b.bookingStatus === 'cancelled').length,
-    totalSpent: bookings.filter(b => b.bookingStatus === 'confirmed').reduce((sum, b) => sum + b.totalAmount, 0),
-    totalNights: bookings.filter(b => b.bookingStatus === 'confirmed').reduce((sum, b) => sum + b.nights, 0)
+    totalSpent: bookings.filter(b => b.bookingStatus === 'confirmed').reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0),
+    totalNights: bookings.filter(b => b.bookingStatus === 'confirmed').reduce((sum, b) => sum + (Number(b.nights) || 0), 0)
   }), [bookings]);
 
   const getStatusColor = (status: string) => {
@@ -232,7 +232,7 @@ export default function HotelBookingPage() {
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Spent</div>
-          <div className="text-2xl font-bold text-blue-600">₹{(stats.totalSpent / 100000).toFixed(1)}L</div>
+          <div className="text-2xl font-bold text-blue-600">₹{((Number(stats.totalSpent) || 0) / 100000).toFixed(1)}L</div>
         </div>
       </div>
 

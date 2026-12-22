@@ -108,7 +108,7 @@ export function AddQuoteModal({ isOpen, onClose, availableQuotes, selectedQuotes
                         </span>
                       </div>
                       <div className="flex items-center gap-2 mt-2 text-xs text-gray-600">
-                        <span>₹{(quote.value / 100000).toFixed(2)}L</span>
+                        <span>₹{((Number(quote.value) || 0) / 100000).toFixed(2)}L</span>
                         <span>•</span>
                         <span>{quote.discount}% discount</span>
                         <span>•</span>
@@ -163,7 +163,7 @@ export function ViewQuoteDetailsModal({ isOpen, onClose, quote }: ViewQuoteDetai
                 <DollarSign className="h-5 w-5 text-blue-600" />
                 <p className="text-xs font-semibold text-blue-900">Quote Value</p>
               </div>
-              <p className="text-2xl font-bold text-blue-900">₹{(quote.value / 100000).toFixed(2)}L</p>
+              <p className="text-2xl font-bold text-blue-900">₹{((Number(quote.value) || 0) / 100000).toFixed(2)}L</p>
             </div>
 
             <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">

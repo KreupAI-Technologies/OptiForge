@@ -87,7 +87,7 @@ export default function TimesheetEntryPage() {
         if (valid.some((e) => !e.project || !e.task)) { setLoadError('Every entry needs a project and a task'); return; }
         const outside = valid.filter((e) => mondayOf(new Date(`${e.date}T12:00:00`)) !== weekKey);
         if (outside.length) { setLoadError('All entries must fall in the selected week'); return; }
-        const total = valid.reduce((sum, e) => sum + e.hours, 0);
+        const total = valid.reduce((sum, e) => sum + (Number(e.hours) || 0), 0);
         const payload = {
             employeeName: me || undefined,
             employeeId: user?.id,
@@ -140,10 +140,10 @@ export default function TimesheetEntryPage() {
 
     const getDailyTotal = (date: Date) => {
         const dateStr = ymd(date);
-        return entries.filter(e => e.date === dateStr).reduce((sum, e) => sum + e.hours, 0);
+        return entries.filter(e => e.date === dateStr).reduce((sum, e) => sum + (Number(e.hours) || 0), 0);
     };
 
-    const weeklyTotal = entries.reduce((sum, e) => sum + e.hours, 0);
+    const weeklyTotal = entries.reduce((sum, e) => sum + (Number(e.hours) || 0), 0);
 
     const addEntry = () => {
         const newEntry: TimesheetEntry = {

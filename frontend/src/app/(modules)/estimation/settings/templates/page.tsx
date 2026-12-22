@@ -144,7 +144,7 @@ export default function EstimationSettingsTemplatesPage() {
   const totalTemplates = templates.length
   const activeTemplates = templates.filter(t => t.status === 'active').length
   const defaultTemplates = templates.filter(t => t.isDefault).length
-  const totalUsage = templates.reduce((sum, t) => sum + t.usageCount, 0)
+  const totalUsage = templates.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0)
 
   const visibleTemplates = activeOnly
     ? templates.filter(t => t.status === 'active')

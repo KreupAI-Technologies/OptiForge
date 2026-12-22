@@ -82,8 +82,8 @@ export default function TimesheetApprovalPage() {
   const stats = {
     pending: submissions.filter(s => s.status === 'pending').length,
     approvedThisWeek: submissions.filter(s => s.status === 'approved').length,
-    totalHours: submissions.reduce((sum, s) => sum + s.totalHours, 0),
-    totalOvertimeHours: submissions.reduce((sum, s) => sum + s.overtimeHours, 0)
+    totalHours: submissions.reduce((sum, s) => sum + (Number(s.totalHours) || 0), 0),
+    totalOvertimeHours: submissions.reduce((sum, s) => sum + (Number(s.overtimeHours) || 0), 0)
   };
 
   const handleView = (submission: TimesheetSubmission) => {

@@ -1792,3 +1792,18 @@ UPDATE production_equipment_health h SET "predictedFailures" = (
     'recommendedAction', 'Inspect and replace the ' || (p->>'component') || ' at the next planned stop'))
   FROM jsonb_array_elements(h."predictedFailures"::jsonb) p)
 WHERE h.company_id = :company AND h."predictedFailures"::text LIKE '%"window_days"%' AND h."predictedFailures"::text NOT LIKE '%"failureType"%';
+
+-- The visitor of a demo deployment (DEMO_MODE, DEMO_ADMIN_ID in demo-mode.ts). Screens such
+-- as Users and Roles read the caller's own record. '!' matches no password, so nobody signs in with it.
+INSERT INTO it_users (id, "companyId", username, email, "firstName", "lastName", "fullName", "passwordHash",
+  "employeeId", status, "isSystemAdmin")
+VALUES ('b3000000-0000-4000-8000-0000000000ad', :company, 'demo-visitor', 'demo.visitor@example.com', 'Demo', 'Visitor',
+  'Demo Visitor', '!', 'EMP-ADMIN-001', 'Active', true)
+ON CONFLICT DO NOTHING;
+
+-- That employee, for databases loaded before 46_demo_users.sql created it.
+INSERT INTO hr_employees ("companyId", "employeeCode", "firstName", "lastName", "fullName", gender, "companyEmail",
+  "departmentId", "joiningDate", "confirmationDate", status, "basicSalary", "grossSalary", ctc)
+SELECT :company, 'EMP-ADMIN-001', 'Demo', 'Administrator', 'Demo Administrator', 'Other', 'demo.administrator@example.com',
+  (SELECT id FROM hr_departments WHERE code = 'IT' AND "companyId" = :company), '2024-04-01', '2024-10-01', 'Active', 60000, 84000, 96000
+WHERE NOT EXISTS (SELECT 1 FROM hr_employees WHERE "employeeCode" = 'EMP-ADMIN-001' AND "companyId" = :company);
