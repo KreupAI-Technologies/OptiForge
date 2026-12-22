@@ -95,10 +95,10 @@ export default function MyLeaveHistoryPage() {
     }, [reloadKey]);
 
     const filteredHistory = leaveHistory.filter(leave => {
-        const matchesSearch = leave.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            leave.leaveType.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = (leave.id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (leave.leaveType ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesStatus = statusFilter === 'all' || leave.status === statusFilter;
-        const matchesYear = leave.startDate.startsWith(yearFilter);
+        const matchesYear = (leave.startDate ?? '').startsWith(yearFilter);
         return matchesSearch && matchesStatus && matchesYear;
     });
 

@@ -133,7 +133,7 @@ export default function EmployeeReportsPage() {
   const handleExport = () => {
     if (!employee || trainings.length === 0) return;
     exportToCsv(
-      `training-profile-${employee.name.replace(/\s+/g, '-').toLowerCase()}`,
+      `training-profile-${(employee.name ?? '').replace(/\s+/g, '-').toLowerCase()}`,
       trainings.map((t) => ({
         employee: employee.name,
         department: employee.department,

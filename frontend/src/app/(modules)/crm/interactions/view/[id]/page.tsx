@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { useRecordActivity } from '@/components/crm/use-record-activity';
+import { lookup } from '@/lib/lookup';
 
 interface Interaction {
   id: string;
@@ -164,7 +165,7 @@ export default function ViewInteractionPage() {
     };
   }, [interactionId]);
 
-  const TypeIcon = typeIcons[interaction.type];
+  const TypeIcon = lookup(typeIcons, interaction.type);
 
   // Follow-ups and emails are crm_activity_records linked to this interaction.
   const activity = useRecordActivity(
@@ -413,7 +414,7 @@ export default function ViewInteractionPage() {
               </h3>
               <div className="bg-gray-50 rounded-lg p-3">
                 <div className="flex flex-wrap gap-2">
-                  {interaction.participants.map(participant => (
+                  {(interaction.participants ?? []).map(participant => (
                     <div key={participant} className="flex items-center space-x-2 px-3 py-2 bg-white border border-gray-200 rounded-lg">
                       <User className="h-4 w-4 text-gray-400" />
                       <span className="text-sm font-medium text-gray-900">{participant}</span>
@@ -424,11 +425,11 @@ export default function ViewInteractionPage() {
             </div>
 
             {/* Tags */}
-            {interaction.tags.length > 0 && (
+            {(interaction.tags ?? []).length > 0 && (
               <div>
                 <h3 className="text-lg font-bold text-gray-900 mb-2">Tags</h3>
                 <div className="flex flex-wrap gap-2">
-                  {interaction.tags.map(tag => (
+                  {(interaction.tags ?? []).map(tag => (
                     <span key={tag} className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
                       {tag}
                     </span>
@@ -450,7 +451,7 @@ export default function ViewInteractionPage() {
             {/* Timeline */}
             <div className="space-y-2">
               {relatedActivities.map((activity, index) => {
-                const ActivityIcon = typeIcons[activity.type];
+                const ActivityIcon = lookup(typeIcons, activity.type);
                 const isLast = index === relatedActivities.length - 1;
 
                 return (

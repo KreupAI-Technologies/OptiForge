@@ -157,7 +157,7 @@ export function supplyFlow(pos: any[], shipments: any[], now = new Date()): Supp
         carrier: String(s.carrierName ?? '—'),
       };
     })
-    .sort((a, b) => Number(b.late) - Number(a.late) || a.expected.localeCompare(b.expected));
+    .sort((a, b) => Number(b.late) - Number(a.late) || (a.expected ?? '').localeCompare(b.expected ?? ''));
 
   const counts = new Map<string, number>();
   for (const s of shipments) counts.set(String(s.status), (counts.get(String(s.status)) ?? 0) + 1);

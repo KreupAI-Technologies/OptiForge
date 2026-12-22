@@ -226,11 +226,11 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
     setRecordsError(null);
     try {
       await procurementComplianceRecordService.createRecord({
-        requirement: recordForm.requirement.trim(),
+        requirement: (recordForm.requirement ?? '').trim(),
         status: 'pending',
-        supplierId: recordForm.supplierId.trim() || undefined,
+        supplierId: (recordForm.supplierId ?? '').trim() || undefined,
         dueDate: recordForm.dueDate || undefined,
-        evidence: recordForm.evidence.trim() || undefined,
+        evidence: (recordForm.evidence ?? '').trim() || undefined,
       });
       await loadRecords();
       closeModal();
@@ -277,11 +277,11 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
     setRecordsError(null);
     try {
       await procurementComplianceRecordService.createRecord({
-        requirement: policyForm.requirement.trim(),
+        requirement: (policyForm.requirement ?? '').trim(),
         status: 'pending',
-        evidence: policyForm.category.trim()
-          ? `Policy · ${policyForm.category.trim()}${policyForm.evidence.trim() ? ` — ${policyForm.evidence.trim()}` : ''}`
-          : policyForm.evidence.trim() || undefined,
+        evidence: (policyForm.category ?? '').trim()
+          ? `Policy · ${(policyForm.category ?? '').trim()}${(policyForm.evidence ?? '').trim() ? ` — ${(policyForm.evidence ?? '').trim()}` : ''}`
+          : (policyForm.evidence ?? '').trim() || undefined,
         dueDate: policyForm.dueDate || undefined,
       });
       await loadRecords();
@@ -509,7 +509,7 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
                           req.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                           'bg-red-100 text-red-800'
                         }`}>
-                          {req.status.toUpperCase()}
+                          {(req.status ?? '').toUpperCase()}
                         </span>
                       </td>
                       <td className="py-2">{req.score}%</td>

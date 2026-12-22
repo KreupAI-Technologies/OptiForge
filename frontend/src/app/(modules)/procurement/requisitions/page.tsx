@@ -91,13 +91,13 @@ export default function ProcurementRequisitionsPage() {
 
       const response = await purchaseRequisitionService.getAllRequisitions()
 
-      const mappedRequisitions: PurchaseRequisition[] = response.data.map(pr => ({
+      const mappedRequisitions: PurchaseRequisition[] = (response.data ?? []).map(pr => ({
         id: pr.id,
         prNumber: pr.prNumber,
         requestedBy: pr.requestedByName,
         department: pr.department,
         requestDate: pr.requestDate,
-        itemsCount: pr.items.length,
+        itemsCount: (pr.items ?? []).length,
         totalValue: pr.estimatedTotal,
         priority: mapPriority(pr.priority),
         status: mapStatus(pr.status),
@@ -122,9 +122,9 @@ export default function ProcurementRequisitionsPage() {
   }, [])
 
   const filteredRequisitions = requisitions.filter(req => {
-    const matchesSearch = req.prNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      req.requestedBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      req.department.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSearch = (req.prNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (req.requestedBy ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (req.department ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     const matchesStatus = statusFilter === 'all' || req.status === statusFilter
     const matchesDepartment = departmentFilter === 'all' || req.department === departmentFilter
     return matchesSearch && matchesStatus && matchesDepartment
@@ -425,7 +425,7 @@ export default function ProcurementRequisitionsPage() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getPriorityBadge(req.priority)}`}>
-                        {req.priority.charAt(0).toUpperCase() + req.priority.slice(1)}
+                        {(req.priority ?? '').charAt(0).toUpperCase() + req.priority.slice(1)}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">

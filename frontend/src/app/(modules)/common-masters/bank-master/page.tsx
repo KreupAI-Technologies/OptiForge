@@ -209,9 +209,9 @@ export default function BankMasterPage() {
   const filteredData = useMemo(() => {
     return banks.filter(bank => {
       const matchesSearch =
-        bank.bankName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (bank.bankName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         bank.accountNumber.includes(searchTerm) ||
-        bank.ifscCode.toLowerCase().includes(searchTerm.toLowerCase());
+        (bank.ifscCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesType = filterType === 'all' || bank.accountType === filterType;
       const matchesPurpose = filterPurpose === 'all' || bank.accountPurpose === filterPurpose;
@@ -259,7 +259,7 @@ export default function BankMasterPage() {
         <div className="text-sm">
           <div className="font-mono font-medium text-gray-900">{value}</div>
           <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium capitalize mt-1 ${getAccountTypeColor(row.accountType)}`}>
-            {row.accountType.replace('_', ' ')}
+            {(row.accountType ?? '').replace('_', ' ')}
           </span>
         </div>
       )

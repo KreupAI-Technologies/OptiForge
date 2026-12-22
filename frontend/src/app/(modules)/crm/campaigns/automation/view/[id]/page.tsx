@@ -143,7 +143,7 @@ export default function AutomationViewPage({ params: paramsPromise }: { params: 
               </div>
               <div>
                 <p className="text-xs text-gray-500">Trigger Type</p>
-                <p className="font-medium text-gray-900">{automation.triggerType.replace('_', ' ')}</p>
+                <p className="font-medium text-gray-900">{(automation.triggerType ?? '').replace('_', ' ')}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500">Steps</p>
@@ -159,17 +159,17 @@ export default function AutomationViewPage({ params: paramsPromise }: { params: 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
               <Users className="w-8 h-8 opacity-80 mb-2" />
-              <div className="text-3xl font-bold mb-1">{automation.activeContacts.toLocaleString()}</div>
+              <div className="text-3xl font-bold mb-1">{(automation.activeContacts ?? 0).toLocaleString()}</div>
               <div className="text-purple-100">In Progress</div>
             </div>
             <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
               <CheckCircle className="w-8 h-8 opacity-80 mb-2" />
-              <div className="text-3xl font-bold mb-1">{automation.completedContacts.toLocaleString()}</div>
+              <div className="text-3xl font-bold mb-1">{(automation.completedContacts ?? 0).toLocaleString()}</div>
               <div className="text-green-100">Completed</div>
             </div>
             <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
               <Target className="w-8 h-8 opacity-80 mb-2" />
-              <div className="text-3xl font-bold mb-1">{automation.conversionRate.toFixed(1)}%</div>
+              <div className="text-3xl font-bold mb-1">{Number(automation.conversionRate ?? 0).toFixed(1)}%</div>
               <div className="text-orange-100">Conversion Rate</div>
             </div>
             <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">

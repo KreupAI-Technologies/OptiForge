@@ -83,9 +83,9 @@ const BarcodeMaster: React.FC = () => {
   const filteredBarcodes = useMemo(() => {
     const q = searchTerm.toLowerCase();
     return barcodes.filter(b =>
-      b.barcodeNumber.toLowerCase().includes(q) ||
-      b.itemName.toLowerCase().includes(q) ||
-      b.itemCode.toLowerCase().includes(q)
+      (b.barcodeNumber ?? '').toLowerCase().includes(q) ||
+      (b.itemName ?? '').toLowerCase().includes(q) ||
+      (b.itemCode ?? '').toLowerCase().includes(q)
     );
   }, [barcodes, searchTerm]);
 
@@ -121,13 +121,13 @@ const BarcodeMaster: React.FC = () => {
     try {
       if (editingId) {
         await commonMastersService.updateBarcode(editingId, {
-          code: form.code.trim(),
+          code: (form.code ?? '').trim(),
           barcodeType: form.barcodeType,
           description: form.description || undefined,
         });
       } else {
         await commonMastersService.createBarcode({
-          code: form.code.trim(),
+          code: (form.code ?? '').trim(),
           itemId: form.itemId,
           companyId: DEFAULT_COMPANY_ID,
           barcodeType: form.barcodeType,

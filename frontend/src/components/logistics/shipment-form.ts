@@ -164,7 +164,7 @@ export function estimateFreight(
     if (r.effectiveTo && new Date(r.effectiveTo) < shipment.on) return false;
     if (r.maxWeight > 0 && (shipment.weightKg < r.minWeight || shipment.weightKg > r.maxWeight)) return false;
     if (r.destination && city && r.destination.trim().toLowerCase() !== city) return false;
-    if (shipment.serviceType && r.serviceType && r.serviceType.toLowerCase() !== shipment.serviceType.toLowerCase()) return false;
+    if (shipment.serviceType && r.serviceType && (r.serviceType ?? '').toLowerCase() !== (shipment.serviceType ?? '').toLowerCase()) return false;
     return true;
   });
   // Prefer a line for this destination over a general one.

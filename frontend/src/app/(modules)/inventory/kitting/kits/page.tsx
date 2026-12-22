@@ -111,8 +111,8 @@ export default function KitsPage() {
   const mostUsedKit = kits.length > 0 ? kits.reduce((max, k) => k.assemblyCount > max.assemblyCount ? k : max, kits[0]) : undefined;
 
   const filteredKits = kits.filter(kit => {
-    const matchesSearch = kit.kitNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         kit.kitName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (kit.kitNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (kit.kitName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || kit.category === selectedCategory;
     const matchesStatus = selectedStatus === 'all' || kit.status === selectedStatus;
     
@@ -303,7 +303,7 @@ export default function KitsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(kit.status)}`}>
-                      {kit.status.toUpperCase()}
+                      {(kit.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

@@ -49,8 +49,8 @@ function triggerDetail(w: any): string {
   const c = w.triggerConfig ?? {};
   if (w.triggerType === 'schedule' && c.schedule) return c.schedule;
   if (w.triggerType === 'event' && c.eventType) return `${c.eventType}${c.eventSource ? ` from ${c.eventSource}` : ''}`;
-  if (w.triggerType === 'condition' && Array.isArray(c.conditions) && c.conditions.length)
-    return c.conditions.map((x: any) => `${x.field} ${x.operator} ${JSON.stringify(x.value)}`).join(' and ');
+  if (w.triggerType === 'condition' && Array.isArray(c.conditions) && (c.conditions ?? []).length)
+    return (c.conditions ?? []).map((x: any) => `${x.field} ${x.operator} ${JSON.stringify(x.value)}`).join(' and ');
   return '';
 }
 

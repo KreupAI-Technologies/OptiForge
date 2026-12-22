@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
+import { ItemPicker, type PickedItem } from '@/components/inventory/StockPickers';
 import { useRouter } from 'next/navigation';
 import { inventoryService, AdjustmentReason } from '@/services/InventoryService';
 import {
@@ -18,8 +20,7 @@ import {
 
 interface AdjustmentItem {
   id: number;
-  itemCode: string;
-  itemName: string;
+  item: PickedItem | null;
   currentQty: number;
   adjustedQty: number;
   adjustment: number;
@@ -72,17 +73,16 @@ export default function CreateAdjustmentPage() {
     adjustmentDate: adjustmentDate || new Date().toISOString().split('T')[0],
     warehouseId: warehouse,
     reason,
-    remarks: notes,
-    referenceNumber,
+    remarks: [referenceNumber && `Reference: ${referenceNumber}`, notes].filter(Boolean).join('\n') || undefined,
     lines: adjustmentItems.map((item, idx) => ({
       lineNumber: idx + 1,
-      itemId: item.itemCode,
-      itemCode: item.itemCode,
-      itemName: item.itemName,
+      itemId: item.item?.id ?? '',
+      itemCode: item.item?.code ?? '',
+      itemName: item.item?.name ?? '',
       systemQuantity: item.currentQty,
       physicalQuantity: item.adjustedQty,
-      uom: '',
-      unitValue: item.unitValue,
+      uom: item.item?.uom ?? '',
+      valuationRate: item.unitValue || undefined,
       adjustmentReason: item.reason || reason,
       remarks: item.batchNumber ? `Batch: ${item.batchNumber}` : '',
     })),
@@ -99,6 +99,10 @@ export default function CreateAdjustmentPage() {
       alert('Please add at least one item');
       return;
     }
+    if (adjustmentItems.some((line) => !line.item)) {
+      alert('Pick an item from the item master on every line');
+      return;
+    }
     setSubmitting(true);
     try {
       const created = await inventoryService.createStockAdjustment(buildPayload());
@@ -109,7 +113,7 @@ export default function CreateAdjustmentPage() {
       router.push('/inventory/adjustments');
     } catch (e) {
       console.error('Failed to create stock adjustment', e);
-      alert('Failed to create stock adjustment. Please try again.');
+      alert(e instanceof Error ? e.message : 'Failed to create stock adjustment.');
     } finally {
       setSubmitting(false);
     }
@@ -119,9 +123,8 @@ export default function CreateAdjustmentPage() {
 
   const addAdjustmentItem = () => {
     const newItem: AdjustmentItem = {
-      id: adjustmentItems.length + 1,
-      itemCode: '',
-      itemName: '',
+      id: Date.now(),
+      item: null,
       currentQty: 0,
       adjustedQty: 0,
       adjustment: 0,
@@ -133,28 +136,31 @@ export default function CreateAdjustmentPage() {
     setAdjustmentItems([...adjustmentItems, newItem]);
   };
 
+  /** Fills quantity and rate from the current stock of the picked item. */
+  const pickItem = async (id: number, item: PickedItem | null) => {
+    updateAdjustmentItem(id, { item });
+    if (!item || !warehouse) return;
+    try {
+      const balances = await inventoryService.getStockBalances({ itemId: item.id, warehouseId: warehouse });
+      const quantity = balances.reduce((sum, b) => sum + Number(b.availableQuantity ?? 0), 0);
+      const rate = quantity > 0 ? balances.reduce((sum, b) => sum + Number(b.stockValue ?? 0), 0) / quantity : 0;
+      updateAdjustmentItem(id, { currentQty: quantity, adjustedQty: quantity, unitValue: rate });
+    } catch {
+      // The quantities can still be typed in.
+    }
+  };
+
   const removeAdjustmentItem = (id: number) => {
     setAdjustmentItems(adjustmentItems.filter(item => item.id !== id));
   };
 
-  const updateAdjustmentItem = (id: number, field: keyof AdjustmentItem, value: any) => {
-    setAdjustmentItems(adjustmentItems.map(item => {
-      if (item.id === id) {
-        const updatedItem = { ...item, [field]: value };
-        
-        // Calculate adjustment and value impact
-        if (field === 'adjustedQty' || field === 'currentQty') {
-          updatedItem.adjustment = updatedItem.adjustedQty - updatedItem.currentQty;
-          updatedItem.valueImpact = updatedItem.adjustment * updatedItem.unitValue;
-        }
-        
-        if (field === 'unitValue') {
-          updatedItem.valueImpact = updatedItem.adjustment * updatedItem.unitValue;
-        }
-        
-        return updatedItem;
-      }
-      return item;
+  const updateAdjustmentItem = (id: number, change: Partial<AdjustmentItem>) => {
+    setAdjustmentItems((items) => items.map((item) => {
+      if (item.id !== id) return item;
+      const updated = { ...item, ...change };
+      updated.adjustment = updated.adjustedQty - updated.currentQty;
+      updated.valueImpact = updated.adjustment * updated.unitValue;
+      return updated;
     }));
   };
 
@@ -271,10 +277,7 @@ export default function CreateAdjustmentPage() {
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option value="">Select Warehouse</option>
-              <option value="main">Main Warehouse</option>
-              <option value="assembly">Assembly Plant</option>
-              <option value="fg">FG Store</option>
-              <option value="rm">RM Store</option>
+              <WarehouseOptions />
             </select>
           </div>
 
@@ -348,8 +351,7 @@ export default function CreateAdjustmentPage() {
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item Code</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item Name</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Current Qty</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Adjusted Qty</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Adjustment</th>
@@ -364,28 +366,13 @@ export default function CreateAdjustmentPage() {
               {adjustmentItems.map((item) => (
                 <tr key={item.id}>
                   <td className="px-4 py-3">
-                    <input
-                      type="text"
-                      value={item.itemCode}
-                      onChange={(e) => updateAdjustmentItem(item.id, 'itemCode', e.target.value)}
-                      placeholder="Item Code"
-                      className="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-                    />
-                  </td>
-                  <td className="px-4 py-3">
-                    <input
-                      type="text"
-                      value={item.itemName}
-                      onChange={(e) => updateAdjustmentItem(item.id, 'itemName', e.target.value)}
-                      placeholder="Item Name"
-                      className="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-                    />
+                    <ItemPicker value={item.item} onPick={(picked) => pickItem(item.id, picked)} className="w-64" />
                   </td>
                   <td className="px-4 py-3">
                     <input
                       type="number"
                       value={item.currentQty}
-                      onChange={(e) => updateAdjustmentItem(item.id, 'currentQty', Number(e.target.value))}
+                      onChange={(e) => updateAdjustmentItem(item.id, { currentQty: Number(e.target.value) })}
                       className="w-24 px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
                     />
                   </td>
@@ -393,7 +380,7 @@ export default function CreateAdjustmentPage() {
                     <input
                       type="number"
                       value={item.adjustedQty}
-                      onChange={(e) => updateAdjustmentItem(item.id, 'adjustedQty', Number(e.target.value))}
+                      onChange={(e) => updateAdjustmentItem(item.id, { adjustedQty: Number(e.target.value) })}
                       className="w-24 px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
                     />
                   </td>
@@ -406,7 +393,7 @@ export default function CreateAdjustmentPage() {
                     <input
                       type="number"
                       value={item.unitValue}
-                      onChange={(e) => updateAdjustmentItem(item.id, 'unitValue', Number(e.target.value))}
+                      onChange={(e) => updateAdjustmentItem(item.id, { unitValue: Number(e.target.value) })}
                       className="w-28 px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
                     />
                   </td>
@@ -419,7 +406,7 @@ export default function CreateAdjustmentPage() {
                     <input
                       type="text"
                       value={item.reason}
-                      onChange={(e) => updateAdjustmentItem(item.id, 'reason', e.target.value)}
+                      onChange={(e) => updateAdjustmentItem(item.id, { reason: e.target.value })}
                       placeholder="Reason"
                       className="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
                     />
@@ -428,7 +415,7 @@ export default function CreateAdjustmentPage() {
                     <input
                       type="text"
                       value={item.batchNumber}
-                      onChange={(e) => updateAdjustmentItem(item.id, 'batchNumber', e.target.value)}
+                      onChange={(e) => updateAdjustmentItem(item.id, { batchNumber: e.target.value })}
                       placeholder="Batch #"
                       className="w-32 px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
                     />

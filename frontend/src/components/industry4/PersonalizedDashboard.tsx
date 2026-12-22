@@ -156,13 +156,13 @@ function WidgetContent({ type }: { type: string }) {
         <div className="space-y-2">
           <div className="flex justify-between items-center">
             <div>
-              <p className="text-3xl font-bold text-green-600">{f.produced.toLocaleString()}</p>
+              <p className="text-3xl font-bold text-green-600">{(f.produced ?? 0).toLocaleString()}</p>
               <p className="text-sm text-gray-500">Units produced on open work orders</p>
             </div>
             <Target className="w-12 h-12 text-green-200" />
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-gray-500">Planned: {f.planned.toLocaleString()}</span>
+            <span className="text-gray-500">Planned: {(f.planned ?? 0).toLocaleString()}</span>
             <span className="text-green-600">{f.planned ? `${share}% complete` : 'Nothing planned'}</span>
           </div>
           <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
@@ -176,7 +176,7 @@ function WidgetContent({ type }: { type: string }) {
       if (!f.machines.length) return <Empty text="No workstations set up." />;
       return (
         <div className="grid grid-cols-4 gap-2">
-          {f.machines.map((machine) => (
+          {(f.machines ?? []).map((machine) => (
             <div key={machine.name} className="text-center p-2 rounded bg-gray-50 dark:bg-gray-800">
               <div className={`w-3 h-3 rounded-full mb-1 ${machine.status === 'running' ? 'bg-green-500' :
                   machine.status === 'idle' ? 'bg-blue-500' :
@@ -208,7 +208,7 @@ function WidgetContent({ type }: { type: string }) {
       if (!f.alerts.length) return <Empty text="No open alerts." />;
       return (
         <div className="space-y-2">
-          {f.alerts.map((alert, i) => (
+          {(f.alerts ?? []).map((alert, i) => (
             <div key={i} className={`flex items-center gap-2 p-2 rounded text-sm ${alert.level === 'critical' ? 'bg-red-100 dark:bg-red-900/30' :
                 alert.level === 'warning' ? 'bg-amber-100 dark:bg-amber-900/30' :
                   'bg-blue-100 dark:bg-blue-900/30'
@@ -226,7 +226,7 @@ function WidgetContent({ type }: { type: string }) {
       if (!f.maintenance.length) return <Empty text="No open maintenance requests." />;
       return (
         <ul className="space-y-2 text-sm">
-          {f.maintenance.map((m, i) => (
+          {(f.maintenance ?? []).map((m, i) => (
             <li key={i} className="flex justify-between gap-2">
               <span className="font-medium">{m.title}</span>
               <span className="text-gray-500">{m.detail}</span>

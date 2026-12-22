@@ -108,9 +108,9 @@ export default function EmailsPage() {
 
   const filteredEmails = emails
     .filter(email => {
-      const matchesSearch = email.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          email.body.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          email.relatedTo.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (email.subject ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (email.body ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (email.relatedTo ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = filterType === 'all' || email.type === filterType;
       const matchesStatus = filterStatus === 'all' || email.status === filterStatus;
       const matchesPriority = filterPriority === 'all' || email.priority === filterPriority;
@@ -346,7 +346,7 @@ export default function EmailsPage() {
                     {email.status}
                   </span>
                   <span className={`text-xs font-medium ${getPriorityColor(email.priority)}`}>
-                    {email.priority.toUpperCase()} Priority
+                    {(email.priority ?? '').toUpperCase()} Priority
                   </span>
                   {email.hasAttachments && (
                     <span className="flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">
@@ -374,7 +374,7 @@ export default function EmailsPage() {
                       To
                     </div>
                     <div className="text-sm text-gray-900">
-                      {email.to.length > 2 ? `${email.to.slice(0, 2).join(', ')} +${email.to.length - 2}` : email.to.join(', ')}
+                      {(email.to ?? []).length > 2 ? `${email.to.slice(0, 2).join(', ')} +${(email.to ?? []).length - 2}` : (email.to ?? []).join(', ')}
                     </div>
                   </div>
 
@@ -430,7 +430,7 @@ export default function EmailsPage() {
 
                 {/* Tags */}
                 <div className="flex flex-wrap gap-2 mb-2">
-                  {email.tags.map((tag, index) => (
+                  {(email.tags ?? []).map((tag, index) => (
                     <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                       #{tag}
                     </span>
@@ -443,9 +443,9 @@ export default function EmailsPage() {
                 </div>
 
                 {/* CC Recipients */}
-                {email.cc && email.cc.length > 0 && (
+                {email.cc && (email.cc ?? []).length > 0 && (
                   <div className="text-xs text-gray-600">
-                    CC: {email.cc.join(', ')}
+                    CC: {(email.cc ?? []).join(', ')}
                   </div>
                 )}
               </div>

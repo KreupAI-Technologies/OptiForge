@@ -166,7 +166,7 @@ export default function EditRFQPage() {
           linkedPR: rfq.prReference ?? '',
           issueDate: rfq.createdDate,
           closingDate: rfq.responseDeadline,
-          items: rfq.items.map((it) => ({
+          items: (rfq.items ?? []).map((it) => ({
             id: it.id,
             itemCode: it.itemCode,
             description: it.description || it.itemName,
@@ -175,7 +175,7 @@ export default function EditRFQPage() {
             unit: it.unit,
             targetPrice: it.targetPrice ?? 0,
           })),
-          selectedVendors: rfq.invitedVendors.map((v) => v.vendorId),
+          selectedVendors: (rfq.invitedVendors ?? []).map((v) => v.vendorId),
           termsAndConditions: rfq.terms ?? '',
           notesToVendors: rfq.notes ?? '',
         }));
@@ -231,13 +231,13 @@ export default function EditRFQPage() {
   };
 
   const removeItem = (index: number) => {
-    const updatedItems = formData.items.filter((_, i) => i !== index);
+    const updatedItems = (formData.items ?? []).filter((_, i) => i !== index);
     updateFormData('items', updatedItems);
   };
 
   const toggleVendor = (vendorId: string) => {
     const selectedVendors = formData.selectedVendors.includes(vendorId)
-      ? formData.selectedVendors.filter(id => id !== vendorId)
+      ? (formData.selectedVendors ?? []).filter(id => id !== vendorId)
       : [...formData.selectedVendors, vendorId];
     updateFormData('selectedVendors', selectedVendors);
   };
@@ -261,7 +261,7 @@ export default function EditRFQPage() {
       currency: 'INR',
       notes: formData.notesToVendors || undefined,
       terms: formData.termsAndConditions || undefined,
-      items: formData.items.map((it) => ({
+      items: (formData.items ?? []).map((it) => ({
         itemId: it.itemCode || it.id,
         itemCode: it.itemCode || undefined,
         itemName: it.description || it.itemCode || undefined,
@@ -300,8 +300,8 @@ export default function EditRFQPage() {
   };
 
   const filteredVendors = vendors.filter(v =>
-    v.vendorName.toLowerCase().includes(vendorFilter.toLowerCase()) ||
-    v.category.toLowerCase().includes(vendorFilter.toLowerCase())
+    (v.vendorName ?? '').toLowerCase().includes(vendorFilter.toLowerCase()) ||
+    (v.category ?? '').toLowerCase().includes(vendorFilter.toLowerCase())
   );
 
   const evaluationTotal = Object.values(formData.evaluationCriteria).reduce((sum, val) => sum + val, 0);
@@ -450,12 +450,12 @@ export default function EditRFQPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
             <Package className="h-6 w-6 mr-2 text-blue-600" />
-            Line Items ({formData.items.length})
+            Line Items ({(formData.items ?? []).length})
           </h2>
 
           {/* Existing Items */}
           <div className="space-y-2 mb-3">
-            {formData.items.map((item, index) => (
+            {(formData.items ?? []).map((item, index) => (
               <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                 <div className="flex items-start justify-between mb-2">
                   <h4 className="text-sm font-bold text-gray-900">Item {index + 1}</h4>
@@ -621,7 +621,7 @@ export default function EditRFQPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
             <Users className="h-6 w-6 mr-2 text-blue-600" />
-            Vendor Selection ({formData.selectedVendors.length} selected)
+            Vendor Selection ({(formData.selectedVendors ?? []).length} selected)
             {isLoadingVendors && <span className="ml-3 text-xs text-gray-400">Loading…</span>}
           </h2>
 
@@ -636,7 +636,7 @@ export default function EditRFQPage() {
               />
               <Search className="absolute right-3 top-2.5 h-5 w-5 text-gray-400" />
             </div>
-            {formData.selectedVendors.length < 3 && (
+            {(formData.selectedVendors ?? []).length < 3 && (
               <p className="text-xs text-red-500 mt-1">Minimum 3 vendors required</p>
             )}
           </div>
@@ -811,9 +811,9 @@ export default function EditRFQPage() {
               Browse Files
             </button>
           </div>
-          {formData.attachments.length > 0 && (
+          {(formData.attachments ?? []).length > 0 && (
             <div className="mt-4 space-y-2">
-              {formData.attachments.map((file, index) => (
+              {(formData.attachments ?? []).map((file, index) => (
                 <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded border border-gray-200">
                   <div className="flex items-center space-x-2">
                     <FileText className="h-5 w-5 text-blue-600" />

@@ -48,8 +48,8 @@ export function PendingBilling() {
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50 text-left text-gray-600"><tr><th className="px-3 py-2">Job</th><th className="px-3 py-2">Customer</th><th className="px-3 py-2">Completed</th><th className="px-3 py-2">Work</th><th className="px-3 py-2">Cost</th><th /></tr></thead>
               <tbody>
-                {data.fieldJobs.length === 0 && <tr><td colSpan={6} className="px-3 py-4 text-center text-gray-500">Nothing to bill.</td></tr>}
-                {data.fieldJobs.map((j) => (
+                {(data.fieldJobs ?? []).length === 0 && <tr><td colSpan={6} className="px-3 py-4 text-center text-gray-500">Nothing to bill.</td></tr>}
+                {(data.fieldJobs ?? []).map((j) => (
                   <tr key={j.id} className="border-t">
                     <td className="px-3 py-2"><Link className="text-blue-600" href={`/after-sales-service/field-service/view/${j.id}`}>{j.jobNumber}</Link></td>
                     <td className="px-3 py-2">{j.customerName}</td>
@@ -67,8 +67,8 @@ export function PendingBilling() {
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50 text-left text-gray-600"><tr><th className="px-3 py-2">Contract</th><th className="px-3 py-2">Customer</th><th className="px-3 py-2">Billing</th><th className="px-3 py-2">Billed / total</th><th className="px-3 py-2">Next instalment</th><th /></tr></thead>
               <tbody>
-                {data.contracts.length === 0 && <tr><td colSpan={6} className="px-3 py-4 text-center text-gray-500">Every live contract is billed.</td></tr>}
-                {data.contracts.map((c) => (
+                {(data.contracts ?? []).length === 0 && <tr><td colSpan={6} className="px-3 py-4 text-center text-gray-500">Every live contract is billed.</td></tr>}
+                {(data.contracts ?? []).map((c) => (
                   <tr key={c.id} className="border-t">
                     <td className="px-3 py-2"><Link className="text-blue-600" href={`/after-sales-service/service-contracts/view/${c.id}`}>{c.contractNumber}</Link></td>
                     <td className="px-3 py-2">{c.customerName}</td>

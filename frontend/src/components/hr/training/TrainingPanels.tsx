@@ -368,8 +368,8 @@ export function ProgramForm({ onSaved }: { onSaved: () => void }) {
       .run(async () => {
         if (!f.title.trim()) throw new Error('Give the program a name');
         const p = await HrTrainingService.createProgram({
-          title: f.title.trim(),
-          code: f.code.trim() || undefined,
+          title: (f.title ?? '').trim(),
+          code: (f.code ?? '').trim() || undefined,
           category: f.category,
           mode: f.mode,
           level: f.level,
@@ -503,7 +503,7 @@ export function BatchList({
         if (f.startDate && f.endDate && f.endDate < f.startDate) throw new Error('The batch ends before it starts');
         const body = {
           programId: f.programId,
-          title: f.title.trim(),
+          title: (f.title ?? '').trim(),
           startDate: f.startDate || undefined,
           endDate: f.endDate || undefined,
           capacity: f.capacity ? Number(f.capacity) : undefined,
@@ -640,7 +640,7 @@ export function EnrolDialog({
     act
       .run(async () => {
         const res = await HrTrainingService.enrol(program.id, {
-          employeeName: who.employeeName.trim(),
+          employeeName: (who.employeeName ?? '').trim(),
           employeeCode: who.employeeCode || undefined,
           employeeId: who.employeeId,
           department: who.department || undefined,
@@ -935,11 +935,11 @@ export function CertificationsPanel({ certifications, onChanged }: { certificati
         if (!f.name.trim() || !who.employeeName.trim()) throw new Error('Name the certification and the employee');
         if (f.expiryDate && f.expiryDate <= f.issueDate) throw new Error('The expiry must be after the issue date');
         await HrTrainingService.createCertification({
-          name: f.name.trim(),
+          name: (f.name ?? '').trim(),
           issuer: f.issuer || undefined,
           issueDate: f.issueDate,
           expiryDate: f.expiryDate || undefined,
-          employeeName: who.employeeName.trim(),
+          employeeName: (who.employeeName ?? '').trim(),
           employeeCode: who.employeeCode || undefined,
           employeeId: who.employeeId,
           status: 'active',
@@ -1150,9 +1150,9 @@ export function CoursesPanel({
             act
               .run(async () => {
                 if (!who.employeeName.trim()) throw new Error('Who is taking the course?');
-                const already = progress.find((p) => p.courseId === starting.id && (p.employeeName ?? '').toLowerCase() === who.employeeName.trim().toLowerCase());
+                const already = progress.find((p) => p.courseId === starting.id && (p.employeeName ?? '').toLowerCase() === (who.employeeName ?? '').trim().toLowerCase());
                 if (already) throw new Error(`${who.employeeName} already started this course (${Math.round(num(already.progressPct))}% done)`);
-                await HrTrainingService.startCourse(starting.id, { employeeName: who.employeeName.trim(), employeeId: who.employeeId ?? (who.employeeCode || undefined) });
+                await HrTrainingService.startCourse(starting.id, { employeeName: (who.employeeName ?? '').trim(), employeeId: who.employeeId ?? (who.employeeCode || undefined) });
               })
               .then((ok) => {
                 if (ok) {
@@ -1188,12 +1188,12 @@ export function BudgetPanel({ budgets, onChanged }: { budgets: TrainingBudget[];
         if (!(amount > 0)) throw new Error('Enter the amount to allocate');
         if (f.periodEnd < f.periodStart) throw new Error('The period ends before it starts');
         if (f.budgetType === 'department' && !f.departmentName.trim()) throw new Error('Name the department');
-        const clash = budgets.find((b) => b.fiscalYear === f.fiscalYear && b.budgetType === f.budgetType && (b.departmentName ?? '') === f.departmentName.trim() && b.status !== 'closed');
+        const clash = budgets.find((b) => b.fiscalYear === f.fiscalYear && b.budgetType === f.budgetType && (b.departmentName ?? '') === (f.departmentName ?? '').trim() && b.status !== 'closed');
         if (clash) throw new Error(`${clash.budgetCode} already covers ${f.fiscalYear}; edit that one instead`);
         await HrTrainingService.createBudget({
           fiscalYear: f.fiscalYear,
           budgetType: f.budgetType,
-          departmentName: f.departmentName.trim() || undefined,
+          departmentName: (f.departmentName ?? '').trim() || undefined,
           allocatedAmount: amount,
           periodStart: f.periodStart,
           periodEnd: f.periodEnd,

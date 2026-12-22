@@ -94,8 +94,8 @@ export default function ConflictResolutionPage() {
   // A cumulative conflict has three or more allocations: acknowledge every pair.
   const ignore = (c: ResourceConflict) =>
     run(async () => {
-      for (let i = 0; i < c.allocations.length; i++) {
-        for (let j = i + 1; j < c.allocations.length; j++) {
+      for (let i = 0; i < (c.allocations ?? []).length; i++) {
+        for (let j = i + 1; j < (c.allocations ?? []).length; j++) {
           await pmPlanningService.acknowledgeConflict(c.allocations[i].id, c.allocations[j].id);
         }
       }
@@ -187,7 +187,7 @@ export default function ConflictResolutionPage() {
                           </span>
                           <span className="flex items-center gap-1">
                             <User className="h-3 w-3" />
-                            Affected: {conflict.projects.join(', ')}
+                            Affected: {(conflict.projects ?? []).join(', ')}
                           </span>
                         </div>
                       </div>

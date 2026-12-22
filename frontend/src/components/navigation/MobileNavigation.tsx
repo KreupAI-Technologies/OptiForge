@@ -261,7 +261,7 @@ function MobileMenuItem({
   isActive: (href: string) => boolean;
   level: number;
 }) {
-  const hasSubItems = item.subItems && item.subItems.length > 0;
+  const hasSubItems = item.subItems && (item.subItems ?? []).length > 0;
   const [childExpanded, setChildExpanded] = useState<Set<string>>(new Set());
 
   const toggleChildExpanded = (childId: string) => {

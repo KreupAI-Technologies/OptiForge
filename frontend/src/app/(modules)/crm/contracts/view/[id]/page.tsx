@@ -171,7 +171,7 @@ export default function ViewContractPage() {
               <div className="flex items-center gap-3 mb-2">
                 <h1 className="text-3xl font-bold text-gray-900">{contract.title}</h1>
                 <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(contract.status)}`}>
-                  {contract.status.replace('_', ' ')}
+                  {(contract.status ?? '').replace('_', ' ')}
                 </span>
                 <span className={`px-2 py-1 rounded text-sm font-medium ${getTypeColor(contract.type)}`}>
                   {contract.type}
@@ -277,7 +277,7 @@ export default function ViewContractPage() {
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <h2 className="text-lg font-semibold text-gray-900 mb-2">Deliverables & Services</h2>
               <ul className="space-y-3">
-                {contract.deliverables.map((deliverable: any, index: number) => (
+                {(contract.deliverables ?? []).map((deliverable: any, index: number) => (
                   <li key={index} className="flex items-start gap-3">
                     <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                     <span className="text-gray-700">{deliverable}</span>
@@ -426,7 +426,7 @@ export default function ViewContractPage() {
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Tags</h3>
               <div className="flex flex-wrap gap-2">
-                {contract.tags.map((tag: any, index: number) => (
+                {(contract.tags ?? []).map((tag: any, index: number) => (
                   <span key={index} className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm">
                     {tag}
                   </span>

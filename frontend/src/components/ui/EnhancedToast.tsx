@@ -421,9 +421,9 @@ function EnhancedToastItem({ toast, onRemove, onAcknowledge }: EnhancedToastItem
         )}
 
         {/* Actions */}
-        {toast.actions && toast.actions.length > 0 && (
+        {toast.actions && (toast.actions ?? []).length > 0 && (
           <div className="flex flex-wrap gap-2 mt-3">
-            {toast.actions.map(action => (
+            {(toast.actions ?? []).map(action => (
               action.href ? (
                 <Link
                   key={action.id}

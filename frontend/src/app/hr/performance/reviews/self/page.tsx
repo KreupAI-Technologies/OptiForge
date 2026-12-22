@@ -171,8 +171,8 @@ export default function SelfReviewPage() {
               {isActive && canAck && (
                 <div className="mt-3 space-y-3 border-t border-gray-100 pt-3 text-sm">
                   <p><span className="text-gray-500">Manager comments:</span> {r.managerComments || '—'}</p>
-                  {r.strengths?.length ? <p><span className="text-gray-500">Strengths:</span> {r.strengths.join('; ')}</p> : null}
-                  {r.areasOfImprovement?.length ? <p><span className="text-gray-500">To improve:</span> {r.areasOfImprovement.join('; ')}</p> : null}
+                  {r.strengths?.length ? <p><span className="text-gray-500">Strengths:</span> {(r.strengths ?? []).join('; ')}</p> : null}
+                  {r.areasOfImprovement?.length ? <p><span className="text-gray-500">To improve:</span> {(r.areasOfImprovement ?? []).join('; ')}</p> : null}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Your remarks (optional)</label>
                     <textarea rows={2} value={remarks} onChange={(e) => setRemarks(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />

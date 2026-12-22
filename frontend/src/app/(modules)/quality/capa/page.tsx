@@ -111,13 +111,13 @@ export default function CAPAPage() {
         setSubmitting(true);
         try {
             await CAPAService.create({
-                title: form.title.trim(),
-                description: form.description.trim(),
+                title: (form.title ?? '').trim(),
+                description: (form.description ?? '').trim(),
                 priority: form.priority,
                 capaType: form.capaType,
-                problemStatement: form.problemStatement.trim(),
-                rootCauseAnalysis: form.rootCauseAnalysis.trim(),
-                actionPlan: form.actionPlan.trim(),
+                problemStatement: (form.problemStatement ?? '').trim(),
+                rootCauseAnalysis: (form.rootCauseAnalysis ?? '').trim(),
+                actionPlan: (form.actionPlan ?? '').trim(),
                 targetDate: form.targetDate,
             });
             toast({ title: 'CAPA Created', description: `${form.title} was created successfully.` });
@@ -218,8 +218,8 @@ export default function CAPAPage() {
     };
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const filteredCAPAs = capas.filter((capa) => {

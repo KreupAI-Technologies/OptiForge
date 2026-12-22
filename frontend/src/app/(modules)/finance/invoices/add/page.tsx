@@ -139,7 +139,7 @@ export default function AddInvoicePage() {
   const setGstMode = (mode: 'intra' | 'inter') =>
     updateFormData(
       'lineItems',
-      formData.lineItems.map((li) => ({ ...li, taxType: mode === 'inter' ? 'IGST' : 'CGST+SGST' })),
+      (formData.lineItems ?? []).map((li) => ({ ...li, taxType: mode === 'inter' ? 'IGST' : 'CGST+SGST' })),
     );
 
   const updateFormData = (field: keyof InvoiceFormData, value: any) => {
@@ -192,8 +192,8 @@ export default function AddInvoicePage() {
   };
 
   const removeLineItem = (index: number) => {
-    if (formData.lineItems.length > 1) {
-      updateFormData('lineItems', formData.lineItems.filter((_, i) => i !== index));
+    if ((formData.lineItems ?? []).length > 1) {
+      updateFormData('lineItems', (formData.lineItems ?? []).filter((_, i) => i !== index));
     }
   };
 
@@ -213,11 +213,11 @@ export default function AddInvoicePage() {
   };
 
   const calculateTotals = () => {
-    const subtotal = formData.lineItems.reduce((sum, item) => {
+    const subtotal = (formData.lineItems ?? []).reduce((sum, item) => {
       return sum + (parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0);
     }, 0);
 
-    const taxAmount = formData.lineItems.reduce((sum, item) => {
+    const taxAmount = (formData.lineItems ?? []).reduce((sum, item) => {
       const itemSubtotal = (parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0);
       return sum + (itemSubtotal * (parseFloat(item.taxRate) || 0)) / 100;
     }, 0);
@@ -265,7 +265,7 @@ export default function AddInvoicePage() {
       gstMode,
       discountAmount:
         formData.discountType === 'percentage' ? Math.round(subtotal * discountValue) / 100 : discountValue,
-      lineItems: formData.lineItems.map((li) => ({
+      lineItems: (formData.lineItems ?? []).map((li) => ({
         productName: li.item,
         description: li.description,
         hsnCode: li.hsn,
@@ -287,7 +287,7 @@ export default function AddInvoicePage() {
       alert('Please provide both an invoice date and a due date.');
       return;
     }
-    if (!formData.lineItems.some((li) => li.item.trim() && (parseFloat(li.unitPrice) || 0) > 0)) {
+    if (!formData.lineItems.some((li) => (li.item ?? '').trim() && (parseFloat(li.unitPrice) || 0) > 0)) {
       alert('Add at least one line with an item and a price.');
       return;
     }
@@ -605,7 +605,7 @@ export default function AddInvoicePage() {
                 </div>
 
                 <div className="space-y-2">
-                  {formData.lineItems.map((item, index) => (
+                  {(formData.lineItems ?? []).map((item, index) => (
                     <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                       <div className="grid grid-cols-12 gap-2">
                         <div className="col-span-12 md:col-span-3">
@@ -705,7 +705,7 @@ export default function AddInvoicePage() {
                             onClick={() => removeLineItem(index)}
                             className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
 
-                            disabled={formData.lineItems.length === 1}
+                            disabled={(formData.lineItems ?? []).length === 1}
                           >
                             <Trash2 className="h-5 w-5" />
                           </button>
@@ -720,18 +720,18 @@ export default function AddInvoicePage() {
                   <div className="max-w-md ml-auto space-y-3">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-700">Subtotal:</span>
-                      <span className="font-semibold text-gray-900">₹{totals.subtotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                      <span className="font-semibold text-gray-900">₹{(totals.subtotal ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
 
                     {totals.cgst > 0 && (
                       <>
                         <div className="flex justify-between text-sm">
                           <span className="text-gray-700">CGST (9%):</span>
-                          <span className="font-semibold text-gray-900">₹{totals.cgst.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                          <span className="font-semibold text-gray-900">₹{(totals.cgst ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                         </div>
                         <div className="flex justify-between text-sm">
                           <span className="text-gray-700">SGST (9%):</span>
-                          <span className="font-semibold text-gray-900">₹{totals.sgst.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                          <span className="font-semibold text-gray-900">₹{(totals.sgst ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                         </div>
                       </>
                     )}
@@ -739,7 +739,7 @@ export default function AddInvoicePage() {
                     {totals.igst > 0 && (
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-700">IGST (18%):</span>
-                        <span className="font-semibold text-gray-900">₹{totals.igst.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                        <span className="font-semibold text-gray-900">₹{(totals.igst ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                       </div>
                     )}
 
@@ -767,7 +767,7 @@ export default function AddInvoicePage() {
                     <div className="border-t-2 border-blue-300 pt-3 mt-3">
                       <div className="flex justify-between items-center">
                         <span className="text-base font-bold text-gray-900">Total Amount:</span>
-                        <span className="text-2xl font-bold text-blue-900">₹{totals.total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                        <span className="text-2xl font-bold text-blue-900">₹{(totals.total ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                       </div>
                     </div>
                   </div>
@@ -850,7 +850,7 @@ export default function AddInvoicePage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {formData.lineItems.map((item) => (
+                  {(formData.lineItems ?? []).map((item) => (
                     <tr key={item.id}>
                       <td className="px-4 py-3">
                         <p className="text-sm font-medium text-gray-900">{item.item}</p>
@@ -869,36 +869,36 @@ export default function AddInvoicePage() {
                 <div className="w-80 space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Subtotal:</span>
-                    <span className="font-semibold text-gray-900">₹{totals.subtotal.toLocaleString('en-IN')}</span>
+                    <span className="font-semibold text-gray-900">₹{(totals.subtotal ?? 0).toLocaleString('en-IN')}</span>
                   </div>
                   {totals.cgst > 0 && (
                     <>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">CGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{totals.cgst.toLocaleString('en-IN')}</span>
+                        <span className="font-semibold text-gray-900">₹{(totals.cgst ?? 0).toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">SGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{totals.sgst.toLocaleString('en-IN')}</span>
+                        <span className="font-semibold text-gray-900">₹{(totals.sgst ?? 0).toLocaleString('en-IN')}</span>
                       </div>
                     </>
                   )}
                   {totals.igst > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">IGST (18%):</span>
-                      <span className="font-semibold text-gray-900">₹{totals.igst.toLocaleString('en-IN')}</span>
+                      <span className="font-semibold text-gray-900">₹{(totals.igst ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   )}
                   {totals.discount > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Discount:</span>
-                      <span className="font-semibold text-red-600">-₹{totals.discount.toLocaleString('en-IN')}</span>
+                      <span className="font-semibold text-red-600">-₹{(totals.discount ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   )}
                   <div className="border-t-2 border-gray-300 pt-2 mt-2">
                     <div className="flex justify-between">
                       <span className="text-base font-bold text-gray-900">Total:</span>
-                      <span className="text-2xl font-bold text-blue-900">₹{totals.total.toLocaleString('en-IN')}</span>
+                      <span className="text-2xl font-bold text-blue-900">₹{(totals.total ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   </div>
                 </div>

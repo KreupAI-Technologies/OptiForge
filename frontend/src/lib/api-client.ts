@@ -51,6 +51,11 @@ apiClient.interceptors.response.use(
       window.location.href = '/change-password';
     }
 
+    // Show what the server said ("Shift code is required") instead of axios'
+    // "Request failed with status code 400".
+    const said = error.response?.data?.message;
+    if (said) error.message = Array.isArray(said) ? said.join('. ') : String(said);
+
     return Promise.reject(error);
   }
 );

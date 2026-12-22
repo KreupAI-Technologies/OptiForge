@@ -35,7 +35,7 @@ export default function HolidayMasterPage() {
         id: item.id,
         holidayCode: `HOL-${item.name.substring(0, 3).toUpperCase()}`,
         holidayName: item.name,
-        date: item.date.split('T')[0],
+        date: (item.date ?? '').split('T')[0],
         dayOfWeek: new Date(item.date).toLocaleDateString('en-US', { weekday: 'long' }),
         holidayType: (item.type?.toLowerCase() || 'national') as any,
         category: 'mandatory',
@@ -64,7 +64,7 @@ export default function HolidayMasterPage() {
           id: item.id,
           holidayCode: `HOL-${item.name.substring(0, 3).toUpperCase()}`,
           holidayName: item.name,
-          date: item.date.split('T')[0],
+          date: (item.date ?? '').split('T')[0],
           dayOfWeek: new Date(item.date).toLocaleDateString('en-US', { weekday: 'long' }),
           holidayType: (item.type?.toLowerCase() || 'national') as any,
           category: 'mandatory',
@@ -171,8 +171,8 @@ export default function HolidayMasterPage() {
   const filteredData = useMemo(() => {
     return holidays.filter(holiday => {
       const matchesSearch =
-        holiday.holidayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        holiday.holidayCode.toLowerCase().includes(searchTerm.toLowerCase());
+        (holiday.holidayName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (holiday.holidayCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesType = filterType === 'all' || holiday.holidayType === filterType;
       const matchesCategory = filterCategory === 'all' || holiday.category === filterCategory;

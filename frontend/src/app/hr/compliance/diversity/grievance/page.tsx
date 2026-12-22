@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { MessageSquare, Search, Clock, CheckCircle, AlertCircle, Eye } from 'lucide-react';
 import { HrComplianceDocsService, HrGrievance as HrGrievanceDto } from '@/services/hr-compliance-docs.service';
+import { lookup } from '@/lib/lookup';
 
 interface Grievance {
   id: string;
@@ -94,9 +95,9 @@ export default function Page() {
 
   const filteredGrievances = useMemo(() => {
     return sourceGrievances.filter(grievance => {
-      const matchesSearch = grievance.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           grievance.grievanceNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           grievance.department.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (grievance.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (grievance.grievanceNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (grievance.department ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || grievance.category === selectedCategory;
       const matchesStatus = selectedStatus === 'all' || grievance.status === selectedStatus;
       const matchesPriority = selectedPriority === 'all' || grievance.priority === selectedPriority;
@@ -268,13 +269,13 @@ export default function Page() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{grievance.grievanceNumber}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 ${categoryColors[grievance.category]}`}>
-                    {grievance.category.replace(/([A-Z])/g, ' $1').toUpperCase()}
+                    {(grievance.category ?? '').replace(/([A-Z])/g, ' $1').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-medium rounded ${priorityColors[grievance.priority]}`}>
-                    {grievance.priority.toUpperCase()}
+                    {(grievance.priority ?? '').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-medium rounded ${statusColors[grievance.status]}`}>
-                    {grievance.status.replace('_', ' ').toUpperCase()}
+                    {(grievance.status ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                   {grievance.isAnonymous && (
                     <span className="px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-700">
@@ -315,10 +316,10 @@ export default function Page() {
               <p className="text-sm text-orange-900">{grievance.description}</p>
             </div>
 
-            {grievance.witnesses && grievance.witnesses.length > 0 && (
+            {grievance.witnesses && (grievance.witnesses ?? []).length > 0 && (
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
                 <p className="text-xs text-blue-600 uppercase font-medium mb-1">Witnesses</p>
-                <p className="text-sm text-blue-900">{grievance.witnesses.join(', ')}</p>
+                <p className="text-sm text-blue-900">{(grievance.witnesses ?? []).join(', ')}</p>
               </div>
             )}
 
@@ -335,12 +336,12 @@ export default function Page() {
             )}
 
             {grievance.employeeSatisfaction && (
-              <div className={`border rounded-lg p-3 mb-2 ${satisfactionColors[grievance.employeeSatisfaction].replace('text', 'border').replace('100', '200')}`}>
-                <p className={`text-xs uppercase font-medium mb-1 ${satisfactionColors[grievance.employeeSatisfaction].replace('bg-', 'text-').replace('-100', '-600')}`}>
+              <div className={`border rounded-lg p-3 mb-2 ${lookup(satisfactionColors, grievance.employeeSatisfaction).replace('text', 'border').replace('100', '200')}`}>
+                <p className={`text-xs uppercase font-medium mb-1 ${lookup(satisfactionColors, grievance.employeeSatisfaction).replace('bg-', 'text-').replace('-100', '-600')}`}>
                   Employee Satisfaction
                 </p>
                 <span className={`px-2 py-1 text-xs font-medium rounded ${satisfactionColors[grievance.employeeSatisfaction]}`}>
-                  {grievance.employeeSatisfaction.toUpperCase()}
+                  {(grievance.employeeSatisfaction ?? '').toUpperCase()}
                 </span>
               </div>
             )}
@@ -410,10 +411,10 @@ export default function Page() {
               <p className="text-xs text-orange-600 uppercase font-medium mb-1">Description</p>
               <p className="text-sm text-orange-900">{detailGrievance.description}</p>
             </div>
-            {detailGrievance.witnesses && detailGrievance.witnesses.length > 0 && (
+            {detailGrievance.witnesses && (detailGrievance.witnesses ?? []).length > 0 && (
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mb-3">
                 <p className="text-xs text-blue-600 uppercase font-medium mb-1">Witnesses</p>
-                <p className="text-sm text-blue-900">{detailGrievance.witnesses.join(', ')}</p>
+                <p className="text-sm text-blue-900">{(detailGrievance.witnesses ?? []).join(', ')}</p>
               </div>
             )}
             {detailGrievance.resolutionDetails && (
@@ -425,7 +426,7 @@ export default function Page() {
             {detailGrievance.employeeSatisfaction && (
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 mb-3">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Employee Satisfaction</p>
-                <p className="text-sm font-bold text-gray-900">{detailGrievance.employeeSatisfaction.toUpperCase()}</p>
+                <p className="text-sm font-bold text-gray-900">{(detailGrievance.employeeSatisfaction ?? '').toUpperCase()}</p>
               </div>
             )}
             {detailGrievance.remarks && (

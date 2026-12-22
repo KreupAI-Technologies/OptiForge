@@ -146,7 +146,7 @@ export default function CustomerSelfServicePortal() {
 
     const helpShown = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
-        const list = q ? help.filter((h) => h.title.toLowerCase().includes(q)) : help;
+        const list = q ? help.filter((h) => (h.title ?? '').toLowerCase().includes(q)) : help;
         return list.slice(0, q ? 10 : 4);
     }, [help, searchQuery]);
 
@@ -171,22 +171,22 @@ export default function CustomerSelfServicePortal() {
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!formKind) return;
-        if (form.subject.trim().length < 3) {
+        if ((form.subject ?? '').trim().length < 3) {
             setFormError('Describe the request in a few words (at least 3 characters).');
             return;
         }
         const preset = KIND_PRESET[formKind];
         const body: ServiceRequestInput = {
             customerId,
-            subject: form.subject.trim(),
-            description: form.description.trim() || undefined,
+            subject: (form.subject ?? '').trim(),
+            description: (form.description ?? '').trim() || undefined,
             priority: form.priority,
             serviceType: preset.serviceType,
             channel: preset.channel,
-            productName: form.productName.trim() || undefined,
-            serialNumber: form.serialNumber.trim() || undefined,
+            productName: (form.productName ?? '').trim() || undefined,
+            serialNumber: (form.serialNumber ?? '').trim() || undefined,
             preferredServiceDate: form.preferredServiceDate || undefined,
-            contactPhone: form.contactPhone.trim() || undefined,
+            contactPhone: (form.contactPhone ?? '').trim() || undefined,
         };
         setSaving(true);
         setFormError(null);

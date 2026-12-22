@@ -58,8 +58,8 @@ const VendorMaster: React.FC = () => {
   };
 
   const filteredVendors = vendors.filter(vendor => {
-      const matchesSearch = vendor.vendorName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        vendor.vendorCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      const matchesSearch = (vendor.vendorName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (vendor.vendorCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (vendor.email ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = filterType === 'all' || vendor.vendorType === filterType;
       const matchesCategory = filterCategory === 'all' || vendor.categoryId === filterCategory;
@@ -250,7 +250,7 @@ const VendorMaster: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
-                        <span className="capitalize text-sm text-gray-900">{vendor.vendorType.replace('_', ' ')}</span>
+                        <span className="capitalize text-sm text-gray-900">{(vendor.vendorType ?? '').replace('_', ' ')}</span>
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
                         <div className="text-sm text-gray-900">{vendor.contactPerson}</div>
@@ -272,12 +272,12 @@ const VendorMaster: React.FC = () => {
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
                         <div className="text-sm text-gray-900">Lead: {vendor.supplierInfo.leadTime} days</div>
-                        <div className="text-sm text-gray-500">Min: ${vendor.supplierInfo.minimumOrderValue.toLocaleString()}</div>
-                        <div className="text-sm text-gray-500">{vendor.supplierInfo.suppliedCategories.length} categories</div>
+                        <div className="text-sm text-gray-500">Min: ${(vendor.supplierInfo.minimumOrderValue ?? 0).toLocaleString()}</div>
+                        <div className="text-sm text-gray-500">{(vendor.supplierInfo.suppliedCategories ?? []).length} categories</div>
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
                         <span className={getStatusBadge(vendor.status)}>
-                          {vendor.status.replace('_', ' ')}
+                          {(vendor.status ?? '').replace('_', ' ')}
                         </span>
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
@@ -353,7 +353,7 @@ const VendorMaster: React.FC = () => {
                 </div>
                 <div className="flex justify-between items-center">
                   <span className={getStatusBadge(vendor.status)}>
-                    {vendor.status.replace('_', ' ')}
+                    {(vendor.status ?? '').replace('_', ' ')}
                   </span>
                   <span className={getRatingBadge(vendor.qualifications.qualityRating)}>
                     {vendor.qualifications.qualityRating}

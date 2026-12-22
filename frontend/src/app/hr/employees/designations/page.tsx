@@ -24,6 +24,18 @@ interface Designation {
   status: 'active' | 'inactive' | 'deprecated';
 }
 
+/** Level keys used on this screen -> the levels the designation master stores. */
+const LEVEL_TO_API: Record<string, string> = {
+  entry: 'Entry Level',
+  junior: 'Junior',
+  mid: 'Intermediate',
+  senior: 'Senior',
+  lead: 'Lead',
+  manager: 'Manager',
+  director: 'Director',
+  executive: 'C-Level Executive',
+};
+
 export default function DesignationsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState('all');
@@ -48,7 +60,7 @@ export default function DesignationsPage() {
       try {
         const raw = await HrPagesService.designations<any[]>();
         const mapped: Designation[] = (raw ?? []).map((d) => {
-          const lvl = String(d.level ?? '').toLowerCase();
+          const lvl = Object.entries(LEVEL_TO_API).find(([, v]) => v === d.level)?.[0] ?? String(d.level ?? '').toLowerCase();
           const st = String(d.status ?? '').toLowerCase();
           const minSalary = Number(d.minSalary ?? 0);
           const maxSalary = Number(d.maxSalary ?? 0);
@@ -96,14 +108,14 @@ export default function DesignationsPage() {
         title: data.title,
         code: data.code,
         department: data.department,
-        level: data.level,
+        level: LEVEL_TO_API[data.level] ?? data.level,
         grade: data.grade || undefined,
         minSalary: data.minSalary ? Number(data.minSalary) : undefined,
         maxSalary: data.maxSalary ? Number(data.maxSalary) : undefined,
         reportsTo: data.reportingTo || data.reportsTo || undefined,
         labourCategory: data.labourCategory || undefined,
         labourGrade: data.labourGrade || undefined,
-        status: 'active',
+        status: 'Active',
       });
       setIsAddModalOpen(false);
       setReloadKey((k) => k + 1);
@@ -117,8 +129,8 @@ export default function DesignationsPage() {
 
   const filteredData = useMemo(() => {
     return designations.filter(des => {
-      const matchesSearch = des.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          des.code.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (des.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (des.code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDepartment = selectedDepartment === 'all' || des.department === selectedDepartment;
       const matchesLevel = selectedLevel === 'all' || des.level === selectedLevel;
       return matchesSearch && matchesDepartment && matchesLevel;

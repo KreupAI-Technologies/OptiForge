@@ -140,7 +140,7 @@ export default function EstimationDashboard() {
           recent.slice(0, 4).map((e) => ({
             id: `ACT-${e.id}`,
             estimateId: e.estimateNumber || e.id,
-            action: `Estimate ${e.status.toLowerCase()}`,
+            action: `Estimate ${(e.status ?? '').toLowerCase()}`,
             user: e.submittedBy || e.approvedBy || 'System',
             timestamp: (e.updatedAt || e.createdAt || '').replace('T', ' ').slice(0, 16),
             status: STATUS_MAP[e.status] || 'draft',
@@ -274,7 +274,7 @@ export default function EstimationDashboard() {
                         <p className="text-sm text-gray-600 mt-1">{estimate.customer}</p>
                       </div>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(estimate.status)}`}>
-                        {estimate.status.replace('_', ' ').toUpperCase()}
+                        {(estimate.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
                     <div className="mb-2">
@@ -288,7 +288,7 @@ export default function EstimationDashboard() {
                       </div>
                       <div className="text-right">
                         <p className={`font-medium ${getPriorityColor(estimate.priority)}`}>
-                          {estimate.priority.toUpperCase()}
+                          {(estimate.priority ?? '').toUpperCase()}
                         </p>
                         <p className="text-gray-600 text-xs mt-1">Valid: {estimate.validUntil}</p>
                       </div>
@@ -327,7 +327,7 @@ export default function EstimationDashboard() {
                       </div>
                     </div>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(activity.status)}`}>
-                      {activity.status.replace('_', ' ').toUpperCase()}
+                      {(activity.status ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                   </div>
                 ))}

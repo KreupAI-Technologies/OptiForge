@@ -171,9 +171,9 @@ export default function PromotionsPage() {
   }
 
   const filteredPromotions = promotions.filter(promo => {
-    const matchesSearch = promo.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         promo.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         promo.description.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSearch = (promo.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (promo.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (promo.description ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     const matchesType = selectedType === 'all' || promo.type === selectedType
     return matchesSearch && matchesType
   })
@@ -289,7 +289,7 @@ export default function PromotionsPage() {
                   </div>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(promo.status)}`}>
-                  {promo.status.toUpperCase()}
+                  {(promo.status ?? '').toUpperCase()}
                 </span>
               </div>
               <p className="text-sm text-white/90">{promo.description}</p>
@@ -299,7 +299,7 @@ export default function PromotionsPage() {
               {/* Type and Category */}
               <div className="flex gap-2 mb-2">
                 <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium border ${getTypeColor(promo.type)}`}>
-                  {promo.type.toUpperCase()}
+                  {(promo.type ?? '').toUpperCase()}
                 </span>
                 <span className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm border border-gray-200">
                   <Package className="h-3 w-3" />
@@ -321,7 +321,7 @@ export default function PromotionsPage() {
                   <Gift className="h-10 w-10 text-green-600" />
                 </div>
                 {promo.maxDiscount && (
-                  <p className="text-xs text-green-700 mt-2">Max discount: ₹{promo.maxDiscount.toLocaleString('en-IN')}</p>
+                  <p className="text-xs text-green-700 mt-2">Max discount: ₹{(promo.maxDiscount ?? 0).toLocaleString('en-IN')}</p>
                 )}
               </div>
 
@@ -439,11 +439,11 @@ export default function PromotionsPage() {
                 rows={[
                   ['Period', `${analytics.data.from} to ${analytics.data.to}`],
                   ['Orders', analytics.data.orders],
-                  ['Units', analytics.data.units.toLocaleString('en-IN')],
-                  ['Net sales', `₹${analytics.data.revenue.toLocaleString('en-IN')}`],
+                  ['Units', (analytics.data.units ?? 0).toLocaleString('en-IN')],
+                  ['Net sales', `₹${(analytics.data.revenue ?? 0).toLocaleString('en-IN')}`],
                 ]}
               />
-              {analytics.data.products.length > 0 && (
+              {(analytics.data.products ?? []).length > 0 && (
                 <table className="w-full text-sm mt-4">
                   <thead>
                     <tr className="text-left text-gray-500">
@@ -453,11 +453,11 @@ export default function PromotionsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {analytics.data.products.map((p) => (
+                    {(analytics.data.products ?? []).map((p) => (
                       <tr key={p.code} className="border-t">
                         <td className="py-1">{p.code} {p.name}</td>
-                        <td className="py-1 text-right">{p.units.toLocaleString('en-IN')}</td>
-                        <td className="py-1 text-right">₹{p.revenue.toLocaleString('en-IN')}</td>
+                        <td className="py-1 text-right">{(p.units ?? 0).toLocaleString('en-IN')}</td>
+                        <td className="py-1 text-right">₹{(p.revenue ?? 0).toLocaleString('en-IN')}</td>
                       </tr>
                     ))}
                   </tbody>

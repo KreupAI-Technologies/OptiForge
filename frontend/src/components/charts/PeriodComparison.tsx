@@ -309,7 +309,7 @@ export function PeriodComparison({
             <span className="text-xs text-gray-500">% Change</span>
             <div className={`flex items-center gap-1 text-lg font-semibold ${trendColor}`}>
               <TrendIcon className="w-4 h-4" />
-              {stats.percentChange >= 0 ? '+' : ''}{stats.percentChange.toFixed(1)}%
+              {stats.percentChange >= 0 ? '+' : ''}{Number(stats.percentChange ?? 0).toFixed(1)}%
             </div>
           </div>
         )}

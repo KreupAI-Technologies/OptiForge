@@ -72,7 +72,7 @@ export default function KPIDashboardPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
             <div className="lg:col-span-2 bg-white p-3 rounded-xl shadow-sm border border-gray-200">
               <h3 className="font-semibold text-gray-900 mb-3">Achievement by period</h3>
-              {s.periods.length === 0 ? (
+              {(s.periods ?? []).length === 0 ? (
                 <p className="text-sm text-gray-500">No KPIs assigned yet.</p>
               ) : (
                 <div className="h-64">
@@ -90,11 +90,11 @@ export default function KPIDashboardPage() {
             </div>
             <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
               <h3 className="font-semibold text-gray-900 mb-3">Top performers</h3>
-              {s.topPerformers.length === 0 ? (
+              {(s.topPerformers ?? []).length === 0 ? (
                 <p className="text-sm text-gray-500">No KPI values recorded yet.</p>
               ) : (
                 <div className="space-y-2">
-                  {s.topPerformers.map((p, i) => (
+                  {(s.topPerformers ?? []).map((p, i) => (
                     <div key={p.employeeId} className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs flex items-center justify-center font-bold">{i + 1}</span>
@@ -115,11 +115,11 @@ export default function KPIDashboardPage() {
 
           <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
             <h3 className="font-semibold text-gray-900 mb-3">Departments</h3>
-            {s.departments.length === 0 ? (
+            {(s.departments ?? []).length === 0 ? (
               <p className="text-sm text-gray-500">No KPIs assigned yet.</p>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
-                {s.departments.map((d) => (
+                {(s.departments ?? []).map((d) => (
                   <div key={d.name} className="p-3 bg-gray-50 rounded-lg">
                     <p className="text-gray-500 font-medium text-sm mb-1">{d.name}</p>
                     <p className="text-2xl font-bold text-gray-900">{d.score == null ? '—' : `${d.score}%`}</p>

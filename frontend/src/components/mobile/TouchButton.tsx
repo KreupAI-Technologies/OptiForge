@@ -2,6 +2,7 @@
 
 import React, { forwardRef, useState, useCallback } from 'react';
 import { Loader2 } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 // Types
 export type TouchButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
@@ -57,7 +58,7 @@ export const TouchButton = forwardRef<HTMLButtonElement, TouchButtonProps>(({
 }, ref) => {
   const [isPressed, setIsPressed] = useState(false);
 
-  const config = sizeConfig[size];
+  const config = lookup(sizeConfig, size);
   const variantClasses = variantConfig[variant];
 
   // Handle touch/click with optional haptic feedback
@@ -149,7 +150,7 @@ export const TouchIconButton = forwardRef<HTMLButtonElement, TouchIconButtonProp
   onClick,
   ...props
 }, ref) => {
-  const config = sizeConfig[size];
+  const config = lookup(sizeConfig, size);
 
   const badgeColors = {
     red: 'bg-red-500',

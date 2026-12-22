@@ -272,7 +272,7 @@ export default function EditPayablePage() {
   };
 
   const removeLineItem = (index: number) => {
-    const updatedItems = formData.lineItems.filter((_, i) => i !== index);
+    const updatedItems = (formData.lineItems ?? []).filter((_, i) => i !== index);
     const totals = calculateTotals(updatedItems);
 
     setFormData({
@@ -492,11 +492,11 @@ export default function EditPayablePage() {
           </div>
 
           <div className="space-y-2">
-            {formData.lineItems.map((item, index) => (
+            {(formData.lineItems ?? []).map((item, index) => (
               <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="font-semibold text-gray-900">Item {index + 1}</h3>
-                  {formData.lineItems.length > 1 && (
+                  {(formData.lineItems ?? []).length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeLineItem(index)}

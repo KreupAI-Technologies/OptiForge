@@ -227,7 +227,7 @@ export function balanceRows(
         free: Math.round((num(b.available) - pending) * 10) / 10,
       };
     })
-    .sort((a, b) => a.leaveType.localeCompare(b.leaveType));
+    .sort((a, b) => (a.leaveType ?? '').localeCompare(b.leaveType ?? ''));
 }
 
 export interface CoverageDay {

@@ -145,11 +145,11 @@ export default function CustomReportsPage() {
     act(report.id, async () => {
       const res = await crmService.savedReports.run(report.id);
       replace(res.report);
-      const name = report.name.replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '') || 'report';
+      const name = (report.name ?? '').replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '') || 'report';
       exportToCsv(
         name,
         res.result.rows,
-        res.result.columns.map((c) => ({ key: c, label: reportColumnLabel(c) })),
+        (res.result.columns ?? []).map((c) => ({ key: c, label: reportColumnLabel(c) })),
       );
     });
 
@@ -186,7 +186,7 @@ export default function CustomReportsPage() {
       reports.filter((report) => {
         const q = searchTerm.toLowerCase();
         const matchesSearch =
-          report.name.toLowerCase().includes(q) || (report.description ?? '').toLowerCase().includes(q);
+          (report.name ?? '').toLowerCase().includes(q) || (report.description ?? '').toLowerCase().includes(q);
         const matchesCategory = categoryFilter === 'all' || (report.category ?? 'custom') === categoryFilter;
         const matchesStatus = statusFilter === 'all' || statusOf(report) === statusFilter;
         return (
@@ -526,7 +526,7 @@ export default function CustomReportsPage() {
                   ? 'None'
                   : details.definition!.filters.map((f, i) => (
                       <div key={i}>
-                        {f.field} {f.operator.replace(/_/g, ' ')} {f.value}
+                        {f.field} {(f.operator ?? '').replace(/_/g, ' ')} {f.value}
                       </div>
                     ))}
               </dd>

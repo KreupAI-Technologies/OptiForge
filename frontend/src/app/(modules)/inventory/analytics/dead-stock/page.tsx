@@ -237,7 +237,7 @@ export default function DeadStockPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
-                    ₹{item.valueAtCost.toLocaleString()}
+                    ₹{(item.valueAtCost ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
                     <div className="flex items-center space-x-1">
@@ -257,11 +257,11 @@ export default function DeadStockPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getActionColor(item.recommendedAction)}`}>
-                      {item.recommendedAction.toUpperCase()}
+                      {(item.recommendedAction ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-red-600">
-                    ₹{item.potentialLoss.toLocaleString()}
+                    ₹{(item.potentialLoss ?? 0).toLocaleString()}
                   </td>
                 </tr>
               ))}

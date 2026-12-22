@@ -56,7 +56,7 @@ export default function ShiftsSettingsPage() {
 
   const saveRecord = async (values: Record<string, any>) => {
     if (typeof values.workingDays === 'string') {
-      values.workingDays = values.workingDays.split(',').map((d: string) => d.trim()).filter(Boolean);
+      values.workingDays = (values.workingDays ?? '').split(',').map((d: string) => d.trim()).filter(Boolean);
     }
     if (editing && editing !== 'new') await ProductionPlanningWiring.shiftDefinitions.update(editing.id, values);
     else await ProductionPlanningWiring.shiftDefinitions.create(values);
@@ -117,8 +117,8 @@ export default function ShiftsSettingsPage() {
   }, [reloadKey]);
 
   const filteredShifts = shifts.filter(shift => {
-    const matchesSearch = shift.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         shift.code.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (shift.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (shift.code ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = filterType === 'all' || shift.shiftType === filterType;
     return matchesSearch && matchesType;
   });
@@ -319,7 +319,7 @@ export default function ShiftsSettingsPage() {
                   <td className="px-4 py-3 text-sm text-gray-600 text-center">{shift.breakTime}m</td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
-                      {shift.workingDays.map((day, idx) => (
+                      {(shift.workingDays ?? []).map((day, idx) => (
                         <span key={idx} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">
                           {day}
                         </span>
@@ -372,7 +372,7 @@ export default function ShiftsSettingsPage() {
         open={editing !== null}
         title={editing && editing !== 'new' ? `Edit ${editing.code}` : 'Add Shift'}
         fields={FORM_FIELDS}
-        initial={editing && editing !== 'new' ? { ...editing, workingDays: editing.workingDays.join(', ') } : null}
+        initial={editing && editing !== 'new' ? { ...editing, workingDays: (editing.workingDays ?? []).join(', ') } : null}
         onClose={() => setEditing(null)}
         onSubmit={saveRecord}
       />

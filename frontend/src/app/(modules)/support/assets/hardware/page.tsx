@@ -368,7 +368,7 @@ export default function HardwareAssets() {
         <RetireAssetModal
           asset={retiring}
           onClose={() => setRetiring(null)}
-          onSaved={(a) => { replace(a); setRetiring(null); setNotice(`${a.name} is now ${a.status.toLowerCase()}.`) }}
+          onSaved={(a) => { replace(a); setRetiring(null); setNotice(`${a.name} is now ${(a.status ?? '').toLowerCase()}.`) }}
         />
       )}
     </div>

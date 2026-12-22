@@ -131,7 +131,7 @@ export default function PeriodClosePage() {
                       task.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
                         'bg-gray-100 text-gray-700'
                     }`}>
-                    {task.status.replace('_', ' ').toUpperCase()}
+                    {(task.status ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                 </div>
               </div>

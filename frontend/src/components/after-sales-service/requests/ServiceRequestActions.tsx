@@ -106,8 +106,8 @@ export function ServiceRequestActionDialog({
             rootCause: rootCause.trim() || undefined,
             laborHours: labor ? Number(labor) : undefined,
             partsUsed: parts
-              .filter((p) => p.description.trim())
-              .map((p) => ({ partNumber: p.partNumber.trim() || undefined, description: p.description.trim(), quantity: Number(p.quantity) || 1 })),
+              .filter((p) => (p.description ?? '').trim())
+              .map((p) => ({ partNumber: (p.partNumber ?? '').trim() || undefined, description: (p.description ?? '').trim(), quantity: Number(p.quantity) || 1 })),
           });
           break;
         case 'close':

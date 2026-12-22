@@ -183,7 +183,7 @@ function Detail({ request, onClose, onChanged }: { request: InformationRequest; 
             <ul className="space-y-1">
               {[...request.history].reverse().map((h, i) => (
                 <li key={i} className="text-xs text-gray-600">
-                  <span className="text-gray-400">{new Date(h.at).toLocaleString('en-IN')}</span> · {h.by} · {h.action.replace(/_/g, ' ')}
+                  <span className="text-gray-400">{new Date(h.at).toLocaleString('en-IN')}</span> · {h.by} · {(h.action ?? '').replace(/_/g, ' ')}
                   {h.note ? `: ${h.note}` : ''}
                 </li>
               ))}

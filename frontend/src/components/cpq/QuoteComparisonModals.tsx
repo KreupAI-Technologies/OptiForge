@@ -51,8 +51,8 @@ export function AddQuoteModal({ isOpen, onClose, availableQuotes, selectedQuotes
 
   const filteredQuotes = availableQuotes.filter(q =>
     !selectedQuotes.includes(q.id) &&
-    (q.quoteNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-     q.version.toLowerCase().includes(searchQuery.toLowerCase()))
+    ((q.quoteNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+     (q.version ?? '').toLowerCase().includes(searchQuery.toLowerCase()))
   )
 
   return (

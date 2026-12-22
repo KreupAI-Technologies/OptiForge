@@ -374,7 +374,7 @@ export default function FeedbackPage() {
               <div className="flex justify-between items-start mb-2">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-bold text-sm">
-                    {review.employee.split(' ').map(n => n[0]).join('')}
+                    {(review.employee ?? '').split(' ').map(n => n[0]).join('')}
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-gray-900">{review.employee}</h3>

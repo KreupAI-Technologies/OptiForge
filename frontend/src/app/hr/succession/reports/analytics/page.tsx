@@ -48,7 +48,7 @@ export default function Page() {
 
   const filteredData = useMemo(() => {
     if (selectedDepartment === 'all') return analyticsData.byDepartment;
-    return analyticsData.byDepartment.filter(d => d.department === selectedDepartment);
+    return (analyticsData.byDepartment ?? []).filter(d => d.department === selectedDepartment);
   }, [selectedDepartment, analyticsData]);
 
   const getCoverageColor = (coverage: number) => {
@@ -172,7 +172,7 @@ export default function Page() {
         <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Department</label>
         <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="w-full md:w-96 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
           <option value="all">All Departments</option>
-          {analyticsData.byDepartment.map(dept => (
+          {(analyticsData.byDepartment ?? []).map(dept => (
             <option key={dept.department} value={dept.department}>{dept.department}</option>
           ))}
         </select>
@@ -217,7 +217,7 @@ export default function Page() {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
           <h3 className="text-lg font-bold text-gray-900 mb-2">Readiness Distribution</h3>
           <div className="space-y-3">
-            {analyticsData.readinessDistribution.map((item, idx) => (
+            {(analyticsData.readinessDistribution ?? []).map((item, idx) => (
               <div key={idx}>
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-sm font-medium text-gray-700">{item.level}</span>
@@ -234,7 +234,7 @@ export default function Page() {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
           <h3 className="text-lg font-bold text-gray-900 mb-2">Risk Levels</h3>
           <div className="space-y-3">
-            {analyticsData.riskLevels.map((item, idx) => {
+            {(analyticsData.riskLevels ?? []).map((item, idx) => {
               const colors = ['bg-red-500', 'bg-orange-500', 'bg-yellow-500', 'bg-green-500'];
               return (
                 <div key={idx}>
@@ -255,7 +255,7 @@ export default function Page() {
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
         <h3 className="text-lg font-bold text-gray-900 mb-2">Pipeline by Position Criticality</h3>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          {analyticsData.pipeline.map((data) => {
+          {(analyticsData.pipeline ?? []).map((data) => {
             const ready = data.total > 0 ? Math.round((data.readyNow / data.total) * 100) : 0;
             return (
               <div key={data.criticality} className="border border-gray-200 rounded-lg p-3">

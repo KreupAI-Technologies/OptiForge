@@ -283,7 +283,7 @@ export default function Page() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[assignment.status]}`}>
-                      {assignment.status.charAt(0).toUpperCase() + assignment.status.slice(1)}
+                      {(assignment.status ?? '').charAt(0).toUpperCase() + assignment.status.slice(1)}
                     </span>
                   </div>
                 </div>
@@ -326,13 +326,13 @@ export default function Page() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
                 <div className="bg-blue-50 rounded-lg p-3">
                   <p className="text-xs text-blue-600 uppercase font-medium mb-1">Start Reading</p>
-                  <p className="text-lg font-bold text-blue-700">{assignment.odometerReadingStart.toLocaleString('en-IN')} km</p>
+                  <p className="text-lg font-bold text-blue-700">{(assignment.odometerReadingStart ?? 0).toLocaleString('en-IN')} km</p>
                 </div>
                 {assignment.odometerReadingEnd && (
                   <>
                     <div className="bg-green-50 rounded-lg p-3">
                       <p className="text-xs text-green-600 uppercase font-medium mb-1">End Reading</p>
-                      <p className="text-lg font-bold text-green-700">{assignment.odometerReadingEnd.toLocaleString('en-IN')} km</p>
+                      <p className="text-lg font-bold text-green-700">{(assignment.odometerReadingEnd ?? 0).toLocaleString('en-IN')} km</p>
                     </div>
                     <div className="bg-purple-50 rounded-lg p-3">
                       <p className="text-xs text-purple-600 uppercase font-medium mb-1">Distance Traveled</p>
@@ -378,7 +378,7 @@ export default function Page() {
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-lg font-bold text-gray-900">Assignment Details</h2>
               <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[selected.status]}`}>
-                {selected.status.charAt(0).toUpperCase() + selected.status.slice(1)}
+                {(selected.status ?? '').charAt(0).toUpperCase() + selected.status.slice(1)}
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
@@ -392,8 +392,8 @@ export default function Page() {
               <div><p className="text-xs text-gray-500 uppercase font-medium">Assignment Date</p><p className="text-gray-900">{selected.assignmentDate}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Return Date</p><p className="text-gray-900">{selected.returnDate ?? '—'}</p></div>
               <div className="md:col-span-2"><p className="text-xs text-gray-500 uppercase font-medium">Purpose</p><p className="text-gray-900">{selected.purpose}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Odometer Start</p><p className="text-gray-900">{selected.odometerReadingStart.toLocaleString('en-IN')} km</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Odometer End</p><p className="text-gray-900">{selected.odometerReadingEnd != null ? `${selected.odometerReadingEnd.toLocaleString('en-IN')} km` : '—'}</p></div>
+              <div><p className="text-xs text-gray-500 uppercase font-medium">Odometer Start</p><p className="text-gray-900">{(selected.odometerReadingStart ?? 0).toLocaleString('en-IN')} km</p></div>
+              <div><p className="text-xs text-gray-500 uppercase font-medium">Odometer End</p><p className="text-gray-900">{selected.odometerReadingEnd != null ? `${(selected.odometerReadingEnd ?? 0).toLocaleString('en-IN')} km` : '—'}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Location</p><p className="text-gray-900">{selected.location}</p></div>
               <div className="md:col-span-2"><p className="text-xs text-gray-500 uppercase font-medium">Remarks</p><p className="text-gray-900">{selected.remarks ?? '—'}</p></div>
             </div>

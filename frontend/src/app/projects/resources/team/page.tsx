@@ -65,7 +65,7 @@ export default function TeamManagementPage() {
           m.projects = m.projectIds.size;
           byKey.set(key, m);
         }
-        if (!cancelled) setTeam(Array.from(byKey.values()).sort((a, b) => a.name.localeCompare(b.name)));
+        if (!cancelled) setTeam(Array.from(byKey.values()).sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '')));
       } catch (err: any) {
         if (!cancelled) {
           setLoadError(apiError(err, 'Failed to load team members'));

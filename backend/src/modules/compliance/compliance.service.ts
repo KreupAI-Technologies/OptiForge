@@ -14,7 +14,7 @@ export class ComplianceService {
   // ===========================
   async findAllDataRequests(companyId?: string) {
     return this.prisma.complianceDataRequest.findMany({
-      where: { company_id: companyId || DEFAULT_COMPANY },
+      where: { company_id: companyOr(companyId, DEFAULT_COMPANY) },
       orderBy: { created_at: 'desc' },
     });
   }
@@ -52,7 +52,7 @@ export class ComplianceService {
     notes?: string;
     companyId?: string;
   }) {
-    const companyId = data.companyId || DEFAULT_COMPANY;
+    const companyId = companyOr(data.companyId, DEFAULT_COMPANY);
     const reference =
       data.reference ||
       (await nextDocumentNumberPrisma(this.prisma, 'ComplianceDataRequest', 'reference', {
@@ -112,7 +112,7 @@ export class ComplianceService {
   async findAllReports(companyId?: string, reportType?: string) {
     return this.prisma.complianceRegReport.findMany({
       where: {
-        company_id: companyId || DEFAULT_COMPANY,
+        company_id: companyOr(companyId, DEFAULT_COMPANY),
         ...(reportType ? { report_type: reportType } : {}),
       },
       orderBy: { report_date: 'desc' },
@@ -138,7 +138,7 @@ export class ComplianceService {
   }) {
     return this.prisma.complianceRegReport.create({
       data: {
-        company_id: data.companyId || DEFAULT_COMPANY,
+        company_id: companyOr(data.companyId, DEFAULT_COMPANY),
         name: data.name,
         report_type: data.reportType || 'Internal',
         status: data.status || 'Scheduled',

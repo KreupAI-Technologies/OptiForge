@@ -95,7 +95,7 @@ export default function WarehouseZonesPage() {
   const filtered = zones.filter(
     (z) =>
       (filterWarehouse === 'all' || z.warehouseId === filterWarehouse) &&
-      (!searchQuery || z.zone.toLowerCase().includes(searchQuery.toLowerCase())),
+      (!searchQuery || (z.zone ?? '').toLowerCase().includes(searchQuery.toLowerCase())),
   );
 
   const handleZoneClick = (zone: ZoneRow) => setSelected(zone);
@@ -119,7 +119,7 @@ export default function WarehouseZonesPage() {
           locationCode: code,
           locationName: code,
           locationType: binForm.type,
-          zone: binForm.zone.trim(),
+          zone: (binForm.zone ?? '').trim(),
           bin: code,
           maxCapacity: binForm.maxCapacity ? Number(binForm.maxCapacity) : undefined,
         });
@@ -141,7 +141,7 @@ export default function WarehouseZonesPage() {
       filtered.map((z) => ({
         warehouse: warehouseName(z.warehouseId),
         zone: z.zone,
-        locations: z.locations.length,
+        locations: (z.locations ?? []).length,
         emptyLocations: z.freeLocations,
         capacity: z.capacity,
         used: z.used,
@@ -189,7 +189,7 @@ export default function WarehouseZonesPage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
         {[
           { label: 'Zones', value: filtered.length, icon: Grid, c: 'blue' },
-          { label: 'Storage Locations', value: filtered.reduce((s, z) => s + z.locations.length, 0), icon: Package, c: 'green' },
+          { label: 'Storage Locations', value: filtered.reduce((s, z) => s + (z.locations ?? []).length, 0), icon: Package, c: 'green' },
           { label: 'Capacity (units)', value: totalCap, icon: Layers, c: 'purple' },
           { label: 'Utilization', value: `${totalCap ? Math.round((totalUsed / totalCap) * 100) : 0}%`, icon: TrendingUp, c: 'orange' },
         ].map((s) => (
@@ -253,7 +253,7 @@ export default function WarehouseZonesPage() {
             <div className="grid grid-cols-3 gap-2 text-sm">
               <div>
                 <p className="text-gray-500">Locations</p>
-                <p className="font-semibold">{zone.locations.length}</p>
+                <p className="font-semibold">{(zone.locations ?? []).length}</p>
               </div>
               <div>
                 <p className="text-gray-500">Empty</p>
@@ -312,7 +312,7 @@ export default function WarehouseZonesPage() {
                 </tr>
               </thead>
               <tbody>
-                {selected.locations.map((l) => (
+                {(selected.locations ?? []).map((l) => (
                   <tr key={l.id} className="border-t">
                     <td className="py-1 font-mono">{l.locationCode}</td>
                     <td>{l.locationType}</td>

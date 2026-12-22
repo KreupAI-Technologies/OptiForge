@@ -116,9 +116,9 @@ export default function PricingRulesPage() {
   };
 
   const filteredRules = rules.filter(rule => {
-    const matchesSearch = rule.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         rule.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         rule.conditions.some(c => c.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesSearch = (rule.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (rule.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (rule.conditions ?? []).some(c => c.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesType = filterType === 'all' || rule.ruleType === filterType;
     const matchesActive = !showActiveOnly || rule.isActive;
     return matchesSearch && matchesType && matchesActive;
@@ -367,7 +367,7 @@ export default function PricingRulesPage() {
             <div className="mb-2">
               <div className="text-xs font-medium text-gray-700 mb-2">Conditions:</div>
               <div className="flex flex-wrap gap-2">
-                {rule.conditions.map((condition, index) => (
+                {(rule.conditions ?? []).map((condition, index) => (
                   <span key={index} className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs">
                     {condition}
                   </span>
@@ -383,7 +383,7 @@ export default function PricingRulesPage() {
                   Applicable Products:
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  {rule.applicableProducts.map((product, index) => (
+                  {(rule.applicableProducts ?? []).map((product, index) => (
                     <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                       {product}
                     </span>
@@ -397,7 +397,7 @@ export default function PricingRulesPage() {
                   Applicable Customers:
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  {rule.applicableCustomers.map((customer, index) => (
+                  {(rule.applicableCustomers ?? []).map((customer, index) => (
                     <span key={index} className="px-2 py-1 bg-purple-50 text-purple-700 rounded text-xs">
                       {customer}
                     </span>

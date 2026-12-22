@@ -290,14 +290,14 @@ export default function DatabaseCleanupPage() {
               </button>
             </div>
             <div className="overflow-y-auto space-y-2">
-              {report.groups.length === 0 && <p className="text-sm text-gray-500">No duplicates now.</p>}
-              {report.groups.map((g, i) => (
+              {(report.groups ?? []).length === 0 && <p className="text-sm text-gray-500">No duplicates now.</p>}
+              {(report.groups ?? []).map((g, i) => (
                 <div key={i} className="border border-gray-200 rounded-lg p-2">
                   <p className="text-xs text-gray-500">
                     Same {g.match}: <span className="font-medium text-gray-800">{g.value}</span>
                   </p>
                   <ul className="text-sm mt-1">
-                    {g.records.map((r) => (
+                    {(g.records ?? []).map((r) => (
                       <li key={r.id}>
                         <span className="font-mono text-xs text-gray-600">{r.code}</span> {r.name}
                       </li>

@@ -141,7 +141,7 @@ export default function KPIAssignmentPage() {
       await PerformanceManagementService.deleteKPIAssignment(kpi.id);
       setEmployees(prev => prev.map(emp =>
         emp.id === selectedEmployeeId
-          ? { ...emp, kpis: emp.kpis.filter(k => k.id !== kpi.id) }
+          ? { ...emp, kpis: (emp.kpis ?? []).filter(k => k.id !== kpi.id) }
           : emp
       ));
     } catch (err) {
@@ -216,7 +216,7 @@ export default function KPIAssignmentPage() {
               >
                 <p className="font-medium text-gray-900">{emp.name}</p>
                 <p className="text-xs text-gray-500">{emp.role}</p>
-                <p className="text-xs text-purple-600 mt-1">{emp.kpis.length} KPIs assigned</p>
+                <p className="text-xs text-purple-600 mt-1">{(emp.kpis ?? []).length} KPIs assigned</p>
               </button>
             ))}
           </div>
@@ -307,7 +307,7 @@ export default function KPIAssignmentPage() {
               <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                 <div className="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
                   <h3 className="font-semibold text-gray-900">Assigned KPIs</h3>
-                  <span className="text-sm text-gray-500">Total Weight: {selectedEmployee.kpis.reduce((acc, curr) => acc + curr.weight, 0)}%</span>
+                  <span className="text-sm text-gray-500">Total Weight: {(selectedEmployee.kpis ?? []).reduce((acc, curr) => acc + curr.weight, 0)}%</span>
                 </div>
                 <DataTable columns={columns} data={selectedEmployee.kpis} />
               </div>

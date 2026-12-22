@@ -131,18 +131,18 @@ const IPWhitelistPage = () => {
     totalEntries: entries.length,
     activeEntries: entries.filter(e => e.status === 'Active').length,
     expiringEntries: entries.filter(e => e.status === 'Expiring').length,
-    totalAccessToday: accessLogs.filter(l => l.timestamp.startsWith(todayKey)).length,
-    allowedToday: accessLogs.filter(l => l.timestamp.startsWith(todayKey) && l.status === 'Allowed').length,
-    blockedToday: accessLogs.filter(l => l.timestamp.startsWith(todayKey) && l.status === 'Blocked').length,
+    totalAccessToday: accessLogs.filter(l => (l.timestamp ?? '').startsWith(todayKey)).length,
+    allowedToday: accessLogs.filter(l => (l.timestamp ?? '').startsWith(todayKey) && l.status === 'Allowed').length,
+    blockedToday: accessLogs.filter(l => (l.timestamp ?? '').startsWith(todayKey) && l.status === 'Blocked').length,
   };
 
   const categories = ['All', 'Office', 'VIP', 'Remote', 'Infrastructure', 'Partner', 'Temporary'];
 
   const filteredEntries = entries.filter(entry => {
-    const matchesCategory = filterCategory === 'all' || entry.category.toLowerCase() === filterCategory.toLowerCase();
-    const matchesStatus = filterStatus === 'all' || entry.status.toLowerCase() === filterStatus.toLowerCase();
-    const matchesSearch = entry.ipAddress.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         entry.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = filterCategory === 'all' || (entry.category ?? '').toLowerCase() === filterCategory.toLowerCase();
+    const matchesStatus = filterStatus === 'all' || (entry.status ?? '').toLowerCase() === filterStatus.toLowerCase();
+    const matchesSearch = (entry.ipAddress ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (entry.description ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesStatus && matchesSearch;
   });
 
@@ -434,7 +434,7 @@ const IPWhitelistPage = () => {
                       <td className="py-3 px-4 text-sm text-gray-600">{entry.addedBy}</td>
                       <td className="py-3 px-4 text-sm text-gray-600">{entry.addedDate}</td>
                       <td className="py-3 px-4 text-sm text-gray-600">{entry.lastAccess}</td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{entry.accessCount.toLocaleString()}</td>
+                      <td className="py-3 px-4 text-sm text-gray-600">{(entry.accessCount ?? 0).toLocaleString()}</td>
                       <td className="py-3 px-4">
                         <div>
                           <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(entry.status)}`}>

@@ -212,8 +212,8 @@ export default function ViewRequisitionPage() {
           return;
         }
         {
-          const mappedItems: RequisitionItem[] | undefined = Array.isArray(raw.items) && raw.items.length
-            ? raw.items.map((it: any, idx: number) => ({
+          const mappedItems: RequisitionItem[] | undefined = Array.isArray(raw.items) && (raw.items ?? []).length
+            ? (raw.items ?? []).map((it: any, idx: number) => ({
                 id: it.id ?? String(idx),
                 itemCode: it.itemCode ?? '',
                 description: it.itemName ?? it.description ?? '',
@@ -304,15 +304,15 @@ export default function ViewRequisitionPage() {
   };
 
   const getProgressPercentage = () => {
-    const approvedCount = requisition.approvalHistory.filter(h => h.action === 'approved').length;
-    const totalLevels = requisition.approvalHistory.length;
+    const approvedCount = (requisition.approvalHistory ?? []).filter(h => h.action === 'approved').length;
+    const totalLevels = (requisition.approvalHistory ?? []).length;
     return totalLevels ? (approvedCount / totalLevels) * 100 : 0;
   };
 
   const getCurrentStage = () => {
     if (requisition.status === 'draft') return 'Draft';
     if (requisition.status === 'pending_approval') {
-      const pendingLevel = requisition.approvalHistory.find(h => h.action === 'pending');
+      const pendingLevel = (requisition.approvalHistory ?? []).find(h => h.action === 'pending');
       return pendingLevel ? `Pending ${pendingLevel.level} Approval` : 'Pending Approval';
     }
     if (requisition.status === 'approved') return 'Approved';
@@ -359,10 +359,10 @@ export default function ViewRequisitionPage() {
                 <div className="flex items-center space-x-3 mb-2">
                   <h1 className="text-3xl font-bold text-gray-900">{requisition.prNumber}</h1>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${statusColors[requisition.status]}`}>
-                    {requisition.status.replace(/_/g, ' ').toUpperCase()}
+                    {(requisition.status ?? '').replace(/_/g, ' ').toUpperCase()}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${priorityColors[requisition.priority]}`}>
-                    {requisition.priority.toUpperCase()} PRIORITY
+                    {(requisition.priority ?? '').toUpperCase()} PRIORITY
                   </span>
                 </div>
                 <p className="text-sm text-gray-600 mb-2">Requested by {requisition.requestedBy} - {requisition.requesterDepartment} Department</p>
@@ -525,7 +525,7 @@ export default function ViewRequisitionPage() {
                   requisition.priority === 'high' ? 'text-orange-900' :
                     requisition.priority === 'medium' ? 'text-yellow-900' :
                       'text-green-900'
-                }`}>{requisition.priority.toUpperCase()}</p>
+                }`}>{(requisition.priority ?? '').toUpperCase()}</p>
               <p className={`text-xs mt-1 ${requisition.priority === 'urgent' ? 'text-red-600' :
                   requisition.priority === 'high' ? 'text-orange-600' :
                     requisition.priority === 'medium' ? 'text-yellow-600' :
@@ -710,13 +710,13 @@ export default function ViewRequisitionPage() {
                   <div>
                     <p className="text-xs font-medium text-gray-500 uppercase mb-1">Priority</p>
                     <span className={`px-3 py-1 text-sm font-semibold rounded-full border ${priorityColors[requisition.priority]}`}>
-                      {requisition.priority.toUpperCase()}
+                      {(requisition.priority ?? '').toUpperCase()}
                     </span>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 uppercase mb-1">Status</p>
                     <span className={`px-3 py-1 text-sm font-semibold rounded-full border ${statusColors[requisition.status]}`}>
-                      {requisition.status.replace(/_/g, ' ').toUpperCase()}
+                      {(requisition.status ?? '').replace(/_/g, ' ').toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -835,7 +835,7 @@ export default function ViewRequisitionPage() {
         {activeTab === 'items' && (
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Line Items ({requisition.items.length})</h3>
+              <h3 className="text-xl font-bold text-gray-900">Line Items ({(requisition.items ?? []).length})</h3>
               <div className="text-right">
                 <p className="text-sm text-gray-600">Total Value</p>
                 <p className="text-2xl font-bold text-green-600">{formatCurrency(requisition.totalValue)}</p>
@@ -857,14 +857,14 @@ export default function ViewRequisitionPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {requisition.items.map((item, index) => (
+                  {(requisition.items ?? []).map((item, index) => (
                     <tr key={item.id} className={`border-b border-gray-200 hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
                       <td className="px-4 py-4 text-sm font-medium text-blue-600">{item.itemCode}</td>
                       <td className="px-4 py-4 text-sm text-gray-900 font-semibold">{item.description}</td>
                       <td className="px-4 py-4 text-xs text-gray-600 max-w-xs">{item.specifications}</td>
                       <td className="px-4 py-4">
                         <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${categoryColors[item.category]}`}>
-                          {item.category.replace(/_/g, ' ').toUpperCase()}
+                          {(item.category ?? '').replace(/_/g, ' ').toUpperCase()}
                         </span>
                       </td>
                       <td className="px-4 py-4 text-sm text-right font-semibold text-gray-900">
@@ -901,8 +901,8 @@ export default function ViewRequisitionPage() {
             </div>
 
             <div className="space-y-2">
-              {requisition.approvalHistory.map((history, index) => {
-                const isLast = index === requisition.approvalHistory.length - 1;
+              {(requisition.approvalHistory ?? []).map((history, index) => {
+                const isLast = index === (requisition.approvalHistory ?? []).length - 1;
 
                 return (
                   <div key={history.id} className="relative">
@@ -937,7 +937,7 @@ export default function ViewRequisitionPage() {
                             )}
                           </div>
                           <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${actionColors[history.action]}`}>
-                            {history.action.toUpperCase()}
+                            {(history.action ?? '').toUpperCase()}
                           </span>
                         </div>
                         {history.comments && (

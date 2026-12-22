@@ -112,16 +112,16 @@ export default function InvestmentsPage() {
     setFormError(null);
     try {
       const payload = {
-        name: f.name.trim(),
+        name: (f.name ?? '').trim(),
         investmentType: f.investmentType,
-        institution: f.institution.trim() || null,
+        institution: (f.institution ?? '').trim() || null,
         principalAmount: Number(f.principalAmount),
         currentValue: f.currentValue === '' ? Number(f.principalAmount) : Number(f.currentValue),
         interestRate: Number(f.interestRate) || 0,
         startDate: f.startDate || null,
         maturityDate: f.maturityDate || null,
         status: f.status,
-        notes: f.notes.trim() || null,
+        notes: (f.notes ?? '').trim() || null,
       };
       if (editing.id) await FinanceService.updateInvestment(editing.id, payload);
       else await FinanceService.createInvestment(payload);

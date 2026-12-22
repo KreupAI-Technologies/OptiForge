@@ -200,7 +200,7 @@ export default function DeliveryNotesPage() {
                             {i.deliveredQuantity} {i.uom} {i.productName}
                           </div>
                         ))}
-                        {n.items.length > 3 && <div className="text-gray-500">+{n.items.length - 3} more</div>}
+                        {(n.items ?? []).length > 3 && <div className="text-gray-500">+{(n.items ?? []).length - 3} more</div>}
                         {n.stockEntryNumber && <div className="text-gray-500">Stock entry {n.stockEntryNumber}</div>}
                       </td>
                       <td className="px-3 py-2 text-xs text-gray-700">
@@ -334,7 +334,7 @@ function DeliveryNoteView({ note, onClose }: { note: DeliveryNote; onClose: () =
               </tr>
             </thead>
             <tbody className="divide-y">
-              {note.items.map((i) => (
+              {(note.items ?? []).map((i) => (
                 <tr key={i.id}>
                   <td className="px-2 py-1">{i.lineNumber}</td>
                   <td className="px-2 py-1">{i.productName}<span className="block text-xs text-gray-500">{i.productCode}</span></td>

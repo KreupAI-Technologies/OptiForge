@@ -379,7 +379,7 @@ function SuggestionCard({
                   {suggestion.itemName}
                 </h4>
                 <span className={`px-2 py-0.5 rounded text-xs font-medium ${getUrgencyColor(suggestion.urgency)} text-white`}>
-                  {suggestion.urgency.toUpperCase()}
+                  {(suggestion.urgency ?? '').toUpperCase()}
                 </span>
               </div>
               <p className="text-sm text-gray-500">{suggestion.itemId} • {suggestion.category}</p>
@@ -473,7 +473,7 @@ function SuggestionCard({
                 <h5 className="text-sm font-medium mb-2">Demand Forecast</h5>
                 <DemandForecastChart forecast={suggestion.demandForecast} />
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
-                  {suggestion.demandForecast.map(f => (
+                  {(suggestion.demandForecast ?? []).map(f => (
                     <span key={f.period}>{f.period}</span>
                   ))}
                 </div>
@@ -485,30 +485,30 @@ function SuggestionCard({
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-500">Holding Cost</span>
-                    <span>${suggestion.costImpact.holdingCost.toLocaleString()}</span>
+                    <span>${(suggestion.costImpact.holdingCost ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">Stockout Cost</span>
-                    <span className="text-red-600">${suggestion.costImpact.stockoutCost.toLocaleString()}</span>
+                    <span className="text-red-600">${(suggestion.costImpact.stockoutCost ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">Ordering Cost</span>
-                    <span>${suggestion.costImpact.orderingCost.toLocaleString()}</span>
+                    <span>${(suggestion.costImpact.orderingCost ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between pt-2 border-t font-medium">
                     <span>Total Cost</span>
-                    <span>${suggestion.costImpact.totalCost.toLocaleString()}</span>
+                    <span>${(suggestion.costImpact.totalCost ?? 0).toLocaleString()}</span>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Alternative Vendors */}
-            {suggestion.alternativeVendors.length > 0 && (
+            {(suggestion.alternativeVendors ?? []).length > 0 && (
               <div className="mt-4">
                 <h5 className="text-sm font-medium mb-2">Alternative Vendors</h5>
                 <div className="flex flex-wrap gap-2">
-                  {suggestion.alternativeVendors.map(vendor => (
+                  {(suggestion.alternativeVendors ?? []).map(vendor => (
                     <span key={vendor} className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs">
                       {vendor}
                     </span>

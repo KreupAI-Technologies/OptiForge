@@ -183,7 +183,7 @@ export default function BOQAnalysisPage() {
             <p className="text-sm text-gray-600 mt-1">{selectedProjectData.projectCode} • {selectedProjectData.location}</p>
           </div>
           <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(selectedProjectData.status)}`}>
-            {selectedProjectData.status.toUpperCase()}
+            {(selectedProjectData.status ?? '').toUpperCase()}
           </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
@@ -222,7 +222,7 @@ export default function BOQAnalysisPage() {
                 <span className="font-medium text-gray-700">{item.label}</span>
                 <div className="flex items-center gap-3">
                   <span className="text-gray-600">₹{(item.value / 100000).toFixed(2)}L</span>
-                  <span className="font-semibold text-gray-900 w-16 text-right">{item.percentage.toFixed(1)}%</span>
+                  <span className="font-semibold text-gray-900 w-16 text-right">{Number(item.percentage ?? 0).toFixed(1)}%</span>
                 </div>
               </div>
               <div className="relative w-full bg-gray-200 rounded-full h-3">
@@ -243,7 +243,7 @@ export default function BOQAnalysisPage() {
           <BarChart3 className="h-5 w-5 text-gray-600" />
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-          {selectedProjectData.categories.map((category, index) => (
+          {(selectedProjectData.categories ?? []).map((category, index) => (
             <div key={index} className="border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex-1">
@@ -263,7 +263,7 @@ export default function BOQAnalysisPage() {
                 </div>
                 <div className="bg-purple-50 rounded-lg p-2 border border-purple-200">
                   <p className="text-xs text-purple-700">% of Total</p>
-                  <p className="font-bold text-purple-900">{category.percentage.toFixed(1)}%</p>
+                  <p className="font-bold text-purple-900">{Number(category.percentage ?? 0).toFixed(1)}%</p>
                 </div>
               </div>
 

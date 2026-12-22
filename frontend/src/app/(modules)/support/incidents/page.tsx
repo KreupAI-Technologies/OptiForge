@@ -138,10 +138,10 @@ export default function IncidentsPage() {
 
   let filteredIncidents = incidents.filter((incident) => {
     const matchesSearch =
-      incident.incidentNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      incident.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      incident.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      incident.assignedTo.toLowerCase().includes(searchQuery.toLowerCase());
+      (incident.incidentNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (incident.title ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (incident.description ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (incident.assignedTo ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesSeverity = severityFilter === 'all' || incident.severity === severityFilter;
     const matchesStatus = statusFilter === 'all' || incident.status === statusFilter;
     const matchesCategory = categoryFilter === 'all' || incident.category === categoryFilter;
@@ -413,22 +413,22 @@ export default function IncidentsPage() {
                   <td className="px-4 py-3 text-sm text-gray-700">{incident.assignedTo}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${severityColors[incident.severity]}`}>
-                      {incident.severity.charAt(0).toUpperCase() + incident.severity.slice(1)}
+                      {(incident.severity ?? '').charAt(0).toUpperCase() + incident.severity.slice(1)}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[incident.status]}`}>
-                      {incident.status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                      {(incident.status ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <span className="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded-full">
-                      {incident.category.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                      {(incident.category ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${impactColors[incident.impact]}`}>
-                      {incident.impact.charAt(0).toUpperCase() + incident.impact.slice(1)}
+                      {(incident.impact ?? '').charAt(0).toUpperCase() + incident.impact.slice(1)}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-sm font-medium text-gray-900">{incident.affectedUsers} users</td>

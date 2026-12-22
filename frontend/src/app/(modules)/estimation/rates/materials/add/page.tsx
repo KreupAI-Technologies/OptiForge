@@ -14,7 +14,7 @@ export default function AddMaterialRatePage() {
   const [materialCode, setMaterialCode] = useState('')
   const [materialName, setMaterialName] = useState('')
   const [category, setCategory] = useState('')
-  const [unit, setUnit] = useState('KG')
+  const [unit, setUnit] = useState('Kilogram')
   const [currentRate, setCurrentRate] = useState('')
   const [effectiveFrom, setEffectiveFrom] = useState('')
   const [supplier, setSupplier] = useState('')
@@ -39,17 +39,16 @@ export default function AddMaterialRatePage() {
   ]
 
   const units = [
-    'KG',
-    'SQ.FT',
-    'SQ.M',
-    'LITER',
-    'PCS',
-    'SHEET',
-    'TUBE',
-    'METER',
-    'ROLL',
-    'BAG',
-    'UNIT'
+    'Each',
+    'Piece',
+    'Kilogram',
+    'Ton',
+    'Meter',
+    'Square Meter',
+    'Cubic Meter',
+    'Liter',
+    'Gallon',
+    'Lump Sum'
   ]
 
   const handleBack = () => {

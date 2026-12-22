@@ -378,7 +378,7 @@ function ScanResultDisplay({
                   wipStatus.status === 'on-hold' ? 'bg-amber-100 text-amber-700' :
                   'bg-gray-100 text-gray-700'
                 }`}>
-                  {wipStatus.status.replace('-', ' ').toUpperCase()}
+                  {(wipStatus.status ?? '').replace('-', ' ').toUpperCase()}
                 </span>
               </div>
             </div>

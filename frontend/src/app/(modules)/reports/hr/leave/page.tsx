@@ -97,7 +97,7 @@ export default function LeaveReport() {
                     <CardHeader><CardTitle>Leave by Type</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {data.byType.map((item, idx) => (
+                            {(data.byType ?? []).map((item, idx) => (
                                 <div key={idx}>
                                     <div className="flex justify-between mb-2">
                                         <span className="font-medium">{item.type}</span>
@@ -116,7 +116,7 @@ export default function LeaveReport() {
                     <CardHeader><CardTitle>Leave by Department</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {data.byDepartment.map((dept, idx) => (
+                            {(data.byDepartment ?? []).map((dept, idx) => (
                                 <div key={idx} className="flex items-center justify-between">
                                     <span className="font-medium">{dept.dept}</span>
                                     <div className="flex items-center gap-3">

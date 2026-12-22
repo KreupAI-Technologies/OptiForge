@@ -298,7 +298,7 @@ export default function AnalyticsDashboard() {
                 <Clock className="w-4 h-4 text-orange-600" />
               </div>
               <div className="text-2xl font-bold text-gray-900">
-                {kpis.avgResponse === null ? '—' : `${kpis.avgResponse.toFixed(1)}h`}
+                {kpis.avgResponse === null ? '—' : `${Number(kpis.avgResponse ?? 0).toFixed(1)}h`}
               </div>
               <div className="text-xs text-gray-500 mt-1">Latest month with acknowledged requests</div>
             </div>
@@ -464,9 +464,9 @@ export default function AnalyticsDashboard() {
                           <div className="text-xs text-gray-500">{e.engineerId}</div>
                         </td>
                         <td className="px-4 py-3 text-center text-sm font-semibold text-gray-900">{e.completedJobs}</td>
-                        <td className="px-4 py-3 text-center text-sm text-gray-600">{e.avgResolutionTime.toFixed(1)}h</td>
+                        <td className="px-4 py-3 text-center text-sm text-gray-600">{Number(e.avgResolutionTime ?? 0).toFixed(1)}h</td>
                         <td className="px-4 py-3 text-center text-sm font-medium text-gray-900">
-                          {e.customerRating ? `${e.customerRating.toFixed(1)} ⭐` : '—'}
+                          {e.customerRating ? `${Number(e.customerRating ?? 0).toFixed(1)} ⭐` : '—'}
                         </td>
                         <td className="px-4 py-3">
                           {e.slaCompliance === null ? (
@@ -541,7 +541,7 @@ export default function AnalyticsDashboard() {
               <div className="bg-indigo-50 p-3 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">Current CSAT</div>
                 <div className="text-2xl font-bold text-indigo-600">
-                  {kpis.csat === null ? '—' : `${kpis.csat.toFixed(1)} / 5.0`}
+                  {kpis.csat === null ? '—' : `${Number(kpis.csat ?? 0).toFixed(1)} / 5.0`}
                 </div>
               </div>
               <div className="bg-teal-50 p-3 rounded-lg">

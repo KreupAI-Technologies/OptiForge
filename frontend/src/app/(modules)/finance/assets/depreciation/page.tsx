@@ -278,8 +278,8 @@ export default function DepreciationPage() {
 
   const filteredSchedules = depreciationSchedules.filter(schedule => {
     const matchesSearch =
-      schedule.assetName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      schedule.assetCode.toLowerCase().includes(searchTerm.toLowerCase());
+      (schedule.assetName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (schedule.assetCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesMethod = methodFilter === 'all' || schedule.depreciationMethod === methodFilter;
     const matchesStatus = statusFilter === 'all' || schedule.status === statusFilter;
@@ -289,8 +289,8 @@ export default function DepreciationPage() {
 
   const filteredEntries = depreciationEntries.filter(entry => {
     const matchesSearch =
-      entry.assetName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      entry.period.toLowerCase().includes(searchTerm.toLowerCase());
+      (entry.assetName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (entry.period ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     return matchesSearch;
   });
@@ -571,7 +571,7 @@ export default function DepreciationPage() {
                               {formatCurrency(schedule.netBookValue)}
                             </td>
                             <td className="px-3 py-2 text-center text-gray-900">
-                              {schedule.remainingLife.toFixed(1)} years
+                              {Number(schedule.remainingLife ?? 0).toFixed(1)} years
                             </td>
                             <td className="px-3 py-2 text-center">
                               {getStatusBadge(schedule.status)}

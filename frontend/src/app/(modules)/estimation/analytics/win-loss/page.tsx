@@ -134,7 +134,7 @@ export default function EstimationAnalyticsWinLossPage() {
       d.won,
       d.lost,
       d.pending,
-      d.winRate.toFixed(1),
+      Number(d.winRate ?? 0).toFixed(1),
     ])
     const csv = [headers, ...rows]
       .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
@@ -302,7 +302,7 @@ export default function EstimationAnalyticsWinLossPage() {
                   <td className="px-4 py-4 whitespace-nowrap text-center">
                     <div className="flex items-center justify-center gap-2">
                       <span className={`text-sm font-bold ${getWinRateColor(data.winRate)}`}>
-                        {data.winRate.toFixed(1)}%
+                        {Number(data.winRate ?? 0).toFixed(1)}%
                       </span>
                       {data.winRate >= 70 ? (
                         <TrendingUp className="h-4 w-4 text-green-600" />
@@ -359,7 +359,7 @@ export default function EstimationAnalyticsWinLossPage() {
                       ></div>
                     </div>
                     <div className="flex items-center justify-between mt-1">
-                      <span className="text-xs text-gray-500">{reason.percentage.toFixed(1)}% of losses</span>
+                      <span className="text-xs text-gray-500">{Number(reason.percentage ?? 0).toFixed(1)}% of losses</span>
                       {reason.avgValue > 0 && (
                         <span className="text-xs text-gray-500">Avg: ₹{(reason.avgValue / 100000).toFixed(1)}L</span>
                       )}

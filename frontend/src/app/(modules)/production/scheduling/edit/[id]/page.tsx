@@ -219,8 +219,8 @@ const ProductionSchedulingEditPage = () => {
 
     // Check dependencies
     scheduleData?.workOrders.forEach((wo) => {
-      wo.dependencies.forEach((depId) => {
-        const depWO = scheduleData.workOrders.find((w) => w.id === depId);
+      (wo.dependencies ?? []).forEach((depId) => {
+        const depWO = (scheduleData.workOrders ?? []).find((w) => w.id === depId);
         if (depWO && new Date(wo.startDate) < new Date(depWO.endDate)) {
           detectedConflicts.push(
             `${wo.id}: Starts before dependency ${depId} completes`
@@ -319,11 +319,11 @@ const ProductionSchedulingEditPage = () => {
 
   const handleRemoveWO = (woId: string) => {
     if (scheduleData) {
-      const wo = scheduleData.workOrders.find((w) => w.id === woId);
+      const wo = (scheduleData.workOrders ?? []).find((w) => w.id === woId);
       if (wo) {
         setScheduleData({
           ...scheduleData,
-          workOrders: scheduleData.workOrders.filter((w) => w.id !== woId),
+          workOrders: (scheduleData.workOrders ?? []).filter((w) => w.id !== woId),
         });
         setAvailableWOs([...availableWOs, { ...wo, status: "released" }]);
       }
@@ -334,7 +334,7 @@ const ProductionSchedulingEditPage = () => {
     if (scheduleData) {
       setScheduleData({
         ...scheduleData,
-        workOrders: scheduleData.workOrders.map((wo) =>
+        workOrders: (scheduleData.workOrders ?? []).map((wo) =>
           wo.id === woId ? { ...wo, [field]: value } : wo
         ),
       });
@@ -360,7 +360,7 @@ const ProductionSchedulingEditPage = () => {
     if (scheduleData) {
       setScheduleData({
         ...scheduleData,
-        constraints: scheduleData.constraints.map((c) =>
+        constraints: (scheduleData.constraints ?? []).map((c) =>
           c.id === constraintId ? { ...c, enabled: !c.enabled } : c
         ),
       });
@@ -591,7 +591,7 @@ const ProductionSchedulingEditPage = () => {
               Constraints
             </h3>
             <div className="space-y-2">
-              {scheduleData.constraints.map((constraint) => (
+              {(scheduleData.constraints ?? []).map((constraint) => (
                 <label
                   key={constraint.id}
                   className="flex items-start gap-2 cursor-pointer"
@@ -622,7 +622,7 @@ const ProductionSchedulingEditPage = () => {
               Work Center Capacity
             </h3>
             <div className="space-y-3">
-              {scheduleData.workCenters.map((wc) => (
+              {(scheduleData.workCenters ?? []).map((wc) => (
                 <div key={wc.id}>
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-sm font-medium text-gray-700">
@@ -661,7 +661,7 @@ const ProductionSchedulingEditPage = () => {
             <div className="flex justify-between items-center mb-2">
               <h3 className="font-semibold text-gray-800 flex items-center gap-2">
                 <Package className="w-4 h-4" />
-                Scheduled Work Orders ({scheduleData.workOrders.length})
+                Scheduled Work Orders ({(scheduleData.workOrders ?? []).length})
               </h3>
               <button
                 onClick={() => setShowWOSelector(!showWOSelector)}
@@ -712,7 +712,7 @@ const ProductionSchedulingEditPage = () => {
 
             {/* Work Orders Table */}
             <div className="space-y-2">
-              {scheduleData.workOrders.map((wo) => (
+              {(scheduleData.workOrders ?? []).map((wo) => (
                 <div
                   key={wo.id}
                   draggable
@@ -775,7 +775,7 @@ const ProductionSchedulingEditPage = () => {
                         className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       >
                         <option value="">Select...</option>
-                        {scheduleData.workCenters.map((wc) => (
+                        {(scheduleData.workCenters ?? []).map((wc) => (
                           <option key={wc.id} value={wc.name}>
                             {wc.name}
                           </option>
@@ -848,20 +848,20 @@ const ProductionSchedulingEditPage = () => {
                     </div>
                   </div>
 
-                  {wo.dependencies.length > 0 && (
+                  {(wo.dependencies ?? []).length > 0 && (
                     <div className="mt-3 p-2 bg-gray-50 rounded text-xs">
                       <span className="font-medium text-gray-700">
                         Dependencies:
                       </span>{" "}
                       <span className="text-gray-600">
-                        {wo.dependencies.join(", ")}
+                        {(wo.dependencies ?? []).join(", ")}
                       </span>
                     </div>
                   )}
                 </div>
               ))}
 
-              {scheduleData.workOrders.length === 0 && (
+              {(scheduleData.workOrders ?? []).length === 0 && (
                 <div className="text-center py-12 text-gray-500">
                   <Package className="w-12 h-12 mb-3 opacity-50" />
                   <p>No work orders scheduled</p>
@@ -881,7 +881,7 @@ const ProductionSchedulingEditPage = () => {
               Schedule Timeline
             </h3>
             <div className="space-y-2">
-              {scheduleData.workCenters.map((wc) => (
+              {(scheduleData.workCenters ?? []).map((wc) => (
                 <div
                   key={wc.id}
                   onDragOver={handleDragOver}
@@ -918,7 +918,7 @@ const ProductionSchedulingEditPage = () => {
               Material Availability
             </h3>
             <div className="space-y-2">
-              {scheduleData.workOrders.map((wo) => (
+              {(scheduleData.workOrders ?? []).map((wo) => (
                 <div
                   key={wo.id}
                   className="flex items-center justify-between p-2 bg-gray-50 rounded"
@@ -961,13 +961,13 @@ const ProductionSchedulingEditPage = () => {
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-700">Total WOs:</span>
                 <span className="font-semibold text-gray-900">
-                  {scheduleData.workOrders.length}
+                  {(scheduleData.workOrders ?? []).length}
                 </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-700">Total Hours:</span>
                 <span className="font-semibold text-gray-900">
-                  {scheduleData.workOrders.reduce(
+                  {(scheduleData.workOrders ?? []).reduce(
                     (sum, wo) => sum + wo.estimatedHours,
                     0
                   )}
@@ -978,10 +978,10 @@ const ProductionSchedulingEditPage = () => {
                 <span className="text-sm text-gray-700">Avg Utilization:</span>
                 <span className="font-semibold text-gray-900">
                   {Math.round(
-                    scheduleData.workCenters.reduce(
+                    (scheduleData.workCenters ?? []).reduce(
                       (sum, wc) => sum + wc.utilization,
                       0
-                    ) / scheduleData.workCenters.length
+                    ) / (scheduleData.workCenters ?? []).length
                   )}
                   %
                 </span>
@@ -990,7 +990,7 @@ const ProductionSchedulingEditPage = () => {
                 <span className="text-sm text-gray-700">Material Issues:</span>
                 <span className="font-semibold text-red-600">
                   {
-                    scheduleData.workOrders.filter((wo) => !wo.materialAvailable)
+                    (scheduleData.workOrders ?? []).filter((wo) => !wo.materialAvailable)
                       .length
                   }
                 </span>
@@ -999,7 +999,7 @@ const ProductionSchedulingEditPage = () => {
                 <span className="text-sm text-gray-700">Wrench Issues:</span>
                 <span className="font-semibold text-orange-600">
                   {
-                    scheduleData.workOrders.filter((wo) => !wo.toolsAvailable)
+                    (scheduleData.workOrders ?? []).filter((wo) => !wo.toolsAvailable)
                       .length
                   }
                 </span>

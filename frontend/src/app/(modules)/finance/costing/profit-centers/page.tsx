@@ -132,12 +132,12 @@ export default function ProfitCentersPage() {
     setFormError(null);
     try {
       const payload = {
-        costCenterCode: f.costCenterCode.trim(),
-        costCenterName: f.costCenterName.trim(),
-        description: f.description.trim() || undefined,
-        department: f.department.trim() || undefined,
-        location: f.location.trim() || undefined,
-        managerName: f.managerName.trim() || undefined,
+        costCenterCode: (f.costCenterCode ?? '').trim(),
+        costCenterName: (f.costCenterName ?? '').trim(),
+        description: (f.description ?? '').trim() || undefined,
+        department: (f.department ?? '').trim() || undefined,
+        location: (f.location ?? '').trim() || undefined,
+        managerName: (f.managerName ?? '').trim() || undefined,
         isActive: f.isActive,
         isProfitCenter: true,
       };
@@ -159,7 +159,7 @@ export default function ProfitCentersPage() {
         code: r.code,
         name: r.name,
         manager: r.managerName ?? '',
-        costCenters: r.costCenters.join(' '),
+        costCenters: (r.costCenters ?? []).join(' '),
         revenue: r.revenue,
         directCosts: r.directCosts,
         grossProfit: r.grossProfit,
@@ -194,7 +194,7 @@ export default function ProfitCentersPage() {
           ['Revenue', money(totals.revenue)],
           ['Gross profit', money(totals.gross)],
           ['Net profit', money(totals.net)],
-          ['Net margin', `${totals.margin.toFixed(1)}%`],
+          ['Net margin', `${Number(totals.margin ?? 0).toFixed(1)}%`],
         ].map(([k, v]) => (
           <div key={k} className="bg-white border rounded-lg p-3"><div className="text-xs text-gray-500">{k}</div><div className="text-lg font-semibold">{v}</div></div>
         ))}
@@ -236,10 +236,10 @@ export default function ProfitCentersPage() {
                 <td className="px-3 py-2"><div className="font-medium">{r.name}{!r.isActive && <span className="ml-2 text-xs text-gray-500">(inactive)</span>}</div><div className="text-xs text-gray-500">{[r.code, r.managerName].filter(Boolean).join(' · ')}</div></td>
                 <td className="px-3 py-2 text-right">{money(r.revenue)}</td>
                 <td className="px-3 py-2 text-right">{money(r.directCosts)}</td>
-                <td className="px-3 py-2 text-right">{money(r.grossProfit)}<div className="text-xs text-gray-500">{r.grossMargin.toFixed(1)}%</div></td>
+                <td className="px-3 py-2 text-right">{money(r.grossProfit)}<div className="text-xs text-gray-500">{Number(r.grossMargin ?? 0).toFixed(1)}%</div></td>
                 <td className="px-3 py-2 text-right">{money(r.operatingCosts)}</td>
                 <td className={`px-3 py-2 text-right font-medium ${r.netProfit < 0 ? 'text-red-700' : 'text-green-700'}`}>{money(r.netProfit)}</td>
-                <td className="px-3 py-2 text-right">{r.netMargin.toFixed(1)}%</td>
+                <td className="px-3 py-2 text-right">{Number(r.netMargin ?? 0).toFixed(1)}%</td>
                 <td className="px-3 py-2 text-right whitespace-nowrap">
                   <button onClick={() => setDetail(r)} className="text-blue-700 hover:underline mr-3">Report</button>
                   <button onClick={() => openEdit(r)} title="Edit" className="p-1 rounded hover:bg-gray-100"><Edit className="h-4 w-4" /></button>
@@ -262,9 +262,9 @@ export default function ProfitCentersPage() {
             ].map(([k, v], i) => (
               <div key={String(k)} className={`flex justify-between ${i % 2 === 0 && i > 0 ? 'font-semibold border-t pt-1' : ''}`}><span>{k}</span><span>{money(Number(v))}</span></div>
             ))}
-            <div className="flex justify-between text-gray-600"><span>Gross margin / net margin</span><span>{detail.grossMargin.toFixed(1)}% / {detail.netMargin.toFixed(1)}%</span></div>
+            <div className="flex justify-between text-gray-600"><span>Gross margin / net margin</span><span>{Number(detail.grossMargin ?? 0).toFixed(1)}% / {Number(detail.netMargin ?? 0).toFixed(1)}%</span></div>
             <div className="flex justify-between text-gray-600"><span>Ledger lines</span><span>{detail.postings}</span></div>
-            <p className="text-gray-600 pt-2">Cost centers rolled up: {detail.costCenters.length ? detail.costCenters.join(', ') : 'none'}</p>
+            <p className="text-gray-600 pt-2">Cost centers rolled up: {(detail.costCenters ?? []).length ? (detail.costCenters ?? []).join(', ') : 'none'}</p>
             {(detail.department || detail.location) && <p className="text-gray-600">{[detail.department, detail.location].filter(Boolean).join(' · ')}</p>}
             <p className="flex items-center gap-1 text-xs text-gray-500 pt-2"><Printer className="h-3 w-3" />Print opens the browser print dialog for this report.</p>
           </div>

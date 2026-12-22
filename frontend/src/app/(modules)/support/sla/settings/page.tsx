@@ -154,13 +154,13 @@ export default function SLASettings() {
       try {
         const data = await SlaSettingsService.getSlaSettings()
         if (cancelled) return
-        if (Array.isArray(data?.slaConfigs) && data.slaConfigs.length) {
+        if (Array.isArray(data?.slaConfigs) && (data.slaConfigs ?? []).length) {
           setSlaConfigs(data.slaConfigs as unknown as SLAConfig[])
         }
-        if (Array.isArray(data?.businessHours) && data.businessHours.length) {
+        if (Array.isArray(data?.businessHours) && (data.businessHours ?? []).length) {
           setBusinessHours(data.businessHours as unknown as BusinessHours[])
         }
-        if (Array.isArray(data?.escalationRules) && data.escalationRules.length) {
+        if (Array.isArray(data?.escalationRules) && (data.escalationRules ?? []).length) {
           setEscalationRules(data.escalationRules as unknown as EscalationRule[])
         }
       } catch (err) {
@@ -208,7 +208,7 @@ export default function SLASettings() {
     if (!p) return
     const base = DEFAULT_SLA_CONFIGS.find((c) => c.priority === p)!
     setSlaConfigs((cs) =>
-      [...cs, { ...base, id: `${p}-${Date.now()}` }].sort((a, b) => a.priority.localeCompare(b.priority)),
+      [...cs, { ...base, id: `${p}-${Date.now()}` }].sort((a, b) => (a.priority ?? '').localeCompare(b.priority ?? '')),
     )
     setUnsavedChanges(true)
   }
@@ -684,7 +684,7 @@ export default function SLASettings() {
                             <input
                               type="checkbox"
                               checked={rule.notifyChannels.includes(channel)}
-                              onChange={(e) => setRule(rule.id, { notifyChannels: e.target.checked ? [...rule.notifyChannels, channel] : rule.notifyChannels.filter((c) => c !== channel) })}
+                              onChange={(e) => setRule(rule.id, { notifyChannels: e.target.checked ? [...rule.notifyChannels, channel] : (rule.notifyChannels ?? []).filter((c) => c !== channel) })}
                               className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                             />
                             <span className="text-sm text-gray-700">{channel}</span>

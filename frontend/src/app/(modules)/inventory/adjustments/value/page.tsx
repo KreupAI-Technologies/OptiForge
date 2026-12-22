@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService } from '@/services/InventoryService';
 import {
   DollarSign,
@@ -61,7 +62,7 @@ export default function ValueAdjustmentsPage() {
         const mapped: ValueAdjustment[] = records
           .filter((r: any) => r?.adjustmentType === 'Revaluation')
           .map((r: any, idx: number) => {
-            const line = Array.isArray(r?.lines) && r.lines.length > 0 ? r.lines[0] : {};
+            const line = Array.isArray(r?.lines) && (r.lines ?? []).length > 0 ? r.lines[0] : {};
             const totalImpact = Number(r?.totalAdjustmentValue ?? 0);
             const quantity = Number(line?.physicalQuantity ?? line?.systemQuantity ?? 0);
             const currentUnitValue = Number(line?.systemValue ?? line?.unitCost ?? 0);
@@ -117,10 +118,10 @@ export default function ValueAdjustmentsPage() {
   const netValueImpact = adjustments.reduce((sum, a) => sum + a.totalImpact, 0);
 
   const filteredAdjustments = adjustments.filter(adj => {
-    const matchesSearch = adj.adjustmentNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         adj.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         adj.itemCode.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesWarehouse = selectedWarehouse === 'all' || adj.warehouse.toLowerCase().includes(selectedWarehouse.toLowerCase());
+    const matchesSearch = (adj.adjustmentNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (adj.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (adj.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesWarehouse = selectedWarehouse === 'all' || (adj.warehouse ?? '').toLowerCase().includes(selectedWarehouse.toLowerCase());
     const matchesType = selectedType === 'all' || adj.adjustmentType === selectedType;
     const matchesStatus = selectedStatus === 'all' || adj.status === selectedStatus;
     
@@ -209,10 +210,7 @@ export default function ValueAdjustmentsPage() {
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">All Warehouses</option>
-            <option value="main">Main Warehouse</option>
-            <option value="assembly">Assembly Plant</option>
-            <option value="fg">FG Store</option>
-            <option value="rm">RM Store</option>
+            <WarehouseOptions valueKey="name" />
           </select>
 
           <select
@@ -289,13 +287,13 @@ export default function ValueAdjustmentsPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                    ₹{adj.currentUnitValue.toLocaleString()}
+                    ₹{(adj.currentUnitValue ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
                     <div className="flex flex-col">
-                      <span className="font-medium">₹{adj.adjustedUnitValue.toLocaleString()}</span>
+                      <span className="font-medium">₹{(adj.adjustedUnitValue ?? 0).toLocaleString()}</span>
                       <span className={`text-xs ${adj.adjustmentType === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
-                        ({adj.adjustmentType === 'increase' ? '+' : ''}₹{adj.valueChange.toLocaleString()})
+                        ({adj.adjustmentType === 'increase' ? '+' : ''}₹{(adj.valueChange ?? 0).toLocaleString()})
                       </span>
                     </div>
                   </td>
@@ -313,7 +311,7 @@ export default function ValueAdjustmentsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(adj.status)}`}>
-                      {adj.status.toUpperCase()}
+                      {(adj.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

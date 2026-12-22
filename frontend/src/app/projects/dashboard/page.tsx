@@ -157,10 +157,10 @@ export default function ProjectsDashboardPage() {
   const filteredProjects = useMemo(() => {
     return rows.filter(project => {
       const matchesSearch =
-        project.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        project.projectCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        project.projectManager.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        project.client.toLowerCase().includes(searchTerm.toLowerCase());
+        (project.projectName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (project.projectCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (project.projectManager ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (project.client ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesCategory = selectedCategory === 'all' || project.category === selectedCategory;
       const matchesStatus = selectedStatus === 'all' || project.status === selectedStatus;
@@ -301,8 +301,8 @@ export default function ProjectsDashboardPage() {
             <p className="text-indigo-700 text-sm font-medium">Avg Health</p>
             <Target className="h-5 w-5 text-indigo-600" />
           </div>
-          <p className="text-2xl font-bold text-indigo-900">{stats.avgHealthScore.toFixed(0)}%</p>
-          <p className="text-xs text-indigo-600 mt-1">{stats.avgProgress.toFixed(0)}% avg progress</p>
+          <p className="text-2xl font-bold text-indigo-900">{Number(stats.avgHealthScore ?? 0).toFixed(0)}%</p>
+          <p className="text-xs text-indigo-600 mt-1">{Number(stats.avgProgress ?? 0).toFixed(0)}% avg progress</p>
         </div>
       </div>
 
@@ -372,13 +372,13 @@ export default function ProjectsDashboardPage() {
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="font-semibold text-gray-900 text-lg">{project.projectName}</h3>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryBadge(project.category)}`}>
-                    {project.category.toUpperCase()}
+                    {(project.category ?? '').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(project.status)}`}>
-                    {project.status.replace('-', ' ').toUpperCase()}
+                    {(project.status ?? '').replace('-', ' ').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityBadge(project.priority)}`}>
-                    {project.priority.toUpperCase()} PRIORITY
+                    {(project.priority ?? '').toUpperCase()} PRIORITY
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -400,7 +400,7 @@ export default function ProjectsDashboardPage() {
                   </span>
                 </div>
                 <span className={`px-2 py-1 rounded-full text-xs font-medium ${getRiskBadge(project.riskLevel)}`}>
-                  {project.riskLevel.toUpperCase()} RISK
+                  {(project.riskLevel ?? '').toUpperCase()} RISK
                 </span>
               </div>
             </div>

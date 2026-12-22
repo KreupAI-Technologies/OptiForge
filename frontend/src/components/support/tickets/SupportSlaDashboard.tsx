@@ -48,7 +48,7 @@ export function SupportSlaDashboard({ view = 'overview' }: { view?: 'overview' |
       const r = await supportDesk.runSlaChecks();
       setNotice(
         `${r.checked} open checked: ${r.breachesFlagged} breach(es) flagged` +
-          (r.escalated.length ? `, escalated ${r.escalated.join(', ')}` : ', no escalations due'),
+          ((r.escalated ?? []).length ? `, escalated ${(r.escalated ?? []).join(', ')}` : ', no escalations due'),
       );
       load();
     } catch (e: any) {
@@ -116,7 +116,7 @@ export function SupportSlaDashboard({ view = 'overview' }: { view?: 'overview' |
               <tbody>
                 {TICKET_PRIORITIES.map((p) => {
                   const row = d.byPriority[p];
-                  const target = d.targets.find((t) => t.priority === PRIORITY_CODE[p]);
+                  const target = (d.targets ?? []).find((t) => t.priority === PRIORITY_CODE[p]);
                   return (
                     <tr key={p} className="border-b">
                       <td className="px-3 py-2">

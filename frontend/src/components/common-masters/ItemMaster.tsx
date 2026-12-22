@@ -195,7 +195,7 @@ const ItemMaster: React.FC = () => {
         category: i.category?.name || 'Uncategorized',
         primaryUOM: i.uom?.code || 'PCS',
         status: i.status === 'ACTIVE' ? 'active' : 'inactive',
-        type: i.itemType ? i.itemType.toLowerCase() : 'raw_material'
+        type: i.itemType ? (i.itemType ?? '').toLowerCase() : 'raw_material'
       }));
       setItems(mappedData);
       setFilteredItems(mappedData);
@@ -212,9 +212,9 @@ const ItemMaster: React.FC = () => {
 
     if (searchTerm) {
       filtered = filtered.filter(item =>
-        item.itemName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.itemCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.description.toLowerCase().includes(searchTerm.toLowerCase())
+        (item.itemName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.itemCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.description ?? '').toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 

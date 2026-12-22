@@ -143,8 +143,8 @@ export default function BOMCostingPage() {
 
   const filteredComponents = costComponents.filter(comp => {
     const matchesSearch =
-      comp.itemCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      comp.itemName.toLowerCase().includes(searchTerm.toLowerCase());
+      (comp.itemCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (comp.itemName ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesCostType = filterCostType === 'all' || comp.costType === filterCostType;
 
@@ -355,11 +355,11 @@ export default function BOMCostingPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between py-2 border-b border-gray-200">
               <span className="text-sm text-gray-700">Manufacturing Cost</span>
-              <span className="text-sm font-medium text-gray-900">₹{costSummary.totalManufacturingCost.toLocaleString()}</span>
+              <span className="text-sm font-medium text-gray-900">₹{(costSummary.totalManufacturingCost ?? 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-gray-200">
               <span className="text-sm text-gray-700">Target Margin</span>
-              <span className="text-sm font-medium text-orange-900">{costSummary.targetMargin.toFixed(1)}%</span>
+              <span className="text-sm font-medium text-orange-900">{Number(costSummary.targetMargin ?? 0).toFixed(1)}%</span>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-gray-200">
               <span className="text-sm text-gray-700">Margin Amount</span>
@@ -369,7 +369,7 @@ export default function BOMCostingPage() {
             </div>
             <div className="flex items-center justify-between py-3 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg px-4 mt-4">
               <span className="text-base font-semibold text-blue-900">Suggested Selling Price</span>
-              <span className="text-xl font-bold text-blue-900">₹{costSummary.sellingPrice.toLocaleString()}</span>
+              <span className="text-xl font-bold text-blue-900">₹{(costSummary.sellingPrice ?? 0).toLocaleString()}</span>
             </div>
             <div className="mt-4 text-xs text-gray-600">
               * Margin calculated on manufacturing cost
@@ -478,10 +478,10 @@ export default function BOMCostingPage() {
                       <span className="text-sm text-gray-900">{comp.quantity} {comp.unit}</span>
                     </td>
                     <td className="px-4 py-4">
-                      <span className="text-sm text-gray-900">₹{comp.unitCost.toLocaleString()}</span>
+                      <span className="text-sm text-gray-900">₹{(comp.unitCost ?? 0).toLocaleString()}</span>
                     </td>
                     <td className="px-4 py-4">
-                      <span className="text-sm font-medium text-blue-900">₹{comp.totalCost.toLocaleString()}</span>
+                      <span className="text-sm font-medium text-blue-900">₹{(comp.totalCost ?? 0).toLocaleString()}</span>
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2">
@@ -491,7 +491,7 @@ export default function BOMCostingPage() {
                             style={{ width: `${Math.min(comp.percentage * 10, 100)}%` }}
                           ></div>
                         </div>
-                        <span className="text-xs text-gray-600">{comp.percentage.toFixed(1)}%</span>
+                        <span className="text-xs text-gray-600">{Number(comp.percentage ?? 0).toFixed(1)}%</span>
                       </div>
                     </td>
                     <td className="px-4 py-4">
@@ -510,7 +510,7 @@ export default function BOMCostingPage() {
                   Total Manufacturing Cost:
                 </td>
                 <td className="px-4 py-3 text-sm font-bold text-indigo-900">
-                  ₹{costSummary.totalManufacturingCost.toLocaleString()}
+                  ₹{(costSummary.totalManufacturingCost ?? 0).toLocaleString()}
                 </td>
                 <td className="px-4 py-3 text-sm font-medium text-gray-900">100.0%</td>
                 <td colSpan={2}></td>

@@ -244,7 +244,7 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
       disruptionType: type,
       status: 'draft',
       probability: 50,
-      parameters: template.defaultParameters.map((p, idx) => ({ ...p, id: `p${idx}` })),
+      parameters: (template.defaultParameters ?? []).map((p, idx) => ({ ...p, id: `p${idx}` })),
       impacts: [],
       mitigations: [],
       createdAt: new Date(),
@@ -316,14 +316,14 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
                     className="px-2 py-1 rounded text-xs font-medium text-white"
                     style={{ backgroundColor: getStatusColor(scenario.status) }}
                   >
-                    {scenario.status.charAt(0).toUpperCase() + scenario.status.slice(1)}
+                    {(scenario.status ?? '').charAt(0).toUpperCase() + scenario.status.slice(1)}
                   </span>
                   {(scenario.status === 'completed' || scenario.status === 'approved') && (
                     <span
                       className="px-2 py-1 rounded text-xs font-medium text-white"
                       style={{ backgroundColor: getSeverityColor(scenario.overallImpact) }}
                     >
-                      {scenario.overallImpact.toUpperCase()} Impact
+                      {(scenario.overallImpact ?? '').toUpperCase()} Impact
                     </span>
                   )}
                 </div>
@@ -345,7 +345,7 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
                   </div>
                   <div className="text-center">
                     <div className="text-lg font-bold text-blue-600">
-                      {scenario.mitigations.length}
+                      {(scenario.mitigations ?? []).length}
                     </div>
                     <div className="text-xs text-gray-500">Mitigations</div>
                   </div>
@@ -556,13 +556,13 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
               className="px-3 py-1 rounded text-sm font-medium text-white"
               style={{ backgroundColor: getStatusColor(selectedScenario.status) }}
             >
-              {selectedScenario.status.charAt(0).toUpperCase() + selectedScenario.status.slice(1)}
+              {(selectedScenario.status ?? '').charAt(0).toUpperCase() + selectedScenario.status.slice(1)}
             </span>
             <span
               className="px-3 py-1 rounded text-sm font-medium text-white"
               style={{ backgroundColor: getSeverityColor(selectedScenario.overallImpact) }}
             >
-              {selectedScenario.overallImpact.toUpperCase()}
+              {(selectedScenario.overallImpact ?? '').toUpperCase()}
             </span>
           </div>
         </div>
@@ -571,7 +571,7 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <h4 className="text-sm font-semibold text-gray-700 mb-3">Scenario Parameters</h4>
           <div className="grid grid-cols-3 gap-2">
-            {selectedScenario.parameters.map(param => (
+            {(selectedScenario.parameters ?? []).map(param => (
               <div key={param.id} className="bg-gray-50 rounded-lg p-3 text-center">
                 <div className="text-2xl font-bold text-gray-800">{param.value}</div>
                 <div className="text-xs text-gray-500">{param.name}</div>
@@ -586,7 +586,7 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
         </div>
 
         {/* Impact Analysis */}
-        {selectedScenario.impacts.length > 0 && (
+        {(selectedScenario.impacts ?? []).length > 0 && (
           <div className="bg-white border border-gray-200 rounded-lg p-3">
             <h4 className="text-sm font-semibold text-gray-700 mb-3">Impact Analysis</h4>
             <div className="overflow-x-auto">
@@ -602,15 +602,15 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {selectedScenario.impacts.map((impact, idx) => (
+                  {(selectedScenario.impacts ?? []).map((impact, idx) => (
                     <tr key={idx} className="border-t">
                       <td className="p-2 text-sm font-medium">{impact.category}</td>
                       <td className="p-2 text-sm">{impact.metric}</td>
-                      <td className="p-2 text-sm text-right">{impact.baselineValue.toLocaleString()}</td>
-                      <td className="p-2 text-sm text-right font-medium">{impact.impactedValue.toLocaleString()}</td>
+                      <td className="p-2 text-sm text-right">{(impact.baselineValue ?? 0).toLocaleString()}</td>
+                      <td className="p-2 text-sm text-right font-medium">{(impact.impactedValue ?? 0).toLocaleString()}</td>
                       <td className="p-2 text-right">
                         <span className={impact.change > 0 ? 'text-red-600' : 'text-red-600'}>
-                          {impact.change > 0 ? '+' : ''}{impact.changePercent.toFixed(0)}%
+                          {impact.change > 0 ? '+' : ''}{Number(impact.changePercent ?? 0).toFixed(0)}%
                         </span>
                       </td>
                       <td className="p-2 text-center">
@@ -618,7 +618,7 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
                           className="px-2 py-0.5 rounded text-xs font-medium text-white"
                           style={{ backgroundColor: getSeverityColor(impact.severity) }}
                         >
-                          {impact.severity.toUpperCase()}
+                          {(impact.severity ?? '').toUpperCase()}
                         </span>
                       </td>
                     </tr>
@@ -719,11 +719,11 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
               </div>
             </div>
           )}
-          {selectedScenario.mitigations.length === 0 && !mitigationDraft && (
+          {(selectedScenario.mitigations ?? []).length === 0 && !mitigationDraft && (
             <p className="text-sm text-gray-400">No mitigation actions recorded.</p>
           )}
             <div className="space-y-3">
-              {selectedScenario.mitigations.map(mitigation => (
+              {(selectedScenario.mitigations ?? []).map(mitigation => (
                 <div
                   key={mitigation.id}
                   className="border border-gray-200 rounded-lg p-3"
@@ -734,7 +734,7 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
                         className="px-2 py-0.5 rounded text-xs font-medium text-white"
                         style={{ backgroundColor: getPriorityColor(mitigation.priority) }}
                       >
-                        {mitigation.priority.toUpperCase()}
+                        {(mitigation.priority ?? '').toUpperCase()}
                       </span>
                       <span className="font-medium text-gray-800">{mitigation.action}</span>
                     </div>

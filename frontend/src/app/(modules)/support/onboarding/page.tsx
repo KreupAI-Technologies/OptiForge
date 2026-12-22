@@ -147,7 +147,7 @@ export default function OnboardingPage() {
                                                     task.category === 'data' ? 'bg-purple-100 text-purple-700' :
                                                         'bg-yellow-100 text-yellow-700'
                                             }`}>
-                                            {task.category.toUpperCase()}
+                                            {(task.category ?? '').toUpperCase()}
                                         </span>
                                     </div>
                                     <p className="text-gray-600 mb-3">{task.description}</p>

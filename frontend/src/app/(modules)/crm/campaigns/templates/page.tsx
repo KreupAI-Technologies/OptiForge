@@ -133,9 +133,9 @@ export default function CampaignTemplatesPage() {
   }, [reloadKey]);
 
   const filteredTemplates = templates.filter(template => {
-    const matchesSearch = template.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         template.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         template.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesSearch = (template.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (template.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (template.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesCategory = filterCategory === 'all' || template.category === filterCategory;
     const matchesFavorites = !showFavoritesOnly || template.isFavorite;
     return matchesSearch && matchesCategory && matchesFavorites;
@@ -297,7 +297,7 @@ export default function CampaignTemplatesPage() {
 
               {/* Tags */}
               <div className="flex flex-wrap gap-1 mb-2">
-                {template.tags.map((tag, index) => (
+                {(template.tags ?? []).map((tag, index) => (
                   <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                     {tag}
                   </span>

@@ -129,9 +129,9 @@ export default function WorkCentersSettingsPage() {
 
 
   const filteredWorkCenters = workCenters.filter(wc => {
-    const matchesSearch = wc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      wc.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      wc.department.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (wc.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (wc.code ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (wc.department ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = filterStatus === 'all' || wc.status === filterStatus;
     return matchesSearch && matchesStatus;
   });

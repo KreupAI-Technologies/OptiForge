@@ -173,7 +173,7 @@ export default function AuditLogsPage() {
                                                 log.status === 'failure' ? 'bg-red-100 text-red-800' :
                                                     'bg-yellow-100 text-yellow-800'
                                             }`}>
-                                            {log.status.toUpperCase()}
+                                            {(log.status ?? '').toUpperCase()}
                                         </span>
                                     </td>
                                     <td className="px-3 py-2 text-sm text-gray-600 max-w-xs truncate" title={log.details}>

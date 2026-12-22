@@ -56,7 +56,7 @@ export default function CompanySwitcher() {
         onChange={(e) => choose(e.target.value)}
       >
         <option value="">All companies (no company selected)</option>
-        {state.companies.map((c) => (
+        {(state.companies ?? []).map((c) => (
           <option key={c.id} value={c.id}>
             {c.name}
           </option>

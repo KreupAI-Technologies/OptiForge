@@ -92,7 +92,7 @@ export function SkillMatrixVisualization({
     const gaps: SkillGap[] = [];
     employees.forEach(employee => {
       filteredSkills.forEach(skill => {
-        const empSkill = employee.skills.find(s => s.skillId === skill.id);
+        const empSkill = (employee.skills ?? []).find(s => s.skillId === skill.id);
         const currentLevel = empSkill?.currentLevel || 0;
         if (currentLevel < skill.requiredLevel) {
           gaps.push({
@@ -109,7 +109,7 @@ export function SkillMatrixVisualization({
   }, [employees, filteredSkills]);
 
   const getSkillLevel = (employee: Employee, skillId: string): SkillLevel => {
-    const empSkill = employee.skills.find(s => s.skillId === skillId);
+    const empSkill = (employee.skills ?? []).find(s => s.skillId === skillId);
     return empSkill?.currentLevel || 0;
   };
 
@@ -142,7 +142,7 @@ export function SkillMatrixVisualization({
                 <div className="flex flex-col items-center gap-1">
                   <span className="text-lg">{skillCategories[skill.category].icon}</span>
                   <span className="text-xs whitespace-nowrap truncate max-w-16" title={skill.name}>
-                    {skill.name.split(' ')[0]}
+                    {(skill.name ?? '').split(' ')[0]}
                   </span>
                   <span className="text-xs text-gray-500">Req: {skill.requiredLevel}</span>
                 </div>
@@ -169,7 +169,7 @@ export function SkillMatrixVisualization({
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
-                      {employee.name.split(' ').map(n => n[0]).join('')}
+                      {(employee.name ?? '').split(' ').map(n => n[0]).join('')}
                     </div>
                     <div>
                       <p className="text-white font-medium">{employee.name}</p>
@@ -254,7 +254,7 @@ export function SkillMatrixVisualization({
                 <td className="p-3">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">
-                      {gap.employee.name.split(' ').map(n => n[0]).join('')}
+                      {(gap.employee.name ?? '').split(' ').map(n => n[0]).join('')}
                     </div>
                     <span className="text-white">{gap.employee.name}</span>
                   </div>
@@ -307,7 +307,7 @@ export function SkillMatrixVisualization({
       );
     }
 
-    const employeeSkillMap = new Map(selectedEmployee.skills.map(s => [s.skillId, s]));
+    const employeeSkillMap = new Map((selectedEmployee.skills ?? []).map(s => [s.skillId, s]));
 
     return (
       <div className="space-y-3">
@@ -315,7 +315,7 @@ export function SkillMatrixVisualization({
         <div className="bg-gray-800 rounded-lg p-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
-              {selectedEmployee.name.split(' ').map(n => n[0]).join('')}
+              {(selectedEmployee.name ?? '').split(' ').map(n => n[0]).join('')}
             </div>
             <div>
               <h3 className="text-2xl font-bold text-white">{selectedEmployee.name}</h3>
@@ -373,7 +373,7 @@ export function SkillMatrixVisualization({
           <div className="bg-gray-800 rounded-lg p-3">
             <h4 className="text-lg font-semibold text-white mb-2">Certifications</h4>
             <div className="space-y-3">
-              {selectedEmployee.certifications.map(cert => (
+              {(selectedEmployee.certifications ?? []).map(cert => (
                 <div
                   key={cert.id}
                   className={`p-3 rounded-lg border ${
@@ -392,7 +392,7 @@ export function SkillMatrixVisualization({
                       cert.status === 'expiring' ? 'bg-yellow-600 text-white' :
                       'bg-red-600 text-white'
                     }`}>
-                      {cert.status.toUpperCase()}
+                      {(cert.status ?? '').toUpperCase()}
                     </span>
                   </div>
                   {cert.expiryDate && (

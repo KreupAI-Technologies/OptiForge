@@ -127,11 +127,11 @@ export default function ExchangeRatesPage() {
       return
     }
     const payload = {
-      fromCurrency: rateForm.fromCurrency.trim().toUpperCase(),
-      toCurrency: rateForm.toCurrency.trim().toUpperCase(),
+      fromCurrency: (rateForm.fromCurrency ?? '').trim().toUpperCase(),
+      toCurrency: (rateForm.toCurrency ?? '').trim().toUpperCase(),
       rate: Number(rateForm.rate),
       effectiveDate: rateForm.effectiveDate,
-      source: rateForm.source.trim(),
+      source: (rateForm.source ?? '').trim(),
       type: rateForm.type,
     }
     setSubmitting(true)
@@ -177,10 +177,10 @@ export default function ExchangeRatesPage() {
       const header = ['Currency Pair', 'Rate', 'Previous Rate', 'Change', 'Change %', 'Effective Date', 'Source', 'Rate Type']
       const rows = exchangeRates.map(rate => [
         `${rate.fromCurrency}/${rate.toCurrency}`,
-        rate.rate.toFixed(4),
-        rate.previousRate ? rate.previousRate.toFixed(4) : '',
-        rate.previousRate ? rate.change.toFixed(4) : '',
-        rate.previousRate ? rate.changePercent.toFixed(2) : '',
+        Number(rate.rate ?? 0).toFixed(4),
+        rate.previousRate ? Number(rate.previousRate ?? 0).toFixed(4) : '',
+        rate.previousRate ? Number(rate.change ?? 0).toFixed(4) : '',
+        rate.previousRate ? Number(rate.changePercent ?? 0).toFixed(2) : '',
         rate.effectiveDate ? new Date(rate.effectiveDate).toISOString().slice(0, 10) : '',
         rate.source,
         rate.type,
@@ -507,22 +507,22 @@ export default function ExchangeRatesPage() {
 
                   <div className="space-y-3">
                     <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-bold text-gray-900">{rate.rate.toFixed(4)}</span>
+                      <span className="text-3xl font-bold text-gray-900">{Number(rate.rate ?? 0).toFixed(4)}</span>
                       <span className={`text-sm font-semibold ${rate.change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {rate.change >= 0 ? '+' : ''}{rate.change.toFixed(4)}
+                        {rate.change >= 0 ? '+' : ''}{Number(rate.change ?? 0).toFixed(4)}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-gray-600">Change:</span>
                       <span className={`font-semibold ${rate.changePercent >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {rate.changePercent >= 0 ? '+' : ''}{rate.changePercent.toFixed(2)}%
+                        {rate.changePercent >= 0 ? '+' : ''}{Number(rate.changePercent ?? 0).toFixed(2)}%
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-gray-600">Previous:</span>
-                      <span className="font-medium text-gray-900">{rate.previousRate.toFixed(4)}</span>
+                      <span className="font-medium text-gray-900">{Number(rate.previousRate ?? 0).toFixed(4)}</span>
                     </div>
 
                     <div className="pt-3 border-t border-gray-200">

@@ -241,7 +241,7 @@ export default function OvertimeReportsPage() {
                                         <td className="p-4">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white font-bold">
-                                                    {report.employeeName.charAt(0)}
+                                                    {(report.employeeName ?? '').charAt(0)}
                                                 </div>
                                                 <div>
                                                     <p className="text-white font-medium">{report.employeeName}</p>
@@ -298,7 +298,7 @@ export default function OvertimeReportsPage() {
                                             <Clock className="w-4 h-4 text-gray-500" />
                                             <span className="text-sm text-gray-400">Avg Hours/Employee</span>
                                         </div>
-                                        <p className="text-xl font-bold text-white">{dept.avgHoursPerEmployee.toFixed(1)}h</p>
+                                        <p className="text-xl font-bold text-white">{Number(dept.avgHoursPerEmployee ?? 0).toFixed(1)}h</p>
                                     </div>
                                     <div className="col-span-2 p-3 bg-blue-500/10 rounded-lg">
                                         <div className="flex items-center gap-2 mb-1">

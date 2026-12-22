@@ -128,8 +128,8 @@ export default function PayrollPage() {
   }, [])
 
   const filteredData = payrollData.filter(record => {
-    const matchesSearch = record.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         record.id.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSearch = (record.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (record.id ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     const matchesStatus = statusFilter === 'all' || record.status === statusFilter
     const matchesDepartment = departmentFilter === 'all' || record.department === departmentFilter
     return matchesSearch && matchesStatus && matchesDepartment
@@ -211,7 +211,7 @@ export default function PayrollPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-blue-600">Total Payroll</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">₹{stats.totalPayroll.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-blue-900 mt-1">₹{(stats.totalPayroll ?? 0).toLocaleString()}</p>
               </div>
               <DollarSign className="h-8 w-8 text-blue-600" />
             </div>
@@ -221,7 +221,7 @@ export default function PayrollPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-green-600">Paid This Month</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">₹{stats.paidThisMonth.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-green-900 mt-1">₹{(stats.paidThisMonth ?? 0).toLocaleString()}</p>
               </div>
               <CheckCircle className="h-8 w-8 text-green-600" />
             </div>
@@ -231,7 +231,7 @@ export default function PayrollPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-orange-600">Pending Payments</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">₹{stats.pendingPayments.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-orange-900 mt-1">₹{(stats.pendingPayments ?? 0).toLocaleString()}</p>
               </div>
               <AlertCircle className="h-8 w-8 text-orange-600" />
             </div>
@@ -241,7 +241,7 @@ export default function PayrollPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-purple-600">Avg Salary</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">₹{stats.avgSalary.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-purple-900 mt-1">₹{(stats.avgSalary ?? 0).toLocaleString()}</p>
               </div>
               <TrendingUp className="h-8 w-8 text-purple-600" />
             </div>
@@ -358,7 +358,7 @@ export default function PayrollPage() {
                       {record.payPeriod}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                      ₹{record.basicSalary.toLocaleString()}
+                      ₹{(record.basicSalary ?? 0).toLocaleString()}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm text-gray-900">₹{totalAllowances.toLocaleString()}</div>
@@ -373,11 +373,11 @@ export default function PayrollPage() {
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm font-semibold text-gray-900">
-                      ₹{record.netSalary.toLocaleString()}
+                      ₹{(record.netSalary ?? 0).toLocaleString()}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(record.status)}`}>
-                        {record.status.replace('_', ' ').toUpperCase()}
+                        {(record.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">

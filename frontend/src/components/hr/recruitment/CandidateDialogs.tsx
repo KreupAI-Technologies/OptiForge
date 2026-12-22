@@ -83,9 +83,9 @@ export function CandidateDialog({
         if (!f.firstName.trim() || !f.lastName.trim() || !f.email.trim()) return setError('Name and email are required');
         const body = {
           requisitionId: f.requisitionId,
-          firstName: f.firstName.trim(),
-          lastName: f.lastName.trim(),
-          email: f.email.trim(),
+          firstName: (f.firstName ?? '').trim(),
+          lastName: (f.lastName ?? '').trim(),
+          email: (f.email ?? '').trim(),
           phone: f.phone || undefined,
           source: f.source,
           referredBy: f.referredBy || undefined,
@@ -169,7 +169,7 @@ export function ScheduleDialog({ c, onClose, onSaved }: { c: Candidate; onClose:
             durationMinutes: Number(f.durationMinutes) || 60,
             mode: f.mode,
             location: f.location || undefined,
-            interviewer: f.interviewer.trim(),
+            interviewer: (f.interviewer ?? '').trim(),
           }),
         );
       }}

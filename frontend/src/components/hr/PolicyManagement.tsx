@@ -80,7 +80,7 @@ function downloadPolicy(policy: Policy) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${policy.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-v${policy.version}.txt`;
+  a.download = `${(policy.title ?? '').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-v${policy.version}.txt`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -203,10 +203,10 @@ export default function PolicyManagement() {
                       <BookOpen className="w-5 h-5 text-gray-600" />
                       <h3 className="font-semibold text-gray-900">{policy.title}</h3>
                       <span className={`px-2 py-1 rounded text-xs font-medium ${getCategoryColor(policy.category)}`}>
-                        {policy.category.toUpperCase()}
+                        {(policy.category ?? '').toUpperCase()}
                       </span>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(policy.status)}`}>
-                        {policy.status.replace('-', ' ').toUpperCase()}
+                        {(policy.status ?? '').replace('-', ' ').toUpperCase()}
                       </span>
                       <span className="px-2 py-1 rounded bg-gray-200 text-gray-700 text-xs font-medium">
                         v{policy.version}

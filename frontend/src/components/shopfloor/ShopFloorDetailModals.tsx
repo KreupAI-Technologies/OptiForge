@@ -316,11 +316,11 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
               )}
             </div>
 
-            {operator.certifications && operator.certifications.length > 0 && (
+            {operator.certifications && (operator.certifications ?? []).length > 0 && (
               <div className="mt-4">
                 <label className="text-sm font-medium text-gray-500 mb-2 block">Certifications</label>
                 <div className="flex flex-wrap gap-2">
-                  {operator.certifications.map((cert, index) => (
+                  {(operator.certifications ?? []).map((cert, index) => (
                     <span key={index} className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm">
                       {cert}
                     </span>
@@ -641,11 +641,11 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
               </div>
             )}
 
-            {station.capabilities && station.capabilities.length > 0 && (
+            {station.capabilities && (station.capabilities ?? []).length > 0 && (
               <div className="mt-4">
                 <label className="text-sm font-medium text-gray-500 mb-2 block">Capabilities</label>
                 <div className="flex flex-wrap gap-2">
-                  {station.capabilities.map((capability, index) => (
+                  {(station.capabilities ?? []).map((capability, index) => (
                     <span key={index} className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm">
                       {capability}
                     </span>
@@ -654,11 +654,11 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
               </div>
             )}
 
-            {station.assignedShifts && station.assignedShifts.length > 0 && (
+            {station.assignedShifts && (station.assignedShifts ?? []).length > 0 && (
               <div className="mt-4">
                 <label className="text-sm font-medium text-gray-500 mb-2 block">Assigned Shifts</label>
                 <div className="flex flex-wrap gap-2">
-                  {station.assignedShifts.map((shift, index) => (
+                  {(station.assignedShifts ?? []).map((shift, index) => (
                     <span key={index} className="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm">
                       {shift}
                     </span>
@@ -962,13 +962,13 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
               <div>
                 <label className="text-sm font-medium text-gray-500">Status</label>
                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusBadge(workOrder.status)}`}>
-                  {workOrder.status.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                  {(workOrder.status ?? '').split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                 </span>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Priority</label>
                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getPriorityBadge(workOrder.priority)}`}>
-                  {workOrder.priority.toUpperCase()}
+                  {(workOrder.priority ?? '').toUpperCase()}
                 </span>
               </div>
               {workOrder.customer && (
@@ -1109,13 +1109,13 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
                   </tr>
                 </thead>
                 <tbody>
-                  {workOrder.operations.map((operation) => (
+                  {(workOrder.operations ?? []).map((operation) => (
                     <tr key={operation.operationId} className="border-b border-purple-100 hover:bg-purple-100 transition-colors">
                       <td className="py-3 px-4 text-sm text-gray-900">{operation.sequence}</td>
                       <td className="py-3 px-4 text-sm text-gray-900 font-medium">{operation.operationName}</td>
                       <td className="py-3 px-4">
                         <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(operation.status)}`}>
-                          {operation.status.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                          {(operation.status ?? '').split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-sm text-gray-900">{operation.station || '-'}</td>
@@ -1138,7 +1138,7 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
               <h3 className="text-lg font-semibold text-gray-900">Material Status</h3>
             </div>
             <div className="space-y-3">
-              {workOrder.materials.map((material, index) => (
+              {(workOrder.materials ?? []).map((material, index) => (
                 <div key={index} className="bg-white rounded-lg p-3 border border-yellow-200">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex-1">
@@ -1146,7 +1146,7 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
                       <p className="text-sm text-gray-500">{material.materialCode}</p>
                     </div>
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getMaterialStatusBadge(material.status)}`}>
-                      {material.status.charAt(0).toUpperCase() + material.status.slice(1)}
+                      {(material.status ?? '').charAt(0).toUpperCase() + material.status.slice(1)}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
@@ -1186,7 +1186,7 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
               <div>
                 <label className="text-sm font-medium text-gray-500">Inspection Status</label>
                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getInspectionStatusBadge(workOrder.inspectionStatus)}`}>
-                  {workOrder.inspectionStatus.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                  {(workOrder.inspectionStatus ?? '').split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                 </span>
               </div>
               <div>
@@ -1407,14 +1407,14 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
           </div>
 
           {/* Actions Taken Section */}
-          {log.actionsTaken && log.actionsTaken.length > 0 && (
+          {log.actionsTaken && (log.actionsTaken ?? []).length > 0 && (
             <div className="bg-green-50 rounded-lg p-3 mb-3">
               <div className="flex items-center space-x-2 mb-2">
                 <CheckCircle className="h-5 w-5 text-green-600" />
                 <h3 className="text-lg font-semibold text-gray-900">Actions Taken</h3>
               </div>
               <ul className="space-y-2">
-                {log.actionsTaken.map((action, index) => (
+                {(log.actionsTaken ?? []).map((action, index) => (
                   <li key={index} className="flex items-start space-x-2 bg-white p-3 rounded-lg border border-green-200">
                     <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
                     <span className="text-gray-900">{action}</span>
@@ -1491,14 +1491,14 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
           )}
 
           {/* Affected Metrics Section */}
-          {log.affectedMetrics && log.affectedMetrics.length > 0 && (
+          {log.affectedMetrics && (log.affectedMetrics ?? []).length > 0 && (
             <div className="bg-red-50 rounded-lg p-3 mb-3">
               <div className="flex items-center space-x-2 mb-2">
                 <TrendingUp className="h-5 w-5 text-red-600" />
                 <h3 className="text-lg font-semibold text-gray-900">Affected Metrics</h3>
               </div>
               <div className="space-y-3">
-                {log.affectedMetrics.map((metric, index) => (
+                {(log.affectedMetrics ?? []).map((metric, index) => (
                   <div key={index} className="bg-white p-3 rounded-lg border border-red-200">
                     <p className="font-semibold text-gray-900 mb-2">{metric.metric}</p>
                     <div className="grid grid-cols-2 gap-2">
@@ -1518,14 +1518,14 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
           )}
 
           {/* Attachments Section */}
-          {log.attachments && log.attachments.length > 0 && (
+          {log.attachments && (log.attachments ?? []).length > 0 && (
             <div className="bg-indigo-50 rounded-lg p-3">
               <div className="flex items-center space-x-2 mb-2">
                 <FileText className="h-5 w-5 text-indigo-600" />
                 <h3 className="text-lg font-semibold text-gray-900">Attachments</h3>
               </div>
               <div className="space-y-2">
-                {log.attachments.map((attachment, index) => (
+                {(log.attachments ?? []).map((attachment, index) => (
                   <div key={index} className="flex items-center space-x-2 bg-white p-3 rounded-lg border border-indigo-200">
                     <FileText className="h-4 w-4 text-indigo-600" />
                     <span className="text-gray-900 text-sm">{attachment}</span>

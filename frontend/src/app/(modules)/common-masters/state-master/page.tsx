@@ -162,9 +162,9 @@ export default function StateMasterPage() {
   const filteredData = useMemo(() => {
     return states.filter(state => {
       const matchesSearch =
-        state.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        state.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        state.countryName.toLowerCase().includes(searchTerm.toLowerCase());
+        (state.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (state.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (state.countryName ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesCountry = filterCountry === 'all' || state.countryName === filterCountry;
       const matchesZone = filterZone === 'all' || state.zone === filterZone;

@@ -120,6 +120,12 @@ export class CreateRouteDto {
   estimatedTollCharges?: number;
 
   @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  @Type(() => Number)
+  estimatedFuelCost?: number;
+
+  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
   description?: string;

@@ -248,10 +248,10 @@ export default function Page() {
                 </div>
                 <div className="flex gap-2 mb-3">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${statusColors[card.status]}`}>
-                    {card.status.charAt(0).toUpperCase() + card.status.slice(1)}
+                    {(card.status ?? '').charAt(0).toUpperCase() + card.status.slice(1)}
                   </span>
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${cardTypeColors[card.cardType]}`}>
-                    {card.cardType.charAt(0).toUpperCase() + card.cardType.slice(1)}
+                    {(card.cardType ?? '').charAt(0).toUpperCase() + card.cardType.slice(1)}
                   </span>
                 </div>
               </div>
@@ -267,18 +267,18 @@ export default function Page() {
             <div className="grid grid-cols-2 gap-2 mb-2">
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Card Limit</p>
-                <p className="text-lg font-bold text-gray-900">₹{card.limit.toLocaleString('en-IN')}</p>
+                <p className="text-lg font-bold text-gray-900">₹{(card.limit ?? 0).toLocaleString('en-IN')}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Available</p>
-                <p className="text-lg font-bold text-green-600">₹{card.available.toLocaleString('en-IN')}</p>
+                <p className="text-lg font-bold text-green-600">₹{(card.available ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
             <div className="mb-2">
               <div className="flex justify-between text-xs text-gray-600 mb-1">
                 <span>Utilization: {getUtilization(card.spent, card.limit)}%</span>
-                <span>₹{card.spent.toLocaleString('en-IN')} spent</span>
+                <span>₹{(card.spent ?? 0).toLocaleString('en-IN')} spent</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div

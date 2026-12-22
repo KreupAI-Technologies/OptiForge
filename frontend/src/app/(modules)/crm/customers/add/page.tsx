@@ -472,7 +472,7 @@ export default function AddCustomerPage() {
   };
 
   const removeAddress = (id: string) => {
-    updateFormData('addresses', formData.addresses.filter(a => a.id !== id));
+    updateFormData('addresses', (formData.addresses ?? []).filter(a => a.id !== id));
   };
 
   const addContact = () => {
@@ -507,7 +507,7 @@ export default function AddCustomerPage() {
   };
 
   const removeContact = (id: string) => {
-    updateFormData('contacts', formData.contacts.filter(c => c.id !== id));
+    updateFormData('contacts', (formData.contacts ?? []).filter(c => c.id !== id));
   };
 
   const addTag = () => {
@@ -518,7 +518,7 @@ export default function AddCustomerPage() {
   };
 
   const removeTag = (tag: string) => {
-    updateFormData('tags', formData.tags.filter(t => t !== tag));
+    updateFormData('tags', (formData.tags ?? []).filter(t => t !== tag));
   };
 
   const addCustomField = () => {
@@ -530,7 +530,7 @@ export default function AddCustomerPage() {
   };
 
   const removeCustomField = (index: number) => {
-    updateFormData('customFields', formData.customFields.filter((_, i) => i !== index));
+    updateFormData('customFields', (formData.customFields ?? []).filter((_, i) => i !== index));
   };
 
   const toggleDayPreference = (day: string) => {
@@ -912,11 +912,11 @@ export default function AddCustomerPage() {
                 </div>
 
                 {/* Existing Addresses */}
-                {formData.addresses.length > 0 && (
+                {(formData.addresses ?? []).length > 0 && (
                   <div className="mb-3">
                     <h3 className="text-lg font-semibold text-gray-900 mb-3">Existing Addresses</h3>
                     <div className="space-y-3">
-                      {formData.addresses.map(address => (
+                      {(formData.addresses ?? []).map(address => (
                         <div key={address.id} className="border border-gray-300 rounded-lg p-3 bg-gray-50">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
@@ -1102,11 +1102,11 @@ export default function AddCustomerPage() {
                 </div>
 
                 {/* Existing Contacts */}
-                {formData.contacts.length > 0 && (
+                {(formData.contacts ?? []).length > 0 && (
                   <div className="mb-3">
                     <h3 className="text-lg font-semibold text-gray-900 mb-3">Existing Contacts</h3>
                     <div className="space-y-3">
-                      {formData.contacts.map(contact => (
+                      {(formData.contacts ?? []).map(contact => (
                         <div key={contact.id} className="border border-gray-300 rounded-lg p-3 bg-gray-50">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
@@ -1115,7 +1115,7 @@ export default function AddCustomerPage() {
                                   {contact.firstName} {contact.lastName}
                                 </h4>
                                 <span className="px-3 py-1 bg-purple-100 text-purple-700 text-xs font-semibold rounded-full uppercase">
-                                  {contact.role.replace('_', ' ')}
+                                  {(contact.role ?? '').replace('_', ' ')}
                                 </span>
                                 {contact.isPrimary && (
                                   <span className="px-2 py-1 bg-yellow-100 text-yellow-700 text-xs font-semibold rounded">
@@ -2389,7 +2389,7 @@ export default function AddCustomerPage() {
                   <div className="md:col-span-3">
                     <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
                     <div className="flex flex-wrap gap-2 mb-3">
-                      {formData.tags.map(tag => (
+                      {(formData.tags ?? []).map(tag => (
                         <span
                           key={tag}
                           className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-700"
@@ -2426,9 +2426,9 @@ export default function AddCustomerPage() {
                   {/* Custom Fields */}
                   <div className="md:col-span-3">
                     <label className="block text-sm font-medium text-gray-700 mb-2">Custom Fields</label>
-                    {formData.customFields.length > 0 && (
+                    {(formData.customFields ?? []).length > 0 && (
                       <div className="space-y-2 mb-3">
-                        {formData.customFields.map((field, index) => (
+                        {(formData.customFields ?? []).map((field, index) => (
                           <div key={index} className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
                             <span className="font-medium text-gray-700">{field.key}:</span>
                             <span className="text-gray-900">{field.value}</span>

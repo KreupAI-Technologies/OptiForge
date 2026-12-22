@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { AlertCircle, CheckCircle, Info, AlertTriangle, X } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 export interface AlertProps {
   children: React.ReactNode;
@@ -51,7 +52,7 @@ export function Alert({
   onClose,
   showIcon = true,
 }: AlertProps) {
-  const config = variantConfig[variant];
+  const config = lookup(variantConfig, variant);
   const Icon = config.icon;
 
   return (

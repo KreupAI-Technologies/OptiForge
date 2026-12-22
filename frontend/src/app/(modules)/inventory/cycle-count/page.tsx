@@ -155,9 +155,9 @@ export default function CycleCountPage() {
                        cycleCounts.filter(c => c.accuracy > 0).length;
 
   const filteredCounts = cycleCounts.filter(count => {
-    const matchesSearch = count.countNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         count.warehouse.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         count.zone.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (count.countNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (count.warehouse ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (count.zone ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === 'all' || count.status === selectedStatus;
     const matchesType = selectedType === 'all' || count.countType === selectedType;
 
@@ -250,20 +250,20 @@ export default function CycleCountPage() {
 
   // Helper function to generate variance analysis
   const generateVarianceAnalysis = (session: CycleCountSession): CycleCountVarianceAnalysis => {
-    const itemsWithVariance = session.items.filter(item => item.variance !== 0);
+    const itemsWithVariance = (session.items ?? []).filter(item => item.variance !== 0);
     const highVarianceItems = session.items
       .filter(item => Math.abs(item.variancePercentage) > 5)
       .sort((a, b) => Math.abs(b.variancePercentage) - Math.abs(a.variancePercentage))
       .slice(0, 10);
 
-    const totalVariance = session.items.reduce((sum, item) => sum + Math.abs(item.variance), 0);
-    const totalExpected = session.items.reduce((sum, item) => sum + item.expectedQuantity, 0);
+    const totalVariance = (session.items ?? []).reduce((sum, item) => sum + Math.abs(item.variance), 0);
+    const totalExpected = (session.items ?? []).reduce((sum, item) => sum + item.expectedQuantity, 0);
     const variancePercentage = totalExpected > 0 ? (totalVariance / totalExpected) * 100 : 0;
 
     // Group by the item's actual category (derived from the counted items, not fabricated).
-    const categories = Array.from(new Set(session.items.map(item => item.category || 'Uncategorized')));
+    const categories = Array.from(new Set((session.items ?? []).map(item => item.category || 'Uncategorized')));
     const varianceByCategory = categories.map(category => {
-      const categoryItems = session.items.filter(item => (item.category || 'Uncategorized') === category);
+      const categoryItems = (session.items ?? []).filter(item => (item.category || 'Uncategorized') === category);
       return {
         category,
         variance: categoryItems.reduce((sum, item) => sum + item.variance, 0),
@@ -272,7 +272,7 @@ export default function CycleCountPage() {
     });
 
     // Group by zone
-    const varianceByZone = session.zones.map(zone => ({
+    const varianceByZone = (session.zones ?? []).map(zone => ({
       zone,
       variance: session.items
         .filter(item => item.zone === zone)
@@ -657,7 +657,7 @@ export default function CycleCountPage() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     {count.accuracy > 0 ? (
                       <span className={`text-sm font-semibold ${count.accuracy >= 95 ? 'text-green-600' : count.accuracy >= 90 ? 'text-yellow-600' : 'text-red-600'}`}>
-                        {count.accuracy.toFixed(1)}%
+                        {Number(count.accuracy ?? 0).toFixed(1)}%
                       </span>
                     ) : (
                       <span className="text-sm text-gray-500">-</span>
@@ -666,7 +666,7 @@ export default function CycleCountPage() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(count.status)}`}>
                       {getStatusIcon(count.status)}
-                      <span className="capitalize">{count.status.replace('-', ' ')}</span>
+                      <span className="capitalize">{(count.status ?? '').replace('-', ' ')}</span>
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

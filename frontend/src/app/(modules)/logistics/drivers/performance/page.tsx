@@ -186,9 +186,9 @@ export default function DriverPerformancePage() {
   const probationDrivers = performanceData.filter(d => d.status === 'probation').length;
 
   const filteredData = performanceData.filter(driver => {
-    const matchesSearch = driver.driverName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         driver.driverId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         driver.vehicleNumber.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (driver.driverName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (driver.driverId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (driver.vehicleNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesRating = selectedRating === 'all' || driver.performanceRating === selectedRating;
     const matchesStatus = selectedStatus === 'all' || driver.status === selectedStatus;
     return matchesSearch && matchesRating && matchesStatus;
@@ -375,8 +375,8 @@ export default function DriverPerformancePage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="text-sm text-gray-900">{driver.completedTrips}/{driver.totalTrips} trips</div>
-                    <div className="text-xs text-green-600">{driver.onTimePercentage.toFixed(1)}% on-time</div>
-                    <div className="text-xs text-gray-600">{driver.totalDistance.toLocaleString()} km</div>
+                    <div className="text-xs text-green-600">{Number(driver.onTimePercentage ?? 0).toFixed(1)}% on-time</div>
+                    <div className="text-xs text-gray-600">{(driver.totalDistance ?? 0).toLocaleString()} km</div>
                     <div className="text-xs text-gray-500">Avg delay: {driver.avgDelay}min</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -388,32 +388,32 @@ export default function DriverPerformancePage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="text-sm font-bold text-gray-900">₹{(driver.totalRevenue / 1000).toFixed(0)}K</div>
-                    <div className="text-xs text-gray-600">₹{driver.revenuePerTrip.toLocaleString()}/trip</div>
+                    <div className="text-xs text-gray-600">₹{(driver.revenuePerTrip ?? 0).toLocaleString()}/trip</div>
                     <div className="text-xs text-gray-600">₹{driver.revenuePerKm}/km</div>
                     <div className="text-xs text-green-600">{driver.fuelEfficiency} km/L</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex items-center space-x-1">
                       <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                      <span className="text-sm font-medium text-gray-900">{driver.customerRating.toFixed(1)}</span>
+                      <span className="text-sm font-medium text-gray-900">{Number(driver.customerRating ?? 0).toFixed(1)}</span>
                     </div>
                     <div className="text-xs text-green-600">👍 {driver.customerCompliments}</div>
                     <div className="text-xs text-red-600">👎 {driver.customerComplaints}</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getRatingColor(driver.performanceRating)}`}>
-                      {driver.performanceRating.toUpperCase()}
+                      {(driver.performanceRating ?? '').toUpperCase()}
                     </span>
-                    {driver.awards.length > 0 && (
+                    {(driver.awards ?? []).length > 0 && (
                       <div className="flex items-center space-x-1 mt-2">
                         <Award className="w-3 h-3 text-yellow-500" />
-                        <span className="text-xs text-gray-600">{driver.awards.length} award(s)</span>
+                        <span className="text-xs text-gray-600">{(driver.awards ?? []).length} award(s)</span>
                       </div>
                     )}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(driver.status)}`}>
-                      {driver.status.toUpperCase()}
+                      {(driver.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

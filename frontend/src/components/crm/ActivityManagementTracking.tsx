@@ -5,6 +5,7 @@ import { Activity, Phone, Mail, Calendar, CheckCircle2, MessageSquare, FileText,
 import { crmService, asArray, type CrmActivityRecord } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
 import { ActivityRecordDialog, type ActivityKind, type ActivityRecordInput } from './ActivityRecordDialog';
+import { lookup } from '@/lib/lookup';
 
 export interface Activity {
   id: string;
@@ -213,7 +214,7 @@ export default function ActivityManagementTracking() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-teal-600">Email Open Rate</p>
-              <p className="text-2xl font-bold text-teal-900 mt-1">{stats.emailOpenRate.toFixed(0)}%</p>
+              <p className="text-2xl font-bold text-teal-900 mt-1">{Number(stats.emailOpenRate ?? 0).toFixed(0)}%</p>
             </div>
             <TrendingUp className="h-8 w-8 text-teal-600" />
           </div>
@@ -387,13 +388,13 @@ export default function ActivityManagementTracking() {
               return (
                 <div key={type} className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
-                    <div className={`h-3 w-3 rounded-full ${activityColors[type as keyof typeof activityColors].split(' ')[0]}`}></div>
+                    <div className={`h-3 w-3 rounded-full ${lookup(activityColors, type).split(' ')[0]}`}></div>
                     <span className="text-sm font-medium text-gray-700 capitalize">{type}s</span>
                   </div>
                   <div className="flex items-center space-x-3">
                     <div className="w-32 bg-gray-200 rounded-full h-2">
                       <div
-                        className={`h-2 rounded-full ${activityColors[type as keyof typeof activityColors].split(' ')[0].replace('bg-', 'bg-').replace('-100', '-500')}`}
+                        className={`h-2 rounded-full ${lookup(activityColors, type).split(' ')[0].replace('bg-', 'bg-').replace('-100', '-500')}`}
                         style={{ width: `${activities.length ? (typeActivities / activities.length) * 100 : 0}%` }}
                       ></div>
                     </div>

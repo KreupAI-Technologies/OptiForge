@@ -131,8 +131,8 @@ export default function SerialTrackingPage() {
   const [warrantyFilter, setWarrantyFilter] = useState('');
 
   const filteredProducts = products.filter(product =>
-    (product.serialNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.productName.toLowerCase().includes(searchTerm.toLowerCase())) &&
+    ((product.serialNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (product.productName ?? '').toLowerCase().includes(searchTerm.toLowerCase())) &&
     (statusFilter === '' || product.status === statusFilter) &&
     (warrantyFilter === '' || product.warrantyStatus === warrantyFilter)
   );

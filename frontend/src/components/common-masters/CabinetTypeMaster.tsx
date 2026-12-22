@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { manufacturingMastersService, CabinetType as BackendCabinetType } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface CabinetType {
   id: string;
@@ -79,7 +80,7 @@ export default function CabinetTypeMaster() {
         category: ct.category as any,
         subcategory: ct.subcategory || '',
         dimensions: {
-          width: ct.widthOptions ? ct.widthOptions.split(',').map(s => s.trim()) : [],
+          width: ct.widthOptions ? (ct.widthOptions ?? '').split(',').map(s => s.trim()) : [],
           depth: ct.depth || 0,
           height: ct.height || 0,
           unit: ct.unit
@@ -178,7 +179,7 @@ export default function CabinetTypeMaster() {
       'Inactive': { bg: 'bg-gray-100', text: 'text-gray-800', icon: XCircle },
       'Discontinued': { bg: 'bg-red-100', text: 'text-red-800', icon: XCircle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -190,8 +191,8 @@ export default function CabinetTypeMaster() {
 
   const filteredCabinets = useMemo(() => {
     return cabinetTypes.filter(cabinet => {
-      const matchesSearch = cabinet.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        cabinet.code.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (cabinet.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (cabinet.code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = filterCategory === 'All' || cabinet.category === filterCategory;
       return matchesSearch && matchesCategory;
     });
@@ -291,7 +292,7 @@ export default function CabinetTypeMaster() {
                     <div className="text-sm">
                       <div className="flex items-center gap-1">
                         <Ruler className="h-3 w-3 text-gray-400" />
-                        <span>W: {cabinet.dimensions.width.join('/')}</span>
+                        <span>W: {(cabinet.dimensions.width ?? []).join('/')}</span>
                       </div>
                       <div className="text-xs text-gray-500">
                         D: {cabinet.dimensions.depth} × H: {cabinet.dimensions.height} {cabinet.dimensions.unit}
@@ -314,7 +315,7 @@ export default function CabinetTypeMaster() {
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1 text-sm font-medium text-green-600">
                       <DollarSign className="h-3 w-3" />
-                      ₹{cabinet.basePrice.toLocaleString()}
+                      ₹{(cabinet.basePrice ?? 0).toLocaleString()}
                     </div>
                   </td>
                   <td className="px-3 py-2">

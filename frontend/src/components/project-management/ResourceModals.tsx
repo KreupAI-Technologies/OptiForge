@@ -129,7 +129,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
   };
 
   const removeSkill = (skill: string) => {
-    setFormData({ ...formData, skills: formData.skills.filter(s => s !== skill) });
+    setFormData({ ...formData, skills: (formData.skills ?? []).filter(s => s !== skill) });
   };
 
   return (
@@ -318,7 +318,7 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {formData.skills.map((skill, index) => (
+              {(formData.skills ?? []).map((skill, index) => (
                 <span
                   key={index}
                   className="inline-flex items-center gap-1 px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm"
@@ -427,7 +427,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
   };
 
   const removeSkill = (skill: string) => {
-    setFormData({ ...formData, skills: formData.skills.filter(s => s !== skill) });
+    setFormData({ ...formData, skills: (formData.skills ?? []).filter(s => s !== skill) });
   };
 
   return (
@@ -566,7 +566,7 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {formData.skills.map((skill, index) => (
+              {(formData.skills ?? []).map((skill, index) => (
                 <span
                   key={index}
                   className="inline-flex items-center gap-1 px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm"
@@ -865,7 +865,7 @@ export function ResourceCalendarModal({ isOpen, onClose, resource, allocations =
       start: a.startDate ? String(a.startDate).slice(0, 10) : '—',
       end: a.endDate ? String(a.endDate).slice(0, 10) : '—',
       allocation: Number(a.allocation || 0),
-      status: a.status === 'active' ? 'Active' : a.status.charAt(0).toUpperCase() + a.status.slice(1),
+      status: a.status === 'active' ? 'Active' : (a.status ?? '').charAt(0).toUpperCase() + a.status.slice(1),
     }));
 
   return (
@@ -1106,7 +1106,7 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
               Project Distribution
             </h3>
             <div className="space-y-3">
-              {mockWorkload.projects.map((project, index) => (
+              {(mockWorkload.projects ?? []).map((project, index) => (
                 <div key={index} className="border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-semibold text-gray-900">{project.name}</h4>
@@ -1127,7 +1127,7 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
           <div>
             <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
               <FileText className="w-5 h-5 text-cyan-600" />
-              Active Tasks ({mockWorkload.tasks.length})
+              Active Tasks ({(mockWorkload.tasks ?? []).length})
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full">
@@ -1142,7 +1142,7 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {mockWorkload.tasks.map(task => (
+                  {(mockWorkload.tasks ?? []).map(task => (
                     <tr key={task.id} className="hover:bg-gray-50">
                       <td className="px-4 py-3 text-sm font-medium text-gray-900">{task.task}</td>
                       <td className="px-4 py-3 text-sm text-gray-600">{task.project}</td>
@@ -1316,12 +1316,12 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] 
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {formData.skillsRequired.map((skill, index) => (
+              {(formData.skillsRequired ?? []).map((skill, index) => (
                 <span key={index} className="inline-flex items-center gap-1 px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm">
                   {skill}
                   <button
                     type="button"
-                    onClick={() => setFormData({ ...formData, skillsRequired: formData.skillsRequired.filter(s => s !== skill) })}
+                    onClick={() => setFormData({ ...formData, skillsRequired: (formData.skillsRequired ?? []).filter(s => s !== skill) })}
                     className="hover:bg-orange-200 rounded-full p-0.5"
                   >
                     <X className="w-3 h-3" />
@@ -1447,7 +1447,7 @@ export function SkillsMatrixModal({ isOpen, onClose, resource, onSubmit }: Skill
   const [newSkill, setNewSkill] = useState('');
   const addSkill = () => {
     const name = newSkill.trim();
-    if (!name || skills.some((s) => s.skill.toLowerCase() === name.toLowerCase())) return;
+    if (!name || skills.some((s) => (s.skill ?? '').toLowerCase() === name.toLowerCase())) return;
     setSkills([...skills, { skill: name, level: 3, yearsOfExp: 0, certifications: [] }]);
     setNewSkill('');
   };
@@ -1550,8 +1550,8 @@ export function SkillsMatrixModal({ isOpen, onClose, resource, onSubmit }: Skill
                   <div>
                     <p className="text-sm text-gray-600">Certifications</p>
                     <div className="flex flex-wrap gap-1 mt-1">
-                      {skill.certifications.length > 0 ? (
-                        skill.certifications.map((cert, certIndex) => (
+                      {(skill.certifications ?? []).length > 0 ? (
+                        (skill.certifications ?? []).map((cert, certIndex) => (
                           <span key={certIndex} className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">
                             {cert}
                           </span>
@@ -1847,7 +1847,7 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit,
         status: a.status,
       };
     })
-    .sort((x, y) => x.start.localeCompare(y.start));
+    .sort((x, y) => (x.start ?? '').localeCompare(y.start ?? ''));
 
   if (!isOpen) return null;
 
@@ -2374,7 +2374,7 @@ export function ResourceComparisonModal({ isOpen, onClose, resources, onSelect }
                     <td className="px-4 py-3 sticky left-0 bg-white">
                       <div className="flex items-center gap-2">
                         <div className="w-10 h-10 bg-gradient-to-br from-rose-500 to-pink-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">
-                          {resource.name.split(' ').map(n => n[0]).join('')}
+                          {(resource.name ?? '').split(' ').map(n => n[0]).join('')}
                         </div>
                         <div>
                           <p className="font-semibold text-gray-900">{resource.name}</p>
@@ -2405,7 +2405,7 @@ export function ResourceComparisonModal({ isOpen, onClose, resources, onSelect }
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="text-sm font-medium text-gray-900">₹{resource.costRate.toLocaleString()}/day</p>
+                      <p className="text-sm font-medium text-gray-900">₹{(resource.costRate ?? 0).toLocaleString()}/day</p>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
@@ -2430,9 +2430,9 @@ export function ResourceComparisonModal({ isOpen, onClose, resources, onSelect }
                             {skill}
                           </span>
                         ))}
-                        {resource.skills.length > 3 && (
+                        {(resource.skills ?? []).length > 3 && (
                           <span className="inline-block px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">
-                            +{resource.skills.length - 3}
+                            +{(resource.skills ?? []).length - 3}
                           </span>
                         )}
                       </div>

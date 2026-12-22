@@ -54,7 +54,7 @@ export default function RFQAdvancedFeatures() {
     total: rfqs.length,
     active: rfqs.filter((r) => ['Sent', 'Responses Received', 'Under Evaluation'].includes(r.status)).length,
     awarded: rfqs.filter((r) => r.status === 'Awarded').length,
-    responses: rfqs.reduce((sum, r) => sum + (Array.isArray(r.quotes) ? r.quotes.length : 0), 0),
+    responses: rfqs.reduce((sum, r) => sum + (Array.isArray(r.quotes) ? (r.quotes ?? []).length : 0), 0),
   }
 
   const tabs: Tab[] = [
@@ -113,25 +113,25 @@ export default function RFQAdvancedFeatures() {
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <FileText className="h-4 w-4" /> Total RFQs
                 </div>
-                <div className="mt-1 text-2xl font-bold text-gray-900">{rfqStats.total.toLocaleString()}</div>
+                <div className="mt-1 text-2xl font-bold text-gray-900">{(rfqStats.total ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <Send className="h-4 w-4" /> Active
                 </div>
-                <div className="mt-1 text-2xl font-bold text-gray-900">{rfqStats.active.toLocaleString()}</div>
+                <div className="mt-1 text-2xl font-bold text-gray-900">{(rfqStats.active ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <Users className="h-4 w-4" /> Vendor Responses
                 </div>
-                <div className="mt-1 text-2xl font-bold text-gray-900">{rfqStats.responses.toLocaleString()}</div>
+                <div className="mt-1 text-2xl font-bold text-gray-900">{(rfqStats.responses ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <Trophy className="h-4 w-4" /> Awarded
                 </div>
-                <div className="mt-1 text-2xl font-bold text-gray-900">{rfqStats.awarded.toLocaleString()}</div>
+                <div className="mt-1 text-2xl font-bold text-gray-900">{(rfqStats.awarded ?? 0).toLocaleString()}</div>
               </div>
             </div>
           )}

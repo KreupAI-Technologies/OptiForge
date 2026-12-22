@@ -7,6 +7,7 @@ import {
   MapPin, Thermometer, TrendingDown, Box, FileText
 } from 'lucide-react';
 import { manufacturingMastersService, Batch as BackendBatch } from '../../services/manufacturing-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface BatchLot {
   id: string;
@@ -69,7 +70,7 @@ export default function BatchLotMaster() {
       const mapped: BatchLot[] = data.map((b: BackendBatch) => ({
         id: b.id,
         batchNumber: b.batchNumber,
-        lotNumber: `LOT-${b.batchNumber.substring(b.batchNumber.length - 5)}`,
+        lotNumber: `LOT-${b.batchNumber.substring((b.batchNumber ?? []).length - 5)}`,
         item: 'Various Items',
         itemCode: b.itemId || 'N/A',
         quantity: b.quantity || 0,
@@ -206,7 +207,7 @@ export default function BatchLotMaster() {
       'Expired': { bg: 'bg-red-100', text: 'text-red-800', icon: XCircle },
       'Returned': { bg: 'bg-purple-100', text: 'text-purple-800', icon: TrendingDown }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -223,7 +224,7 @@ export default function BatchLotMaster() {
       'Rejected': { bg: 'bg-red-100', text: 'text-red-800', icon: XCircle },
       'On Hold': { bg: 'bg-orange-100', text: 'text-orange-800', icon: AlertCircle }
     };
-    const config = qualityConfig[qualityStatus as keyof typeof qualityConfig];
+    const config = lookup(qualityConfig, qualityStatus);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -244,9 +245,9 @@ export default function BatchLotMaster() {
 
   const filteredBatches = useMemo(() => {
     return batches.filter(batch => {
-      const matchesSearch = batch.batchNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        batch.lotNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        batch.item.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (batch.batchNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (batch.lotNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (batch.item ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === 'All' || batch.status === filterStatus;
       const matchesQuality = filterQualityStatus === 'All' || batch.qualityStatus === filterQualityStatus;
       return matchesSearch && matchesStatus && matchesQuality;
@@ -390,7 +391,7 @@ export default function BatchLotMaster() {
                   </td>
                   <td className="px-3 py-2">
                     <div className="text-sm font-medium">
-                      {batch.quantity.toLocaleString()} {batch.uom}
+                      {(batch.quantity ?? 0).toLocaleString()} {batch.uom}
                     </div>
                   </td>
                   <td className="px-3 py-2">

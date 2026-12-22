@@ -53,7 +53,7 @@ export default function JournalEntryDetailPage() {
         postedBy: r.postedBy ?? '',
         postedDate: r.postedDate ?? '',
         lines: Array.isArray(r.lines)
-            ? r.lines.map((l: any) => ({
+            ? (r.lines ?? []).map((l: any) => ({
                   account: l.account ?? l.accountName ?? '',
                   description: l.description ?? '',
                   debit: Number(l.debit ?? l.debitAmount ?? 0),
@@ -64,7 +64,7 @@ export default function JournalEntryDetailPage() {
             r.total ??
                 r.totalDebit ??
                 (Array.isArray(r.lines)
-                    ? r.lines.reduce((s: number, l: any) => s + Number(l.debit ?? l.debitAmount ?? 0), 0)
+                    ? (r.lines ?? []).reduce((s: number, l: any) => s + Number(l.debit ?? l.debitAmount ?? 0), 0)
                     : 0),
         ),
     };
@@ -109,7 +109,7 @@ export default function JournalEntryDetailPage() {
                     </Button>
                     <Button
                         variant="outline"
-                        disabled={journal.lines.length === 0}
+                        disabled={(journal.lines ?? []).length === 0}
                         onClick={() =>
                             exportToCsv(
                                 `journal-entry-${journal.number}`,
@@ -148,22 +148,22 @@ export default function JournalEntryDetailPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
-                                    {journal.lines.map((line: any, idx: number) => (
+                                    {(journal.lines ?? []).map((line: any, idx: number) => (
                                         <tr key={idx}>
                                             <td className="px-4 py-3 text-sm font-medium">{line.account}</td>
                                             <td className="px-4 py-3 text-sm text-gray-600">{line.description}</td>
                                             <td className="px-4 py-3 text-right text-sm">
-                                                {line.debit > 0 ? `₹${line.debit.toLocaleString()}` : '-'}
+                                                {line.debit > 0 ? `₹${(line.debit ?? 0).toLocaleString()}` : '-'}
                                             </td>
                                             <td className="px-4 py-3 text-right text-sm">
-                                                {line.credit > 0 ? `₹${line.credit.toLocaleString()}` : '-'}
+                                                {line.credit > 0 ? `₹${(line.credit ?? 0).toLocaleString()}` : '-'}
                                             </td>
                                         </tr>
                                     ))}
                                     <tr className="bg-gray-50 font-bold">
                                         <td className="px-4 py-3" colSpan={2}>Total</td>
-                                        <td className="px-4 py-3 text-right">₹{journal.total.toLocaleString()}</td>
-                                        <td className="px-4 py-3 text-right">₹{journal.total.toLocaleString()}</td>
+                                        <td className="px-4 py-3 text-right">₹{(journal.total ?? 0).toLocaleString()}</td>
+                                        <td className="px-4 py-3 text-right">₹{(journal.total ?? 0).toLocaleString()}</td>
                                     </tr>
                                 </tbody>
                             </table>

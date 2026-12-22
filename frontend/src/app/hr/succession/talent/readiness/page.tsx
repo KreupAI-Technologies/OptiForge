@@ -115,9 +115,9 @@ export default function Page() {
               </p>
               <div className="mt-2">
                 <h4 className="text-xs font-semibold uppercase text-gray-500">Gap areas</h4>
-                {r.gapAreas.length ? (
+                {(r.gapAreas ?? []).length ? (
                   <div className="mt-1 flex flex-wrap gap-1">
-                    {r.gapAreas.map((g) => (
+                    {(r.gapAreas ?? []).map((g) => (
                       <span key={g} className="rounded bg-orange-50 px-2 py-0.5 text-xs text-orange-800">
                         {g}
                       </span>
@@ -133,11 +133,11 @@ export default function Page() {
                   <div className="mt-1 text-sm text-gray-800">
                     <span className={`rounded px-1.5 py-0.5 text-xs ${PLAN_STATUS_TONE[r.developmentPlan.status]}`}>{PLAN_STATUS_LABEL[r.developmentPlan.status]}</span> {r.developmentPlan.progress}%
                     complete, target {fmtDay(r.developmentPlan.targetDate)}
-                    {r.developmentPlan.openActivities.length > 0 && (
+                    {(r.developmentPlan.openActivities ?? []).length > 0 && (
                       <ul className="mt-1 list-disc pl-5 text-gray-700">
                         {r.developmentPlan.openActivities.slice(0, 4).map((a) => (
                           <li key={a.title}>
-                            {a.title} ({a.status.replace('_', ' ')}
+                            {a.title} ({(a.status ?? '').replace('_', ' ')}
                             {a.endDate ? `, due ${fmtDay(a.endDate)}` : ''})
                           </li>
                         ))}

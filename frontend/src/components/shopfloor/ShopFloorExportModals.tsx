@@ -417,7 +417,7 @@ export function OperatorExportModal({
                 <ul className="space-y-1 text-blue-700">
                   <li>Operator performance data for {operatorName}</li>
                   <li>Selected metrics within the specified date range</li>
-                  <li>Formatted {formData.format.toUpperCase()} file ready for analysis</li>
+                  <li>Formatted {(formData.format ?? '').toUpperCase()} file ready for analysis</li>
                 </ul>
               </div>
             </div>
@@ -906,7 +906,7 @@ export function LogExportModal({
                 <ul className="space-y-1 text-blue-700">
                   <li>{getSelectedLogTypesCount()} log type(s) from shop floor activities</li>
                   <li>Data within the specified date range</li>
-                  <li>Formatted {formData.format.toUpperCase()} file with selected details</li>
+                  <li>Formatted {(formData.format ?? '').toUpperCase()} file with selected details</li>
                 </ul>
               </div>
             </div>

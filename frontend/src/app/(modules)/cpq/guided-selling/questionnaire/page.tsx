@@ -191,7 +191,7 @@ export default function QuestionnairePage() {
                   by: x.completedBy ?? '',
                   customer: x.customerId ?? '',
                   score: x.totalScore ?? '',
-                  answers: x.responses.map((a) => `${a.questionText}: ${Array.isArray(a.answer) ? a.answer.join('/') : String(a.answer ?? '')}`).join(' | '),
+                  answers: (x.responses ?? []).map((a) => `${a.questionText}: ${Array.isArray(a.answer) ? (a.answer ?? []).join('/') : String(a.answer ?? '')}`).join(' | '),
                 })),
               )
             },

@@ -103,9 +103,9 @@ export default function MeetingsPage() {
 
   const filteredMeetings = meetings
     .filter(meeting => {
-      const matchesSearch = meeting.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          meeting.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          meeting.relatedTo.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (meeting.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (meeting.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (meeting.relatedTo ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === 'all' || meeting.status === filterStatus;
       const matchesType = filterType === 'all' || meeting.type === filterType;
       return matchesSearch && matchesStatus && matchesType;
@@ -117,7 +117,7 @@ export default function MeetingsPage() {
         case 'duration':
           return b.duration - a.duration;
         case 'type':
-          return a.type.localeCompare(b.type);
+          return (a.type ?? '').localeCompare(b.type ?? '');
         default:
           return 0;
       }
@@ -240,7 +240,7 @@ export default function MeetingsPage() {
             <div className="flex items-center justify-between mb-2">
               <Clock className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.totalHours.toFixed(1)}h</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.totalHours ?? 0).toFixed(1)}h</div>
             <div className="text-orange-100">Total Hours</div>
           </div>
 
@@ -248,7 +248,7 @@ export default function MeetingsPage() {
             <div className="flex items-center justify-between mb-2">
               <TrendingUp className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.avgDuration.toFixed(0)}m</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.avgDuration ?? 0).toFixed(0)}m</div>
             <div className="text-teal-100">Avg Duration</div>
           </div>
         </div>
@@ -376,9 +376,9 @@ export default function MeetingsPage() {
 
                 {/* Attendees */}
                 <div className="mb-3">
-                  <div className="text-sm text-gray-600 mb-1">Attendees ({meeting.attendees.length}):</div>
+                  <div className="text-sm text-gray-600 mb-1">Attendees ({(meeting.attendees ?? []).length}):</div>
                   <div className="flex flex-wrap gap-2">
-                    {meeting.attendees.map((attendee, index) => (
+                    {(meeting.attendees ?? []).map((attendee, index) => (
                       <span key={index} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">
                         {attendee}
                       </span>
@@ -400,11 +400,11 @@ export default function MeetingsPage() {
                       <span className="text-sm font-medium text-gray-700">Outcome: </span>
                       <span className="text-sm text-gray-900">{meeting.outcome}</span>
                     </div>
-                    {meeting.nextSteps && meeting.nextSteps.length > 0 && (
+                    {meeting.nextSteps && (meeting.nextSteps ?? []).length > 0 && (
                       <div>
                         <div className="text-sm font-medium text-gray-700 mb-1">Next Steps:</div>
                         <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
-                          {meeting.nextSteps.map((step, index) => (
+                          {(meeting.nextSteps ?? []).map((step, index) => (
                             <li key={index}>{step}</li>
                           ))}
                         </ul>

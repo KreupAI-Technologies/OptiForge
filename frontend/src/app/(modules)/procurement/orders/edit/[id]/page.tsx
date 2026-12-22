@@ -251,7 +251,7 @@ export default function EditPurchaseOrderPage() {
           notes: po.notes ?? prev.notes,
           termsConditions: po.terms ?? prev.termsConditions,
           lineItems: (po.items ?? []).length
-            ? po.items.map((it) => ({
+            ? (po.items ?? []).map((it) => ({
                 id: it.id || Math.random().toString(36).substr(2, 9),
                 itemCode: it.itemCode || it.itemId || '',
                 description: it.itemName || it.description || '',
@@ -288,7 +288,7 @@ export default function EditPurchaseOrderPage() {
   const handleVendorChange = (vendorName: string) => {
     const vendor = indianVendors.find(v => v.name === vendorName);
     if (vendor) {
-      const addressParts = vendor.address.split(', ');
+      const addressParts = (vendor.address ?? '').split(', ');
       updateFormData('vendorName', vendor.name);
       updateFormData('vendorGST', vendor.gst);
       updateFormData('vendorPAN', vendor.pan);
@@ -304,7 +304,7 @@ export default function EditPurchaseOrderPage() {
 
       // Auto-determine tax type based on state
       const taxType = companyState === vendor.state ? 'CGST+SGST' : 'IGST';
-      const updatedItems = formData.lineItems.map(item => ({
+      const updatedItems = (formData.lineItems ?? []).map(item => ({
         ...item,
         taxType: taxType as 'CGST+SGST' | 'IGST',
       }));
@@ -341,8 +341,8 @@ export default function EditPurchaseOrderPage() {
   };
 
   const removeLineItem = (index: number) => {
-    if (formData.lineItems.length > 1) {
-      updateFormData('lineItems', formData.lineItems.filter((_, i) => i !== index));
+    if ((formData.lineItems ?? []).length > 1) {
+      updateFormData('lineItems', (formData.lineItems ?? []).filter((_, i) => i !== index));
     }
   };
 
@@ -364,8 +364,8 @@ export default function EditPurchaseOrderPage() {
   };
 
   const removeDeliverySchedule = (index: number) => {
-    if (formData.deliverySchedule.length > 1) {
-      updateFormData('deliverySchedule', formData.deliverySchedule.filter((_, i) => i !== index));
+    if ((formData.deliverySchedule ?? []).length > 1) {
+      updateFormData('deliverySchedule', (formData.deliverySchedule ?? []).filter((_, i) => i !== index));
     }
   };
 
@@ -388,8 +388,8 @@ export default function EditPurchaseOrderPage() {
   };
 
   const removeQualitySpec = (index: number) => {
-    if (formData.qualitySpecs.length > 1) {
-      updateFormData('qualitySpecs', formData.qualitySpecs.filter((_, i) => i !== index));
+    if ((formData.qualitySpecs ?? []).length > 1) {
+      updateFormData('qualitySpecs', (formData.qualitySpecs ?? []).filter((_, i) => i !== index));
     }
   };
 
@@ -414,13 +414,13 @@ export default function EditPurchaseOrderPage() {
   };
 
   const calculateTotals = () => {
-    const subtotal = formData.lineItems.reduce((sum, item) => {
+    const subtotal = (formData.lineItems ?? []).reduce((sum, item) => {
       const quantity = parseFloat(item.quantity) || 0;
       const unitPrice = parseFloat(item.unitPrice) || 0;
       return sum + quantity * unitPrice;
     }, 0);
 
-    const itemDiscounts = formData.lineItems.reduce((sum, item) => {
+    const itemDiscounts = (formData.lineItems ?? []).reduce((sum, item) => {
       const quantity = parseFloat(item.quantity) || 0;
       const unitPrice = parseFloat(item.unitPrice) || 0;
       const discountPercent = parseFloat(item.discountPercent) || 0;
@@ -439,7 +439,7 @@ export default function EditPurchaseOrderPage() {
 
     const afterAllDiscounts = afterItemDiscount - additionalDiscount;
 
-    const taxAmount = formData.lineItems.reduce((sum, item) => {
+    const taxAmount = (formData.lineItems ?? []).reduce((sum, item) => {
       const quantity = parseFloat(item.quantity) || 0;
       const unitPrice = parseFloat(item.unitPrice) || 0;
       const discountPercent = parseFloat(item.discountPercent) || 0;
@@ -475,7 +475,7 @@ export default function EditPurchaseOrderPage() {
         deliveryDate: formData.expectedDelivery || undefined,
         paymentTerms: formData.paymentTerms || undefined,
         currency: 'INR',
-        items: formData.lineItems.map((it) => ({
+        items: (formData.lineItems ?? []).map((it) => ({
           itemId: it.itemCode || it.description,
           itemCode: it.itemCode || it.description,
           itemName: it.description || it.itemCode,
@@ -866,7 +866,7 @@ export default function EditPurchaseOrderPage() {
               </div>
 
               <div className="space-y-2">
-                {formData.lineItems.map((item, index) => (
+                {(formData.lineItems ?? []).map((item, index) => (
                   <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                     <div className="flex items-center justify-between mb-2">
                       <h3 className="text-sm font-semibold text-gray-700">Item #{index + 1}</h3>
@@ -878,7 +878,7 @@ export default function EditPurchaseOrderPage() {
                         >
                           <Copy className="h-4 w-4" />
                         </button>
-                        {formData.lineItems.length > 1 && (
+                        {(formData.lineItems ?? []).length > 1 && (
                           <button
                             onClick={() => removeLineItem(index)}
                             className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
@@ -1015,13 +1015,13 @@ export default function EditPurchaseOrderPage() {
                 <div className="max-w-md ml-auto space-y-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Subtotal:</span>
-                    <span className="font-semibold text-gray-900">₹{totals.subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <span className="font-semibold text-gray-900">₹{(totals.subtotal ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
 
                   {totals.itemDiscounts > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Item Discounts:</span>
-                      <span className="font-semibold text-red-600">-₹{totals.itemDiscounts.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span className="font-semibold text-red-600">-₹{(totals.itemDiscounts ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                   )}
 
@@ -1044,7 +1044,7 @@ export default function EditPurchaseOrderPage() {
                       step="0.01"
                     />
                     <span className="text-sm font-semibold text-red-600 min-w-[120px] text-right">
-                      -₹{totals.additionalDiscount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      -₹{(totals.additionalDiscount ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
 
@@ -1052,11 +1052,11 @@ export default function EditPurchaseOrderPage() {
                     <>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">CGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{totals.cgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        <span className="font-semibold text-gray-900">₹{(totals.cgst ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">SGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{totals.sgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        <span className="font-semibold text-gray-900">₹{(totals.sgst ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                       </div>
                     </>
                   )}
@@ -1064,14 +1064,14 @@ export default function EditPurchaseOrderPage() {
                   {totals.igst > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">IGST (18%):</span>
-                      <span className="font-semibold text-gray-900">₹{totals.igst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span className="font-semibold text-gray-900">₹{(totals.igst ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                   )}
 
                   <div className="border-t border-gray-300 pt-3 mt-3">
                     <div className="flex justify-between">
                       <span className="text-base font-bold text-gray-900">Grand Total:</span>
-                      <span className="text-xl font-bold text-blue-900">₹{totals.total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span className="text-xl font-bold text-blue-900">₹{(totals.total ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                 </div>

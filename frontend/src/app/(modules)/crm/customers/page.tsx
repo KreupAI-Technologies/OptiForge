@@ -218,7 +218,7 @@ export default function CustomersPage() {
         const customer = customers.find(c => c.id === selectedCustomers[0]);
         if (!customer) return;
 
-        switch (e.key.toLowerCase()) {
+        switch ((e.key ?? '').toLowerCase()) {
           case 'd':
             e.preventDefault();
             handleDeleteCustomer(customer);
@@ -250,11 +250,11 @@ export default function CustomersPage() {
 
   let filteredCustomers = customers.filter((customer) => {
     const matchesSearch =
-      customer.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customer.contactPerson.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customer.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customer.industry.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customer.accountManager.toLowerCase().includes(searchQuery.toLowerCase());
+      (customer.customerName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (customer.contactPerson ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (customer.email ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (customer.industry ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (customer.accountManager ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || customer.status === statusFilter;
     const matchesSegment = segmentFilter === 'all' || customer.segment === segmentFilter;
     const matchesAccountStatus = accountStatusFilter === 'all' || customer.accountStatus === accountStatusFilter;

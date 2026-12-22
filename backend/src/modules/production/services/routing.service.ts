@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { Routing, RoutingStatus } from '../entities/routing.entity';
 import { CreateRoutingDto, UpdateRoutingDto, RoutingResponseDto } from '../dto';
 import { editableStatus } from '../../../common/approvals/edit-status';
@@ -19,6 +20,7 @@ export class RoutingService {
   ) {}
 
   async create(createDto: CreateRoutingDto): Promise<RoutingResponseDto> {
+    requireFields(createDto, 'routingCode');
     const existing = await this.routingRepository.findOne({
       where: { routingCode: createDto.routingCode },
     });

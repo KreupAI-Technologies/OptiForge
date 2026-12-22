@@ -162,7 +162,7 @@ export default function ITAdminDashboard() {
         <StatTile
           icon={Server}
           label="Servers online"
-          value={stats.servers ? `${stats.servers.filter((x) => x.online).length}/${stats.servers.length}` : undefined}
+          value={stats.servers ? `${(stats.servers ?? []).filter((x) => x.online).length}/${(stats.servers ?? []).length}` : undefined}
           href="/it-admin/servers"
           onGo={router.push}
         />

@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { History, Eye, Download, Upload, Edit, Trash2, FileText, AlertCircle } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { exportToCsv } from '@/lib/export';
+import { lookup } from '@/lib/lookup';
 
 interface AuditLog {
   id: string;
@@ -274,7 +275,7 @@ export default function AuditTrailPage() {
             </thead>
             <tbody className="divide-y divide-gray-200">
               {filteredLogs.map(log => {
-                const ActionIcon = actionIcons[log.action];
+                const ActionIcon = lookup(actionIcons, log.action);
                 return (
                   <tr key={log.id} className="hover:bg-gray-50">
                     <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">

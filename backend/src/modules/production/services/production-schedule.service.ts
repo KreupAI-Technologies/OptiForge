@@ -1,3 +1,4 @@
+import { requireFields } from '../../../common/validation/require-fields';
 import {
   assertStatusFor,
   editableStatus,
@@ -24,6 +25,7 @@ export class ProductionScheduleService {
   ) {}
 
   async create(createDto: Partial<ProductionSchedule>): Promise<ProductionSchedule> {
+    requireFields(createDto, 'scheduleNumber');
     const existing = await this.productionScheduleRepository.findOne({
       where: { scheduleNumber: createDto.scheduleNumber },
     });

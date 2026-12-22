@@ -70,8 +70,8 @@ export default function EarnedValueManagementPage() {
   const filteredProjects = useMemo(() => {
     return rows.filter(project => {
       const matchesSearch = searchTerm === '' ||
-        project.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        project.projectCode.toLowerCase().includes(searchTerm.toLowerCase());
+        (project.projectName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (project.projectCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesStatus = statusFilter === 'all' || project.status === statusFilter;
 
@@ -255,7 +255,7 @@ export default function EarnedValueManagementPage() {
             <div>
               <p className="text-yellow-600 text-sm font-medium">CPI</p>
               <p className={`text-3xl font-bold mt-1 ${portfolioStats.portfolioCPI >= 1 ? 'text-green-700' : 'text-red-700'}`}>
-                {portfolioStats.portfolioCPI.toFixed(2)}
+                {Number(portfolioStats.portfolioCPI ?? 0).toFixed(2)}
               </p>
             </div>
             <Activity className="h-12 w-12 text-yellow-600 opacity-50" />
@@ -267,7 +267,7 @@ export default function EarnedValueManagementPage() {
             <div>
               <p className="text-orange-600 text-sm font-medium">SPI</p>
               <p className={`text-3xl font-bold mt-1 ${portfolioStats.portfolioSPI >= 1 ? 'text-green-700' : 'text-red-700'}`}>
-                {portfolioStats.portfolioSPI.toFixed(2)}
+                {Number(portfolioStats.portfolioSPI ?? 0).toFixed(2)}
               </p>
             </div>
             <Activity className="h-12 w-12 text-orange-600 opacity-50" />
@@ -310,7 +310,7 @@ export default function EarnedValueManagementPage() {
                   <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-lg font-semibold text-gray-900">{project.projectName}</h3>
                     <span className={`px-2 py-1 text-xs font-medium rounded border ${getStatusColor(project.status)}`}>
-                      {project.status.replace('-', ' ').toUpperCase()}
+                      {(project.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </div>
                   <p className="text-sm text-gray-600">{project.projectCode} • Progress: {project.progressPercent}%</p>
@@ -321,22 +321,22 @@ export default function EarnedValueManagementPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 p-3 bg-gray-50 rounded-lg">
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Budget at Completion (BAC)</p>
-                  <p className="text-sm font-medium text-gray-900">₹{project.budgetAtCompletion.toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-medium text-gray-900">₹{(project.budgetAtCompletion ?? 0).toLocaleString('en-IN')}</p>
                 </div>
 
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Planned Value (PV)</p>
-                  <p className="text-sm font-medium text-gray-900">₹{project.plannedValue.toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-medium text-gray-900">₹{(project.plannedValue ?? 0).toLocaleString('en-IN')}</p>
                 </div>
 
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Earned Value (EV)</p>
-                  <p className="text-sm font-medium text-gray-900">₹{project.earnedValue.toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-medium text-gray-900">₹{(project.earnedValue ?? 0).toLocaleString('en-IN')}</p>
                 </div>
 
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Actual Cost (AC)</p>
-                  <p className="text-sm font-medium text-gray-900">₹{project.actualCost.toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-medium text-gray-900">₹{(project.actualCost ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               </div>
 
@@ -345,7 +345,7 @@ export default function EarnedValueManagementPage() {
                 <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
                   <p className="text-xs text-blue-700 font-medium mb-1">Schedule Variance (SV)</p>
                   <p className={`text-lg font-semibold ${getVarianceColor(metrics.scheduleVariance)}`}>
-                    ₹{metrics.scheduleVariance.toLocaleString('en-IN')}
+                    ₹{(metrics.scheduleVariance ?? 0).toLocaleString('en-IN')}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">EV - PV</p>
                 </div>
@@ -353,7 +353,7 @@ export default function EarnedValueManagementPage() {
                 <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
                   <p className="text-xs text-green-700 font-medium mb-1">Cost Variance (CV)</p>
                   <p className={`text-lg font-semibold ${getVarianceColor(metrics.costVariance)}`}>
-                    ₹{metrics.costVariance.toLocaleString('en-IN')}
+                    ₹{(metrics.costVariance ?? 0).toLocaleString('en-IN')}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">EV - AC</p>
                 </div>
@@ -361,7 +361,7 @@ export default function EarnedValueManagementPage() {
                 <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
                   <p className="text-xs text-purple-700 font-medium mb-1">Schedule Performance Index (SPI)</p>
                   <p className={`text-lg font-semibold ${getPerformanceColor(metrics.schedulePerformanceIndex)}`}>
-                    {metrics.schedulePerformanceIndex.toFixed(3)}
+                    {Number(metrics.schedulePerformanceIndex ?? 0).toFixed(3)}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">EV / PV</p>
                 </div>
@@ -369,7 +369,7 @@ export default function EarnedValueManagementPage() {
                 <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                   <p className="text-xs text-yellow-700 font-medium mb-1">Cost Performance Index (CPI)</p>
                   <p className={`text-lg font-semibold ${getPerformanceColor(metrics.costPerformanceIndex)}`}>
-                    {metrics.costPerformanceIndex.toFixed(3)}
+                    {Number(metrics.costPerformanceIndex ?? 0).toFixed(3)}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">EV / AC</p>
                 </div>
@@ -379,20 +379,20 @@ export default function EarnedValueManagementPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 p-3 bg-orange-50 border border-orange-200 rounded-lg">
                 <div>
                   <p className="text-xs text-orange-700 font-medium mb-1">Estimate at Completion (EAC)</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{metrics.estimateAtCompletion.toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-semibold text-gray-900">₹{(metrics.estimateAtCompletion ?? 0).toLocaleString('en-IN')}</p>
                   <p className="text-xs text-gray-600 mt-1">BAC / CPI</p>
                 </div>
 
                 <div>
                   <p className="text-xs text-orange-700 font-medium mb-1">Estimate to Complete (ETC)</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{metrics.estimateToComplete.toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-semibold text-gray-900">₹{(metrics.estimateToComplete ?? 0).toLocaleString('en-IN')}</p>
                   <p className="text-xs text-gray-600 mt-1">EAC - AC</p>
                 </div>
 
                 <div>
                   <p className="text-xs text-orange-700 font-medium mb-1">Variance at Completion (VAC)</p>
                   <p className={`text-sm font-semibold ${getVarianceColor(metrics.varianceAtCompletion)}`}>
-                    ₹{metrics.varianceAtCompletion.toLocaleString('en-IN')}
+                    ₹{(metrics.varianceAtCompletion ?? 0).toLocaleString('en-IN')}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">BAC - EAC</p>
                 </div>
@@ -400,7 +400,7 @@ export default function EarnedValueManagementPage() {
                 <div>
                   <p className="text-xs text-orange-700 font-medium mb-1">To-Complete Performance Index (TCPI)</p>
                   <p className={`text-sm font-semibold ${getPerformanceColor(metrics.toCompletePerformanceIndex)}`}>
-                    {metrics.toCompletePerformanceIndex.toFixed(3)}
+                    {Number(metrics.toCompletePerformanceIndex ?? 0).toFixed(3)}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">(BAC-EV) / (BAC-AC)</p>
                 </div>
@@ -414,10 +414,10 @@ export default function EarnedValueManagementPage() {
                     <p className="text-sm font-medium text-red-900">Performance Alert</p>
                     <ul className="text-sm text-red-700 mt-1 space-y-1">
                       {metrics.costPerformanceIndex < 0.9 && (
-                        <li>• Project is over budget (CPI = {metrics.costPerformanceIndex.toFixed(3)} &lt; 1.0)</li>
+                        <li>• Project is over budget (CPI = {Number(metrics.costPerformanceIndex ?? 0).toFixed(3)} &lt; 1.0)</li>
                       )}
                       {metrics.schedulePerformanceIndex < 0.9 && (
-                        <li>• Project is behind schedule (SPI = {metrics.schedulePerformanceIndex.toFixed(3)} &lt; 1.0)</li>
+                        <li>• Project is behind schedule (SPI = {Number(metrics.schedulePerformanceIndex ?? 0).toFixed(3)} &lt; 1.0)</li>
                       )}
                     </ul>
                   </div>

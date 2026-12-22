@@ -215,14 +215,14 @@ export default function BankReconciliationReport() {
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {account.unmatched.length === 0 && (
+                  {(account.unmatched ?? []).length === 0 && (
                     <tr>
                       <td colSpan={5} className="px-4 py-6 text-center text-sm text-gray-500">
                         Everything is reconciled.
                       </td>
                     </tr>
                   )}
-                  {account.unmatched.map((line) => (
+                  {(account.unmatched ?? []).map((line) => (
                     <ClickableTableRow
                       key={line.id}
                       onClick={() => router.push('/finance/cash/bank-reconciliation')}
@@ -243,9 +243,9 @@ export default function BankReconciliationReport() {
                   ))}
                 </tbody>
               </table>
-              {account.unmatchedCount > account.unmatched.length && (
+              {account.unmatchedCount > (account.unmatched ?? []).length && (
                 <p className="px-4 py-2 text-xs text-gray-500">
-                  Showing the latest {account.unmatched.length}.{' '}
+                  Showing the latest {(account.unmatched ?? []).length}.{' '}
                   <Link href={statusLink('Unmatched')} className="text-blue-600 hover:underline">
                     See all {account.unmatchedCount}
                   </Link>
@@ -301,7 +301,7 @@ export default function BankReconciliationReport() {
                 <p className="text-xs text-gray-500">
                   Last reconciled: {account.lastReconciled || 'never'}
                   {account.lastStatus
-                    ? ` (latest reconciliation ${account.lastStatus.toLowerCase()})`
+                    ? ` (latest reconciliation ${(account.lastStatus ?? '').toLowerCase()})`
                     : ''}
                 </p>
               </CardContent>

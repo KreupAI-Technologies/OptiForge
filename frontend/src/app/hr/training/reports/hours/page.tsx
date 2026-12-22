@@ -179,7 +179,7 @@ export default function TrainingHoursPage() {
                   paddingAngle={5}
                   dataKey="value"
                 >
-                  {report.byMode.map((entry, index) => (
+                  {(report.byMode ?? []).map((entry, index) => (
                     <Cell key={entry.name} fill={MODE_COLORS[index % MODE_COLORS.length]} />
                   ))}
                 </Pie>

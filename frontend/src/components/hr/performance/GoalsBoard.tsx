@@ -294,10 +294,10 @@ export function GoalSetForm({ onSaved }: { onSaved: () => void }) {
     try {
       await HrPerformanceService.createRecord({
         recordType: f.recordType,
-        title: f.title.trim(),
+        title: (f.title ?? '').trim(),
         status,
         data: {
-          description: f.description.trim(),
+          description: (f.description ?? '').trim(),
           owner: owner?.name,
           employeeId: owner?.id,
           employeeCode: owner?.code,
@@ -305,7 +305,7 @@ export function GoalSetForm({ onSaved }: { onSaved: () => void }) {
           startDate: f.startDate,
           dueDate: f.dueDate || null,
           weight: w,
-          target: f.target.trim(),
+          target: (f.target ?? '').trim(),
           priority: f.priority,
           parentGoalId: f.parentGoalId || null,
           progress: 0,

@@ -33,11 +33,11 @@ const formFrom = (e: LaborEntry): FormState => ({
   supervisor: e.supervisor, workDescription: e.workDescription, remarks: e.remarks,
 });
 const payload = (f: FormState) => ({
-  date: f.date, projectId: f.projectId, workPackage: f.workPackage.trim(), laborCategory: f.laborCategory, shift: f.shift,
+  date: f.date, projectId: f.projectId, workPackage: (f.workPackage ?? '').trim(), laborCategory: f.laborCategory, shift: f.shift,
   workersDeployed: Number(f.workersDeployed) || 0, hoursWorked: Number(f.hoursWorked) || 0,
   overtimeHours: Number(f.overtimeHours) || 0, plannedManhours: Number(f.plannedManhours) || 0,
   hourlyRate: Number(f.hourlyRate) || 0, overtimeRate: Number(f.overtimeRate) || 0,
-  supervisor: f.supervisor, workDescription: f.workDescription.trim(), remarks: f.remarks.trim(),
+  supervisor: f.supervisor, workDescription: (f.workDescription ?? '').trim(), remarks: (f.remarks ?? '').trim(),
 });
 
 const inr = (x: number) => `₹${x.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
@@ -115,7 +115,7 @@ export default function LaborTrackingPage() {
   const projectOptions = useMemo(() => {
     const map = new Map(projects.map((p) => [p.id, p.projectCode ? `${p.projectCode} - ${p.name}` : p.name]));
     entries.forEach((e) => { if (e.projectId && !map.has(e.projectId)) map.set(e.projectId, e.projectName || e.projectId); });
-    return Array.from(map, ([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label));
+    return Array.from(map, ([id, label]) => ({ id, label })).sort((a, b) => (a.label ?? '').localeCompare(b.label ?? ''));
   }, [projects, entries]);
 
   // Live preview of what the server will compute.

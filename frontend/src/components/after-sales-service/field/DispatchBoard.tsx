@@ -79,10 +79,10 @@ export function DispatchBoard() {
       ) : (
         <div className="grid lg:grid-cols-3 gap-4">
           <div className="bg-white border rounded-lg">
-            <h2 className="font-semibold px-4 py-3 border-b">Unassigned ({board.unassigned.length})</h2>
+            <h2 className="font-semibold px-4 py-3 border-b">Unassigned ({(board.unassigned ?? []).length})</h2>
             <div className="divide-y">
-              {board.unassigned.length === 0 && <p className="p-4 text-sm text-gray-500">Every job that day has a technician.</p>}
-              {board.unassigned.map((j) => (
+              {(board.unassigned ?? []).length === 0 && <p className="p-4 text-sm text-gray-500">Every job that day has a technician.</p>}
+              {(board.unassigned ?? []).map((j) => (
                 <div key={j.id} className="p-3 space-y-2">
                   <div className="flex justify-between">
                     <Link href={`/after-sales-service/field-service/view/${j.id}`} className="text-blue-600 font-medium text-sm">{j.jobNumber}</Link>
@@ -90,13 +90,13 @@ export function DispatchBoard() {
                   </div>
                   <p className="text-sm">{j.customerName}</p>
                   <p className="text-xs text-gray-500">{j.scheduledTimeSlot ?? 'any time'} · {j.city ?? j.serviceAddress}</p>
-                  {j.suggestions.length === 0 && <p className="text-xs text-gray-500">No technician available.</p>}
+                  {(j.suggestions ?? []).length === 0 && <p className="text-xs text-gray-500">No technician available.</p>}
                   <div className="flex flex-wrap gap-1">
-                    {j.suggestions.map((s) => (
+                    {(j.suggestions ?? []).map((s) => (
                       <button
                         key={s.technicianId}
                         disabled={!!busy || s.full}
-                        title={s.reasons.join(' · ')}
+                        title={(s.reasons ?? []).join(' · ')}
                         onClick={() => run(j.id, () => fieldService.assign(j.id, s.technicianId))}
                         className="px-2 py-1 text-xs rounded border hover:bg-blue-50 disabled:opacity-50 inline-flex items-center gap-1"
                       >
@@ -111,12 +111,12 @@ export function DispatchBoard() {
             </div>
           </div>
           <div className="lg:col-span-2 grid md:grid-cols-2 gap-4 content-start">
-            {board.technicians.length === 0 && (
+            {(board.technicians ?? []).length === 0 && (
               <p className="text-sm text-gray-500">
                 No technicians yet. <Link className="text-blue-600" href="/after-sales-service/field-service/schedule">Add technicians</Link>
               </p>
             )}
-            {board.technicians.map((t) => (
+            {(board.technicians ?? []).map((t) => (
               <div key={t.id} className="bg-white border rounded-lg">
                 <div className="flex justify-between items-center px-3 py-2 border-b">
                   <div>
@@ -126,8 +126,8 @@ export function DispatchBoard() {
                   <span className={`px-2 py-0.5 rounded text-xs ${TECH_TONE[t.availabilityStatus]}`}>{TECH_LABEL[t.availabilityStatus]}</span>
                 </div>
                 <div className="divide-y">
-                  {t.jobs.length === 0 && <p className="p-3 text-xs text-gray-500">Free all day.</p>}
-                  {t.jobs.map((j) => (
+                  {(t.jobs ?? []).length === 0 && <p className="p-3 text-xs text-gray-500">Free all day.</p>}
+                  {(t.jobs ?? []).map((j) => (
                     <div key={j.id} className="px-3 py-2 flex justify-between items-center gap-2 text-sm">
                       <div>
                         <Link href={`/after-sales-service/field-service/view/${j.id}`} className="text-blue-600">{j.jobNumber}</Link>
@@ -148,7 +148,7 @@ export function DispatchBoard() {
                     </div>
                   ))}
                 </div>
-                {t.jobs.some((j) => j.status === 'assigned') && (
+                {(t.jobs ?? []).some((j) => j.status === 'assigned') && (
                   <div className="px-3 py-2 border-t flex justify-between">
                     <Link href={`/after-sales-service/field-service/tracking?technician=${t.id}&date=${date}`} className="text-xs text-blue-600">Route</Link>
                     <button disabled={!!busy} onClick={() => dispatchAll(t.jobs)} className="text-xs text-blue-600 inline-flex items-center gap-1 disabled:opacity-50">

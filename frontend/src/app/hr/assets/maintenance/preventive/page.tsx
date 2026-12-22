@@ -348,8 +348,8 @@ export default function Page() {
       <div className="space-y-2">
         {filteredSchedules.map(schedule => {
           const daysUntil = getDaysUntilMaintenance(schedule.nextMaintenanceDate);
-          const completedItems = schedule.checklist.filter(item => item.completed).length;
-          const totalItems = schedule.checklist.length;
+          const completedItems = (schedule.checklist ?? []).filter(item => item.completed).length;
+          const totalItems = (schedule.checklist ?? []).length;
           const completionPercent = (completedItems / totalItems) * 100;
 
           return (
@@ -367,10 +367,10 @@ export default function Page() {
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[schedule.priority]}`}>
-                      {schedule.priority.charAt(0).toUpperCase() + schedule.priority.slice(1)} Priority
+                      {(schedule.priority ?? '').charAt(0).toUpperCase() + schedule.priority.slice(1)} Priority
                     </span>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[schedule.status]}`}>
-                      {schedule.status === 'upcoming' ? 'Upcoming' : schedule.status.charAt(0).toUpperCase() + schedule.status.slice(1)}
+                      {schedule.status === 'upcoming' ? 'Upcoming' : (schedule.status ?? '').charAt(0).toUpperCase() + schedule.status.slice(1)}
                     </span>
                     <span className="px-2 py-1 text-xs font-semibold rounded bg-purple-100 text-purple-700">
                       {frequencyLabel[schedule.frequency]}
@@ -401,7 +401,7 @@ export default function Page() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-4 border-y border-gray-200">
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Maintenance Type</p>
-                  <p className="text-sm font-semibold text-gray-900">{schedule.maintenanceType.replace(/_/g, ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</p>
+                  <p className="text-sm font-semibold text-gray-900">{(schedule.maintenanceType ?? '').replace(/_/g, ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Assigned To</p>
@@ -426,7 +426,7 @@ export default function Page() {
                   <div className={`h-2 rounded-full ${completionPercent === 100 ? 'bg-green-500' : 'bg-blue-500'}`} style={{ width: `${completionPercent}%` }}></div>
                 </div>
                 <div className="space-y-2">
-                  {schedule.checklist.map((item, idx) => (
+                  {(schedule.checklist ?? []).map((item, idx) => (
                     <div key={idx} className="flex items-center gap-2">
                       {item.completed ? (
                         <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
@@ -501,7 +501,7 @@ export default function Page() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Maintenance Type</p>
-                  <p className="text-gray-900 font-semibold">{detailSchedule.maintenanceType.replace(/_/g, ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</p>
+                  <p className="text-gray-900 font-semibold">{(detailSchedule.maintenanceType ?? '').replace(/_/g, ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Frequency</p>
@@ -513,11 +513,11 @@ export default function Page() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p>
-                  <p className="text-gray-900 font-semibold">{detailSchedule.status.charAt(0).toUpperCase() + detailSchedule.status.slice(1)}</p>
+                  <p className="text-gray-900 font-semibold">{(detailSchedule.status ?? '').charAt(0).toUpperCase() + detailSchedule.status.slice(1)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Priority</p>
-                  <p className="text-gray-900 font-semibold">{detailSchedule.priority.charAt(0).toUpperCase() + detailSchedule.priority.slice(1)}</p>
+                  <p className="text-gray-900 font-semibold">{(detailSchedule.priority ?? '').charAt(0).toUpperCase() + detailSchedule.priority.slice(1)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Maintenance Date</p>

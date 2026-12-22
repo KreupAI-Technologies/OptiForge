@@ -170,7 +170,7 @@ export default function SupplierRelationshipManagement() {
   }, [loadEngagements])
   const engagementActivities = [...engagements]
     .filter((e) => e.status === 'scheduled')
-    .sort((x, y) => x.scheduledDate.localeCompare(y.scheduledDate))
+    .sort((x, y) => (x.scheduledDate ?? '').localeCompare(y.scheduledDate ?? ''))
     .concat(engagements.filter((e) => e.status !== 'scheduled').slice(0, 5))
 
   const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
@@ -215,12 +215,12 @@ export default function SupplierRelationshipManagement() {
     try {
       const created = await supplierEngagementService.create({
         type: scheduleForm.type,
-        subject: scheduleForm.subject.trim(),
+        subject: (scheduleForm.subject ?? '').trim(),
         scheduledDate: scheduleForm.scheduledDate,
         supplierId: supplier?.id,
         supplierName: supplier?.name,
-        attendees: scheduleForm.attendees.split(',').map((a) => a.trim()).filter(Boolean),
-        agenda: scheduleForm.agenda.trim() || undefined,
+        attendees: (scheduleForm.attendees ?? '').split(',').map((a) => a.trim()).filter(Boolean),
+        agenda: (scheduleForm.agenda ?? '').trim() || undefined,
       })
       setScheduleForm((f) => ({ ...f, open: false }))
       await loadEngagements()
@@ -482,7 +482,7 @@ export default function SupplierRelationshipManagement() {
                   <div>
                     <h3 className="text-lg font-bold text-gray-900">{supplier.name}</h3>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${TIER_CLASS[supplier.tier]}`}>{supplier.tier.toUpperCase()}</span>
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${TIER_CLASS[supplier.tier]}`}>{(supplier.tier ?? '').toUpperCase()}</span>
                       <span className="text-xs text-gray-600">{supplier.category}</span>
                     </div>
                   </div>
@@ -697,7 +697,7 @@ export default function SupplierRelationshipManagement() {
                         'bg-gray-100 text-gray-700'
                       }`}>
                         {supplier.status === 'active' ? <CheckCircle className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
-                        {supplier.status.replace(/_/g, ' ')}
+                        {(supplier.status ?? '').replace(/_/g, ' ')}
                       </span>
                     </div>
 
@@ -842,7 +842,7 @@ export default function SupplierRelationshipManagement() {
                 </thead>
                 <tbody>
                   {[...engagements]
-                    .sort((x, y) => y.scheduledDate.localeCompare(x.scheduledDate))
+                    .sort((x, y) => (y.scheduledDate ?? '').localeCompare(x.scheduledDate ?? ''))
                     .map((e) => (
                       <tr key={e.id} className="border-b hover:bg-gray-50 cursor-pointer" onClick={() => openEngagement(e)}>
                         <td className="py-2">{e.scheduledDate}</td>
@@ -896,7 +896,7 @@ export default function SupplierRelationshipManagement() {
               <div><span className="text-gray-500">Supplier:</span> {openEng.supplierName || 'All suppliers'}</div>
               <div><span className="text-gray-500">Date:</span> {openEng.scheduledDate}</div>
               <div><span className="text-gray-500">Status:</span> {openEng.status}</div>
-              <div className="col-span-2"><span className="text-gray-500">Attendees:</span> {openEng.attendees.join(', ') || '—'}</div>
+              <div className="col-span-2"><span className="text-gray-500">Attendees:</span> {(openEng.attendees ?? []).join(', ') || '—'}</div>
               {openEng.agenda && <div className="col-span-2 whitespace-pre-line"><span className="text-gray-500">Agenda:</span> {openEng.agenda}</div>}
               {openEng.outcome && <div className="col-span-2 whitespace-pre-line"><span className="text-gray-500">Outcome:</span> {openEng.outcome}</div>}
               {openEng.score != null && <div><span className="text-gray-500">Score:</span> {openEng.score}</div>}
@@ -904,8 +904,8 @@ export default function SupplierRelationshipManagement() {
             </div>
             <div className="border-t pt-2">
               <h4 className="font-medium mb-1">Action items</h4>
-              {openEng.actionItems.length === 0 && <p className="text-sm text-gray-500">None yet.</p>}
-              {openEng.actionItems.map((a) => (
+              {(openEng.actionItems ?? []).length === 0 && <p className="text-sm text-gray-500">None yet.</p>}
+              {(openEng.actionItems ?? []).map((a) => (
                 <label key={a.id} className="flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={a.done} onChange={(e) => toggleItem(openEng, a.id, e.target.checked)} />
                   <span className={a.done ? 'line-through text-gray-500' : ''}>{a.text}</span>
@@ -922,8 +922,8 @@ export default function SupplierRelationshipManagement() {
                     onClick={() =>
                       engAction(() =>
                         supplierEngagementService.addActionItem(openEng.id, {
-                          text: completeForm.itemText.trim(),
-                          owner: completeForm.itemOwner.trim() || undefined,
+                          text: (completeForm.itemText ?? '').trim(),
+                          owner: (completeForm.itemOwner ?? '').trim() || undefined,
                           dueDate: completeForm.itemDue || undefined,
                         }),
                       )
@@ -950,7 +950,7 @@ export default function SupplierRelationshipManagement() {
                 <>
                   <button
                     disabled={engBusy || !completeForm.cancelReason.trim()}
-                    onClick={() => engAction(() => supplierEngagementService.cancel(openEng.id, completeForm.cancelReason.trim()))}
+                    onClick={() => engAction(() => supplierEngagementService.cancel(openEng.id, (completeForm.cancelReason ?? '').trim()))}
                     className="px-4 py-2 bg-gray-600 text-white rounded-lg disabled:opacity-50"
                   >
                     Cancel Engagement

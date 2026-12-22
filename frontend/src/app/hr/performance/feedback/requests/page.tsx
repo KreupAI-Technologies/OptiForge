@@ -84,7 +84,7 @@ export default function Page() {
             <div className="text-sm">
               <span className="font-medium text-gray-900">{r.requesterName}</span>
               <span className="text-gray-600">
-                {r.topics.length ? ` · ${r.topics.map(categoryLabel).join(', ')}` : ''} · asked {day(r.requestedAt)} · answer by {day(r.dueDate)}
+                {(r.topics ?? []).length ? ` · ${(r.topics ?? []).map(categoryLabel).join(', ')}` : ''} · asked {day(r.requestedAt)} · answer by {day(r.dueDate)}
               </span>
               {r.overdue && <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-800">overdue</span>}
               {r.message && <div className="text-gray-600 italic">“{r.message}”</div>}
@@ -124,7 +124,7 @@ export default function Page() {
               {sent.map((r) => (
                 <tr key={r.id}>
                   <td className="px-4 py-2 font-medium text-gray-900">{r.responderName}</td>
-                  <td className="px-4 py-2 text-gray-700">{r.topics.map(categoryLabel).join(', ') || '—'}</td>
+                  <td className="px-4 py-2 text-gray-700">{(r.topics ?? []).map(categoryLabel).join(', ') || '—'}</td>
                   <td className="px-4 py-2 text-gray-700">{day(r.requestedAt)}</td>
                   <td className="px-4 py-2 text-gray-700">
                     {day(r.dueDate)}

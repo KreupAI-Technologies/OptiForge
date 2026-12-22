@@ -261,10 +261,10 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${typeColors[audit.auditType]}`}>
-                    {audit.auditType.charAt(0).toUpperCase() + audit.auditType.slice(1)}
+                    {(audit.auditType ?? '').charAt(0).toUpperCase() + audit.auditType.slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[audit.status]}`}>
-                    {audit.status === 'in_progress' ? 'In Progress' : audit.status.charAt(0).toUpperCase() + audit.status.slice(1)}
+                    {audit.status === 'in_progress' ? 'In Progress' : (audit.status ?? '').charAt(0).toUpperCase() + audit.status.slice(1)}
                   </span>
                 </div>
               </div>

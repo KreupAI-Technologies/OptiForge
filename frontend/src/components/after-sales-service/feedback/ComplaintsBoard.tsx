@@ -59,14 +59,14 @@ function NewComplaint({ onClose, onSaved }: { onClose: () => void; onSaved: () =
     try {
       await feedbackApi.createComplaint({
         ...customerBody(who),
-        subject: f.subject.trim(),
-        description: f.description.trim() || undefined,
+        subject: (f.subject ?? '').trim(),
+        description: (f.description ?? '').trim() || undefined,
         category: f.category,
         priority: f.priority,
-        email: f.email.trim() || undefined,
-        phone: f.phone.trim() || undefined,
+        email: (f.email ?? '').trim() || undefined,
+        phone: (f.phone ?? '').trim() || undefined,
         serviceRequestId: f.serviceRequestId || undefined,
-        assignedTo: f.assignedTo.trim() || undefined,
+        assignedTo: (f.assignedTo ?? '').trim() || undefined,
       });
       onSaved();
     } catch (e: any) {
@@ -318,7 +318,7 @@ export function ComplaintsBoard() {
                     </p>
                   )}
                   <ol className="text-xs text-gray-600 space-y-0.5">
-                    {c.history.map((h, i) => (
+                    {(c.history ?? []).map((h, i) => (
                       <li key={i}>
                         {new Date(h.at).toLocaleString()} · {h.action} by {h.by}
                         {h.notes ? `: ${h.notes}` : ''}

@@ -120,9 +120,9 @@ export default function CategoryMaster() {
   };
 
   const filteredCategories = categories.filter(category => {
-    const matchesSearch = category.categoryName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         category.categoryCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         category.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (category.categoryName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (category.categoryCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (category.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = filterType === 'all' || category.categoryType === filterType;
     const matchesStatus = filterStatus === 'all' || category.status === filterStatus;
     const matchesLevel = filterLevel === 'all' || category.level.toString() === filterLevel;
@@ -317,7 +317,7 @@ export default function CategoryMaster() {
                 {category.statistics.itemCount} items
               </div>
               <div className="text-sm text-gray-600">
-                ${category.statistics.totalValue.toLocaleString()}
+                ${(category.statistics.totalValue ?? 0).toLocaleString()}
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -515,7 +515,7 @@ export default function CategoryMaster() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm text-gray-900">{category.statistics.itemCount} items</div>
-                      <div className="text-sm text-gray-500">${category.statistics.totalValue.toLocaleString()}</div>
+                      <div className="text-sm text-gray-500">${(category.statistics.totalValue ?? 0).toLocaleString()}</div>
                       <div className="text-sm text-gray-500">Avg: ${category.statistics.averagePrice}</div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">

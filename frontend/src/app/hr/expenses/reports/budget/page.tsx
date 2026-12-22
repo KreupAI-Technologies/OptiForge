@@ -45,7 +45,7 @@ export default function BudgetReportPage() {
             b.utilizationPercent ?? (budget > 0 ? Math.round((spent / budget) * 100) : 0),
           );
           const breakdown = Array.isArray(b.categoryBreakdown)
-            ? b.categoryBreakdown.map((c: any) => ({
+            ? (b.categoryBreakdown ?? []).map((c: any) => ({
                 category: c.category ?? '',
                 spent: Number(c.spent ?? 0),
                 budget: Number(c.budget ?? 0),
@@ -129,7 +129,7 @@ export default function BudgetReportPage() {
       // Category breakdown sheet
       const categoryData: any[] = [];
       filteredData.forEach(dept => {
-        dept.categoryBreakdown.forEach(cat => {
+        (dept.categoryBreakdown ?? []).forEach(cat => {
           categoryData.push({
             'Department': dept.department,
             'Category': cat.category,
@@ -317,8 +317,8 @@ export default function BudgetReportPage() {
             {/* Progress Bar */}
             <div className="mb-2">
               <div className="flex justify-between text-sm text-gray-600 mb-2">
-                <span>Spent: ₹{dept.spentAmount.toLocaleString('en-IN')}</span>
-                <span>Budget: ₹{dept.budgetAmount.toLocaleString('en-IN')}</span>
+                <span>Spent: ₹{(dept.spentAmount ?? 0).toLocaleString('en-IN')}</span>
+                <span>Budget: ₹{(dept.budgetAmount ?? 0).toLocaleString('en-IN')}</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-6 overflow-hidden">
                 <div className="flex h-full">
@@ -353,7 +353,7 @@ export default function BudgetReportPage() {
             <div>
               <h4 className="text-sm font-semibold text-gray-700 mb-3">Category Breakdown</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {dept.categoryBreakdown.map((cat) => {
+                {(dept.categoryBreakdown ?? []).map((cat) => {
                   const catUtilization = Math.round((cat.spent / cat.budget) * 100);
                   return (
                     <div key={cat.category} className="bg-gray-50 rounded-lg p-3 border border-gray-200">

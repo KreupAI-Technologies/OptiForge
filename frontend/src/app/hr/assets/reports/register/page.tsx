@@ -193,10 +193,10 @@ export default function Page() {
               </div>
               <div className="flex items-center gap-2">
                 <span className={`px-2 py-1 text-xs font-semibold rounded ${statusColors[asset.status]}`}>
-                  {asset.status.charAt(0).toUpperCase() + asset.status.slice(1)}
+                  {(asset.status ?? '').charAt(0).toUpperCase() + asset.status.slice(1)}
                 </span>
                 <span className={`px-2 py-1 text-xs font-semibold rounded ${conditionColors[asset.condition]}`}>
-                  {asset.condition.charAt(0).toUpperCase() + asset.condition.slice(1)}
+                  {(asset.condition ?? '').charAt(0).toUpperCase() + asset.condition.slice(1)}
                 </span>
               </div>
             </div>
@@ -217,7 +217,7 @@ export default function Page() {
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Cost</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <IndianRupee className="h-4 w-4 text-gray-500" />
-                  ₹{asset.purchaseCost.toLocaleString('en-IN')}
+                  ₹{(asset.purchaseCost ?? 0).toLocaleString('en-IN')}
                 </p>
               </div>
               <div>

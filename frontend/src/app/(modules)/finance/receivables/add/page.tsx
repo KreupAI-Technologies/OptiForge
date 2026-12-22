@@ -194,7 +194,7 @@ export default function AddReceivablePage() {
   const handleInvoiceChange = (invoiceId: string) => {
     if (!selectedCustomerData) return;
 
-    const invoice = selectedCustomerData.unpaidInvoices.find(inv => inv.id === invoiceId);
+    const invoice = (selectedCustomerData.unpaidInvoices ?? []).find(inv => inv.id === invoiceId);
 
     if (invoice) {
       setFormData({
@@ -330,7 +330,7 @@ export default function AddReceivablePage() {
                 formData.creditInfo.creditStatus === 'on_hold' ? 'bg-yellow-100 text-yellow-700' :
                 'bg-red-100 text-red-700'
               }`}>
-                {formData.creditInfo.creditStatus.replace('_', ' ').toUpperCase()}
+                {(formData.creditInfo.creditStatus ?? '').replace('_', ' ').toUpperCase()}
               </span>
             </div>
 
@@ -392,7 +392,7 @@ export default function AddReceivablePage() {
                   formData.creditInfo.riskRating === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                   'bg-red-100 text-red-700'
                 }`}>
-                  {formData.creditInfo.riskRating.charAt(0).toUpperCase() + formData.creditInfo.riskRating.slice(1)} Risk
+                  {(formData.creditInfo.riskRating ?? '').charAt(0).toUpperCase() + formData.creditInfo.riskRating.slice(1)} Risk
                 </span>
               </div>
               <div className="bg-gray-50 rounded p-3">
@@ -408,7 +408,7 @@ export default function AddReceivablePage() {
                 <div>
                   <p className="text-sm font-semibold text-yellow-900">Credit Status Warning</p>
                   <p className="text-sm text-yellow-700 mt-1">
-                    Customer credit is {formData.creditInfo.creditStatus.replace('_', ' ')}. Please review before proceeding with collection.
+                    Customer credit is {(formData.creditInfo.creditStatus ?? '').replace('_', ' ')}. Please review before proceeding with collection.
                   </p>
                 </div>
               </div>
@@ -424,14 +424,14 @@ export default function AddReceivablePage() {
               Select Invoice
             </h2>
 
-            {selectedCustomerData.unpaidInvoices.length === 0 ? (
+            {(selectedCustomerData.unpaidInvoices ?? []).length === 0 ? (
               <div className="text-center py-8 text-gray-500">
                 <Receipt className="h-12 w-12 mb-3 text-gray-400" />
                 <p>No unpaid invoices for this customer.</p>
               </div>
             ) : (
               <div className="space-y-3">
-                {selectedCustomerData.unpaidInvoices.map((invoice) => {
+                {(selectedCustomerData.unpaidInvoices ?? []).map((invoice) => {
                   const agingStatus = getAgingStatus(invoice.agingDays);
                   const isSelected = formData.selectedInvoice === invoice.id;
 

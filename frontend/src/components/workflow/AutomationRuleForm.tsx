@@ -105,10 +105,10 @@ export function AutomationRuleForm({
 
   const set = <K extends keyof RuleFormValue>(k: K, v: RuleFormValue[K]) => setForm((f) => ({ ...f, [k]: v }));
   const setCondition = (i: number, patch: Partial<AutomationConditionDTO>) =>
-    set('conditions', form.conditions.map((c, j) => (j === i ? { ...c, ...patch } : c)));
+    set('conditions', (form.conditions ?? []).map((c, j) => (j === i ? { ...c, ...patch } : c)));
   const setAction = (i: number, patch: Partial<AutomationActionDTO>) =>
-    set('actions', form.actions.map((a, j) => (j === i ? { ...a, ...patch } : a)));
-  const roleKey = (r: RoleDto) => r.code || r.name.replace(/\s+/g, '_');
+    set('actions', (form.actions ?? []).map((a, j) => (j === i ? { ...a, ...patch } : a)));
+  const roleKey = (r: RoleDto) => r.code || (r.name ?? '').replace(/\s+/g, '_');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -203,7 +203,7 @@ export function AutomationRuleForm({
             </select>
             <div className="space-y-2">
               <div className="text-sm text-gray-700">Only if (all must hold; field names come from the event, such as orderNumber or customer.name)</div>
-              {form.conditions.map((c, i) => (
+              {(form.conditions ?? []).map((c, i) => (
                 <div key={i} className="flex gap-2">
                   <input className={input} placeholder="Field" value={c.field} onChange={(e) => setCondition(i, { field: e.target.value })} />
                   <select
@@ -221,7 +221,7 @@ export function AutomationRuleForm({
                   <button
                     type="button"
                     aria-label="Remove condition"
-                    onClick={() => set('conditions', form.conditions.filter((_, j) => j !== i))}
+                    onClick={() => set('conditions', (form.conditions ?? []).filter((_, j) => j !== i))}
                     className="p-2 text-red-600 hover:bg-red-50 rounded"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -245,7 +245,7 @@ export function AutomationRuleForm({
         <p className="text-xs text-gray-500">
           Use {'{{field}}'} in the title and message to put in a value from the event, such as {'{{orderNumber}}'}.
         </p>
-        {form.actions.map((a, i) => (
+        {(form.actions ?? []).map((a, i) => (
           <div key={i} className="border border-gray-200 rounded-lg p-3 space-y-2">
             <div className="flex items-center gap-3">
               <label className="flex items-center gap-1 text-sm">
@@ -260,11 +260,11 @@ export function AutomationRuleForm({
                 <input type="radio" checked={a.type === 'sms'} onChange={() => setAction(i, { type: 'sms' })} />
                 <MessageSquare className="w-4 h-4" /> SMS
               </label>
-              {form.actions.length > 1 && (
+              {(form.actions ?? []).length > 1 && (
                 <button
                   type="button"
                   aria-label="Remove action"
-                  onClick={() => set('actions', form.actions.filter((_, j) => j !== i))}
+                  onClick={() => set('actions', (form.actions ?? []).filter((_, j) => j !== i))}
                   className="ml-auto p-1 text-red-600 hover:bg-red-50 rounded"
                 >
                   <Trash2 className="w-4 h-4" />

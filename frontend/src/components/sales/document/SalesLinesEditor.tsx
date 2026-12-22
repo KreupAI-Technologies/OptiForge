@@ -36,12 +36,12 @@ export default function SalesLinesEditor({
   const latest = useRef(lines);
   latest.current = lines;
 
-  const toPrice = lines.filter((l) => !l.manual && l.productCode.trim() && Number(l.quantity) > 0);
-  const signature = JSON.stringify([customer?.id, customer?.name, date, toPrice.map((l) => [l.key, l.productCode.trim(), Number(l.quantity)])]);
+  const toPrice = lines.filter((l) => !l.manual && (l.productCode ?? '').trim() && Number(l.quantity) > 0);
+  const signature = JSON.stringify([customer?.id, customer?.name, date, toPrice.map((l) => [l.key, (l.productCode ?? '').trim(), Number(l.quantity)])]);
 
   useEffect(() => {
     if (!toPrice.length) return;
-    const wanted = toPrice.map((l) => ({ key: l.key, productCode: l.productCode.trim(), quantity: Number(l.quantity) }));
+    const wanted = toPrice.map((l) => ({ key: l.key, productCode: (l.productCode ?? '').trim(), quantity: Number(l.quantity) }));
     const timer = setTimeout(async () => {
       setPricing(true);
       setPricingError(null);
@@ -54,10 +54,10 @@ export default function SalesLinesEditor({
         );
         const byKey = new Map(wanted.map((w, i) => [w.key, { want: w, got: res[i] }]));
         onChange(
-          latest.current.map((l) => {
+          (latest.current ?? []).map((l) => {
             const hit = byKey.get(l.key);
             // Skip lines the user changed meanwhile.
-            if (!hit || l.manual || l.productCode.trim() !== hit.want.productCode || Number(l.quantity) !== hit.want.quantity) return l;
+            if (!hit || l.manual || (l.productCode ?? '').trim() !== hit.want.productCode || Number(l.quantity) !== hit.want.quantity) return l;
             const p = hit.got;
             if (!p?.priced) return { ...l, productId: p?.itemId ?? l.productId, unitCost: p?.unitCost ?? l.unitCost, priceNote: p?.message ?? 'Not on the price list: enter the price' };
             const deductions = (p.breakdown ?? []).filter((b) => b.type === 'deduction').map((b) => b.component);
@@ -175,7 +175,7 @@ export default function SalesLinesEditor({
                   </td>
                   {showMargin && (
                     <td className={`p-2 text-right text-xs font-semibold ${a.margin === undefined ? 'text-gray-400' : a.margin < 15 ? 'text-red-600' : a.margin < 25 ? 'text-orange-600' : 'text-green-700'}`}>
-                      {a.margin === undefined ? 'no cost' : `${a.margin.toFixed(1)}%`}
+                      {a.margin === undefined ? 'no cost' : `${Number(a.margin ?? 0).toFixed(1)}%`}
                     </td>
                   )}
                   <td className="p-2 text-right text-xs font-semibold text-gray-900">

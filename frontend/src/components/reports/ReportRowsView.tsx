@@ -178,8 +178,8 @@ export function ReportRowsView(props: ReportRowsViewProps) {
     .join(', ');
 
   const exportCsv = () => {
-    const header = props.columns.map((c) => c.label);
-    const body = shown.map((r) => props.columns.map((c) => r[c.key] ?? ''));
+    const header = (props.columns ?? []).map((c) => c.label);
+    const body = shown.map((r) => (props.columns ?? []).map((c) => r[c.key] ?? ''));
     const blob = new Blob([toCsv([header, ...body])], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -189,7 +189,7 @@ export function ReportRowsView(props: ReportRowsViewProps) {
     URL.revokeObjectURL(url);
   };
 
-  const span = props.columns.length;
+  const span = (props.columns ?? []).length;
   return (
     <ReportDetailPage
       title={title}
@@ -215,7 +215,7 @@ export function ReportRowsView(props: ReportRowsViewProps) {
           <table className="w-full">
             <thead className="bg-gray-50">
               <tr>
-                {props.columns.map((c) => (
+                {(props.columns ?? []).map((c) => (
                   <th
                     key={c.key}
                     className={`px-3 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider ${numeric(c.kind) ? 'text-right' : 'text-left'}`}
@@ -256,7 +256,7 @@ export function ReportRowsView(props: ReportRowsViewProps) {
                       key={String(row.id ?? i)}
                       onClick={link ? () => router.push(link) : undefined}
                     >
-                      {props.columns.map((c, ci) => (
+                      {(props.columns ?? []).map((c, ci) => (
                         <td
                           key={c.key}
                           className={`px-3 py-2 whitespace-nowrap text-sm ${numeric(c.kind) ? 'text-right font-medium' : ''} ${ci === 0 && link ? 'text-blue-600 font-medium' : 'text-gray-900'}`}

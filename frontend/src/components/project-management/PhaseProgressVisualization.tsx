@@ -250,14 +250,14 @@ export function PhaseProgressVisualization({
                       <div className="text-right">
                         <div className={`text-2xl font-bold ${colors.text}`}>{phase.progress}%</div>
                         <div className="text-sm text-gray-500">
-                          {phase.tasks.filter(t => t.status === 'completed').length}/{phase.tasks.length} tasks
+                          {(phase.tasks ?? []).filter(t => t.status === 'completed').length}/{(phase.tasks ?? []).length} tasks
                         </div>
                       </div>
                     </div>
 
                     {/* Tasks Grid */}
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mt-4">
-                      {phase.tasks.map(task => (
+                      {(phase.tasks ?? []).map(task => (
                         <button
                           key={task.id}
                           onClick={() => onTaskClick?.(phase.id, task.id)}
@@ -435,7 +435,7 @@ export function PhaseProgressVisualization({
               {/* Expanded Tasks */}
               {isExpanded && (
                 <div className="ml-14 mt-2 space-y-2">
-                  {phase.tasks.map(task => (
+                  {(phase.tasks ?? []).map(task => (
                     <div
                       key={task.id}
                       onClick={() => onTaskClick?.(phase.id, task.id)}

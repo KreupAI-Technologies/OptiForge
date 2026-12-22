@@ -63,7 +63,7 @@ export default function TaskManagementPage() {
             ? (rawPriority as Task['priority'])
             : 'medium';
           const assigned = Array.isArray(r.assignedTo) ? r.assignedTo : [];
-          const deps = Array.isArray(r.dependencies) ? r.dependencies.map((d: any) => String(d)) : [];
+          const deps = Array.isArray(r.dependencies) ? (r.dependencies ?? []).map((d: any) => String(d)) : [];
           const estimatedHours = Number(r.estimatedHours ?? 0);
           const actualHours = Number(r.actualHours ?? 0);
           return {
@@ -87,7 +87,7 @@ export default function TaskManagementPage() {
             actualHours,
             remainingHours: Number(r.remainingHours ?? Math.max(estimatedHours - actualHours, 0)),
             dependencies: deps,
-            tags: Array.isArray(r.tags) ? r.tags.map((t: any) => String(t)) : [],
+            tags: Array.isArray(r.tags) ? (r.tags ?? []).map((t: any) => String(t)) : [],
             description: String(r.description ?? ''),
             blockers: r.blockers ? String(r.blockers) : undefined,
             createdBy: String(r.createdBy ?? ''),
@@ -161,10 +161,10 @@ export default function TaskManagementPage() {
   const filteredTasks = useMemo(() => {
     return rows.filter(task => {
       const matchesSearch =
-        task.taskName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        task.taskNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        task.assignedTo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        task.projectName.toLowerCase().includes(searchTerm.toLowerCase());
+        (task.taskName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (task.taskNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (task.assignedTo ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (task.projectName ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesProject = selectedProject === 'all' || task.projectName === selectedProject;
       const matchesStatus = selectedStatus === 'all' || task.status === selectedStatus;
@@ -254,7 +254,7 @@ export default function TaskManagementPage() {
             <ListTodo className="h-5 w-5 text-teal-600" />
           </div>
           <p className="text-2xl font-bold text-teal-900">{stats.totalTasks}</p>
-          <p className="text-xs text-teal-600 mt-1">{stats.avgProgress.toFixed(0)}% avg progress</p>
+          <p className="text-xs text-teal-600 mt-1">{Number(stats.avgProgress ?? 0).toFixed(0)}% avg progress</p>
         </div>
 
         <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
@@ -367,10 +367,10 @@ export default function TaskManagementPage() {
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="font-semibold text-gray-900 text-lg">{task.taskName}</h3>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(task.status)}`}>
-                    {task.status.replace('-', ' ').toUpperCase()}
+                    {(task.status ?? '').replace('-', ' ').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityBadge(task.priority)}`}>
-                    {task.priority.toUpperCase()}
+                    {(task.priority ?? '').toUpperCase()}
                   </span>
                   {isOverdue(task.dueDate, task.status) && (
                     <span className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 flex items-center gap-1">
@@ -460,10 +460,10 @@ export default function TaskManagementPage() {
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-100">
                 <p className="text-xs text-orange-600 font-medium mb-1">Dependencies</p>
                 <p className="text-sm font-bold text-orange-900">
-                  {task.dependencies.length} task{task.dependencies.length !== 1 ? 's' : ''}
+                  {(task.dependencies ?? []).length} task{(task.dependencies ?? []).length !== 1 ? 's' : ''}
                 </p>
                 <p className="text-xs text-orange-700 mt-1">
-                  {task.dependencies.length > 0 ? task.dependencies.join(', ') : 'No dependencies'}
+                  {(task.dependencies ?? []).length > 0 ? (task.dependencies ?? []).join(', ') : 'No dependencies'}
                 </p>
               </div>
             </div>
@@ -487,7 +487,7 @@ export default function TaskManagementPage() {
             {/* Tags */}
             <div className="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100">
               <span className="text-xs text-gray-500">Tags:</span>
-              {task.tags.map((tag, idx) => (
+              {(task.tags ?? []).map((tag, idx) => (
                 <span key={idx} className="px-2 py-1 rounded text-xs bg-gray-100 text-gray-700">
                   {tag}
                 </span>

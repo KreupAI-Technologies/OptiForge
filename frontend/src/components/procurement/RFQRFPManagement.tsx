@@ -394,11 +394,11 @@ export default function RFQRFPManagement() {
         estimatedValue: Number(r.estimatedBudget ?? r.estimatedValue ?? r.totalValue ?? 0),
         responseDeadline: (r.responseDeadline ?? r.dueDate ?? '').toString().slice(0, 10),
         publishDate: (r.createdDate ?? r.sentDate ?? r.publishDate ?? r.createdAt ?? '').toString().slice(0, 10),
-        bidders: Number(r.vendorCount ?? (Array.isArray(r.invitedVendors) ? r.invitedVendors.length : (Array.isArray(r.vendors) ? r.vendors.length : 0))),
-        responsesReceived: Number(r.responsesReceived ?? (Array.isArray(r.quotes) ? r.quotes.length : 0) ?? r.quotationCount ?? 0),
+        bidders: Number(r.vendorCount ?? (Array.isArray(r.invitedVendors) ? (r.invitedVendors ?? []).length : (Array.isArray(r.vendors) ? (r.vendors ?? []).length : 0))),
+        responsesReceived: Number(r.responsesReceived ?? (Array.isArray(r.quotes) ? (r.quotes ?? []).length : 0) ?? r.quotationCount ?? 0),
         owner: r.requestedByName ?? r.owner ?? r.createdBy ?? '—',
         priority: priorityMap[String(r.priority ?? '').toUpperCase()] ?? 'medium',
-        items: Array.isArray(r.items) ? r.items.length : Number(r.itemCount ?? 0),
+        items: Array.isArray(r.items) ? (r.items ?? []).length : Number(r.itemCount ?? 0),
       })))
     } catch {
       // leave list empty on error
@@ -727,7 +727,7 @@ export default function RFQRFPManagement() {
                   </thead>
                   <tbody className="divide-y divide-gray-200">
                     {rfqList
-                      .filter((rfq) => filterType === 'all' || rfq.type.toLowerCase() === filterType)
+                      .filter((rfq) => filterType === 'all' || (rfq.type ?? '').toLowerCase() === filterType)
                       .filter((rfq) => filterStatus === 'all' || rfq.status === filterStatus)
                       .map((rfq) => (
                       <tr key={rfq.id} className="hover:bg-gray-50">
@@ -908,7 +908,7 @@ export default function RFQRFPManagement() {
                               bid.status === 'awarded' ? 'bg-blue-100 text-blue-700' :
                               'bg-gray-100 text-gray-700'
                             }`}>
-                              {bid.status.replace('_', ' ')}
+                              {(bid.status ?? '').replace('_', ' ')}
                             </span>
                           </td>
                           <td className="px-4 py-3">
@@ -1080,7 +1080,7 @@ export default function RFQRFPManagement() {
                   <div key={panel.title} className="bg-white border border-gray-200 rounded-lg p-3">
                     <h4 className="font-semibold text-gray-900 mb-2">{panel.title}</h4>
                     <div className="space-y-3">
-                      {panel.rows.map(([label, value]) => (
+                      {(panel.rows ?? []).map(([label, value]) => (
                         <div key={label} className="flex items-center justify-between">
                           <span className="text-sm text-gray-600">{label}</span>
                           <span className="font-medium">{value}</span>

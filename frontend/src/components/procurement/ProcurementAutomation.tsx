@@ -148,11 +148,11 @@ export default function ProcurementAutomation() {
     const n = Number(f.threshold)
     if (!f.name.trim()) return setError('Give the rule a name.')
     if (!Number.isFinite(n) || n <= 0) return setError('Enter a threshold above zero.')
-    const recipients = f.recipients.split(',').map((x) => x.trim()).filter(Boolean)
+    const recipients = (f.recipients ?? '').split(',').map((x) => x.trim()).filter(Boolean)
     if (!recipients.length) return setError('Add at least one email address to alert.')
     const payload = {
-      name: f.name.trim(),
-      description: f.description.trim() || undefined,
+      name: (f.name ?? '').trim(),
+      description: (f.description ?? '').trim() || undefined,
       trigger: f.trigger,
       conditions: { [TRIGGERS[f.trigger].field]: n },
       actions: { ...((editing.rule?.actions as object) ?? {}), recipients },
@@ -320,7 +320,7 @@ export default function ProcurementAutomation() {
               {testResult && (
                 <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800 flex items-start justify-between gap-2">
                   <span>
-                    Test of {testResult.rule}: <strong>{testResult.run.outcome.replace('_', ' ')}</strong>
+                    Test of {testResult.rule}: <strong>{(testResult.run.outcome ?? '').replace('_', ' ')}</strong>
                     {testResult.run.summary ? `. ${testResult.run.summary}` : ''}
                     {testResult.run.error ? ` Error: ${testResult.run.error}` : ''}
                   </span>

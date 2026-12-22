@@ -308,7 +308,7 @@ export default function LeadScoringQualification() {
                     </div>
                   </td>
                   <td className="px-3 py-2">
-                    <span className="text-sm font-semibold text-gray-900">${lead.dealValue.toLocaleString()}</span>
+                    <span className="text-sm font-semibold text-gray-900">${(lead.dealValue ?? 0).toLocaleString()}</span>
                   </td>
                   <td className="px-3 py-2">
                     <span className="text-sm text-gray-900">{lead.probability}%</span>

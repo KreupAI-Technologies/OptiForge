@@ -195,9 +195,9 @@ export default function CommonMastersPage() {
 
   // Filter categories based on search
   const filteredCategories = masterCategories.filter(category =>
-    category.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    category.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    category.masters.some(m => m.name.toLowerCase().includes(searchTerm.toLowerCase()))
+    (category.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (category.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (category.masters ?? []).some(m => (m.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   return (

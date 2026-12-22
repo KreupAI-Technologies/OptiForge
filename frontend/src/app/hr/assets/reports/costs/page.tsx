@@ -98,7 +98,7 @@ export default function Page() {
         </div>
         <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
           <p className="text-sm font-medium text-green-600">Monthly Avg</p>
-          <p className="text-2xl font-bold text-green-900 mt-1">₹{stats.monthlyAvg.toLocaleString('en-IN')}</p>
+          <p className="text-2xl font-bold text-green-900 mt-1">₹{(stats.monthlyAvg ?? 0).toLocaleString('en-IN')}</p>
         </div>
       </div>
 
@@ -140,7 +140,7 @@ export default function Page() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-gray-900">{item.category}</h3>
-                  <p className="text-sm text-gray-600">Total Cost: ₹{item.totalCost.toLocaleString('en-IN')}</p>
+                  <p className="text-sm text-gray-600">Total Cost: ₹{(item.totalCost ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               </div>
               <div className="text-right">
@@ -165,12 +165,12 @@ export default function Page() {
               </div>
               <div className="bg-orange-50 rounded-lg p-3">
                 <p className="text-xs text-orange-600 uppercase font-medium mb-1">Maintenance</p>
-                <p className="text-lg font-bold text-orange-700">₹{item.maintenanceCost.toLocaleString('en-IN')}</p>
+                <p className="text-lg font-bold text-orange-700">₹{(item.maintenanceCost ?? 0).toLocaleString('en-IN')}</p>
                 <p className="text-xs text-orange-600 mt-1">{((item.maintenanceCost / item.totalCost) * 100).toFixed(1)}%</p>
               </div>
               <div className="bg-green-50 rounded-lg p-3">
                 <p className="text-xs text-green-600 uppercase font-medium mb-1">Monthly Avg</p>
-                <p className="text-lg font-bold text-green-700">₹{item.monthlyAvg.toLocaleString('en-IN')}</p>
+                <p className="text-lg font-bold text-green-700">₹{(item.monthlyAvg ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 

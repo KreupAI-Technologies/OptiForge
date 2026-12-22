@@ -124,7 +124,7 @@ export default function AssignSupervisorPage() {
   };
 
   const filteredSupervisors = supervisors.filter(s =>
-    s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (s.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
     (s.designation ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
     (s.department ?? '').toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -234,7 +234,7 @@ export default function AssignSupervisorPage() {
                   <div key={person.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 transition-colors">
                     <div className="flex items-center gap-3">
                       <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
-                        {person.name.charAt(0)}
+                        {(person.name ?? '').charAt(0)}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
@@ -285,7 +285,7 @@ export default function AssignSupervisorPage() {
                   <div className="space-y-4 w-full">
                     <div className="relative inline-block">
                       <div className="h-20 w-20 rounded-full bg-blue-600 flex items-center justify-center text-white text-3xl font-bold mx-auto">
-                        {assignedSupervisor.name.charAt(0)}
+                        {(assignedSupervisor.name ?? '').charAt(0)}
                       </div>
                       <div className="absolute -bottom-1 -right-1 bg-white p-1 rounded-full shadow-sm">
                         <ShieldCheck className="w-6 h-6 text-green-600" />

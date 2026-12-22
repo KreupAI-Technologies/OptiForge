@@ -431,7 +431,7 @@ export default function ProductionSchedulingViewPage() {
 
   // Gantt Chart Generation
   const generateGanttData = (): GanttBar[] => {
-    return schedule.workOrders.map((wo) => ({
+    return (schedule.workOrders ?? []).map((wo) => ({
       id: wo.id,
       woNumber: wo.woNumber,
       productName: wo.productName,
@@ -513,7 +513,7 @@ export default function ProductionSchedulingViewPage() {
       if (scheduleSource === 'schedule') {
         await ProductionOrphanService.publishProductionSchedule(scheduleId);
       } else {
-        await ProductionOrphanService.publishScheduleLines(schedule.workOrders.map((w) => w.id));
+        await ProductionOrphanService.publishScheduleLines((schedule.workOrders ?? []).map((w) => w.id));
       }
       setActionMessage({ type: 'success', text: 'Schedule confirmed and published for execution.' });
       setScheduleReload((k) => k + 1);
@@ -586,7 +586,7 @@ export default function ProductionSchedulingViewPage() {
                   schedule.status
                 )}`}
               >
-                {schedule.status.replace('_', ' ').toUpperCase()}
+                {(schedule.status ?? '').replace('_', ' ').toUpperCase()}
               </span>
             </div>
             <p className="text-gray-600 text-lg mb-1">{schedule.name}</p>
@@ -665,7 +665,7 @@ export default function ProductionSchedulingViewPage() {
             <span className="text-gray-600 text-sm">Scheduled Hours</span>
             <Clock className="w-5 h-5 text-purple-600" />
           </div>
-          <div className="text-3xl font-bold text-gray-900">{schedule.scheduledHours.toLocaleString()}</div>
+          <div className="text-3xl font-bold text-gray-900">{(schedule.scheduledHours ?? 0).toLocaleString()}</div>
           <div className="text-sm text-gray-500 mt-1">Total production time</div>
         </div>
 
@@ -777,7 +777,7 @@ export default function ProductionSchedulingViewPage() {
                   <div className="col-span-3">
                     <label className="text-sm text-gray-600">Optimization Criteria</label>
                     <div className="flex flex-wrap gap-2 mt-2">
-                      {schedule.optimizationCriteria.map((criteria, idx) => (
+                      {(schedule.optimizationCriteria ?? []).map((criteria, idx) => (
                         <span
                           key={idx}
                           className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium"
@@ -794,7 +794,7 @@ export default function ProductionSchedulingViewPage() {
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   <Layers className="w-5 h-5 text-purple-600" />
-                  Work Orders Included ({schedule.workOrders.length})
+                  Work Orders Included ({(schedule.workOrders ?? []).length})
                 </h3>
                 <div className="overflow-x-auto">
                   <table className="w-full">
@@ -830,7 +830,7 @@ export default function ProductionSchedulingViewPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white">
-                      {schedule.workOrders.map((wo) => (
+                      {(schedule.workOrders ?? []).map((wo) => (
                         <tr
                           key={wo.id}
                           className={`hover:bg-gray-50 ${wo.isCriticalPath ? 'bg-blue-50' : ''}`}
@@ -849,7 +849,7 @@ export default function ProductionSchedulingViewPage() {
                               <div className="text-sm text-gray-500">{wo.productCode}</div>
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-gray-900">{wo.quantity.toLocaleString()}</td>
+                          <td className="px-4 py-3 text-gray-900">{(wo.quantity ?? 0).toLocaleString()}</td>
                           <td className="px-4 py-3 text-gray-900">{wo.workCenter}</td>
                           <td className="px-4 py-3 text-sm text-gray-600">
                             {formatDateTime(wo.plannedStartDate)}
@@ -867,7 +867,7 @@ export default function ProductionSchedulingViewPage() {
                               )}`}
                             >
                               {getStatusIcon(wo.status)}
-                              {wo.status.replace('_', ' ')}
+                              {(wo.status ?? '').replace('_', ' ')}
                             </span>
                           </td>
                           <td className="px-4 py-3">
@@ -897,7 +897,7 @@ export default function ProductionSchedulingViewPage() {
                   Constraints Applied
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
-                  {schedule.constraints.map((constraint, idx) => (
+                  {(schedule.constraints ?? []).map((constraint, idx) => (
                     <div
                       key={idx}
                       className={`p-4 rounded-lg border-2 ${
@@ -975,7 +975,7 @@ export default function ProductionSchedulingViewPage() {
                         </div>
                         <div className="text-right">
                           <div className="text-2xl font-bold text-gray-900">
-                            {resource.utilization.toFixed(1)}%
+                            {Number(resource.utilization ?? 0).toFixed(1)}%
                           </div>
                           <div className="text-sm text-gray-500">
                             {resource.allocatedHours}h / {resource.availableHours}h
@@ -1002,9 +1002,9 @@ export default function ProductionSchedulingViewPage() {
                       </div>
 
                       {/* Conflicts */}
-                      {resource.conflicts.length > 0 && (
+                      {(resource.conflicts ?? []).length > 0 && (
                         <div className="mt-3 space-y-1">
-                          {resource.conflicts.map((conflict, cIdx) => (
+                          {(resource.conflicts ?? []).map((conflict, cIdx) => (
                             <div key={cIdx} className="flex items-center gap-2 text-sm text-red-700 bg-red-100 px-3 py-2 rounded">
                               <AlertTriangle className="w-4 h-4" />
                               {conflict}
@@ -1021,12 +1021,12 @@ export default function ProductionSchedulingViewPage() {
                         Machine Assignments
                       </h5>
                       <div className="space-y-3">
-                        {resource.machineAssignments.map((machine, mIdx) => (
+                        {(resource.machineAssignments ?? []).map((machine, mIdx) => (
                           <div key={mIdx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                             <div className="flex-1">
                               <div className="font-medium text-gray-900">{machine.machineName}</div>
                               <div className="text-sm text-gray-600 mt-1">
-                                {machine.workOrders.length} work order(s): {machine.workOrders.join(', ')}
+                                {(machine.workOrders ?? []).length} work order(s): {(machine.workOrders ?? []).join(', ')}
                               </div>
                             </div>
                             <div className="flex items-center gap-3">
@@ -1075,7 +1075,7 @@ export default function ProductionSchedulingViewPage() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-200">
-                            {resource.laborAssignments.map((labor, lIdx) => (
+                            {(resource.laborAssignments ?? []).map((labor, lIdx) => (
                               <tr key={lIdx} className="hover:bg-gray-50">
                                 <td className="px-3 py-2 text-gray-900">{labor.employeeName}</td>
                                 <td className="px-3 py-2 text-gray-600">{labor.role}</td>
@@ -1087,7 +1087,7 @@ export default function ProductionSchedulingViewPage() {
                                 </td>
                                 <td className="px-3 py-2 text-gray-900 font-medium">{labor.assignedHours}h</td>
                                 <td className="px-3 py-2 text-sm text-gray-600">
-                                  {labor.workOrders.join(', ')}
+                                  {(labor.workOrders ?? []).join(', ')}
                                 </td>
                               </tr>
                             ))}

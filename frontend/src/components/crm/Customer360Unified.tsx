@@ -139,7 +139,7 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
   }, [load]);
 
   const timeline = useMemo(
-    () => (data ? data.timeline.filter((t) => kind === 'all' || t.kind === kind) : []),
+    () => (data ? (data.timeline ?? []).filter((t) => kind === 'all' || t.kind === kind) : []),
     [data, kind],
   );
 
@@ -159,13 +159,13 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
   const city = c.address?.city ?? c.location;
 
   const tabs: Array<{ id: Tab; label: string; count?: number }> = [
-    { id: 'timeline', label: 'Timeline', count: data.timeline.length },
-    { id: 'opportunities', label: 'Opportunities', count: data.opportunities.length },
-    { id: 'quotations', label: 'Quotations', count: data.quotations.length },
-    { id: 'orders', label: 'Orders', count: data.orders.length },
-    { id: 'invoices', label: 'Invoices', count: data.invoices.length },
-    { id: 'service', label: 'Service & tickets', count: data.serviceRequests.length + data.tickets.length },
-    { id: 'requests', label: 'Information requests', count: data.informationRequests.length },
+    { id: 'timeline', label: 'Timeline', count: (data.timeline ?? []).length },
+    { id: 'opportunities', label: 'Opportunities', count: (data.opportunities ?? []).length },
+    { id: 'quotations', label: 'Quotations', count: (data.quotations ?? []).length },
+    { id: 'orders', label: 'Orders', count: (data.orders ?? []).length },
+    { id: 'invoices', label: 'Invoices', count: (data.invoices ?? []).length },
+    { id: 'service', label: 'Service & tickets', count: (data.serviceRequests ?? []).length + (data.tickets ?? []).length },
+    { id: 'requests', label: 'Information requests', count: (data.informationRequests ?? []).length },
   ];
 
   return (
@@ -247,13 +247,13 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
           value={`${m.openTickets + m.openServiceRequests} open`}
           sub={`${m.openTickets} tickets · ${m.openServiceRequests} service · ${m.openInformationRequests} info req.${m.averageCsat != null ? ` · CSAT ${m.averageCsat}` : ''}`}
         />
-        <div className="bg-white rounded-lg border border-gray-200 p-3" title={m.healthFactors.join('\n')}>
+        <div className="bg-white rounded-lg border border-gray-200 p-3" title={(m.healthFactors ?? []).join('\n')}>
           <p className="text-xs text-gray-500">Account health</p>
           <p className={`text-lg font-semibold ${healthTone}`}>
             {m.healthScore}/100 <span className="text-xs font-normal">{label(m.healthBand)}</span>
           </p>
           <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">
-            {m.healthFactors.length ? m.healthFactors.join('; ') : 'No risk signals'}
+            {(m.healthFactors ?? []).length ? (m.healthFactors ?? []).join('; ') : 'No risk signals'}
           </p>
         </div>
       </div>
@@ -263,14 +263,14 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
         <div className="space-y-3">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-semibold text-gray-900">Contacts ({data.contacts.length})</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Contacts ({(data.contacts ?? []).length})</h3>
               <Link href={`/crm/contacts/add?customerId=${c.id}`} className="text-xs text-blue-600 hover:underline">
                 Add
               </Link>
             </div>
-            {data.contacts.length === 0 && <p className="text-xs text-gray-500">No contacts recorded.</p>}
+            {(data.contacts ?? []).length === 0 && <p className="text-xs text-gray-500">No contacts recorded.</p>}
             <ul className="space-y-2">
-              {data.contacts.map((p) => (
+              {(data.contacts ?? []).map((p) => (
                 <li key={p.id} className="text-sm">
                   <p className="font-medium text-gray-900">
                     {p.name} {p.isPrimary && <span className="text-[10px] px-1 rounded bg-blue-100 text-blue-700">primary</span>}
@@ -380,7 +380,7 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
               <Table
                 head={['Opportunity', 'Stage', 'Probability', 'Amount', 'Expected close', 'Owner']}
                 empty="No opportunities."
-                rows={data.opportunities.map((o) => [
+                rows={(data.opportunities ?? []).map((o) => [
                   <Link key="l" className={linkCls} href={`/crm/opportunities/${o.id}`}>
                     {o.number} {o.name}
                   </Link>,
@@ -397,7 +397,7 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
               <Table
                 head={['Quotation', 'Source', 'Status', 'Amount', 'Date', 'Valid until']}
                 empty="No quotations."
-                rows={data.quotations.map((q) => [
+                rows={(data.quotations ?? []).map((q) => [
                   <Link key="l" className={linkCls} href={recordHref('quotation', q.id, q.source)!}>
                     {q.number}
                   </Link>,
@@ -414,7 +414,7 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
               <Table
                 head={['Order', 'Date', 'Status', 'Payment', 'Amount', 'Balance', 'Promised']}
                 empty="No sales orders."
-                rows={data.orders.map((o) => [
+                rows={(data.orders ?? []).map((o) => [
                   <Link key="l" className={linkCls} href={`/sales/orders/${o.id}`}>
                     {o.number}
                   </Link>,
@@ -432,7 +432,7 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
               <Table
                 head={['Invoice', 'Date', 'Due', 'Status', 'Amount', 'Balance']}
                 empty="No sales invoices."
-                rows={data.invoices.map((i) => [
+                rows={(data.invoices ?? []).map((i) => [
                   <Link key="l" className={linkCls} href={`/sales/invoices/${i.id}`}>
                     {i.number}
                   </Link>,
@@ -460,7 +460,7 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
                   <Table
                     head={['Request', 'Subject', 'Priority', 'Status', 'SLA', 'Raised']}
                     empty="No service requests."
-                    rows={data.serviceRequests.map((r) => [
+                    rows={(data.serviceRequests ?? []).map((r) => [
                       <Link key="l" className={linkCls} href={`/after-sales-service/service-requests/view/${r.id}`}>
                         {r.number}
                       </Link>,
@@ -477,7 +477,7 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
                   <Table
                     head={['Ticket', 'Subject', 'Priority', 'Status', 'Assignee', 'Opened']}
                     empty="No tickets."
-                    rows={data.tickets.map((t) => [
+                    rows={(data.tickets ?? []).map((t) => [
                       <Link key="l" className={linkCls} href={recordHref('ticket', t.id, t.source)!}>
                         {t.number}
                       </Link>,
@@ -496,7 +496,7 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
               <Table
                 head={['Request', 'Subject', 'Priority', 'Status', 'Due', 'Raised']}
                 empty="No information requests."
-                rows={data.informationRequests.map((r) => [
+                rows={(data.informationRequests ?? []).map((r) => [
                   <Link key="l" className={linkCls} href={`/crm/information-requests?id=${r.id}`}>
                     {r.number}
                   </Link>,

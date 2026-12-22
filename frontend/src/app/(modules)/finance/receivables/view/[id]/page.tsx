@@ -401,7 +401,7 @@ export default function ViewReceivablePage() {
 
   const handleGenerateSOA = () => {
     const headers = ['Invoice Number', 'Invoice Date', 'Due Date', 'SO Reference', 'Amount', 'Paid', 'Balance', 'Aging Days', 'Status'];
-    const rows = receivable.invoices.map((inv) => [
+    const rows = (receivable.invoices ?? []).map((inv) => [
       inv.invoiceNumber,
       inv.invoiceDate,
       inv.dueDate,
@@ -506,19 +506,19 @@ export default function ViewReceivablePage() {
                 </div>
                 <div className="flex items-center space-x-3 mt-2 flex-wrap gap-2">
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full border ${statusColors[receivable.accountStatus]}`}>
-                    {receivable.accountStatus.replace('_', ' ').charAt(0).toUpperCase() + receivable.accountStatus.replace('_', ' ').slice(1)}
+                    {(receivable.accountStatus ?? '').replace('_', ' ').charAt(0).toUpperCase() + (receivable.accountStatus ?? '').replace('_', ' ').slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full ${receivable.riskRating === 'low' ? 'bg-green-100 text-green-700' :
                       receivable.riskRating === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-red-100 text-red-700'
                     }`}>
-                    {receivable.riskRating.charAt(0).toUpperCase() + receivable.riskRating.slice(1)} Risk
+                    {(receivable.riskRating ?? '').charAt(0).toUpperCase() + receivable.riskRating.slice(1)} Risk
                   </span>
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full ${receivable.collectionPriority === 'high' ? 'bg-red-100 text-red-700' :
                       receivable.collectionPriority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-green-100 text-green-700'
                     }`}>
-                    {receivable.collectionPriority.charAt(0).toUpperCase() + receivable.collectionPriority.slice(1)} Priority
+                    {(receivable.collectionPriority ?? '').charAt(0).toUpperCase() + receivable.collectionPriority.slice(1)} Priority
                   </span>
                   <span className="px-3 py-1 text-sm font-semibold rounded-full bg-purple-100 text-purple-700 capitalize">
                     {receivable.customerCategory}
@@ -608,24 +608,24 @@ export default function ViewReceivablePage() {
             <div className="space-y-3">
               {/* Progress Bar */}
               <div className="flex h-8 rounded-lg overflow-hidden border-2 border-gray-300">
-                {receivable.agingBuckets.map((bucket, index) => (
+                {(receivable.agingBuckets ?? []).map((bucket, index) => (
                   <div
                     key={index}
                     className={`${bucket.bgColor} flex items-center justify-center text-xs font-bold ${bucket.color}`}
                     style={{ width: `${bucket.percentage}%` }}
                   >
-                    {bucket.percentage > 10 && `${bucket.percentage.toFixed(0)}%`}
+                    {bucket.percentage > 10 && `${Number(bucket.percentage ?? 0).toFixed(0)}%`}
                   </div>
                 ))}
               </div>
 
               {/* Legend */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {receivable.agingBuckets.map((bucket, index) => (
+                {(receivable.agingBuckets ?? []).map((bucket, index) => (
                   <div key={index} className={`${bucket.bgColor} rounded-lg p-3 border ${bucket.borderColor}`}>
                     <div className="flex items-center justify-between mb-1">
                       <p className={`text-xs font-medium ${bucket.color} uppercase`}>{bucket.days} Days</p>
-                      <span className={`text-xs font-bold ${bucket.color}`}>{bucket.percentage.toFixed(1)}%</span>
+                      <span className={`text-xs font-bold ${bucket.color}`}>{Number(bucket.percentage ?? 0).toFixed(1)}%</span>
                     </div>
                     <p className={`text-lg font-bold ${bucket.color}`}>{formatLakhsCrores(bucket.amount)}</p>
                     <p className={`text-xs ${bucket.color} mt-0.5`}>{formatCurrency(bucket.amount)}</p>
@@ -808,7 +808,7 @@ export default function ViewReceivablePage() {
                         receivable.collectionPriority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                           'bg-green-100 text-green-700'
                       }`}>
-                      {receivable.collectionPriority.charAt(0).toUpperCase() + receivable.collectionPriority.slice(1)} Priority
+                      {(receivable.collectionPriority ?? '').charAt(0).toUpperCase() + receivable.collectionPriority.slice(1)} Priority
                     </span>
                   </div>
                   <div>
@@ -839,7 +839,7 @@ export default function ViewReceivablePage() {
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xl font-bold text-gray-900">Outstanding Invoices</h3>
               <div className="flex items-center space-x-3">
-                <span className="text-sm text-gray-600">{receivable.invoices.length} invoices</span>
+                <span className="text-sm text-gray-600">{(receivable.invoices ?? []).length} invoices</span>
               </div>
             </div>
 
@@ -860,7 +860,7 @@ export default function ViewReceivablePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {receivable.invoices.map((invoice, index) => {
+                  {(receivable.invoices ?? []).map((invoice, index) => {
                     const agingStatus = getAgingStatus(invoice.agingDays);
                     return (
                       <tr key={invoice.id} className={`border-b border-gray-200 hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
@@ -882,7 +882,7 @@ export default function ViewReceivablePage() {
                           <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${invoiceStatusColors[invoice.status]}`}>
                             {invoice.status === 'paid' && <CheckCircle className="h-3 w-3 mr-1" />}
                             {invoice.status === 'overdue' && <AlertCircle className="h-3 w-3 mr-1" />}
-                            {invoice.status.replace('_', ' ').charAt(0).toUpperCase() + invoice.status.replace('_', ' ').slice(1)}
+                            {(invoice.status ?? '').replace('_', ' ').charAt(0).toUpperCase() + (invoice.status ?? '').replace('_', ' ').slice(1)}
                           </span>
                         </td>
                         <td className="px-4 py-4">

@@ -18,7 +18,7 @@ interface OrgNode {
 }
 
 function OrgNodeCard({ node, expanded, onToggle }: { node: OrgNode; expanded: boolean; onToggle: () => void }) {
-  const hasChildren = node.children && node.children.length > 0;
+  const hasChildren = node.children && (node.children ?? []).length > 0;
 
   return (
     <div className="relative">
@@ -37,7 +37,7 @@ function OrgNodeCard({ node, expanded, onToggle }: { node: OrgNode; expanded: bo
                 node.level === 2 ? 'bg-green-600' :
                 'bg-gray-600'
               }`}>
-                {node.name.split(' ').map(n => n[0]).join('')}
+                {(node.name ?? '').split(' ').map(n => n[0]).join('')}
               </div>
               <div>
                 <div className="font-semibold text-gray-900">{node.name}</div>
@@ -85,7 +85,7 @@ function OrgNodeCard({ node, expanded, onToggle }: { node: OrgNode; expanded: bo
 
 function OrgTree({ node, level = 0 }: { node: OrgNode; level?: number }) {
   const [expanded, setExpanded] = useState(true);
-  const hasChildren = node.children && node.children.length > 0;
+  const hasChildren = node.children && (node.children ?? []).length > 0;
 
   return (
     <div className="flex flex-col items-center">
@@ -232,7 +232,7 @@ export default function OrgChartPage() {
   const totalEmployees = (node: OrgNode): number => {
     let count = 1;
     if (node.children) {
-      node.children.forEach(child => {
+      (node.children ?? []).forEach(child => {
         count += totalEmployees(child);
       });
     }
@@ -242,7 +242,7 @@ export default function OrgChartPage() {
   const countByLevel = (node: OrgNode, level: number): number => {
     let count = node.level === level ? 1 : 0;
     if (node.children) {
-      node.children.forEach(child => {
+      (node.children ?? []).forEach(child => {
         count += countByLevel(child, level);
       });
     }
@@ -250,7 +250,7 @@ export default function OrgChartPage() {
   };
 
   const maxDepth = (node: OrgNode): number => {
-    if (!node.children || node.children.length === 0) return node.id ? 1 : 0;
+    if (!node.children || (node.children ?? []).length === 0) return node.id ? 1 : 0;
     return 1 + Math.max(...node.children.map(maxDepth));
   };
 

@@ -152,7 +152,7 @@ export default function ProductionSettingsPage() {
           <button
             key={category.id}
             onClick={() => handleNavigate(category.path)}
-            className={`${category.bgColor} ${category.hoverColor} border-2 border-gray-200 rounded-xl p-3 text-left transition-all hover:shadow-lg hover:border-${category.color.split('-')[1]}-300 group`}
+            className={`${category.bgColor} ${category.hoverColor} border-2 border-gray-200 rounded-xl p-3 text-left transition-all hover:shadow-lg hover:border-${(category.color ?? '').split('-')[1]}-300 group`}
           >
             <div className="flex items-start gap-2">
               <div className={`${category.color} ${category.bgColor} p-3 rounded-lg group-hover:scale-110 transition-transform`}>

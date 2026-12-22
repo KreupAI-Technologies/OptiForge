@@ -91,7 +91,7 @@ export default function HeadcountReport() {
                     <CardHeader><CardTitle>Headcount by Department</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {data.byDepartment.map((dept, idx) => (
+                            {(data.byDepartment ?? []).map((dept, idx) => (
                                 <div key={idx} className="flex items-center justify-between">
                                     <span className="font-medium">{dept.dept}</span>
                                     <div className="flex items-center gap-3">
@@ -115,7 +115,7 @@ export default function HeadcountReport() {
                     <CardHeader><CardTitle>Employee Type</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-2">
-                            {data.byType.map((type, idx) => (
+                            {(data.byType ?? []).map((type, idx) => (
                                 <div key={idx}>
                                     <div className="flex justify-between mb-2">
                                         <span className="font-medium">{type.type}</span>

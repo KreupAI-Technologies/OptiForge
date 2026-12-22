@@ -250,7 +250,7 @@ export default function ShiftRosterPage() {
                                     <td className="p-4">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
-                                                {entry.employeeName.charAt(0)}
+                                                {(entry.employeeName ?? '').charAt(0)}
                                             </div>
                                             <div>
                                                 <p className="text-white font-medium">{entry.employeeName}</p>

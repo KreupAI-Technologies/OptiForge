@@ -108,9 +108,9 @@ const IncidentTrackingPage = () => {
 
   const filteredIncidents = incidents.filter(incident => {
     const matchesSearch = searchTerm === '' || 
-      incident.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      incident.incidentNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      incident.description.toLowerCase().includes(searchTerm.toLowerCase());
+      (incident.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (incident.incidentNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (incident.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesPriority = filterPriority === 'all' || incident.priority === filterPriority;
     const matchesStatus = filterStatus === 'all' || incident.status === filterStatus;
@@ -402,11 +402,11 @@ const IncidentTrackingPage = () => {
                     </div>
                   )}
 
-                  {selectedIncident.resolutionSteps && selectedIncident.resolutionSteps.length > 0 && (
+                  {selectedIncident.resolutionSteps && (selectedIncident.resolutionSteps ?? []).length > 0 && (
                     <div>
                       <label className="block text-sm font-medium text-gray-600 mb-2">Resolution Steps</label>
                       <div className="space-y-2">
-                        {selectedIncident.resolutionSteps.map((step, idx) => (
+                        {(selectedIncident.resolutionSteps ?? []).map((step, idx) => (
                           <div key={idx} className="flex items-start gap-3 bg-gray-50 rounded-lg p-3">
                             <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                             <span className="text-gray-900">{step}</span>
@@ -419,7 +419,7 @@ const IncidentTrackingPage = () => {
                   <div>
                     <label className="block text-sm font-medium text-gray-600 mb-2">Affected Services</label>
                     <div className="flex flex-wrap gap-2">
-                      {selectedIncident.affectedServices.map((service, idx) => (
+                      {(selectedIncident.affectedServices ?? []).map((service, idx) => (
                         <span key={idx} className="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm">
                           {service}
                         </span>

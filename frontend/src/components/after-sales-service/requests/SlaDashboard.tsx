@@ -44,8 +44,8 @@ function PolicyDialog({ policy, onClose, onSaved }: { policy: SlaPolicy | null; 
     setError(null);
     try {
       await afterSalesRequests.savePolicy(policy?.id ?? null, {
-        name: f.name.trim(),
-        description: f.description.trim() || undefined,
+        name: (f.name ?? '').trim(),
+        description: (f.description ?? '').trim() || undefined,
         priority: f.priority,
         serviceType: f.serviceType || undefined,
         responseTimeHours: Number(f.response),
@@ -54,7 +54,7 @@ function PolicyDialog({ policy, onClose, onSaved }: { policy: SlaPolicy | null; 
         isActive: f.isActive,
         escalationRules: steps
           .filter((s) => s.level && s.percent)
-          .map((s) => ({ level: Number(s.level), atPercent: Number(s.percent) / 100, notifyTo: s.notifyTo.trim() || undefined })),
+          .map((s) => ({ level: Number(s.level), atPercent: Number(s.percent) / 100, notifyTo: (s.notifyTo ?? '').trim() || undefined })),
       });
       onSaved();
     } catch (e: any) {
@@ -171,7 +171,7 @@ export function SlaDashboard({ compact = false }: { compact?: boolean }) {
   const runEscalations = async () => {
     try {
       const res = await afterSalesRequests.runEscalations();
-      setNotice(res.escalated.length ? `Escalated ${res.escalated.join(', ')}` : `No escalations due (${res.checked} open checked)`);
+      setNotice((res.escalated ?? []).length ? `Escalated ${(res.escalated ?? []).join(', ')}` : `No escalations due (${res.checked} open checked)`);
       load();
     } catch (e: any) {
       setError(e.message);
@@ -232,7 +232,7 @@ export function SlaDashboard({ compact = false }: { compact?: boolean }) {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
             <div className="bg-white border rounded-lg p-3 lg:col-span-2">
               <h2 className="font-semibold mb-2">Watch list: at risk, breached or escalated</h2>
-              {d.watchList.length === 0 ? (
+              {(d.watchList ?? []).length === 0 ? (
                 <p className="text-sm text-gray-500 py-4">Nothing at risk right now.</p>
               ) : (
                 <table className="w-full text-sm">
@@ -246,7 +246,7 @@ export function SlaDashboard({ compact = false }: { compact?: boolean }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {d.watchList.map((r) => (
+                    {(d.watchList ?? []).map((r) => (
                       <tr key={r.id} className="border-b last:border-0">
                         <td className="py-1 pr-2">
                           <Link className="text-blue-600 hover:underline" href={`/after-sales-service/service-requests/view/${r.id}`}>

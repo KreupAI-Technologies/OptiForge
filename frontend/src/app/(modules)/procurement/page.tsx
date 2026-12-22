@@ -548,7 +548,7 @@ export default function ProcurementDashboard() {
                     </div>
                     <div className="flex items-center justify-between text-sm">
                       <div>
-                        <p className="text-gray-600">{po.items.length} items</p>
+                        <p className="text-gray-600">{(po.items ?? []).length} items</p>
                         <p className="font-semibold text-gray-900 mt-1">{formatINR(po.totalAmount)}</p>
                       </div>
                       <div className="text-right">

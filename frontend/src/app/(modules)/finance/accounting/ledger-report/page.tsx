@@ -12,6 +12,7 @@ import {
 import { exportToCsv, printCurrentView } from '@/lib/export';
 import { FinanceService } from '@/services/finance.service';
 import { monthRange } from '@/lib/local-day';
+import { lookup } from '@/lib/lookup';
 
 // TypeScript Interfaces
 interface LedgerTransaction {
@@ -347,7 +348,7 @@ export default function LedgerReportPage() {
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Opening Balance:</span>
                   <span className={`text-sm font-bold ${account.openingBalanceType === 'Dr' ? 'text-orange-700' : 'text-green-700'}`}>
-                    ₹{account.openingBalance.toLocaleString()} {account.openingBalanceType}
+                    ₹{(account.openingBalance ?? 0).toLocaleString()} {account.openingBalanceType}
                   </span>
                 </div>
               </div>
@@ -504,16 +505,16 @@ export default function LedgerReportPage() {
                   <tr key={month.month} className="hover:bg-gray-50">
                     <td className="px-3 py-2 font-semibold text-gray-900">{month.month}</td>
                     <td className="px-3 py-2 text-right font-semibold text-gray-700">
-                      ₹{month.openingBalance.toLocaleString()}
+                      ₹{(month.openingBalance ?? 0).toLocaleString()}
                     </td>
                     <td className="px-3 py-2 text-right font-semibold text-orange-700">
-                      ₹{month.totalDebit.toLocaleString()}
+                      ₹{(month.totalDebit ?? 0).toLocaleString()}
                     </td>
                     <td className="px-3 py-2 text-right font-semibold text-green-700">
-                      ₹{month.totalCredit.toLocaleString()}
+                      ₹{(month.totalCredit ?? 0).toLocaleString()}
                     </td>
                     <td className="px-3 py-2 text-right font-bold text-blue-700">
-                      ₹{month.closingBalance.toLocaleString()} {month.balanceType}
+                      ₹{(month.closingBalance ?? 0).toLocaleString()} {month.balanceType}
                     </td>
                     <td className="px-3 py-2 text-center">
                       <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
@@ -563,7 +564,7 @@ export default function LedgerReportPage() {
                 <td className="px-3 py-2 text-right text-gray-400">-</td>
                 <td className="px-3 py-2 text-right">
                   <span className={`font-bold ${account.openingBalanceType === 'Dr' ? 'text-orange-700' : 'text-green-700'}`}>
-                    ₹{account.openingBalance.toLocaleString()} {account.openingBalanceType}
+                    ₹{(account.openingBalance ?? 0).toLocaleString()} {account.openingBalanceType}
                   </span>
                 </td>
                 <td className="px-3 py-2"></td>
@@ -579,14 +580,14 @@ export default function LedgerReportPage() {
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-900">{transaction.description}</td>
                   <td className="px-3 py-2">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded ${transactionTypeConfig[transaction.transactionType].color}`}>
+                    <span className={`px-2 py-1 text-xs font-semibold rounded ${lookup(transactionTypeConfig, transaction.transactionType).color}`}>
                       {transaction.transactionType}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-right">
                     {transaction.debitAmount > 0 ? (
                       <span className="font-semibold text-orange-700">
-                        {transaction.debitAmount.toLocaleString()}
+                        {(transaction.debitAmount ?? 0).toLocaleString()}
                       </span>
                     ) : (
                       <span className="text-gray-400">-</span>
@@ -595,7 +596,7 @@ export default function LedgerReportPage() {
                   <td className="px-3 py-2 text-right">
                     {transaction.creditAmount > 0 ? (
                       <span className="font-semibold text-green-700">
-                        {transaction.creditAmount.toLocaleString()}
+                        {(transaction.creditAmount ?? 0).toLocaleString()}
                       </span>
                     ) : (
                       <span className="text-gray-400">-</span>
@@ -603,7 +604,7 @@ export default function LedgerReportPage() {
                   </td>
                   <td className="px-3 py-2 text-right">
                     <span className={`font-bold ${transaction.balanceType === 'Dr' ? 'text-orange-700' : 'text-green-700'}`}>
-                      {transaction.balance.toLocaleString()} {transaction.balanceType}
+                      {(transaction.balance ?? 0).toLocaleString()} {transaction.balanceType}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-center">

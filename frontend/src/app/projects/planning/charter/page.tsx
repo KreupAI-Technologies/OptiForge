@@ -87,14 +87,14 @@ export default function ProjectCharterPage() {
           const status = VALID_CHARTER_STATUSES.includes(r.status) ? r.status : 'draft';
           const priority = VALID_CHARTER_PRIORITIES.includes(r.priority) ? r.priority : 'medium';
           const stakeholders = Array.isArray(r.stakeholders)
-            ? r.stakeholders.map((s: any) => ({
+            ? (r.stakeholders ?? []).map((s: any) => ({
                 name: s?.name ?? '',
                 role: s?.role ?? '',
                 responsibility: s?.responsibility ?? '',
               }))
             : [];
           const approvals = Array.isArray(r.approvals)
-            ? r.approvals.map((a: any) => ({
+            ? (r.approvals ?? []).map((a: any) => ({
                 approver: a?.approver ?? '',
                 role: a?.role ?? '',
                 status: VALID_APPROVAL_STATUSES.includes(a?.status) ? a.status : 'pending',
@@ -115,21 +115,21 @@ export default function ProjectCharterPage() {
             category,
             status,
             priority,
-            objectives: Array.isArray(r.objectives) ? r.objectives.map((x: any) => String(x)) : [],
+            objectives: Array.isArray(r.objectives) ? (r.objectives ?? []).map((x: any) => String(x)) : [],
             scope: {
-              included: Array.isArray(rawScope.included) ? rawScope.included.map((x: any) => String(x)) : [],
-              excluded: Array.isArray(rawScope.excluded) ? rawScope.excluded.map((x: any) => String(x)) : [],
+              included: Array.isArray(rawScope.included) ? (rawScope.included ?? []).map((x: any) => String(x)) : [],
+              excluded: Array.isArray(rawScope.excluded) ? (rawScope.excluded ?? []).map((x: any) => String(x)) : [],
             },
-            deliverables: Array.isArray(r.deliverables) ? r.deliverables.map((x: any) => String(x)) : [],
+            deliverables: Array.isArray(r.deliverables) ? (r.deliverables ?? []).map((x: any) => String(x)) : [],
             stakeholders,
             budget: Number(r.budget ?? 0),
             startDate: r.startDate ?? '',
             endDate: r.endDate ?? '',
             duration: r.duration ?? '',
-            risks: Array.isArray(r.risks) ? r.risks.map((x: any) => String(x)) : [],
-            assumptions: Array.isArray(r.assumptions) ? r.assumptions.map((x: any) => String(x)) : [],
-            constraints: Array.isArray(r.constraints) ? r.constraints.map((x: any) => String(x)) : [],
-            successCriteria: Array.isArray(r.successCriteria) ? r.successCriteria.map((x: any) => String(x)) : [],
+            risks: Array.isArray(r.risks) ? (r.risks ?? []).map((x: any) => String(x)) : [],
+            assumptions: Array.isArray(r.assumptions) ? (r.assumptions ?? []).map((x: any) => String(x)) : [],
+            constraints: Array.isArray(r.constraints) ? (r.constraints ?? []).map((x: any) => String(x)) : [],
+            successCriteria: Array.isArray(r.successCriteria) ? (r.successCriteria ?? []).map((x: any) => String(x)) : [],
             approvals,
             createdBy: r.createdBy ?? '',
             createdDate: r.createdDate ?? '',
@@ -185,10 +185,10 @@ export default function ProjectCharterPage() {
   const filteredCharters = useMemo(() => {
     return rows.filter(charter => {
       const matchesSearch =
-        charter.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        charter.charterNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        charter.projectManager.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        charter.sponsor.toLowerCase().includes(searchTerm.toLowerCase());
+        (charter.projectName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (charter.charterNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (charter.projectManager ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (charter.sponsor ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesCategory = selectedCategory === 'all' || charter.category === selectedCategory;
       const matchesStatus = selectedStatus === 'all' || charter.status === selectedStatus;
@@ -384,13 +384,13 @@ export default function ProjectCharterPage() {
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="font-semibold text-gray-900 text-lg">{charter.projectName}</h3>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryBadge(charter.category)}`}>
-                    {charter.category.toUpperCase()}
+                    {(charter.category ?? '').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(charter.status)}`}>
-                    {charter.status.toUpperCase()}
+                    {(charter.status ?? '').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityBadge(charter.priority)}`}>
-                    {charter.priority.toUpperCase()} PRIORITY
+                    {(charter.priority ?? '').toUpperCase()} PRIORITY
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -455,10 +455,10 @@ export default function ProjectCharterPage() {
             <div className="mb-2">
               <h4 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
                 <Target className="h-4 w-4 text-teal-600" />
-                Project Objectives ({charter.objectives.length})
+                Project Objectives ({(charter.objectives ?? []).length})
               </h4>
               <ul className="space-y-1">
-                {charter.objectives.map((obj, idx) => (
+                {(charter.objectives ?? []).map((obj, idx) => (
                   <li key={idx} className="text-sm text-gray-700 flex items-start gap-2">
                     <span className="text-teal-600 font-bold mt-1">•</span>
                     <span>{obj}</span>
@@ -472,7 +472,7 @@ export default function ProjectCharterPage() {
               <div>
                 <h4 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
                   <CheckCircle className="h-4 w-4 text-green-600" />
-                  In Scope ({charter.scope.included.length})
+                  In Scope ({(charter.scope.included ?? []).length})
                 </h4>
                 <ul className="space-y-1">
                   {charter.scope.included.slice(0, 3).map((item, idx) => (
@@ -481,8 +481,8 @@ export default function ProjectCharterPage() {
                       <span>{item}</span>
                     </li>
                   ))}
-                  {charter.scope.included.length > 3 && (
-                    <li className="text-xs text-gray-500 ml-5">+ {charter.scope.included.length - 3} more items</li>
+                  {(charter.scope.included ?? []).length > 3 && (
+                    <li className="text-xs text-gray-500 ml-5">+ {(charter.scope.included ?? []).length - 3} more items</li>
                   )}
                 </ul>
               </div>
@@ -490,7 +490,7 @@ export default function ProjectCharterPage() {
               <div>
                 <h4 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 text-red-600" />
-                  Out of Scope ({charter.scope.excluded.length})
+                  Out of Scope ({(charter.scope.excluded ?? []).length})
                 </h4>
                 <ul className="space-y-1">
                   {charter.scope.excluded.slice(0, 3).map((item, idx) => (
@@ -499,8 +499,8 @@ export default function ProjectCharterPage() {
                       <span>{item}</span>
                     </li>
                   ))}
-                  {charter.scope.excluded.length > 3 && (
-                    <li className="text-xs text-gray-500 ml-5">+ {charter.scope.excluded.length - 3} more items</li>
+                  {(charter.scope.excluded ?? []).length > 3 && (
+                    <li className="text-xs text-gray-500 ml-5">+ {(charter.scope.excluded ?? []).length - 3} more items</li>
                   )}
                 </ul>
               </div>
@@ -510,10 +510,10 @@ export default function ProjectCharterPage() {
             <div className="mb-2">
               <h4 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
                 <Users className="h-4 w-4 text-blue-600" />
-                Key Stakeholders ({charter.stakeholders.length})
+                Key Stakeholders ({(charter.stakeholders ?? []).length})
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {charter.stakeholders.map((stakeholder, idx) => (
+                {(charter.stakeholders ?? []).map((stakeholder, idx) => (
                   <div key={idx} className="bg-gray-50 rounded p-2 text-sm">
                     <span className="font-medium text-gray-900">{stakeholder.name}</span>
                     <span className="text-gray-500 text-xs ml-2">({stakeholder.role})</span>
@@ -529,11 +529,11 @@ export default function ProjectCharterPage() {
                 Approval Status
               </h4>
               <div className="space-y-2">
-                {charter.approvals.map((approval, idx) => (
+                {(charter.approvals ?? []).map((approval, idx) => (
                   <div key={idx} className="flex items-center justify-between bg-gray-50 rounded p-3">
                     <div className="flex items-center gap-3">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${getApprovalStatusBadge(approval.status)}`}>
-                        {approval.status.toUpperCase()}
+                        {(approval.status ?? '').toUpperCase()}
                       </span>
                       <div>
                         <p className="text-sm font-medium text-gray-900">{approval.approver}</p>

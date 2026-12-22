@@ -147,9 +147,9 @@ export default function TeamsPage() {
 
   const filteredData = useMemo(() => {
     return teams.filter(team => {
-      const matchesSearch = team.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          team.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          team.teamLead.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (team.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (team.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (team.teamLead ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDepartment = selectedDepartment === 'all' || team.department === selectedDepartment;
       const matchesStatus = selectedStatus === 'all' || team.status === selectedStatus;
       return matchesSearch && matchesDepartment && matchesStatus;
@@ -603,11 +603,11 @@ export default function TeamsPage() {
               </div>
 
               {/* Team Members */}
-              {selectedTeam.members.length > 0 && (
+              {(selectedTeam.members ?? []).length > 0 && (
                 <div>
                   <h3 className="text-lg font-bold text-gray-900 mb-2">Team Members</h3>
                   <div className="space-y-3">
-                    {selectedTeam.members.map(member => (
+                    {(selectedTeam.members ?? []).map(member => (
                       <div key={member.id} className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
                         <div className="h-12 w-12 rounded-full bg-indigo-100 flex items-center justify-center font-bold text-indigo-600">
                           {member.avatar}

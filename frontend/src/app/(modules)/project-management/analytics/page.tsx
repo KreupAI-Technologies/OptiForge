@@ -221,8 +221,8 @@ export default function ProjectAnalyticsPage() {
  const metrics = computedMetrics;
 
  const projectTypeMetrics: ProjectTypeMetrics[] =
-  summary && summary.projectTypeMetrics.length > 0
-   ? summary.projectTypeMetrics.map((t) => ({
+  summary && (summary.projectTypeMetrics ?? []).length > 0
+   ? (summary.projectTypeMetrics ?? []).map((t) => ({
       type: t.type,
       count: t.count,
       revenue: t.revenue,
@@ -233,7 +233,7 @@ export default function ProjectAnalyticsPage() {
    : [];
 
  const topProjects =
-  summary && summary.topProjects.length > 0 ? summary.topProjects : [];
+  summary && (summary.topProjects ?? []).length > 0 ? summary.topProjects : [];
 
  const getMaxValue = () => {
   return Math.max(1, ...monthlyData.map(d => {
@@ -335,7 +335,7 @@ export default function ProjectAnalyticsPage() {
   save('Analytics emailed', async () => {
    const recipients = String(shareData.recipients ?? '').split(/[\s,;]+/).filter(Boolean);
    const res = await projectAnalyticsService.share(recipients, shareData.message);
-   if (res.failed.length) throw new Error(`Could not email ${res.failed.join(', ')} (check the mail settings)`);
+   if ((res.failed ?? []).length) throw new Error(`Could not email ${(res.failed ?? []).join(', ')} (check the mail settings)`);
    setIsShareAnalyticsModalOpen(false);
   });
 

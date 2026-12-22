@@ -201,12 +201,12 @@ export default function LeaveStatusPage() {
                                     </div>
 
                                     <div className="flex items-center gap-2">
-                                        {request.approvalSteps.map((step, index) => (
+                                        {(request.approvalSteps ?? []).map((step, index) => (
                                             <React.Fragment key={step.level}>
                                                 <div className={`w-8 h-8 rounded-full flex items-center justify-center ${getStepStatusColor(step.status)}`}>
                                                     {getStepIcon(step.status)}
                                                 </div>
-                                                {index < request.approvalSteps.length - 1 && (
+                                                {index < (request.approvalSteps ?? []).length - 1 && (
                                                     <ArrowRight className="w-4 h-4 text-gray-500" />
                                                 )}
                                             </React.Fragment>
@@ -219,13 +219,13 @@ export default function LeaveStatusPage() {
                                 <div className="border-t border-gray-700 p-6 bg-gray-700/20">
                                     <h4 className="text-white font-medium mb-4">Approval Workflow</h4>
                                     <div className="space-y-4">
-                                        {request.approvalSteps.map((step, index) => (
+                                        {(request.approvalSteps ?? []).map((step, index) => (
                                             <div key={step.level} className="flex items-start gap-4">
                                                 <div className="flex flex-col items-center">
                                                     <div className={`w-10 h-10 rounded-full flex items-center justify-center ${getStepStatusColor(step.status)}`}>
                                                         {getStepIcon(step.status)}
                                                     </div>
-                                                    {index < request.approvalSteps.length - 1 && (
+                                                    {index < (request.approvalSteps ?? []).length - 1 && (
                                                         <div className="w-0.5 h-12 bg-gray-600 mt-2"></div>
                                                     )}
                                                 </div>

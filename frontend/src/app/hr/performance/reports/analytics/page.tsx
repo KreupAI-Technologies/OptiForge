@@ -165,7 +165,7 @@ export default function PerformanceAnalyticsPage() {
             </div>
             <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900 mb-3">Competencies{department ? ` (${department} vs organisation)` : ''}</h3>
-              {data.competencies.length === 0 ? (
+              {(data.competencies ?? []).length === 0 ? (
                 <p className="text-sm text-gray-500">No competency ratings on completed reviews.</p>
               ) : (
                 <div className="h-72">

@@ -33,7 +33,7 @@ export default function StatutoryReturnsBoard({ kind, title, subtitle }: { kind:
     setLoading(true);
     setError(null);
     try {
-      setRows((await HrStatutoryService.list(kind)).sort((a, b) => b.period.localeCompare(a.period)));
+      setRows((await HrStatutoryService.list(kind)).sort((a, b) => (b.period ?? '').localeCompare(a.period ?? '')));
     } catch (e) {
       setError(apiError(e, 'Could not load returns'));
     } finally {
@@ -46,7 +46,7 @@ export default function StatutoryReturnsBoard({ kind, title, subtitle }: { kind:
   }, [load]);
 
   const upsert = (r: StatutoryReturn, message: string) => {
-    setRows((l) => [r, ...l.filter((x) => x.id !== r.id)].sort((a, b) => b.period.localeCompare(a.period)));
+    setRows((l) => [r, ...l.filter((x) => x.id !== r.id)].sort((a, b) => (b.period ?? '').localeCompare(a.period ?? '')));
     setDialog(null);
     setNotice(message);
   };

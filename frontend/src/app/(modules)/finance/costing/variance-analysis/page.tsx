@@ -111,7 +111,7 @@ export default function VarianceAnalysisPage() {
       labourVariance: v.variance.labor,
       overheadVariance: v.variance.overhead,
       totalVariance: v.variance.total,
-      variancePercent: v.variancePercent.total.toFixed(2),
+      variancePercent: Number(v.variancePercent.total ?? 0).toFixed(2),
     })), [
       { key: 'reference', label: 'Reference' },
       { key: 'product', label: 'Product' },
@@ -325,7 +325,7 @@ export default function VarianceAnalysisPage() {
                           {variance.variance.material > 0 ? '+' : ''}{formatCurrency(variance.variance.material)}
                         </td>
                         <td className={`px-3 py-2 text-right font-semibold ${getVarianceColor(variance.variance.material)}`}>
-                          {variance.variancePercent.material > 0 ? '+' : ''}{variance.variancePercent.material.toFixed(1)}%
+                          {variance.variancePercent.material > 0 ? '+' : ''}{Number(variance.variancePercent.material ?? 0).toFixed(1)}%
                         </td>
                         <td className="px-3 py-2 text-center">
                           <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border ${getVarianceBgColor(variance.variance.material)}`}>
@@ -344,7 +344,7 @@ export default function VarianceAnalysisPage() {
                           {variance.variance.labor > 0 ? '+' : ''}{formatCurrency(variance.variance.labor)}
                         </td>
                         <td className={`px-3 py-2 text-right font-semibold ${getVarianceColor(variance.variance.labor)}`}>
-                          {variance.variancePercent.labor > 0 ? '+' : ''}{variance.variancePercent.labor.toFixed(1)}%
+                          {variance.variancePercent.labor > 0 ? '+' : ''}{Number(variance.variancePercent.labor ?? 0).toFixed(1)}%
                         </td>
                         <td className="px-3 py-2 text-center">
                           <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border ${getVarianceBgColor(variance.variance.labor)}`}>
@@ -363,7 +363,7 @@ export default function VarianceAnalysisPage() {
                           {variance.variance.overhead > 0 ? '+' : ''}{formatCurrency(variance.variance.overhead)}
                         </td>
                         <td className={`px-3 py-2 text-right font-semibold ${getVarianceColor(variance.variance.overhead)}`}>
-                          {variance.variancePercent.overhead > 0 ? '+' : ''}{variance.variancePercent.overhead.toFixed(1)}%
+                          {variance.variancePercent.overhead > 0 ? '+' : ''}{Number(variance.variancePercent.overhead ?? 0).toFixed(1)}%
                         </td>
                         <td className="px-3 py-2 text-center">
                           <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border ${getVarianceBgColor(variance.variance.overhead)}`}>
@@ -382,7 +382,7 @@ export default function VarianceAnalysisPage() {
                           {variance.variance.total > 0 ? '+' : ''}{formatCurrency(variance.variance.total)}
                         </td>
                         <td className={`px-3 py-2 text-right text-lg ${getVarianceColor(variance.variance.total)}`}>
-                          {variance.variancePercent.total > 0 ? '+' : ''}{variance.variancePercent.total.toFixed(1)}%
+                          {variance.variancePercent.total > 0 ? '+' : ''}{Number(variance.variancePercent.total ?? 0).toFixed(1)}%
                         </td>
                         <td className="px-3 py-2 text-center">
                           <span className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-semibold border ${getVarianceBgColor(variance.variance.total)}`}>

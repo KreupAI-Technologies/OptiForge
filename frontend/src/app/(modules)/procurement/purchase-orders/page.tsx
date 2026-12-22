@@ -117,7 +117,7 @@ export default function PurchaseOrdersPage() {
 
   const mailtoFor = (order: PurchaseOrder) =>
     `mailto:?subject=${encodeURIComponent(`Purchase Order ${order.poNumber}`)}&body=${encodeURIComponent(
-      `Dear ${order.vendorName},\n\nPlease find our purchase order ${order.poNumber} for ${order.currency} ${order.totalAmount.toLocaleString()}, delivery by ${order.deliveryDate}.\n\nPlease confirm receipt.`,
+      `Dear ${order.vendorName},\n\nPlease find our purchase order ${order.poNumber} for ${order.currency} ${(order.totalAmount ?? 0).toLocaleString()}, delivery by ${order.deliveryDate}.\n\nPlease confirm receipt.`,
     )}`
 
   // Map service PO status to local status
@@ -156,10 +156,10 @@ export default function PurchaseOrdersPage() {
 
       const response = await purchaseOrderService.getAllPurchaseOrders()
 
-      const mappedOrders: PurchaseOrder[] = response.data.map(po => {
+      const mappedOrders: PurchaseOrder[] = (response.data ?? []).map(po => {
         // Calculate delivery status percentage
-        const totalQty = po.items.reduce((sum, item) => sum + item.quantity, 0)
-        const receivedQty = po.items.reduce((sum, item) => sum + (item.receivedQuantity || 0), 0)
+        const totalQty = (po.items ?? []).reduce((sum, item) => sum + item.quantity, 0)
+        const receivedQty = (po.items ?? []).reduce((sum, item) => sum + (item.receivedQuantity || 0), 0)
         const deliveryStatus = totalQty > 0 ? Math.round((receivedQty / totalQty) * 100) : 0
 
         return {
@@ -173,10 +173,10 @@ export default function PurchaseOrdersPage() {
           priority: determinePriority(po.deliveryDate),
           totalAmount: po.totalAmount,
           currency: po.currency,
-          itemCount: po.items.length,
+          itemCount: (po.items ?? []).length,
           createdDate: po.orderDate,
           deliveryDate: po.deliveryDate,
-          lastModified: po.updatedAt.split('T')[0],
+          lastModified: (po.updatedAt ?? '').split('T')[0],
           createdBy: po.createdBy,
           approvedBy: po.approvedBy,
           paymentTerms: po.paymentTerms,
@@ -206,10 +206,10 @@ export default function PurchaseOrdersPage() {
     // Search filter
     if (searchTerm) {
       filtered = filtered.filter(order =>
-        order.poNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        order.vendorName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (order.poNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (order.vendorName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         order.requisitionNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        order.createdBy.toLowerCase().includes(searchTerm.toLowerCase())
+        (order.createdBy ?? '').toLowerCase().includes(searchTerm.toLowerCase())
       )
     }
 
@@ -267,10 +267,10 @@ export default function PurchaseOrdersPage() {
           comparison = a.totalAmount - b.totalAmount
           break
         case 'vendor':
-          comparison = a.vendorName.localeCompare(b.vendorName)
+          comparison = (a.vendorName ?? '').localeCompare(b.vendorName ?? '')
           break
         case 'status':
-          comparison = a.status.localeCompare(b.status)
+          comparison = (a.status ?? '').localeCompare(b.status ?? '')
           break
       }
       return sortOrder === 'asc' ? comparison : -comparison
@@ -785,7 +785,7 @@ export default function PurchaseOrdersPage() {
                     <td className="px-3 py-2">
                       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(order.status)}`}>
                         <StatusIcon className="h-3 w-3" />
-                        {order.status.replace(/_/g, ' ')}
+                        {(order.status ?? '').replace(/_/g, ' ')}
                       </span>
                     </td>
                     <td className="px-3 py-2">
@@ -796,7 +796,7 @@ export default function PurchaseOrdersPage() {
                     <td className="px-3 py-2">
                       <div>
                         <div className="text-sm font-medium text-gray-900">
-                          ${order.totalAmount.toLocaleString()}
+                          ${(order.totalAmount ?? 0).toLocaleString()}
                         </div>
                         <div className="text-xs text-gray-500">{order.itemCount} items</div>
                       </div>
@@ -923,7 +923,7 @@ export default function PurchaseOrdersPage() {
                   <div className="flex items-center gap-2 mb-3">
                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(order.status)}`}>
                       <StatusIcon className="h-3 w-3" />
-                      {order.status.replace(/_/g, ' ')}
+                      {(order.status ?? '').replace(/_/g, ' ')}
                     </span>
                     <span className={`text-xs font-medium ${getPriorityColor(order.priority)}`}>
                       {order.priority}
@@ -967,9 +967,9 @@ export default function PurchaseOrdersPage() {
                   </div>
 
                   {/* Tags */}
-                  {order.tags && order.tags.length > 0 && (
+                  {order.tags && (order.tags ?? []).length > 0 && (
                     <div className="flex flex-wrap gap-1 mb-3">
-                      {order.tags.map((tag) => (
+                      {(order.tags ?? []).map((tag) => (
                         <span key={tag} className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
                           {tag}
                         </span>

@@ -475,14 +475,14 @@ function DrillDialog({ plans, ...p }: { plans: EmergencyRecord[] } & DialogProps
       onSubmit={() =>
         p.onSave({
           drillType: f.drillType,
-          location: f.location.trim(),
-          department: f.department.trim() || undefined,
+          location: (f.location ?? '').trim(),
+          department: (f.department ?? '').trim() || undefined,
           scheduledDate: f.scheduledDate,
           startTime: f.startTime || undefined,
-          coordinator: f.coordinator.trim(),
+          coordinator: (f.coordinator ?? '').trim(),
           expectedParticipants: f.expectedParticipants ? Number(f.expectedParticipants) : undefined,
           planId: f.planId || undefined,
-          description: f.description.trim() || undefined,
+          description: (f.description ?? '').trim() || undefined,
         })
       }
     >
@@ -549,8 +549,8 @@ function CompleteDrillDialog({ row, ...p }: { row: EmergencyRecord } & DialogPro
           participants: Number(f.participants) || 0,
           evacuationMinutes: Number(f.evacuationMinutes),
           rating: f.rating,
-          remarks: f.remarks.trim() || undefined,
-          observations: obs.filter((o) => o.text.trim()).map((o) => ({ ...o, owner: o.owner.trim() || undefined })),
+          remarks: (f.remarks ?? '').trim() || undefined,
+          observations: obs.filter((o) => (o.text ?? '').trim()).map((o) => ({ ...o, owner: (o.owner ?? '').trim() || undefined })),
         })
       }
     >
@@ -622,13 +622,13 @@ function PlanDialog({ row, ...p }: { row?: EmergencyRecord } & DialogProps<PlanI
       submitLabel={row ? 'Save' : 'Create draft'}
       onSubmit={() =>
         p.onSave({
-          name: f.name.trim(),
+          name: (f.name ?? '').trim(),
           scenario: f.scenario,
           priority: f.priority,
-          coordinators: f.coordinators.split(',').map((s: string) => s.trim()).filter(Boolean),
-          steps: f.steps.split('\n').map((s: string) => s.trim()).filter(Boolean),
+          coordinators: (f.coordinators ?? '').split(',').map((s: string) => s.trim()).filter(Boolean),
+          steps: (f.steps ?? '').split('\n').map((s: string) => s.trim()).filter(Boolean),
           reviewEveryMonths: Number(f.reviewEveryMonths) || 12,
-          assemblyPoint: f.assemblyPoint.trim() || undefined,
+          assemblyPoint: (f.assemblyPoint ?? '').trim() || undefined,
         })
       }
     >
@@ -690,12 +690,12 @@ function ContactDialog({ row, ...p }: { row?: EmergencyRecord } & DialogProps<Co
       onSubmit={() =>
         p.onSave({
           kind: f.kind,
-          contactName: f.contactName.trim(),
-          role: f.role.trim(),
-          department: f.department.trim() || undefined,
-          phone: f.phone.trim(),
-          altPhone: f.altPhone.trim() || undefined,
-          ext: f.ext.trim() || undefined,
+          contactName: (f.contactName ?? '').trim(),
+          role: (f.role ?? '').trim(),
+          department: (f.department ?? '').trim() || undefined,
+          phone: (f.phone ?? '').trim(),
+          altPhone: (f.altPhone ?? '').trim() || undefined,
+          ext: (f.ext ?? '').trim() || undefined,
           available24x7: f.available24x7,
           availability: f.availability,
         })

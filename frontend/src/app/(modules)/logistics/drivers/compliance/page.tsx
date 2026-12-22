@@ -213,9 +213,9 @@ export default function DriverCompliancePage() {
   const criticalAlerts = complianceData.reduce((sum, d) => sum + d.criticalAlerts, 0);
 
   const filteredData = complianceData.filter(driver => {
-    const matchesSearch = driver.driverName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         driver.driverId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         driver.licenseNumber.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (driver.driverName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (driver.driverId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (driver.licenseNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === 'all' || driver.status === selectedStatus;
     const matchesRating = selectedRating === 'all' || driver.complianceRating === selectedRating;
     const matchesExpiring = !showExpiringSoon || 
@@ -367,35 +367,35 @@ export default function DriverCompliancePage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(driver.licenseStatus)}`}>
-                      {driver.licenseStatus.replace('-', ' ').toUpperCase()}
+                      {(driver.licenseStatus ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                     <div className="text-xs text-gray-600 mt-1">Expires: {new Date(driver.licenseExpiryDate).toLocaleDateString()}</div>
                     <div className="text-xs text-gray-500">{driver.licenseDaysToExpiry} days left</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(driver.medicalStatus)}`}>
-                      {driver.medicalStatus.replace('-', ' ').toUpperCase()}
+                      {(driver.medicalStatus ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                     <div className="text-xs text-gray-600 mt-1">{driver.medicalCertificate}</div>
                     <div className="text-xs text-gray-500">{driver.medicalDaysToExpiry} days left</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(driver.insuranceStatus)}`}>
-                      {driver.insuranceStatus.replace('-', ' ').toUpperCase()}
+                      {(driver.insuranceStatus ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                     <div className="text-xs text-gray-600 mt-1">{driver.insurancePolicyNumber}</div>
                     <div className="text-xs text-gray-500">{driver.insuranceDaysToExpiry} days left</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{driver.trainingCertificates.length} certificates</div>
+                    <div className="text-sm text-gray-900">{(driver.trainingCertificates ?? []).length} certificates</div>
                     <div className="text-xs text-green-600">
-                      {driver.trainingCertificates.filter(t => t.status === 'valid').length} valid
+                      {(driver.trainingCertificates ?? []).filter(t => t.status === 'valid').length} valid
                     </div>
                     <div className="text-xs text-orange-600">
-                      {driver.trainingCertificates.filter(t => t.status === 'expiring-soon').length} expiring
+                      {(driver.trainingCertificates ?? []).filter(t => t.status === 'expiring-soon').length} expiring
                     </div>
                     <div className="text-xs text-red-600">
-                      {driver.mandatoryTrainings.filter(t => t.status === 'overdue').length} overdue
+                      {(driver.mandatoryTrainings ?? []).filter(t => t.status === 'overdue').length} overdue
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -418,7 +418,7 @@ export default function DriverCompliancePage() {
                       {driver.complianceScore}
                     </div>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getComplianceRatingColor(driver.complianceRating)}`}>
-                      {driver.complianceRating.toUpperCase()}
+                      {(driver.complianceRating ?? '').toUpperCase()}
                     </span>
                     {driver.criticalAlerts > 0 && (
                       <div className="flex items-center justify-center space-x-1 mt-2">
@@ -429,7 +429,7 @@ export default function DriverCompliancePage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(driver.status)}`}>
-                      {driver.status.replace('-', ' ').toUpperCase()}
+                      {(driver.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

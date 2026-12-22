@@ -106,7 +106,7 @@ export default function CreateChange() {
     setFormData(prev => ({
       ...prev,
       affectedSystems: prev.affectedSystems.includes(systemId)
-        ? prev.affectedSystems.filter(s => s !== systemId)
+        ? (prev.affectedSystems ?? []).filter(s => s !== systemId)
         : [...prev.affectedSystems, systemId]
     }))
   }
@@ -134,9 +134,9 @@ export default function CreateChange() {
         formData.impact && `Impact: ${formData.impact}`,
       ].filter(Boolean).join('\n')
       await itil.changes.create({
-        title: formData.title.trim(),
-        description: formData.description.trim(),
-        changeType: formData.type.toLowerCase(),
+        title: (formData.title ?? '').trim(),
+        description: (formData.description ?? '').trim(),
+        changeType: (formData.type ?? '').toLowerCase(),
         category: formData.category || undefined,
         riskLevel: RISK[formData.priority],
         justification: justification || undefined,
@@ -160,7 +160,7 @@ export default function CreateChange() {
       case 1:
         return formData.title && formData.category && formData.description && formData.department
       case 2:
-        return formData.impact && (formData.affectedSystems.length > 0 || systems.length === 0) && formData.affectedUsers
+        return formData.impact && ((formData.affectedSystems ?? []).length > 0 || systems.length === 0) && formData.affectedUsers
       case 3:
         return formData.implementationDate && formData.implementationTime && formData.rollbackPlan
       default:
@@ -451,7 +451,7 @@ export default function CreateChange() {
                   Risk Assessment
                 </h3>
                 <div className="text-sm text-amber-800 space-y-1">
-                  <p>• Systems affected: {formData.affectedSystems.length}</p>
+                  <p>• Systems affected: {(formData.affectedSystems ?? []).length}</p>
                   <p>• Priority level: {formData.priority}</p>
                   <p>• User impact: {formData.affectedUsers || 'Not specified'}</p>
                   <p>• Change type: {formData.type}</p>
@@ -594,7 +594,7 @@ export default function CreateChange() {
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-600">Affected Systems:</span>
-                    <p className="font-medium">{formData.affectedSystems.length} systems</p>
+                    <p className="font-medium">{(formData.affectedSystems ?? []).length} systems</p>
                   </div>
                   <div>
                     <span className="text-gray-600">Affected Users:</span>

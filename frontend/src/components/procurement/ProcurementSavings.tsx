@@ -478,7 +478,7 @@ const ProcurementSavings: React.FC = () => {
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{initiative.category}</td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getSavingsTypeColor(initiative.type)}`}>
-                        {initiative.type.toUpperCase().replace(/-/g, ' ')}
+                        {(initiative.type ?? '').toUpperCase().replace(/-/g, ' ')}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
@@ -641,7 +641,7 @@ const ProcurementSavings: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <span className="font-medium">{initiative.name}</span>
                         <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getSavingsTypeColor(initiative.type)}`}>
-                          {initiative.type.replace(/-/g, ' ').toUpperCase()}
+                          {(initiative.type ?? '').replace(/-/g, ' ').toUpperCase()}
                         </span>
                       </div>
                       <p className="text-sm text-gray-500 mt-1">Owner: {initiative.owner} • {initiative.category}</p>
@@ -814,7 +814,7 @@ const ProcurementSavings: React.FC = () => {
             <div className="space-y-2">
               {savingsInitiatives.length === 0 && <p className="text-sm text-gray-500">No savings initiatives yet.</p>}
               {[...savingsInitiatives]
-                .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+                .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
                 .slice(0, 5)
                 .map((i) => (
                   <div key={i.id} className="flex items-start p-3 bg-gray-50 rounded-lg">

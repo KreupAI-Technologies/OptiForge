@@ -83,8 +83,8 @@ export default function ProgramCatalogPage() {
 
   const filteredPrograms = useMemo(() => {
     return rows.filter(program => {
-      const matchesSearch = program.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           program.code.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (program.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (program.code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || program.category === selectedCategory;
       const matchesMode = selectedMode === 'all' || program.mode === selectedMode;
       const matchesLevel = selectedLevel === 'all' || program.level === selectedLevel;
@@ -329,10 +329,10 @@ export default function ProgramCatalogPage() {
               <div className="space-y-2 mb-2">
                 <div className="flex items-center gap-2">
                   <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getCategoryColor(program.category)}`}>
-                    {program.category.replace('_', ' ').toUpperCase()}
+                    {(program.category ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getLevelColor(program.level)}`}>
-                    {program.level.toUpperCase()}
+                    {(program.level ?? '').toUpperCase()}
                   </span>
                 </div>
 
@@ -343,7 +343,7 @@ export default function ProgramCatalogPage() {
                   </div>
                   <div className="flex items-center gap-1">
                     {getModeIcon(program.mode)}
-                    <span className="capitalize">{program.mode.replace('_', ' ')}</span>
+                    <span className="capitalize">{(program.mode ?? '').replace('_', ' ')}</span>
                   </div>
                 </div>
 
@@ -354,7 +354,7 @@ export default function ProgramCatalogPage() {
                   </div>
                   <div className="flex items-center gap-1">
                     <IndianRupee className="h-4 w-4" />
-                    <span>₹{program.cost.toLocaleString('en-IN')}</span>
+                    <span>₹{(program.cost ?? 0).toLocaleString('en-IN')}</span>
                   </div>
                 </div>
 

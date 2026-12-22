@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { MasterSchedule, MasterScheduleStatus } from '../entities/master-schedule.entity';
 
 @Injectable()
@@ -11,6 +12,7 @@ export class MasterScheduleService {
   ) {}
 
   async create(createDto: Partial<MasterSchedule>): Promise<MasterSchedule> {
+    requireFields(createDto, 'scheduleNumber');
     const existing = await this.masterScheduleRepository.findOne({
       where: { scheduleNumber: createDto.scheduleNumber },
     });

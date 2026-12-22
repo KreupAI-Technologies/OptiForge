@@ -130,13 +130,13 @@ export default function AccountingPage() {
 
   const filteredEntries = entries.filter((entry) => {
     const matchesSearch =
-      entry.entryNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      entry.accountCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      entry.accountName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      entry.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      entry.referenceNumber.toLowerCase().includes(searchQuery.toLowerCase());
+      (entry.entryNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (entry.accountCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (entry.accountName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (entry.description ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (entry.referenceNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = typeFilter === 'all' || entry.entryType === typeFilter;
-    const matchesAccount = accountFilter === 'all' || entry.accountCode.startsWith(accountFilter);
+    const matchesAccount = accountFilter === 'all' || (entry.accountCode ?? '').startsWith(accountFilter);
     return matchesSearch && matchesType && matchesAccount;
   });
 
@@ -339,14 +339,14 @@ export default function AccountingPage() {
                     </td>
                     <td className="px-3 py-2">
                       {entry.debitAmount > 0 ? (
-                        <div className="font-bold text-orange-700">${entry.debitAmount.toLocaleString()}</div>
+                        <div className="font-bold text-orange-700">${(entry.debitAmount ?? 0).toLocaleString()}</div>
                       ) : (
                         <div className="text-gray-400">-</div>
                       )}
                     </td>
                     <td className="px-3 py-2">
                       {entry.creditAmount > 0 ? (
-                        <div className="font-bold text-green-700">${entry.creditAmount.toLocaleString()}</div>
+                        <div className="font-bold text-green-700">${(entry.creditAmount ?? 0).toLocaleString()}</div>
                       ) : (
                         <div className="text-gray-400">-</div>
                       )}

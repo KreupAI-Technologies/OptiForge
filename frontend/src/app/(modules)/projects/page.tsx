@@ -255,7 +255,7 @@ export default function ProjectsDashboard() {
                         <p className="text-sm text-gray-600 mt-1">{project.customer}</p>
                       </div>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(project.status)}`}>
-                        {project.status.replace('_', ' ').toUpperCase()}
+                        {(project.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
                     <div className="space-y-2">
@@ -292,7 +292,7 @@ export default function ProjectsDashboard() {
                       <div className="flex items-center justify-between text-xs text-gray-600 mt-2">
                         <span>{project.startDate} to {project.endDate}</span>
                         <span className={`font-medium ${getPriorityColor(project.priority)}`}>
-                          {project.priority.toUpperCase()}
+                          {(project.priority ?? '').toUpperCase()}
                         </span>
                       </div>
                     </div>
@@ -323,7 +323,7 @@ export default function ProjectsDashboard() {
                         <p className="text-sm text-gray-600 mt-1">{milestone.project}</p>
                       </div>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getMilestoneStatusColor(milestone.status)}`}>
-                        {milestone.status.replace('_', ' ').toUpperCase()}
+                        {(milestone.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
                     <div className="space-y-2">

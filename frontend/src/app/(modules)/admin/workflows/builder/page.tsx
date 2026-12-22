@@ -51,7 +51,7 @@ export default function WorkflowBuilder() {
                     const def = list[0];
                     setDefinitionId(def.id);
                     setName(def.name || 'Untitled Workflow');
-                    if (Array.isArray(def.nodes) && def.nodes.length > 0) {
+                    if (Array.isArray(def.nodes) && (def.nodes ?? []).length > 0) {
                         setNodes(def.nodes as Node[]);
                     }
                     if (Array.isArray(def.edges)) {

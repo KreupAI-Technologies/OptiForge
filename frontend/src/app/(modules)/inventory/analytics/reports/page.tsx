@@ -76,7 +76,7 @@ export default function AnalyticsReportsPage() {
     setDownloading(report.reportType);
     try {
       const rows = toRows(await source.fetch());
-      exportToCsv(report.reportName.toLowerCase().replace(/[^a-z0-9]+/g, '-'), rows);
+      exportToCsv((report.reportName ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-'), rows);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to download ' + report.reportName);
     } finally {
@@ -482,7 +482,7 @@ export default function AnalyticsReportsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getFrequencyColor(report.frequency)}`}>
-                      {report.frequency.toUpperCase()}
+                      {(report.frequency ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -492,7 +492,7 @@ export default function AnalyticsReportsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(report.status)}`}>
-                      {report.status.toUpperCase()}
+                      {(report.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

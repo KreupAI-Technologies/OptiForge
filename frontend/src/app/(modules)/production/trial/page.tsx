@@ -243,8 +243,8 @@ export default function TrialInstallationPage() {
                 <div className="grid grid-cols-1 gap-2">
                     {filteredTrials.map((trial) => {
                         const StatusIcon = getStatusIcon(trial.status);
-                        const passedChecks = trial.checklist.filter((c) => c.status === 'Pass').length;
-                        const totalChecks = trial.checklist.length;
+                        const passedChecks = (trial.checklist ?? []).filter((c) => c.status === 'Pass').length;
+                        const totalChecks = (trial.checklist ?? []).length;
                         const progress = (passedChecks / totalChecks) * 100;
 
                         return (
@@ -322,7 +322,7 @@ export default function TrialInstallationPage() {
                                         <div className="bg-gray-50 border border-gray-200 rounded p-3 mb-2">
                                             <p className="text-xs font-semibold text-gray-700 mb-2">Quality Checklist:</p>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                                {trial.checklist.map((check) => {
+                                                {(trial.checklist ?? []).map((check) => {
                                                     const checkStatus = getCheckStatus(check.status);
                                                     const CheckIcon = checkStatus.icon;
                                                     return (

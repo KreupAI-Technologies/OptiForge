@@ -474,7 +474,7 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
     {
       name: 'Current Plan',
       type: 'current',
-      totalCost: currentPlan.months.reduce((sum: number, m: any) => sum + m.totalCost, 0),
+      totalCost: (currentPlan.months ?? []).reduce((sum: number, m: any) => sum + m.totalCost, 0),
       avgCapacityUtilization: 85,
       avgWorkforce: 148,
       overtimeHours: 1500,
@@ -632,8 +632,8 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
                       ></div>
                     </div>
                     <div className="mt-2 flex items-center justify-between text-xs text-gray-500">
-                      <span>Overtime: {scenario.overtimeHours.toLocaleString()} hrs</span>
-                      <span>Inventory: {scenario.inventoryLevel.toLocaleString()} units</span>
+                      <span>Overtime: {(scenario.overtimeHours ?? 0).toLocaleString()} hrs</span>
+                      <span>Inventory: {(scenario.inventoryLevel ?? 0).toLocaleString()} units</span>
                     </div>
                   </div>
                 ))}
@@ -675,8 +675,8 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
                           )}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-700 text-right">{scenario.avgWorkforce}</td>
-                        <td className="px-4 py-3 text-sm text-gray-700 text-right">{scenario.overtimeHours.toLocaleString()} hrs</td>
-                        <td className="px-4 py-3 text-sm text-gray-700 text-right">{scenario.inventoryLevel.toLocaleString()} units</td>
+                        <td className="px-4 py-3 text-sm text-gray-700 text-right">{(scenario.overtimeHours ?? 0).toLocaleString()} hrs</td>
+                        <td className="px-4 py-3 text-sm text-gray-700 text-right">{(scenario.inventoryLevel ?? 0).toLocaleString()} units</td>
                         <td className="px-4 py-3 text-center">
                           <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                             scenario.type === 'chase'

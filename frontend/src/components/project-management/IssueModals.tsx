@@ -762,7 +762,7 @@ export function AddCommentModal({ isOpen, onClose, issue, onSubmit }: AddComment
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
                       <span className="text-sm font-semibold text-blue-900">
-                        {comment.user.split(' ').map(n => n[0]).join('')}
+                        {(comment.user ?? '').split(' ').map(n => n[0]).join('')}
                       </span>
                     </div>
                     <div>
@@ -1269,7 +1269,7 @@ export function ResolveIssueModal({ isOpen, onClose, issue, onSubmit }: ResolveI
                 onChange={(e) => setFormData({ ...formData, actualCost: parseFloat(e.target.value) || 0 })}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
               />
-              <p className="text-xs text-gray-500 mt-1">Estimated: ₹{issue.costImpact.toLocaleString()}</p>
+              <p className="text-xs text-gray-500 mt-1">Estimated: ₹{(issue.costImpact ?? 0).toLocaleString()}</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Actual Schedule Impact (days)</label>
@@ -1490,7 +1490,7 @@ export function ImpactAnalysisModal({ isOpen, onClose, issue }: ImpactAnalysisMo
             <div className="mt-4">
               <p className="text-sm font-medium text-gray-700 mb-2">Affected Milestones:</p>
               <ul className="list-disc list-inside space-y-1">
-                {impactData.schedule.affectedMilestones.map((milestone, index) => (
+                {(impactData.schedule.affectedMilestones ?? []).map((milestone, index) => (
                   <li key={index} className="text-sm text-gray-600">{milestone}</li>
                 ))}
               </ul>
@@ -1498,7 +1498,7 @@ export function ImpactAnalysisModal({ isOpen, onClose, issue }: ImpactAnalysisMo
             <div className="mt-4">
               <p className="text-sm font-medium text-gray-700 mb-2">Recovery Options:</p>
               <ul className="list-disc list-inside space-y-1">
-                {impactData.schedule.recoveryOptions.map((option, index) => (
+                {(impactData.schedule.recoveryOptions ?? []).map((option, index) => (
                   <li key={index} className="text-sm text-gray-600">{option}</li>
                 ))}
               </ul>
@@ -1514,19 +1514,19 @@ export function ImpactAnalysisModal({ isOpen, onClose, issue }: ImpactAnalysisMo
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600">Direct Cost</p>
-                <p className="text-lg font-bold text-blue-900">₹{impactData.cost.directCost.toLocaleString()}</p>
+                <p className="text-lg font-bold text-blue-900">₹{(impactData.cost.directCost ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600">Indirect Cost</p>
-                <p className="text-lg font-bold text-purple-900">₹{impactData.cost.indirectCost.toLocaleString()}</p>
+                <p className="text-lg font-bold text-purple-900">₹{(impactData.cost.indirectCost ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-yellow-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600">Contingency Used</p>
-                <p className="text-lg font-bold text-yellow-900">₹{impactData.cost.contingencyUsed.toLocaleString()}</p>
+                <p className="text-lg font-bold text-yellow-900">₹{(impactData.cost.contingencyUsed ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-red-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600">Total Impact</p>
-                <p className="text-lg font-bold text-red-900">₹{impactData.cost.totalImpact.toLocaleString()}</p>
+                <p className="text-lg font-bold text-red-900">₹{(impactData.cost.totalImpact ?? 0).toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -1541,7 +1541,7 @@ export function ImpactAnalysisModal({ isOpen, onClose, issue }: ImpactAnalysisMo
               <div>
                 <p className="text-sm font-medium text-gray-700 mb-2">Additional Resources Needed:</p>
                 <div className="flex flex-wrap gap-2">
-                  {impactData.resources.additionalResources.map((resource, index) => (
+                  {(impactData.resources.additionalResources ?? []).map((resource, index) => (
                     <span key={index} className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
                       {resource}
                     </span>
@@ -1551,7 +1551,7 @@ export function ImpactAnalysisModal({ isOpen, onClose, issue }: ImpactAnalysisMo
               <div>
                 <p className="text-sm font-medium text-gray-700 mb-2">Resource Reallocations:</p>
                 <ul className="list-disc list-inside space-y-1">
-                  {impactData.resources.reallocations.map((reallocation, index) => (
+                  {(impactData.resources.reallocations ?? []).map((reallocation, index) => (
                     <li key={index} className="text-sm text-gray-600">{reallocation}</li>
                   ))}
                 </ul>
@@ -1570,7 +1570,7 @@ export function ImpactAnalysisModal({ isOpen, onClose, issue }: ImpactAnalysisMo
               <p className="text-xl font-bold text-yellow-900 mb-3">{impactData.quality.riskToQuality}</p>
               <p className="text-sm font-medium text-gray-700 mb-2">Mitigation Actions:</p>
               <ul className="list-disc list-inside space-y-1">
-                {impactData.quality.mitigationActions.map((action, index) => (
+                {(impactData.quality.mitigationActions ?? []).map((action, index) => (
                   <li key={index} className="text-sm text-gray-600">{action}</li>
                 ))}
               </ul>
@@ -2065,7 +2065,7 @@ export function IssueBoardModal({ isOpen, onClose, issues }: IssueBoardModalProp
                       <p className="text-xs text-gray-600 mb-2">{issue.number}</p>
                       <div className="flex items-center justify-between text-xs text-gray-500">
                         <span>{issue.category}</span>
-                        <span>{issue.assignedTo.split(' ')[0]}</span>
+                        <span>{(issue.assignedTo ?? '').split(' ')[0]}</span>
                       </div>
                     </div>
                   ))}

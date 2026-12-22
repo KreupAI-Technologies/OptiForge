@@ -112,7 +112,7 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
   const channelMessages = (data?.messages ?? []).filter(m => m.channelId === selectedChannel?.id);
   const messages = channelMessages.filter(m =>
     (!pinnedOnly || m.isPinned) &&
-    (!messageQuery || m.content.toLowerCase().includes(messageQuery.toLowerCase()))
+    (!messageQuery || (m.content ?? '').toLowerCase().includes(messageQuery.toLowerCase()))
   );
 
   useEffect(() => {
@@ -173,7 +173,7 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
   };
 
   const filteredChannels = channels.filter(c =>
-    c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (c.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
     c.description?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -296,8 +296,8 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                 <div>
                   <h3 className="font-semibold text-gray-800">{selectedChannel.name}</h3>
                   <p className="text-xs text-gray-500">
-                    {selectedChannel.participants.length} participants •{' '}
-                    {selectedChannel.participants.filter(p => p.isOnline).length} online
+                    {(selectedChannel.participants ?? []).length} participants •{' '}
+                    {(selectedChannel.participants ?? []).filter(p => p.isOnline).length} online
                   </p>
                 </div>
               </div>
@@ -387,9 +387,9 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                         <p className="text-sm whitespace-pre-wrap">{message.content}</p>
 
                         {/* Attachments */}
-                        {message.attachments && message.attachments.length > 0 && (
+                        {message.attachments && (message.attachments ?? []).length > 0 && (
                           <div className="mt-2 space-y-1">
-                            {message.attachments.map(att => (
+                            {(message.attachments ?? []).map(att => (
                               <a
                                 key={att.id}
                                 href={att.url}

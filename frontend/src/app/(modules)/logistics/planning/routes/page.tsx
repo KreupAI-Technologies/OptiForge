@@ -50,37 +50,39 @@ const mapServiceRouteToUI = (route: ServiceRoute, trips: Trip[]): RouteDetails =
   const routeTrips = trips.filter(t => t.routeId === route.id);
   const activeTrips = routeTrips.filter(t => t.status === 'In Progress' || t.status === 'Planned').length;
   const completedTrips = routeTrips.filter(t => t.status === 'Completed');
-  const delayedTrips = routeTrips.filter(t => t.status === 'Delayed' || (t.delays && t.delays.length > 0));
+  const delayedTrips = routeTrips.filter(t => t.status === 'Delayed' || (t.delays && (t.delays ?? []).length > 0));
 
   const avgDelay = delayedTrips.length > 0
     ? delayedTrips.reduce((sum, t) => sum + (t.delays?.reduce((s, d) => s + d.duration, 0) || 0), 0) / delayedTrips.length
     : 0;
 
-  const onTime = completedTrips.filter(t => !(t.delays && t.delays.length > 0)).length;
+  const onTime = completedTrips.filter(t => !(t.delays && (t.delays ?? []).length > 0)).length;
   const reliability = completedTrips.length > 0 ? Math.round((onTime / completedTrips.length) * 100) : null;
 
   const routeTypeMap: Record<ServiceRoute['routeType'], RouteDetails['routeType']> = {
-    'Regular': 'primary',
-    'Express': 'primary',
-    'Economy': 'alternate'
+    'Direct': 'primary',
+    'Multi-stop': 'primary',
+    'Circular': 'alternate',
+    'Scheduled': 'primary'
   };
 
   const statusMap: Record<ServiceRoute['status'], RouteDetails['status']> = {
     'Active': 'active',
     'Inactive': 'inactive',
-    'Under Review': 'under-review'
+    'Under Construction': 'under-review',
+    'Blocked': 'inactive'
   };
 
   return {
-    id: parseInt(route.id.replace(/\D/g, '')) || Date.now(),
+    id: parseInt((route.id ?? '').replace(/\D/g, '')) || Date.now(),
     routeCode: route.routeCode,
     routeName: route.routeName,
     origin: route.origin,
     destination: route.destination,
-    waypoints: route.stops.map(s => s.locationName),
+    waypoints: (route.stops ?? []).map(s => s.locationName),
     distance: route.totalDistance,
     estimatedTime: Math.round(route.estimatedDuration / 60), // Convert minutes to hours
-    routeType: route.routeType === 'Express' ? 'primary' : routeTypeMap[route.routeType] || 'primary',
+    routeType: routeTypeMap[route.routeType] || 'primary',
     transportMode: 'road', // Default to road
     routeCost: (route.tollCost || 0) + (route.fuelCostEstimate || 0),
     fuelCost: route.fuelCostEstimate || 0,
@@ -91,8 +93,8 @@ const mapServiceRouteToUI = (route: ServiceRoute, trips: Trip[]): RouteDetails =
     reliability,
     completedTrips: completedTrips.length,
     status: statusMap[route.status] || 'active',
-    lastUsed: routeTrips.length > 0 ? routeTrips[0].createdAt.split('T')[0] : route.updatedAt.split('T')[0],
-    createdDate: route.createdAt.split('T')[0]
+    lastUsed: routeTrips.length > 0 ? routeTrips[0].createdAt.split('T')[0] : (route.updatedAt ?? '').split('T')[0],
+    createdDate: (route.createdAt ?? '').split('T')[0]
   };
 };
 
@@ -126,7 +128,7 @@ export default function RoutePlanningPage() {
     destinationState: '',
     totalDistance: 0,
     estimatedDuration: 0,
-    routeType: 'Regular' as ServiceRoute['routeType'],
+    routeType: 'Direct' as ServiceRoute['routeType'],
     tollCost: 0,
     fuelCostEstimate: 0,
   };
@@ -285,10 +287,10 @@ export default function RoutePlanningPage() {
   const totalDistance = routes.filter(r => r.status === 'active').reduce((sum, r) => sum + r.distance, 0);
 
   const filteredRoutes = routes.filter(route => {
-    const matchesSearch = route.routeCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         route.routeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         route.origin.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         route.destination.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (route.routeCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (route.routeName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (route.origin ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (route.destination ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = selectedType === 'all' || route.routeType === selectedType;
     const matchesMode = selectedMode === 'all' || route.transportMode === selectedMode;
     const matchesStatus = selectedStatus === 'all' || route.status === selectedStatus;
@@ -473,7 +475,7 @@ export default function RoutePlanningPage() {
                     <div className="font-medium text-gray-900">{route.routeCode}</div>
                     <div className="text-sm text-gray-600">{route.routeName}</div>
                     <div className="text-xs text-gray-500 mt-1">
-                      {route.waypoints.length > 0 && `Via: ${route.waypoints.slice(0, 2).join(', ')}${route.waypoints.length > 2 ? '...' : ''}`}
+                      {(route.waypoints ?? []).length > 0 && `Via: ${route.waypoints.slice(0, 2).join(', ')}${(route.waypoints ?? []).length > 2 ? '...' : ''}`}
                     </div>
                   </td>
                   <td className="px-3 py-2">
@@ -488,16 +490,16 @@ export default function RoutePlanningPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(route.routeType)}`}>
-                      {route.routeType.toUpperCase()}
+                      {(route.routeType ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getModeColor(route.transportMode)}`}>
-                      {route.transportMode.toUpperCase()}
+                      {(route.transportMode ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
-                    {route.distance.toLocaleString()} km
+                    {(route.distance ?? 0).toLocaleString()} km
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
                     <div className="flex items-center space-x-1">
@@ -549,7 +551,7 @@ export default function RoutePlanningPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(route.status)}`}>
-                      {route.status.toUpperCase()}
+                      {(route.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
@@ -780,9 +782,10 @@ export default function RoutePlanningPage() {
                     onChange={(e) => setFormData({ ...formData, routeType: e.target.value as ServiceRoute['routeType'] })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
-                    <option value="Regular">Regular</option>
-                    <option value="Express">Express</option>
-                    <option value="Economy">Economy</option>
+                    <option value="Direct">Direct</option>
+                    <option value="Multi-stop">Multi-stop</option>
+                    <option value="Circular">Circular</option>
+                    <option value="Scheduled">Scheduled</option>
                   </select>
                 </div>
               </div>
@@ -841,14 +844,14 @@ export default function RoutePlanningPage() {
             </div>
             <dl className="p-5 grid grid-cols-3 gap-x-3 gap-y-1.5 text-sm">
               {([
-                ['Status', viewingRoute.status.replace('-', ' ')],
+                ['Status', (viewingRoute.status ?? '').replace('-', ' ')],
                 ['Origin', viewingRoute.origin],
                 ['Destination', viewingRoute.destination],
-                ['Stops', viewingRoute.waypoints.length ? viewingRoute.waypoints.join(', ') : 'None'],
-                ['Distance', `${viewingRoute.distance.toLocaleString('en-IN')} km`],
+                ['Stops', (viewingRoute.waypoints ?? []).length ? (viewingRoute.waypoints ?? []).join(', ') : 'None'],
+                ['Distance', `${(viewingRoute.distance ?? 0).toLocaleString('en-IN')} km`],
                 ['Estimated time', `${viewingRoute.estimatedTime} h`],
-                ['Fuel estimate', `₹${viewingRoute.fuelCost.toLocaleString('en-IN')}`],
-                ['Tolls', `₹${viewingRoute.tollCost.toLocaleString('en-IN')}`],
+                ['Fuel estimate', `₹${(viewingRoute.fuelCost ?? 0).toLocaleString('en-IN')}`],
+                ['Tolls', `₹${(viewingRoute.tollCost ?? 0).toLocaleString('en-IN')}`],
                 ['Cost per km', viewingRoute.distance ? `₹${(viewingRoute.routeCost / viewingRoute.distance).toFixed(2)}` : '—'],
                 ['Open trips', String(viewingRoute.activeTrips)],
                 ['Completed trips', String(viewingRoute.completedTrips)],

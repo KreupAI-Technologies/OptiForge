@@ -6,6 +6,7 @@ import { routeService } from '@/services/route.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { ROUTE_FIELDS } from '@/components/logistics/record-fields';
+import { lookup } from '@/lib/lookup';
 interface RouteData {
   id: string;
   code: string;
@@ -55,7 +56,7 @@ export default function RouteMaster() {
             distance: r.totalDistance || 0,
             estimatedTime,
             stops: Array.isArray(r.stops)
-              ? r.stops.map((s) => s.locationName || '')
+              ? (r.stops ?? []).map((s) => s.locationName || '')
               : [],
             mode: 'Road',
             tollCharges: r.tollCost || 0,
@@ -75,10 +76,10 @@ export default function RouteMaster() {
 
   const filteredRoutes = routes.filter(route => {
     const matchesSearch =
-      route.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      route.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      route.origin.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      route.destination.toLowerCase().includes(searchTerm.toLowerCase());
+      (route.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (route.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (route.origin ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (route.destination ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesMode = modeFilter === 'all' || route.mode === modeFilter;
     const matchesStatus = statusFilter === 'all' || route.status === statusFilter;
@@ -172,7 +173,7 @@ export default function RouteMaster() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Distance</p>
-                <p className="text-2xl font-bold">{stats.totalDistance.toLocaleString()} km</p>
+                <p className="text-2xl font-bold">{(stats.totalDistance ?? 0).toLocaleString()} km</p>
               </div>
               <Navigation className="h-8 w-8 text-purple-600" />
             </div>
@@ -192,7 +193,7 @@ export default function RouteMaster() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Toll</p>
-                <p className="text-2xl font-bold">₹{stats.totalToll.toLocaleString()}</p>
+                <p className="text-2xl font-bold">₹{(stats.totalToll ?? 0).toLocaleString()}</p>
               </div>
               <Truck className="h-8 w-8 text-indigo-600" />
             </div>
@@ -202,7 +203,7 @@ export default function RouteMaster() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Fuel Cost</p>
-                <p className="text-2xl font-bold">₹{stats.totalFuelCost.toLocaleString()}</p>
+                <p className="text-2xl font-bold">₹{(stats.totalFuelCost ?? 0).toLocaleString()}</p>
               </div>
               <Truck className="h-8 w-8 text-red-600" />
             </div>
@@ -292,7 +293,7 @@ export default function RouteMaster() {
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {filteredRoutes.map((route) => {
-                    const ModeIcon = modeIcons[route.mode];
+                    const ModeIcon = lookup(modeIcons, route.mode);
                     return (
                       <tr key={route.id} className="hover:bg-gray-50">
                         <td className="px-3 py-2">
@@ -322,7 +323,7 @@ export default function RouteMaster() {
                           </div>
                         </td>
                         <td className="px-3 py-2 text-xs text-gray-600">
-                          {route.stops.length > 0 ? `${route.stops.length} stops` : 'Direct'}
+                          {(route.stops ?? []).length > 0 ? `${(route.stops ?? []).length} stops` : 'Direct'}
                         </td>
                         <td className="px-3 py-2">
                           <span className={`px-2.5 py-0.5 rounded-full text-xs ${route.status === 'Active' ? 'bg-green-100 text-green-800' :
@@ -411,11 +412,11 @@ export default function RouteMaster() {
                   <div className="grid grid-cols-2 gap-2">
                     <div className="bg-blue-50 p-3 rounded-lg">
                       <p className="text-xs text-blue-600">Toll Charges</p>
-                      <p className="text-lg font-bold text-blue-700">₹{selectedRoute.tollCharges.toLocaleString()}</p>
+                      <p className="text-lg font-bold text-blue-700">₹{(selectedRoute.tollCharges ?? 0).toLocaleString()}</p>
                     </div>
                     <div className="bg-green-50 p-3 rounded-lg">
                       <p className="text-xs text-green-600">Fuel Cost</p>
-                      <p className="text-lg font-bold text-green-700">₹{selectedRoute.fuelCost.toLocaleString()}</p>
+                      <p className="text-lg font-bold text-green-700">₹{(selectedRoute.fuelCost ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
                   <div className="mt-3 bg-purple-50 p-3 rounded-lg">
@@ -427,9 +428,9 @@ export default function RouteMaster() {
                 {/* Stops */}
                 <div>
                   <h4 className="text-sm font-semibold text-gray-700 mb-3">Route Stops</h4>
-                  {selectedRoute.stops.length > 0 ? (
+                  {(selectedRoute.stops ?? []).length > 0 ? (
                     <div className="space-y-2">
-                      {selectedRoute.stops.map((stop, index) => (
+                      {(selectedRoute.stops ?? []).map((stop, index) => (
                         <div key={index} className="flex items-center gap-3 p-2 bg-gray-50 rounded">
                           <div className="flex items-center justify-center w-6 h-6 bg-blue-100 text-blue-700 rounded-full text-xs font-bold">
                             {index + 1}

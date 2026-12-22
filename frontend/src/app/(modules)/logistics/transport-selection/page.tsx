@@ -130,8 +130,8 @@ export default function TransportSelectionPage() {
     };
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const handleSelectTransport = async (id: string, provider: string) => {
@@ -332,7 +332,7 @@ export default function TransportSelectionPage() {
                                     <div className="text-sm text-muted-foreground">Cost</div>
                                     <div className="font-bold text-lg flex items-center">
                                         <IndianRupee className="h-4 w-4" />
-                                        {option.cost.toLocaleString()}
+                                        {(option.cost ?? 0).toLocaleString()}
                                     </div>
                                 </div>
                                 <div>

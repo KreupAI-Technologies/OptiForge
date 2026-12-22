@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { Shift } from '../entities/shift.entity';
 
 @Injectable()
@@ -11,6 +12,7 @@ export class ShiftService {
   ) {}
 
   async create(createDto: Partial<Shift>): Promise<Shift> {
+    requireFields(createDto, 'code');
     const existing = await this.shiftRepository.findOne({
       where: { code: createDto.code },
     });

@@ -165,8 +165,8 @@ export default function OpenNCRsPage() {
   };
 
   const filteredProjects = projects.filter(p =>
-    p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-    p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+    (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+    (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
   );
 
   const filteredNCRs = ncrs

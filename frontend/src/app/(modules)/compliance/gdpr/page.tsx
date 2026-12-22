@@ -128,7 +128,7 @@ export default function GDPRPage() {
                                                 req.status === 'processing' ? 'bg-blue-100 text-blue-800' :
                                                     'bg-yellow-100 text-yellow-800'
                                             }`}>
-                                            {req.status.charAt(0).toUpperCase() + req.status.slice(1)}
+                                            {(req.status ?? '').charAt(0).toUpperCase() + req.status.slice(1)}
                                         </span>
                                     </td>
                                     <td className="px-3 py-2 text-sm text-gray-600">{req.date}</td>

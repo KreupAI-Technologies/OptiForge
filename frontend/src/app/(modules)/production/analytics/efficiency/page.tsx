@@ -109,7 +109,7 @@ export default function EfficiencyAnalytics() {
 
   const metrics: EfficiencyMetrics = useMemo(() => {
     const overall = average(oee.map((r) => r.oee))
-    const months = rollupOee(oee, monthKey).sort((a, b) => a.key.localeCompare(b.key))
+    const months = rollupOee(oee, monthKey).sort((a, b) => (a.key ?? '').localeCompare(b.key ?? ''))
     const last = months[months.length - 1]
     const prev = months[months.length - 2]
     return {
@@ -407,7 +407,7 @@ export default function EfficiencyAnalytics() {
                       {getTrendIcon(dept.trend)}
                     </div>
                     <p className="text-xs text-gray-600 mt-1">
-                      {dept.outputUnits.toLocaleString()} units produced in {dept.laborHours.toLocaleString()} hours
+                      {(dept.outputUnits ?? 0).toLocaleString()} units produced in {(dept.laborHours ?? 0).toLocaleString()} hours
                     </p>
                   </div>
                   <div className="text-right">
@@ -444,7 +444,7 @@ export default function EfficiencyAnalytics() {
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-gray-600">Key Bottlenecks</p>
-                    <p className="text-xs text-gray-900 font-medium">{dept.bottlenecks.join(', ')}</p>
+                    <p className="text-xs text-gray-900 font-medium">{(dept.bottlenecks ?? []).join(', ')}</p>
                   </div>
                 </div>
               </div>
@@ -481,17 +481,17 @@ export default function EfficiencyAnalytics() {
                     </td>
                     <td className="py-4 px-4 text-center">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getResourceTypeColor(resource.type)}`}>
-                        {resource.type.toUpperCase()}
+                        {(resource.type ?? '').toUpperCase()}
                       </span>
                     </td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right">
-                      {resource.plannedCapacity.toLocaleString()}
+                      {(resource.plannedCapacity ?? 0).toLocaleString()}
                     </td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right">
-                      {resource.actualUtilization.toLocaleString()}
+                      {(resource.actualUtilization ?? 0).toLocaleString()}
                     </td>
                     <td className="py-4 px-4 text-sm text-red-600 text-right">
-                      {resource.idleTime.toLocaleString()}
+                      {(resource.idleTime ?? 0).toLocaleString()}
                     </td>
                     <td className="py-4 px-4 text-right">
                       <span className={`font-semibold ${getEfficiencyColor(resource.efficiency, 90)}`}>
@@ -499,7 +499,7 @@ export default function EfficiencyAnalytics() {
                       </span>
                     </td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right font-medium">
-                      {resource.totalCost ? `₹${resource.totalCost.toLocaleString()}` : '—'}
+                      {resource.totalCost ? `₹${(resource.totalCost ?? 0).toLocaleString()}` : '—'}
                     </td>
                   </tr>
                 ))}

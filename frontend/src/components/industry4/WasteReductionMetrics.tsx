@@ -71,7 +71,7 @@ export function WasteReductionMetrics({ className = '' }: WasteReductionMetricsP
             <Panel title="By disposal method (12 m)"><BarList rows={v.byMethod} unit={v.unit} /></Panel>
             <Panel title="By waste type (12 m)"><BarList rows={v.byType} unit={v.unit} /></Panel>
             <Panel title="By source area (12 m)"><BarList rows={v.byArea} unit={v.unit} /></Panel>
-            {v.scrapReasons.length > 0 && (
+            {(v.scrapReasons ?? []).length > 0 && (
               <Panel title={`Production scrap by reason (material cost ${fmt(v.scrapCost12, 2)})`}><BarList rows={v.scrapReasons} unit={v.unit} /></Panel>
             )}
           </div>

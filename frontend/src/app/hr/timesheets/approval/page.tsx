@@ -71,8 +71,8 @@ export default function TimesheetApprovalPage() {
 
   const filteredData = useMemo(() => {
     return submissions.filter(submission => {
-      const matchesSearch = submission.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           submission.employeeCode.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (submission.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (submission.employeeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDepartment = selectedDepartment === 'all' || submission.department === selectedDepartment;
       return matchesSearch && matchesDepartment && submission.status === 'pending';
     });

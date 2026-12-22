@@ -149,7 +149,7 @@ function EmployeeDocumentsSection({
                     </div>
                   </td>
                   <td className="px-4 py-3 text-white">{doc.documentName}</td>
-                  <td className="px-4 py-3 text-gray-300 capitalize">{doc.documentType.replace('_', ' ')}</td>
+                  <td className="px-4 py-3 text-gray-300 capitalize">{(doc.documentType ?? '').replace('_', ' ')}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 rounded text-xs ${getStatusColor(doc.status)}`}>
                       {doc.status}
@@ -522,7 +522,7 @@ function CertificateRequestsSection({
                   </div>
                 </td>
                 <td className="px-4 py-3 text-gray-300 capitalize">
-                  {request.certificateType.replace('_', ' ')}
+                  {(request.certificateType ?? '').replace('_', ' ')}
                 </td>
                 <td className="px-4 py-3 text-gray-300 truncate max-w-xs">
                   {request.purpose || '-'}
@@ -530,7 +530,7 @@ function CertificateRequestsSection({
                 <td className="px-4 py-3 text-gray-300">{request.requestDate}</td>
                 <td className="px-4 py-3">
                   <span className={`px-2 py-1 rounded text-xs ${getStatusColor(request.status)}`}>
-                    {request.status.replace('_', ' ')}
+                    {(request.status ?? '').replace('_', ' ')}
                   </span>
                 </td>
                 <td className="px-4 py-3">
@@ -663,7 +663,7 @@ function ComplianceTrackingSection({
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 rounded text-xs ${getStatusColor(item.complianceStatus)}`}>
-                      {item.complianceStatus.replace('_', ' ')}
+                      {(item.complianceStatus ?? '').replace('_', ' ')}
                     </span>
                   </td>
                   <td className="px-4 py-3">

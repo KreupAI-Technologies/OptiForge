@@ -326,7 +326,7 @@ export default function ViewPayablePage() {
   // Client-side CSV report of this vendor's bills (already-fetched data)
   const handleGenerateReport = () => {
     const headers = ['Bill Number', 'Bill Date', 'Due Date', 'PO Reference', 'Amount', 'Paid', 'Balance', 'Aging Days', 'Status'];
-    const rows = payable.bills.map((b) => [
+    const rows = (payable.bills ?? []).map((b) => [
       b.billNumber, b.billDate, b.dueDate, b.poReference, b.amount, b.paidAmount,
       b.balanceAmount, b.agingDays, b.status,
     ]);
@@ -409,16 +409,16 @@ export default function ViewPayablePage() {
                 </div>
                 <div className="flex items-center space-x-3 mt-2 flex-wrap gap-2">
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full border ${statusColors[payable.accountStatus]}`}>
-                    {payable.accountStatus.replace('_', ' ').charAt(0).toUpperCase() + payable.accountStatus.replace('_', ' ').slice(1)}
+                    {(payable.accountStatus ?? '').replace('_', ' ').charAt(0).toUpperCase() + (payable.accountStatus ?? '').replace('_', ' ').slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full ${payable.riskRating === 'low' ? 'bg-green-100 text-green-700' :
                       payable.riskRating === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-red-100 text-red-700'
                     }`}>
-                    {payable.riskRating.charAt(0).toUpperCase() + payable.riskRating.slice(1)} Risk
+                    {(payable.riskRating ?? '').charAt(0).toUpperCase() + payable.riskRating.slice(1)} Risk
                   </span>
                   <span className="px-3 py-1 text-sm font-semibold rounded-full bg-purple-100 text-purple-700 capitalize">
-                    {payable.vendorCategory.replace('_', ' ')}
+                    {(payable.vendorCategory ?? '').replace('_', ' ')}
                   </span>
                 </div>
               </div>
@@ -505,24 +505,24 @@ export default function ViewPayablePage() {
             <div className="space-y-3">
               {/* Progress Bar */}
               <div className="flex h-8 rounded-lg overflow-hidden border-2 border-gray-300">
-                {payable.agingBuckets.map((bucket, index) => (
+                {(payable.agingBuckets ?? []).map((bucket, index) => (
                   <div
                     key={index}
                     className={`${bucket.bgColor} flex items-center justify-center text-xs font-bold ${bucket.color}`}
                     style={{ width: `${bucket.percentage}%` }}
                   >
-                    {bucket.percentage > 10 && `${bucket.percentage.toFixed(0)}%`}
+                    {bucket.percentage > 10 && `${Number(bucket.percentage ?? 0).toFixed(0)}%`}
                   </div>
                 ))}
               </div>
 
               {/* Legend */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {payable.agingBuckets.map((bucket, index) => (
+                {(payable.agingBuckets ?? []).map((bucket, index) => (
                   <div key={index} className={`${bucket.bgColor} rounded-lg p-3 border ${bucket.borderColor}`}>
                     <div className="flex items-center justify-between mb-1">
                       <p className={`text-xs font-medium ${bucket.color} uppercase`}>{bucket.days} Days</p>
-                      <span className={`text-xs font-bold ${bucket.color}`}>{bucket.percentage.toFixed(1)}%</span>
+                      <span className={`text-xs font-bold ${bucket.color}`}>{Number(bucket.percentage ?? 0).toFixed(1)}%</span>
                     </div>
                     <p className={`text-lg font-bold ${bucket.color}`}>{formatLakhsCrores(bucket.amount)}</p>
                     <p className={`text-xs ${bucket.color} mt-0.5`}>{formatCurrency(bucket.amount)}</p>
@@ -583,7 +583,7 @@ export default function ViewPayablePage() {
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 uppercase mb-1">Vendor Category</p>
-                    <p className="text-sm text-gray-900 capitalize">{payable.vendorCategory.replace('_', ' ')}</p>
+                    <p className="text-sm text-gray-900 capitalize">{(payable.vendorCategory ?? '').replace('_', ' ')}</p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 uppercase mb-1">GST Number</p>
@@ -726,7 +726,7 @@ export default function ViewPayablePage() {
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xl font-bold text-gray-900">Bills & Invoices</h3>
               <div className="flex items-center space-x-3">
-                <span className="text-sm text-gray-600">{payable.bills.length} bills</span>
+                <span className="text-sm text-gray-600">{(payable.bills ?? []).length} bills</span>
                 <button
                   onClick={() => router.push('/finance/payables/add')}
                   className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
@@ -754,7 +754,7 @@ export default function ViewPayablePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {payable.bills.map((bill, index) => {
+                  {(payable.bills ?? []).map((bill, index) => {
                     const agingStatus = getAgingStatus(bill.agingDays);
                     return (
                       <tr key={bill.id} className={`border-b border-gray-200 hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
@@ -776,7 +776,7 @@ export default function ViewPayablePage() {
                           <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${billStatusColors[bill.status]}`}>
                             {bill.status === 'paid' && <CheckCircle className="h-3 w-3 mr-1" />}
                             {bill.status === 'overdue' && <AlertCircle className="h-3 w-3 mr-1" />}
-                            {bill.status.replace('_', ' ').charAt(0).toUpperCase() + bill.status.replace('_', ' ').slice(1)}
+                            {(bill.status ?? '').replace('_', ' ').charAt(0).toUpperCase() + (bill.status ?? '').replace('_', ' ').slice(1)}
                           </span>
                         </td>
                         <td className="px-4 py-4">
@@ -796,11 +796,11 @@ export default function ViewPayablePage() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xl font-bold text-gray-900">Payment Schedule</h3>
-              <span className="text-sm text-gray-600">{payable.paymentSchedule.length} upcoming payments</span>
+              <span className="text-sm text-gray-600">{(payable.paymentSchedule ?? []).length} upcoming payments</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              {payable.paymentSchedule.map((payment) => (
+              {(payable.paymentSchedule ?? []).map((payment) => (
                 <div key={payment.id} className="border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center space-x-3">
@@ -813,7 +813,7 @@ export default function ViewPayablePage() {
                       </div>
                     </div>
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${paymentStatusColors[payment.status]}`}>
-                      {payment.status.replace('_', ' ').charAt(0).toUpperCase() + payment.status.replace('_', ' ').slice(1)}
+                      {(payment.status ?? '').replace('_', ' ').charAt(0).toUpperCase() + (payment.status ?? '').replace('_', ' ').slice(1)}
                     </span>
                   </div>
                   <div className="bg-gray-50 rounded p-3">

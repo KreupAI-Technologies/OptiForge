@@ -135,10 +135,10 @@ export default function ProjectBudgetPage() {
   const filteredBudgetItems = useMemo(() => {
     return rows.filter(item => {
       const matchesSearch =
-        item.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.workPackage.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.phase.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.id.toLowerCase().includes(searchTerm.toLowerCase());
+        (item.projectName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.workPackage ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.phase ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.id ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
       const matchesStatus = selectedStatus === 'all' || item.status === selectedStatus;
@@ -228,7 +228,7 @@ export default function ProjectBudgetPage() {
             <Package className="h-5 w-5 text-teal-600" />
           </div>
           <p className="text-2xl font-bold text-teal-900">₹{(stats.totalCommitted / 10000000).toFixed(2)}Cr</p>
-          <p className="text-xs text-teal-600 mt-1">{stats.utilizationPercent.toFixed(1)}% utilized</p>
+          <p className="text-xs text-teal-600 mt-1">{Number(stats.utilizationPercent ?? 0).toFixed(1)}% utilized</p>
         </div>
 
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
@@ -277,7 +277,7 @@ export default function ProjectBudgetPage() {
             {stats.totalVariance >= 0 ? '+' : ''}₹{(Math.abs(stats.totalVariance) / 100000).toFixed(0)}L
           </p>
           <p className={`text-xs mt-1 ${stats.totalVariance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-            {stats.variancePercent.toFixed(1)}% variance
+            {Number(stats.variancePercent ?? 0).toFixed(1)}% variance
           </p>
         </div>
       </div>
@@ -350,10 +350,10 @@ export default function ProjectBudgetPage() {
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="font-semibold text-gray-900">{item.projectName}</h3>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryBadge(item.category)}`}>
-                      {item.category.toUpperCase()}
+                      {(item.category ?? '').toUpperCase()}
                     </span>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(item.status)}`}>
-                      {item.status.replace('-', ' ').toUpperCase()}
+                      {(item.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 text-sm text-gray-600">
@@ -370,7 +370,7 @@ export default function ProjectBudgetPage() {
                   {getStatusIcon(item.status)}
                   {item.variance >= 0 ? (
                     <span className="text-sm font-medium text-green-700">
-                      +₹{(item.variance / 100000).toFixed(1)}L ({item.variancePercent.toFixed(1)}%)
+                      +₹{(item.variance / 100000).toFixed(1)}L ({Number(item.variancePercent ?? 0).toFixed(1)}%)
                     </span>
                   ) : (
                     <span className="text-sm font-medium text-red-700">

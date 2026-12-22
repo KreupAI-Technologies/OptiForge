@@ -101,9 +101,9 @@ export default function BiometricDevicesPage() {
 
   const filteredData = useMemo(() => {
     return rows.filter(device => {
-      const matchesSearch = device.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          device.deviceId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          device.location.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (device.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (device.deviceId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (device.location ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = selectedStatus === 'all' || device.status === selectedStatus;
       return matchesSearch && matchesStatus;
     });
@@ -174,7 +174,7 @@ export default function BiometricDevicesPage() {
               row.status === 'online' ? 'text-green-600' :
               row.status === 'offline' ? 'text-red-600' : 'text-orange-600'
             }`}>
-              {row.status.toUpperCase()}
+              {(row.status ?? '').toUpperCase()}
             </span>
           </div>
         </div>
@@ -275,7 +275,7 @@ export default function BiometricDevicesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Today's Punches</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.totalPunches.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-blue-600">{(stats.totalPunches ?? 0).toLocaleString()}</p>
             </div>
             <Activity className="h-10 w-10 text-blue-400" />
           </div>

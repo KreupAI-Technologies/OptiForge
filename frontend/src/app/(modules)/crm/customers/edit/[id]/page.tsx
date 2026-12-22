@@ -508,7 +508,7 @@ export default function EditCustomerPage() {
   };
 
   const removeAddress = (id: string) => {
-    updateFormData('addresses', formData.addresses.filter(a => a.id !== id));
+    updateFormData('addresses', (formData.addresses ?? []).filter(a => a.id !== id));
   };
 
   const addContact = () => {
@@ -543,7 +543,7 @@ export default function EditCustomerPage() {
   };
 
   const removeContact = (id: string) => {
-    updateFormData('contacts', formData.contacts.filter(c => c.id !== id));
+    updateFormData('contacts', (formData.contacts ?? []).filter(c => c.id !== id));
   };
 
   const addTag = () => {
@@ -554,7 +554,7 @@ export default function EditCustomerPage() {
   };
 
   const removeTag = (tag: string) => {
-    updateFormData('tags', formData.tags.filter(t => t !== tag));
+    updateFormData('tags', (formData.tags ?? []).filter(t => t !== tag));
   };
 
   const addCustomField = () => {
@@ -566,12 +566,12 @@ export default function EditCustomerPage() {
   };
 
   const removeCustomField = (index: number) => {
-    updateFormData('customFields', formData.customFields.filter((_, i) => i !== index));
+    updateFormData('customFields', (formData.customFields ?? []).filter((_, i) => i !== index));
   };
 
   const toggleDeliveryDay = (day: string) => {
     if (formData.deliveryDayPreferences.includes(day)) {
-      updateFormData('deliveryDayPreferences', formData.deliveryDayPreferences.filter(d => d !== day));
+      updateFormData('deliveryDayPreferences', (formData.deliveryDayPreferences ?? []).filter(d => d !== day));
     } else {
       updateFormData('deliveryDayPreferences', [...formData.deliveryDayPreferences, day]);
     }
@@ -579,7 +579,7 @@ export default function EditCustomerPage() {
 
   const toggleCertification = (cert: string) => {
     if (formData.certificationsRequired.includes(cert)) {
-      updateFormData('certificationsRequired', formData.certificationsRequired.filter(c => c !== cert));
+      updateFormData('certificationsRequired', (formData.certificationsRequired ?? []).filter(c => c !== cert));
     } else {
       updateFormData('certificationsRequired', [...formData.certificationsRequired, cert]);
     }
@@ -946,14 +946,14 @@ export default function EditCustomerPage() {
                 {/* Existing Addresses */}
                 <div className="space-y-2">
                   <h3 className="text-lg font-semibold text-gray-900">Existing Addresses</h3>
-                  {formData.addresses.length === 0 ? (
+                  {(formData.addresses ?? []).length === 0 ? (
                     <div className="text-center py-8 border border-dashed border-gray-300 rounded-lg">
                       <MapPin className="h-12 w-12 text-gray-400 mb-3" />
                       <p className="text-gray-500">No addresses added yet</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                      {formData.addresses.map((address) => (
+                      {(formData.addresses ?? []).map((address) => (
                         <div key={address.id} className="border border-gray-300 rounded-lg p-3">
                           <div className="flex items-start justify-between mb-2">
                             <span className="inline-flex px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium capitalize">
@@ -1138,19 +1138,19 @@ export default function EditCustomerPage() {
                 {/* Existing Contacts */}
                 <div className="space-y-2">
                   <h3 className="text-lg font-semibold text-gray-900">Existing Contacts</h3>
-                  {formData.contacts.length === 0 ? (
+                  {(formData.contacts ?? []).length === 0 ? (
                     <div className="text-center py-8 border border-dashed border-gray-300 rounded-lg">
                       <Users className="h-12 w-12 text-gray-400 mb-3" />
                       <p className="text-gray-500">No contacts added yet</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                      {formData.contacts.map((contact) => (
+                      {(formData.contacts ?? []).map((contact) => (
                         <div key={contact.id} className="border border-gray-300 rounded-lg p-3">
                           <div className="flex items-start justify-between mb-2">
                             <div>
                               <span className="inline-flex px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium capitalize mb-2">
-                                {contact.role.replace('_', ' ')}
+                                {(contact.role ?? '').replace('_', ' ')}
                               </span>
                               {contact.isPrimary && (
                                 <span className="ml-2 inline-flex px-2 py-1 bg-yellow-100 text-yellow-700 rounded text-xs font-medium">
@@ -2417,7 +2417,7 @@ export default function EditCustomerPage() {
                 <div className="border border-gray-300 rounded-lg p-3">
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">Tags</h3>
                   <div className="flex flex-wrap gap-2 mb-3">
-                    {formData.tags.map(tag => (
+                    {(formData.tags ?? []).map(tag => (
                       <span
                         key={tag}
                         className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm"
@@ -2455,9 +2455,9 @@ export default function EditCustomerPage() {
                 {/* Custom Fields */}
                 <div className="border border-gray-300 rounded-lg p-3">
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">Custom Fields</h3>
-                  {formData.customFields.length > 0 && (
+                  {(formData.customFields ?? []).length > 0 && (
                     <div className="mb-3 space-y-2">
-                      {formData.customFields.map((field, index) => (
+                      {(formData.customFields ?? []).map((field, index) => (
                         <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
                           <div>
                             <span className="text-sm font-medium text-gray-900">{field.key}:</span>

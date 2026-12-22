@@ -84,7 +84,7 @@ export default function ResourceLeveling() {
                 style={{ width: `${Math.min(l.peak, 100)}%` }}
               />
             </div>
-            {l.projects.length > 0 && <p className="mt-0.5 text-xs text-gray-500">{l.projects.join(', ')}</p>}
+            {(l.projects ?? []).length > 0 && <p className="mt-0.5 text-xs text-gray-500">{(l.projects ?? []).join(', ')}</p>}
           </div>
         ))}
       </div>

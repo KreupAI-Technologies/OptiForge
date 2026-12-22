@@ -124,8 +124,8 @@ export default function DefectManagementPage() {
                 projectId: selectedProject.id,
                 defectType: reworkTarget.defectType,
                 priority: reworkForm.priority,
-                assignedTo: reworkForm.assignedTo.trim() || undefined,
-                notes: reworkForm.notes.trim() || reworkTarget.description,
+                assignedTo: (reworkForm.assignedTo ?? '').trim() || undefined,
+                notes: (reworkForm.notes ?? '').trim() || reworkTarget.description,
             });
             toast({ title: 'Sent to rework', description: `${item.reworkCode ?? 'Rework item'} raised for ${reworkTarget.woNumber}.` });
             setReworkTarget(null);
@@ -159,11 +159,11 @@ export default function DefectManagementPage() {
         setSubmitting(true);
         try {
             await defectService.create({
-                title: form.title.trim(),
-                description: form.description.trim(),
+                title: (form.title ?? '').trim(),
+                description: (form.description ?? '').trim(),
                 severity: form.severity,
                 ncrType: form.ncrType,
-                reportedByName: form.reportedByName.trim() || undefined,
+                reportedByName: (form.reportedByName ?? '').trim() || undefined,
             });
             toast({ title: 'Defect Created', description: `${form.title} was created successfully.` });
             setCreateOpen(false);
@@ -262,8 +262,8 @@ export default function DefectManagementPage() {
     };
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const filteredDefects = defects.filter((defect) => {

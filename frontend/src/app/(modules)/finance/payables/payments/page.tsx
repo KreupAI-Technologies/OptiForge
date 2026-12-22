@@ -23,6 +23,7 @@ import {
   FileText
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { lookup } from '@/lib/lookup';
 
 interface Payment {
   id: string;
@@ -148,10 +149,10 @@ export default function PaymentsPage() {
 
   const filteredPayments = payments.filter(payment => {
     const matchesSearch =
-      payment.paymentNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      payment.vendorName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      payment.vendorCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (payment.invoiceNumber && payment.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase()));
+      (payment.paymentNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (payment.vendorName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (payment.vendorCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (payment.invoiceNumber && (payment.invoiceNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()));
 
     const matchesStatus = statusFilter === 'all' || payment.status === statusFilter;
     const matchesMethod = methodFilter === 'all' || payment.paymentMethod === methodFilter;
@@ -202,7 +203,7 @@ export default function PaymentsPage() {
       Failed: XCircle,
       Cancelled: XCircle
     };
-    const Icon = icons[status as keyof typeof icons];
+    const Icon = lookup(icons, status);
 
     return (
       <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${styles[status as keyof typeof styles]}`}>

@@ -175,8 +175,8 @@ export default function PaymentVerificationPage() {
     };
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const filteredVerifications = verifications.filter(
@@ -380,11 +380,11 @@ export default function PaymentVerificationPage() {
                                         <div className="grid grid-cols-4 gap-2 mb-3 text-sm">
                                             <div>
                                                 <p className="text-xs text-gray-500">Total Amount</p>
-                                                <p className="font-bold text-gray-900">₹{ver.totalAmount.toLocaleString()}</p>
+                                                <p className="font-bold text-gray-900">₹{(ver.totalAmount ?? 0).toLocaleString()}</p>
                                             </div>
                                             <div>
                                                 <p className="text-xs text-gray-500">Paid Amount</p>
-                                                <p className="font-bold text-green-600">₹{ver.paidAmount.toLocaleString()}</p>
+                                                <p className="font-bold text-green-600">₹{(ver.paidAmount ?? 0).toLocaleString()}</p>
                                             </div>
                                             <div>
                                                 <p className="text-xs text-gray-500">Payment Method</p>
@@ -400,7 +400,7 @@ export default function PaymentVerificationPage() {
                                         <div className="mb-3">
                                             <div className="flex items-center justify-between text-xs mb-1">
                                                 <span className="font-semibold text-gray-700">
-                                                    Payment: ₹{ver.paidAmount.toLocaleString()} / ₹{ver.totalAmount.toLocaleString()} ({paymentPercentage.toFixed(0)}%)
+                                                    Payment: ₹{(ver.paidAmount ?? 0).toLocaleString()} / ₹{(ver.totalAmount ?? 0).toLocaleString()} ({paymentPercentage.toFixed(0)}%)
                                                 </span>
                                             </div>
                                             <div className="w-full bg-gray-200 rounded-full h-2.5">
@@ -418,7 +418,7 @@ export default function PaymentVerificationPage() {
                                                 <div className="grid grid-cols-3 gap-2 text-xs text-purple-800">
                                                     <span>Approved by: {ver.creditApproval.approvedBy}</span>
                                                     <span>Date: {ver.creditApproval.approvalDate}</span>
-                                                    <span>Credit Limit: ₹{ver.creditApproval.creditLimit.toLocaleString()}</span>
+                                                    <span>Credit Limit: ₹{(ver.creditApproval.creditLimit ?? 0).toLocaleString()}</span>
                                                 </div>
                                             </div>
                                         )}

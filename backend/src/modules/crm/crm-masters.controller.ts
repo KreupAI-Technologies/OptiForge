@@ -37,7 +37,7 @@ export class CrmMastersController {
     @Query('department') department?: string,
     @Query('customerId') customerId?: string,
   ) {
-    return this.crmMastersService.findAllContacts(companyId || DEFAULT_COMPANY_ID, {
+    return this.crmMastersService.findAllContacts(companyOr(companyId, DEFAULT_COMPANY_ID), {
       search,
       status,
       department,
@@ -47,7 +47,7 @@ export class CrmMastersController {
 
   @Get('contacts/stats')
   async getContactStats(@Query('companyId') companyId?: string) {
-    return this.crmMastersService.getContactStats(companyId || DEFAULT_COMPANY_ID);
+    return this.crmMastersService.getContactStats(companyOr(companyId, DEFAULT_COMPANY_ID));
   }
 
   @Get('contacts/:id')
@@ -58,7 +58,7 @@ export class CrmMastersController {
   @Post('contacts')
   @HttpCode(HttpStatus.CREATED)
   async createContact(@Body(new PrismaBodyPipe('CrmContact')) data: any) {
-    if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
+    data.companyId = companyOr(data.companyId, DEFAULT_COMPANY_ID);
     return this.crmMastersService.createContact(data);
   }
 
@@ -86,7 +86,7 @@ export class CrmMastersController {
     @Query('customerId') customerId?: string,
     @Query('campaignId') campaignId?: string,
   ) {
-    return this.crmMastersService.findAllOpportunities(companyId || DEFAULT_COMPANY_ID, {
+    return this.crmMastersService.findAllOpportunities(companyOr(companyId, DEFAULT_COMPANY_ID), {
       search,
       stage,
       ownerId,
@@ -97,12 +97,12 @@ export class CrmMastersController {
 
   @Get('opportunities/stats')
   async getOpportunityStats(@Query('companyId') companyId?: string) {
-    return this.crmMastersService.getOpportunityStats(companyId || DEFAULT_COMPANY_ID);
+    return this.crmMastersService.getOpportunityStats(companyOr(companyId, DEFAULT_COMPANY_ID));
   }
 
   @Get('opportunities/forecast')
   async getOpportunityForecast(@Query('companyId') companyId?: string) {
-    return this.crmMastersService.getOpportunityForecast(companyId || DEFAULT_COMPANY_ID);
+    return this.crmMastersService.getOpportunityForecast(companyOr(companyId, DEFAULT_COMPANY_ID));
   }
 
   @Get('opportunities/:id')
@@ -113,7 +113,7 @@ export class CrmMastersController {
   @Post('opportunities')
   @HttpCode(HttpStatus.CREATED)
   async createOpportunity(@Body(new PrismaBodyPipe('CrmOpportunity')) data: any) {
-    if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
+    data.companyId = companyOr(data.companyId, DEFAULT_COMPANY_ID);
     return this.crmMastersService.createOpportunity(data);
   }
 
@@ -147,7 +147,7 @@ export class CrmMastersController {
     @Query('assignedToId') assignedToId?: string,
   ) {
     return this.crmMastersService.findAllCampaigns(
-      companyId || headerCompanyId || DEFAULT_COMPANY_ID,
+      companyOr(companyId || headerCompanyId, DEFAULT_COMPANY_ID),
       { search, type, status, assignedToId },
     );
   }
@@ -158,7 +158,7 @@ export class CrmMastersController {
     @Headers('x-company-id') headerCompanyId?: string,
   ) {
     return this.crmMastersService.getCampaignStats(
-      companyId || headerCompanyId || DEFAULT_COMPANY_ID,
+      companyOr(companyId || headerCompanyId, DEFAULT_COMPANY_ID),
     );
   }
 
@@ -202,7 +202,7 @@ export class CrmMastersController {
     @Query('customerId') customerId?: string,
     @Query('opportunityId') opportunityId?: string,
   ) {
-    return this.crmMastersService.findAllQuotes(companyId || DEFAULT_COMPANY_ID, {
+    return this.crmMastersService.findAllQuotes(companyOr(companyId, DEFAULT_COMPANY_ID), {
       search,
       status,
       customerId,
@@ -218,7 +218,7 @@ export class CrmMastersController {
   @Post('quotes')
   @HttpCode(HttpStatus.CREATED)
   async createQuote(@Body(new PrismaBodyPipe('CrmQuote')) data: any) {
-    if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
+    data.companyId = companyOr(data.companyId, DEFAULT_COMPANY_ID);
     return this.crmMastersService.createQuote(data);
   }
 
@@ -266,7 +266,7 @@ export class CrmMastersController {
     @Query('type') type?: string,
     @Query('customerId') customerId?: string,
   ) {
-    return this.crmMastersService.findAllContracts(companyId || DEFAULT_COMPANY_ID, {
+    return this.crmMastersService.findAllContracts(companyOr(companyId, DEFAULT_COMPANY_ID), {
       search,
       status,
       type,
@@ -282,7 +282,7 @@ export class CrmMastersController {
   @Post('contracts')
   @HttpCode(HttpStatus.CREATED)
   async createContract(@Body(new PrismaBodyPipe('CrmContract')) data: any) {
-    if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
+    data.companyId = companyOr(data.companyId, DEFAULT_COMPANY_ID);
     return this.crmMastersService.createContract(data);
   }
 
@@ -319,7 +319,7 @@ export class CrmMastersController {
     @Query('assignedToId') assignedToId?: string,
     @Query('customerId') customerId?: string,
   ) {
-    return this.crmMastersService.findAllTickets(companyId || DEFAULT_COMPANY_ID, {
+    return this.crmMastersService.findAllTickets(companyOr(companyId, DEFAULT_COMPANY_ID), {
       search,
       status,
       priority,
@@ -331,7 +331,7 @@ export class CrmMastersController {
 
   @Get('tickets/stats')
   async getTicketStats(@Query('companyId') companyId?: string) {
-    return this.crmMastersService.getTicketStats(companyId || DEFAULT_COMPANY_ID);
+    return this.crmMastersService.getTicketStats(companyOr(companyId, DEFAULT_COMPANY_ID));
   }
 
   @Get('tickets/:id')
@@ -342,7 +342,7 @@ export class CrmMastersController {
   @Post('tickets')
   @HttpCode(HttpStatus.CREATED)
   async createTicket(@Body(new PrismaBodyPipe('CrmSupportTicket')) data: any) {
-    if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
+    data.companyId = companyOr(data.companyId, DEFAULT_COMPANY_ID);
     return this.crmMastersService.createTicket(data);
   }
 
@@ -370,12 +370,12 @@ export class CrmMastersController {
 
   @Get('slas')
   async findAllSlas(@Query('companyId') companyId?: string) {
-    return this.crmMastersService.findAllSlas(companyId || DEFAULT_COMPANY_ID);
+    return this.crmMastersService.findAllSlas(companyOr(companyId, DEFAULT_COMPANY_ID));
   }
 
   @Get('slas/performance')
   async getSlaPerformance(@Query('companyId') companyId?: string) {
-    return this.crmMastersService.getSlaPerformance(companyId || DEFAULT_COMPANY_ID);
+    return this.crmMastersService.getSlaPerformance(companyOr(companyId, DEFAULT_COMPANY_ID));
   }
 
   @Get('slas/:id')
@@ -386,7 +386,7 @@ export class CrmMastersController {
   @Post('slas')
   @HttpCode(HttpStatus.CREATED)
   async createSla(@Body(new PrismaBodyPipe('CrmSla')) data: any) {
-    if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
+    data.companyId = companyOr(data.companyId, DEFAULT_COMPANY_ID);
     return this.crmMastersService.createSla(data);
   }
 
@@ -413,12 +413,15 @@ export class CrmMastersController {
     @Query('category') category?: string,
     @Query('isPublic') isPublic?: string,
   ) {
-    return this.crmMastersService.findAllKnowledgeArticles(companyId || DEFAULT_COMPANY_ID, {
-      search,
-      status,
-      category,
-      isPublic: isPublic === 'true',
-    });
+    return this.crmMastersService.findAllKnowledgeArticles(
+      companyOr(companyId, DEFAULT_COMPANY_ID),
+      {
+        search,
+        status,
+        category,
+        isPublic: isPublic === 'true',
+      },
+    );
   }
 
   @Get('knowledge-articles/:id')
@@ -430,7 +433,7 @@ export class CrmMastersController {
   @Post('knowledge-articles')
   @HttpCode(HttpStatus.CREATED)
   async createKnowledgeArticle(@Body(new PrismaBodyPipe('CrmKnowledgeArticle')) data: any) {
-    if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
+    data.companyId = companyOr(data.companyId, DEFAULT_COMPANY_ID);
     return this.crmMastersService.createKnowledgeArticle(data);
   }
 
@@ -465,7 +468,7 @@ export class CrmMastersController {
     @Query('customerId') customerId?: string,
     @Query('opportunityId') opportunityId?: string,
   ) {
-    return this.crmMastersService.findAllInteractions(companyId || DEFAULT_COMPANY_ID, {
+    return this.crmMastersService.findAllInteractions(companyOr(companyId, DEFAULT_COMPANY_ID), {
       type,
       leadId,
       contactId,
@@ -476,13 +479,13 @@ export class CrmMastersController {
 
   @Get('interactions-v2/stats')
   async getInteractionStats(@Query('companyId') companyId?: string) {
-    return this.crmMastersService.getInteractionStats(companyId || DEFAULT_COMPANY_ID);
+    return this.crmMastersService.getInteractionStats(companyOr(companyId, DEFAULT_COMPANY_ID));
   }
 
   @Post('interactions-v2')
   @HttpCode(HttpStatus.CREATED)
   async createInteraction(@Body(new PrismaBodyPipe('CrmInteraction')) data: any) {
-    if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
+    data.companyId = companyOr(data.companyId, DEFAULT_COMPANY_ID);
     return this.crmMastersService.createInteraction(data);
   }
 
@@ -506,7 +509,7 @@ export class CrmMastersController {
 
   @Get('sales-territories')
   async findAllSalesTerritories(@Query('companyId') companyId?: string) {
-    return this.crmMastersService.findAllSalesTerritories(companyId || DEFAULT_COMPANY_ID);
+    return this.crmMastersService.findAllSalesTerritories(companyOr(companyId, DEFAULT_COMPANY_ID));
   }
 
   @Get('sales-territories/:id')
@@ -517,7 +520,7 @@ export class CrmMastersController {
   @Post('sales-territories')
   @HttpCode(HttpStatus.CREATED)
   async createSalesTerritory(@Body(new PrismaBodyPipe('CrmSalesTerritory')) data: any) {
-    if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
+    data.companyId = companyOr(data.companyId, DEFAULT_COMPANY_ID);
     return this.crmMastersService.createSalesTerritory(data);
   }
 
@@ -544,13 +547,16 @@ export class CrmMastersController {
     @Query('companyId') companyId?: string,
     @Query('stageType') stageType?: string,
   ) {
-    return this.crmMastersService.findAllPipelineStages(companyId || DEFAULT_COMPANY_ID, stageType);
+    return this.crmMastersService.findAllPipelineStages(
+      companyOr(companyId, DEFAULT_COMPANY_ID),
+      stageType,
+    );
   }
 
   @Post('pipeline-stages')
   @HttpCode(HttpStatus.CREATED)
   async createPipelineStage(@Body(new PrismaBodyPipe('CrmPipelineStage')) data: any) {
-    if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
+    data.companyId = companyOr(data.companyId, DEFAULT_COMPANY_ID);
     return this.crmMastersService.createPipelineStage(data);
   }
 
@@ -574,13 +580,13 @@ export class CrmMastersController {
 
   @Get('lead-statuses')
   async findAllLeadStatuses(@Query('companyId') companyId?: string) {
-    return this.crmMastersService.findAllLeadStatuses(companyId || DEFAULT_COMPANY_ID);
+    return this.crmMastersService.findAllLeadStatuses(companyOr(companyId, DEFAULT_COMPANY_ID));
   }
 
   @Post('lead-statuses')
   @HttpCode(HttpStatus.CREATED)
   async createLeadStatus(@Body(new PrismaBodyPipe('CrmLeadStatus')) data: any) {
-    if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
+    data.companyId = companyOr(data.companyId, DEFAULT_COMPANY_ID);
     return this.crmMastersService.createLeadStatus(data);
   }
 
@@ -604,13 +610,13 @@ export class CrmMastersController {
 
   @Get('lead-sources')
   async findAllLeadSources(@Query('companyId') companyId?: string) {
-    return this.crmMastersService.findAllLeadSources(companyId || DEFAULT_COMPANY_ID);
+    return this.crmMastersService.findAllLeadSources(companyOr(companyId, DEFAULT_COMPANY_ID));
   }
 
   @Post('lead-sources')
   @HttpCode(HttpStatus.CREATED)
   async createLeadSource(@Body(new PrismaBodyPipe('CrmLeadSource')) data: any) {
-    if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
+    data.companyId = companyOr(data.companyId, DEFAULT_COMPANY_ID);
     return this.crmMastersService.createLeadSource(data);
   }
 

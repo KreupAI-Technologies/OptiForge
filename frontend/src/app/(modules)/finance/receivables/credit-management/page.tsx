@@ -95,7 +95,7 @@ export default function CreditManagementPage() {
       (c) =>
         (positionFilter === 'all' || c.position === positionFilter) &&
         (riskFilter === 'all' || (c.riskCategory ?? 'low') === riskFilter) &&
-        (!q || c.customerName.toLowerCase().includes(q) || String(c.customerId ?? '').toLowerCase().includes(q)),
+        (!q || (c.customerName ?? '').toLowerCase().includes(q) || String(c.customerId ?? '').toLowerCase().includes(q)),
     );
   }, [rows, search, positionFilter, riskFilter]);
 
@@ -303,7 +303,7 @@ export default function CreditManagementPage() {
                 <td className="px-3 py-2">
                   <div className="font-medium">{c.customerName}</div>
                   <div className="text-xs text-gray-500">
-                    {[c.paymentTerms, c.riskCategory && `${c.riskCategory.replace('_', ' ')} risk`, c.creditRating && `rating ${c.creditRating}`, c.reviewDate && `review ${isoDay(c.reviewDate)}`].filter(Boolean).join(' · ')}
+                    {[c.paymentTerms, c.riskCategory && `${(c.riskCategory ?? '').replace('_', ' ')} risk`, c.creditRating && `rating ${c.creditRating}`, c.reviewDate && `review ${isoDay(c.reviewDate)}`].filter(Boolean).join(' · ')}
                   </div>
                   {c.pendingRequest && <div className="text-xs text-blue-700">Pending: {money(c.pendingRequest.requestedLimit)} ({c.pendingRequest.requestNumber})</div>}
                 </td>

@@ -82,7 +82,7 @@ export default function LeavePoliciesPage() {
   }, []);
 
   const totals = useMemo(() => {
-    const active = policies.filter((p) => p.status.toLowerCase() === 'active').length;
+    const active = policies.filter((p) => (p.status ?? '').toLowerCase() === 'active').length;
     const paid = policies.filter((p) => p.isPaid).length;
     const carryFwd = policies.filter((p) => p.allowCarryForward).length;
     return { total: policies.length, active, paid, carryFwd };
@@ -173,7 +173,7 @@ export default function LeavePoliciesPage() {
                     <td className="px-4 py-3"><YesNo value={p.allowEncashment} /></td>
                     <td className="px-4 py-3"><YesNo value={p.requiresDocument} /></td>
                     <td className="px-4 py-3">
-                      <span className={`text-xs px-2 py-1 rounded-full ${p.status.toLowerCase() === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                      <span className={`text-xs px-2 py-1 rounded-full ${(p.status ?? '').toLowerCase() === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
                         {p.status}
                       </span>
                     </td>

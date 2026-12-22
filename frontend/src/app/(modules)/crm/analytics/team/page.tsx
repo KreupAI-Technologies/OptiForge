@@ -311,7 +311,7 @@ export default function TeamAnalyticsPage() {
                   <span className="text-xs font-medium">Win Rate</span>
                 </div>
                 <div className="text-xl font-bold text-yellow-900">
-                  {member.winRate.toFixed(1)}%
+                  {Number(member.winRate ?? 0).toFixed(1)}%
                 </div>
               </div>
 
@@ -340,7 +340,7 @@ export default function TeamAnalyticsPage() {
             <div className="mt-6 pt-6 border-t border-gray-200">
               <div className="flex justify-between text-sm mb-2">
                 <span className="text-gray-600">Win Rate</span>
-                <span className="font-semibold text-gray-900">{member.winRate.toFixed(1)}%</span>
+                <span className="font-semibold text-gray-900">{Number(member.winRate ?? 0).toFixed(1)}%</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-3">
                 <div

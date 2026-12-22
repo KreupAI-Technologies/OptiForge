@@ -113,10 +113,10 @@ export default function LinesSettingsPage() {
   }, [reloadKey]);
 
   const filteredLines = productionLines.filter(line => {
-    const matchesSearch = line.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         line.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         line.department.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         line.supervisor.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (line.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (line.code ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (line.department ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (line.supervisor ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = filterStatus === 'all' || line.status === filterStatus;
     return matchesSearch && matchesStatus;
   });

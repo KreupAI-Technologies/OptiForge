@@ -145,7 +145,7 @@ export default function SupportReports() {
     setSchedSaving(true)
     try {
       await supportPagesService.createReportSchedule({
-        reportName: schedForm.reportName.trim(),
+        reportName: (schedForm.reportName ?? '').trim(),
         reportType: schedForm.reportType,
         frequency: schedForm.frequency,
         dayOfWeek: schedForm.frequency === 'weekly' ? schedForm.dayOfWeek : null,
@@ -208,7 +208,7 @@ export default function SupportReports() {
     setCustomSaving(true)
     try {
       await supportPagesService.createCustomReport({
-        name: customForm.name.trim(),
+        name: (customForm.name ?? '').trim(),
         dataSource: customForm.dataSource,
         columns: customForm.columns
           .split(',')
@@ -322,7 +322,7 @@ export default function SupportReports() {
     },
     {
       label: 'Generated Today',
-      value: reports.filter(r => r.lastGenerated.startsWith(isoDay(new Date()))).length,
+      value: reports.filter(r => (r.lastGenerated ?? '').startsWith(isoDay(new Date()))).length,
       change: 'Since midnight',
       icon: TrendingUp,
       color: 'green'
@@ -539,7 +539,7 @@ export default function SupportReports() {
                     <div>
                       <div className="text-xs text-gray-500">Available Formats</div>
                       <div className="flex gap-1">
-                        {report.format.map((fmt, idx) => (
+                        {(report.format ?? []).map((fmt, idx) => (
                           <span key={idx} className="text-xs px-2 py-0.5 bg-white border border-gray-300 rounded">
                             {fmt}
                           </span>
@@ -781,10 +781,10 @@ export default function SupportReports() {
                     <div className="text-sm font-medium text-gray-900 uppercase">{scheduled.format}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-gray-500 mb-1">Recipients ({scheduled.recipients.length})</div>
+                    <div className="text-xs text-gray-500 mb-1">Recipients ({(scheduled.recipients ?? []).length})</div>
                     <div className="text-xs text-gray-700">
-                      {scheduled.recipients.length > 0
-                        ? `${scheduled.recipients[0]}${scheduled.recipients.length > 1 ? `, +${scheduled.recipients.length - 1} more` : ''}`
+                      {(scheduled.recipients ?? []).length > 0
+                        ? `${scheduled.recipients[0]}${(scheduled.recipients ?? []).length > 1 ? `, +${(scheduled.recipients ?? []).length - 1} more` : ''}`
                         : '—'}
                     </div>
                   </div>
@@ -884,11 +884,11 @@ export default function SupportReports() {
                       <div className="text-xs text-gray-500 mt-1">
                         <span className="capitalize">{cr.dataSource}</span>
                         {cr.chartType && <span> · {cr.chartType} chart</span>}
-                        {cr.columns.length > 0 && <span> · {cr.columns.length} columns</span>}
+                        {(cr.columns ?? []).length > 0 && <span> · {(cr.columns ?? []).length} columns</span>}
                       </div>
-                      {cr.columns.length > 0 && (
+                      {(cr.columns ?? []).length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-2">
-                          {cr.columns.map((c, i) => (
+                          {(cr.columns ?? []).map((c, i) => (
                             <span key={i} className="text-xs px-2 py-0.5 bg-white border border-gray-300 rounded">{c}</span>
                           ))}
                         </div>

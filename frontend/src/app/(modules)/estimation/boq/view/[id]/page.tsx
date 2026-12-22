@@ -10,6 +10,7 @@ import {
   MoreVertical, Download, Send, Copy, AlertCircle
 } from 'lucide-react';
 import { exportReport } from '@/lib/report-export';
+import { lookup } from '@/lib/lookup';
 
 interface BOQItem {
   id: string;
@@ -125,7 +126,7 @@ export default function ViewBOQPage() {
   const handleSend = async () => {
     if (!boq) return;
     if (boq.status !== 'draft') {
-      setActionMsg(`Only a draft BOQ can be sent for review (this one is ${boq.status.replace(/_/g, ' ')}).`);
+      setActionMsg(`Only a draft BOQ can be sent for review (this one is ${(boq.status ?? '').replace(/_/g, ' ')}).`);
       return;
     }
     try {
@@ -259,7 +260,7 @@ export default function ViewBOQPage() {
                 <p className="text-lg text-gray-600 mt-1">{boq.projectName}</p>
                 <div className="flex items-center space-x-4 mt-2">
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full ${statusColors[boq.status]}`}>
-                    {boq.status.replace('_', ' ').charAt(0).toUpperCase() + boq.status.replace('_', ' ').slice(1)}
+                    {(boq.status ?? '').replace('_', ' ').charAt(0).toUpperCase() + (boq.status ?? '').replace('_', ' ').slice(1)}
                   </span>
                   <span className="text-sm text-gray-500">Revision: {boq.revisionNumber}</span>
                   <span className="text-sm text-gray-500">Created by: {boq.createdBy}</span>
@@ -452,7 +453,7 @@ export default function ViewBOQPage() {
               <div className="bg-gray-50 rounded-lg p-3 space-y-3">
                 <div>
                   <p className="text-xs font-medium text-gray-500 uppercase mb-1">Estimated Value</p>
-                  <p className="text-xl font-bold text-blue-900">₹{boq.estimatedValue.toLocaleString()}</p>
+                  <p className="text-xl font-bold text-blue-900">₹{(boq.estimatedValue ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 uppercase mb-1">Currency</p>
@@ -460,7 +461,7 @@ export default function ViewBOQPage() {
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 uppercase mb-1">Total Quantity</p>
-                  <p className="text-sm text-gray-900">{boq.totalQuantity.toLocaleString()} units</p>
+                  <p className="text-sm text-gray-900">{(boq.totalQuantity ?? 0).toLocaleString()} units</p>
                 </div>
               </div>
             </div>
@@ -532,9 +533,9 @@ export default function ViewBOQPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-900">{item.unit}</td>
-                      <td className="px-4 py-3 text-sm text-right font-semibold text-gray-900">{item.quantity.toLocaleString()}</td>
-                      <td className="px-4 py-3 text-sm text-right text-gray-900">₹{item.unitRate.toLocaleString()}</td>
-                      <td className="px-4 py-3 text-sm text-right font-bold text-blue-900">₹{item.totalAmount.toLocaleString()}</td>
+                      <td className="px-4 py-3 text-sm text-right font-semibold text-gray-900">{(item.quantity ?? 0).toLocaleString()}</td>
+                      <td className="px-4 py-3 text-sm text-right text-gray-900">₹{(item.unitRate ?? 0).toLocaleString()}</td>
+                      <td className="px-4 py-3 text-sm text-right font-bold text-blue-900">₹{(item.totalAmount ?? 0).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -572,7 +573,7 @@ export default function ViewBOQPage() {
               )}
               {activities
                 .map((activity, index) => {
-                  const ActivityIcon = activityIcons[activity.type];
+                  const ActivityIcon = lookup(activityIcons, activity.type);
                   const isLast = index === activities.length - 1;
 
                   return (

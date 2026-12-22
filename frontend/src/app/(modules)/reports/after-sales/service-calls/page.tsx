@@ -113,7 +113,7 @@ export default function ServiceCallReport() {
                     <CardHeader><CardTitle>Calls by Priority</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {data.byPriority.map((item, idx) => (
+                            {(data.byPriority ?? []).map((item, idx) => (
                                 <div key={idx}>
                                     <div className="flex justify-between mb-2">
                                         <Badge className={item.priority === 'Critical' ? 'bg-red-600' : item.priority === 'High' ? 'bg-orange-600' : item.priority === 'Medium' ? 'bg-blue-600' : 'bg-gray-600'}>{item.priority}</Badge>
@@ -132,7 +132,7 @@ export default function ServiceCallReport() {
                     <CardHeader><CardTitle>Calls by Status</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {data.byStatus.map((item, idx) => (
+                            {(data.byStatus ?? []).map((item, idx) => (
                                 <div key={idx} className="flex items-center justify-between cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/after-sales/service-calls/status?status=${item.status}`)}>
                                     <span className="font-medium">{item.status}</span>
                                     <div className="flex items-center gap-3">

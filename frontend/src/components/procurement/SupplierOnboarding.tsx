@@ -146,7 +146,7 @@ export default function SupplierOnboarding() {
     setStepNote('')
     setRejectReason('')
     setRiskScore(app.riskScore === null || app.riskScore === undefined ? '' : String(app.riskScore))
-    setDocRefs(Object.fromEntries(app.documents.map((d) => [d.name, d.reference ?? ''])))
+    setDocRefs(Object.fromEntries((app.documents ?? []).map((d) => [d.name, d.reference ?? ''])))
     setNewDocName('')
   }
 
@@ -178,7 +178,7 @@ export default function SupplierOnboarding() {
       const payload = Object.fromEntries(
         Object.entries(form).filter(([, v]) => typeof v === 'string' && v.trim() !== ''),
       ) as typeof form
-      const created = await supplierOnboardingService.create({ ...payload, companyName: form.companyName.trim() })
+      const created = await supplierOnboardingService.create({ ...payload, companyName: (form.companyName ?? '').trim() })
       setApplications((prev) => [created, ...prev])
       setShowNew(false)
       setForm(emptyForm)
@@ -220,7 +220,7 @@ export default function SupplierOnboarding() {
         progress: progressOf(a),
         priority: a.priority,
         riskScore: a.riskScore ?? '',
-        documentsVerified: `${a.documents.filter((d) => d.status === 'verified').length}/${a.documents.length}`,
+        documentsVerified: `${(a.documents ?? []).filter((d) => d.status === 'verified').length}/${(a.documents ?? []).length}`,
         assignedTo: a.assignedTo ?? '',
         submitted: day(a.createdAt),
         decided: day(a.decidedAt),
@@ -688,7 +688,7 @@ export default function SupplierOnboarding() {
                     </tr>
                   </thead>
                   <tbody>
-                    {selected.documents.map((d) => (
+                    {(selected.documents ?? []).map((d) => (
                       <tr key={d.name} className="border-b">
                         <td className="py-2 pr-2">
                           {d.name}
@@ -787,11 +787,11 @@ export default function SupplierOnboarding() {
               )}
 
               {/* History */}
-              {selected.history.length > 0 && (
+              {(selected.history ?? []).length > 0 && (
                 <div>
                   <h4 className="font-semibold mb-1">History</h4>
                   <ul className="text-sm text-gray-700 space-y-1">
-                    {selected.history.map((h, i) => (
+                    {(selected.history ?? []).map((h, i) => (
                       <li key={i}>
                         {String(h.at).slice(0, 16).replace('T', ' ')} —{' '}
                         {h.from && h.from !== h.to ? `${STAGE_LABEL[h.from as OnboardingStatus] ?? h.from} → ` : ''}

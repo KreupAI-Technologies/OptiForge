@@ -105,8 +105,8 @@ export default function VendorManagementPage() {
   const categories = Array.from(new Set(vendors.map((v) => v.category).filter(Boolean))).sort();
 
   const filteredVendors = vendors.filter(vendor => {
-    const matchesSearch = vendor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vendor.code.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (vendor.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (vendor.code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === 'all' || vendor.category === categoryFilter;
     return matchesSearch && matchesCategory;
   });
@@ -240,7 +240,7 @@ export default function VendorManagementPage() {
                   </span>
                   <div className="text-right">
                     <p className="text-xs text-gray-500">Outstanding</p>
-                    <p className="text-sm font-bold text-white">₹{vendor.balance.toLocaleString('en-IN')}</p>
+                    <p className="text-sm font-bold text-white">₹{(vendor.balance ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 </div>
               </div>

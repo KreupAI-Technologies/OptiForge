@@ -259,11 +259,11 @@ export default function ScheduleOptimizationPage() {
               </div>
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
                 <span className="text-sm text-gray-700">Utilization</span>
-                <span className="font-semibold text-gray-900">{selected.currentMetrics.resourceUtilization.toFixed(1)}%</span>
+                <span className="font-semibold text-gray-900">{Number(selected.currentMetrics.resourceUtilization ?? 0).toFixed(1)}%</span>
               </div>
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
                 <span className="text-sm text-gray-700">On-Time Delivery</span>
-                <span className="font-semibold text-gray-900">{selected.currentMetrics.onTimeDelivery.toFixed(1)}%</span>
+                <span className="font-semibold text-gray-900">{Number(selected.currentMetrics.onTimeDelivery ?? 0).toFixed(1)}%</span>
               </div>
             </div>
           </div>
@@ -309,24 +309,24 @@ export default function ScheduleOptimizationPage() {
               <div className="flex items-center justify-between p-3 bg-blue-50 rounded">
                 <span className="text-sm text-gray-700">Utilization</span>
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-blue-900">{selected.optimizedMetrics.resourceUtilization.toFixed(1)}%</span>
+                  <span className="font-semibold text-blue-900">{Number(selected.optimizedMetrics.resourceUtilization ?? 0).toFixed(1)}%</span>
                   {React.createElement(getImprovementIcon(selected.improvements.utilizationIncrease), {
                     className: `h-4 w-4 ${getImprovementColor(selected.improvements.utilizationIncrease)}`
                   })}
                   <span className={`text-xs font-medium ${getImprovementColor(selected.improvements.utilizationIncrease)}`}>
-                    {selected.improvements.utilizationIncrease > 0 ? '+' : ''}{selected.improvements.utilizationIncrease.toFixed(1)}%
+                    {selected.improvements.utilizationIncrease > 0 ? '+' : ''}{Number(selected.improvements.utilizationIncrease ?? 0).toFixed(1)}%
                   </span>
                 </div>
               </div>
               <div className="flex items-center justify-between p-3 bg-blue-50 rounded">
                 <span className="text-sm text-gray-700">On-Time Delivery</span>
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-blue-900">{selected.optimizedMetrics.onTimeDelivery.toFixed(1)}%</span>
+                  <span className="font-semibold text-blue-900">{Number(selected.optimizedMetrics.onTimeDelivery ?? 0).toFixed(1)}%</span>
                   {React.createElement(getImprovementIcon(selected.improvements.deliveryImprovement), {
                     className: `h-4 w-4 ${getImprovementColor(selected.improvements.deliveryImprovement)}`
                   })}
                   <span className={`text-xs font-medium ${getImprovementColor(selected.improvements.deliveryImprovement)}`}>
-                    {selected.improvements.deliveryImprovement > 0 ? '+' : ''}{selected.improvements.deliveryImprovement.toFixed(1)}%
+                    {selected.improvements.deliveryImprovement > 0 ? '+' : ''}{Number(selected.improvements.deliveryImprovement ?? 0).toFixed(1)}%
                   </span>
                 </div>
               </div>
@@ -341,7 +341,7 @@ export default function ScheduleOptimizationPage() {
             Optimization Parameters
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {selected.parameters.map((param, idx) => (
+            {(selected.parameters ?? []).map((param, idx) => (
               <div key={idx} className="p-3 bg-purple-50 rounded">
                 <div className="text-xs text-purple-700 mb-1">{param.name}</div>
                 <div className="text-lg font-bold text-purple-900">{param.value}{param.unit}</div>

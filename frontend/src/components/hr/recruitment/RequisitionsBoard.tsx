@@ -52,7 +52,7 @@ function RequisitionDialog({ r, onClose, onSaved }: { r?: Requisition; onClose: 
   const submit = async () => {
     if (!f.title.trim()) return setError('Title is required');
     const body: RequisitionInput = {
-      title: f.title.trim(),
+      title: (f.title ?? '').trim(),
       departmentId: f.departmentId || undefined,
       designationId: f.designationId || undefined,
       employmentType: f.employmentType,

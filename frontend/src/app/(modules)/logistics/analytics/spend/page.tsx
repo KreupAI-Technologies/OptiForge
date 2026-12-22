@@ -169,13 +169,13 @@ export default function SpendAnalyticsPage() {
             />
             <Stat
               label="Fleet cost per km"
-              value={data.costPerKm === null ? '—' : `₹${data.costPerKm.toFixed(2)}`}
+              value={data.costPerKm === null ? '—' : `₹${Number(data.costPerKm ?? 0).toFixed(2)}`}
               sub={`${inr.format(data.distanceKm)} km over ${data.trips} trips`}
             />
             <Stat
               label="Carriers billed"
-              value={String(data.vendors.length)}
-              sub={`${data.vendors.reduce((s, v) => s + v.invoices, 0)} freight invoices`}
+              value={String((data.vendors ?? []).length)}
+              sub={`${(data.vendors ?? []).reduce((s, v) => s + v.invoices, 0)} freight invoices`}
             />
           </div>
 
@@ -210,7 +210,7 @@ export default function SpendAnalyticsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {data.categories.map((c, i) => (
+                {(data.categories ?? []).map((c, i) => (
                   <tr key={c.category}>
                     <td className="px-4 py-2">{c.category}</td>
                     <td className="px-4 py-2 text-right font-medium">{money(c.current)}</td>
@@ -247,7 +247,7 @@ export default function SpendAnalyticsPage() {
           <div className="rounded-lg border bg-white">
             <h2 className="border-b px-4 py-3 font-semibold">Monthly spend</h2>
             <div className="space-y-2 p-4">
-              {data.monthly.map((m) => (
+              {(data.monthly ?? []).map((m) => (
                 <div key={m.month} className="flex items-center gap-3 text-sm">
                   <span className="w-16 text-gray-600">{monthLabel(m.month)}</span>
                   <div
@@ -296,14 +296,14 @@ export default function SpendAnalyticsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {data.vendors.length === 0 && (
+                {(data.vendors ?? []).length === 0 && (
                   <tr>
                     <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
                       No freight invoices in this period.
                     </td>
                   </tr>
                 )}
-                {data.vendors.map((v) => (
+                {(data.vendors ?? []).map((v) => (
                   <tr key={v.vendor}>
                     <td className="px-4 py-2">{v.vendor}</td>
                     <td className="px-4 py-2 text-right">{v.invoices}</td>

@@ -283,7 +283,7 @@ export default function Page() {
                 <p className="text-sm text-gray-600">{request.designation} • {request.employeeCode}</p>
               </div>
               <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
-                {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+                {(request.status ?? '').charAt(0).toUpperCase() + request.status.slice(1)}
               </span>
             </div>
 
@@ -317,7 +317,7 @@ export default function Page() {
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Recommendation:</span>
                 <span className={`px-2 py-0.5 text-xs font-semibold rounded ${recommendationColors[request.recommendation]}`}>
-                  {request.recommendation.charAt(0).toUpperCase() + request.recommendation.slice(1)}
+                  {(request.recommendation ?? '').charAt(0).toUpperCase() + request.recommendation.slice(1)}
                 </span>
               </div>
             </div>
@@ -517,7 +517,7 @@ export default function Page() {
                   <div>
                     <p className="text-xs text-gray-600">Manager's Recommendation</p>
                     <p className={`text-sm font-semibold px-2 py-0.5 rounded inline-block ${recommendationColors[selectedRequest.recommendation]}`}>
-                      {selectedRequest.recommendation.charAt(0).toUpperCase() + selectedRequest.recommendation.slice(1)}
+                      {(selectedRequest.recommendation ?? '').charAt(0).toUpperCase() + selectedRequest.recommendation.slice(1)}
                     </p>
                   </div>
                 </div>

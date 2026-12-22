@@ -186,8 +186,8 @@ export default function HSNSACMasterPage() {
     return hsnSacRecords.filter(record => {
       const matchesSearch =
         record.code.includes(searchTerm) ||
-        record.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        record.category.toLowerCase().includes(searchTerm.toLowerCase());
+        (record.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (record.category ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesCodeType = filterCodeType === 'all' || record.codeType === filterCodeType;
       const matchesApplicableFor = filterApplicableFor === 'all' || record.applicableFor === filterApplicableFor;

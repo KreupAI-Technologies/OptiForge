@@ -255,8 +255,8 @@ export default function ViewPurchaseOrderPage() {
             notes: raw.notes ?? prev.notes,
             termsConditions: raw.terms ?? prev.termsConditions,
           }));
-          if (Array.isArray(raw.items) && raw.items.length) {
-            setLineItems(raw.items.map((it: any, idx: number) => ({
+          if (Array.isArray(raw.items) && (raw.items ?? []).length) {
+            setLineItems((raw.items ?? []).map((it: any, idx: number) => ({
               id: it.id ?? String(idx),
               itemCode: it.itemCode ?? '',
               description: it.itemName ?? it.description ?? '',
@@ -430,15 +430,15 @@ export default function ViewPurchaseOrderPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
               <p className="text-xs font-medium text-blue-600 uppercase mb-1">PO Amount</p>
-              <p className="text-2xl font-bold text-blue-900">₹{po.total.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-blue-900">₹{(po.total ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
               <p className="text-xs font-medium text-green-600 uppercase mb-1">Received Value</p>
-              <p className="text-2xl font-bold text-green-900">₹{po.receivedValue.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-green-900">₹{(po.receivedValue ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
               <p className="text-xs font-medium text-orange-600 uppercase mb-1">Pending Amount</p>
-              <p className="text-2xl font-bold text-orange-900">₹{po.pendingAmount.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-orange-900">₹{(po.pendingAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
               <p className="text-xs font-medium text-purple-600 uppercase mb-1">Delivery Status</p>
@@ -829,13 +829,13 @@ export default function ViewPurchaseOrderPage() {
                             </div>
                           </td>
                           <td className="px-3 py-2 text-sm text-gray-900">{item.unit}</td>
-                          <td className="px-3 py-2 text-sm text-gray-900 text-right">₹{item.unitPrice.toLocaleString('en-IN')}</td>
+                          <td className="px-3 py-2 text-sm text-gray-900 text-right">₹{(item.unitPrice ?? 0).toLocaleString('en-IN')}</td>
                           <td className="px-3 py-2 text-sm text-gray-900 text-right">{item.discountPercent}%</td>
                           <td className="px-3 py-2 text-sm text-gray-900 text-right">
                             {item.taxRate}%
                             <span className="block text-xs text-gray-500">{item.taxType}</span>
                           </td>
-                          <td className="px-3 py-2 text-sm font-bold text-gray-900 text-right">₹{item.total.toLocaleString('en-IN')}</td>
+                          <td className="px-3 py-2 text-sm font-bold text-gray-900 text-right">₹{(item.total ?? 0).toLocaleString('en-IN')}</td>
                         </tr>
                       );
                     })}
@@ -848,45 +848,45 @@ export default function ViewPurchaseOrderPage() {
                 <div className="max-w-md ml-auto space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Subtotal:</span>
-                    <span className="font-semibold text-gray-900">₹{po.subtotal.toLocaleString('en-IN')}</span>
+                    <span className="font-semibold text-gray-900">₹{(po.subtotal ?? 0).toLocaleString('en-IN')}</span>
                   </div>
                   {po.cgst > 0 && (
                     <>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">CGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{po.cgst.toLocaleString('en-IN')}</span>
+                        <span className="font-semibold text-gray-900">₹{(po.cgst ?? 0).toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">SGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{po.sgst.toLocaleString('en-IN')}</span>
+                        <span className="font-semibold text-gray-900">₹{(po.sgst ?? 0).toLocaleString('en-IN')}</span>
                       </div>
                     </>
                   )}
                   {po.igst > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">IGST (18%):</span>
-                      <span className="font-semibold text-gray-900">₹{po.igst.toLocaleString('en-IN')}</span>
+                      <span className="font-semibold text-gray-900">₹{(po.igst ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   )}
                   {po.discount > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Discount:</span>
-                      <span className="font-semibold text-red-600">-₹{po.discount.toLocaleString('en-IN')}</span>
+                      <span className="font-semibold text-red-600">-₹{(po.discount ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   )}
                   <div className="border-t border-gray-300 pt-2 mt-2">
                     <div className="flex justify-between">
                       <span className="text-base font-bold text-gray-900">Total Amount:</span>
-                      <span className="text-xl font-bold text-blue-900">₹{po.total.toLocaleString('en-IN')}</span>
+                      <span className="text-xl font-bold text-blue-900">₹{(po.total ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   </div>
                   <div className="flex justify-between pt-2">
                     <span className="text-sm text-gray-600">Received Value:</span>
-                    <span className="text-sm font-semibold text-green-700">₹{po.receivedValue.toLocaleString('en-IN')}</span>
+                    <span className="text-sm font-semibold text-green-700">₹{(po.receivedValue ?? 0).toLocaleString('en-IN')}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm text-gray-600">Pending Amount:</span>
-                    <span className="text-sm font-semibold text-orange-700">₹{po.pendingAmount.toLocaleString('en-IN')}</span>
+                    <span className="text-sm font-semibold text-orange-700">₹{(po.pendingAmount ?? 0).toLocaleString('en-IN')}</span>
                   </div>
                 </div>
               </div>

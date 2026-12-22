@@ -131,10 +131,10 @@ export function RaiseReviewDialog({
             ))}
           </select>
         </Field>
-        {config.reviewTypes.length > 0 && (
+        {(config.reviewTypes ?? []).length > 0 && (
           <Field label="Review type">
             <select className={inputCls} value={reviewType} onChange={(e) => setReviewType(e.target.value)}>
-              {config.reviewTypes.map((t) => (
+              {(config.reviewTypes ?? []).map((t) => (
                 <option key={t.value} value={t.value}>
                   {t.label}
                 </option>

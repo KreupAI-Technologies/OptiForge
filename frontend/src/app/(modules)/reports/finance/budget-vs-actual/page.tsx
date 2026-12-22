@@ -64,7 +64,7 @@ export default function BudgetVsActualReport() {
                 </tr>
               </thead>
               <tbody>
-                {v.data.map((r) => (
+                {(v.data ?? []).map((r) => (
                   <tr key={r.accountId} className="border-t border-gray-100">
                     <td className="px-3 py-1.5">
                       <Link href={`/reports/finance/budget-vs-actual/variance?code=${encodeURIComponent(r.accountCode)}`} className="text-blue-700 hover:underline">

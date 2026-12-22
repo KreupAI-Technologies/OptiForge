@@ -275,9 +275,9 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     setFormError(null);
     try {
       await procurementQualityService.createInspection({
-        poNumber: inspectionForm.poNumber.trim() || undefined,
-        supplier: inspectionForm.supplier.trim() || undefined,
-        items: inspectionForm.items.trim() || undefined,
+        poNumber: (inspectionForm.poNumber ?? '').trim() || undefined,
+        supplier: (inspectionForm.supplier ?? '').trim() || undefined,
+        items: (inspectionForm.items ?? '').trim() || undefined,
         quantity: Number(inspectionForm.quantity) || 0,
         priority: inspectionForm.priority,
         dueDate: inspectionForm.dueDate || undefined,
@@ -312,8 +312,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       await procurementQualityService.recordResults(inspection.id, {
         result: resultsForm.result,
         defectsFound: resultsForm.defectsFound ? Number(resultsForm.defectsFound) : undefined,
-        inspector: resultsForm.inspector.trim() || undefined,
-        resultNotes: resultsForm.resultNotes.trim() || undefined,
+        inspector: (resultsForm.inspector ?? '').trim() || undefined,
+        resultNotes: (resultsForm.resultNotes ?? '').trim() || undefined,
         status: 'completed',
       });
       await loadInspections();
@@ -368,12 +368,12 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     setFormError(null);
     try {
       await procurementQualityService.createNcr({
-        title: ncrForm.title.trim(),
-        description: ncrForm.description.trim() || undefined,
+        title: (ncrForm.title ?? '').trim(),
+        description: (ncrForm.description ?? '').trim() || undefined,
         severity: ncrForm.severity,
-        supplier: ncrForm.supplier.trim() || undefined,
-        rootCause: ncrForm.rootCause.trim() || undefined,
-        containmentAction: ncrForm.containmentAction.trim() || undefined,
+        supplier: (ncrForm.supplier ?? '').trim() || undefined,
+        rootCause: (ncrForm.rootCause ?? '').trim() || undefined,
+        containmentAction: (ncrForm.containmentAction ?? '').trim() || undefined,
         quantityAffected: ncrForm.quantityAffected ? Number(ncrForm.quantityAffected) : undefined,
         dueDate: ncrForm.dueDate || undefined,
         inspectionId: inspection?.id,
@@ -473,11 +473,11 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     try {
       const updated = await procurementQualityService.transitionNcr(ncr.id, {
         status,
-        rootCause: transitionForm.rootCause.trim() || undefined,
-        correctiveAction: transitionForm.correctiveAction.trim() || undefined,
-        verificationNotes: transitionForm.verificationNotes.trim() || undefined,
+        rootCause: (transitionForm.rootCause ?? '').trim() || undefined,
+        correctiveAction: (transitionForm.correctiveAction ?? '').trim() || undefined,
+        verificationNotes: (transitionForm.verificationNotes ?? '').trim() || undefined,
         disposition: (transitionForm.disposition || undefined) as NcrDisposition | undefined,
-        notes: transitionForm.notes.trim() || undefined,
+        notes: (transitionForm.notes ?? '').trim() || undefined,
       });
       await loadNcrs();
       setSubmitting(false);
@@ -493,8 +493,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     setFormError(null);
     try {
       const updated = await procurementQualityService.updateNcr(ncr.id, {
-        rootCause: transitionForm.rootCause.trim() || undefined,
-        correctiveAction: transitionForm.correctiveAction.trim() || undefined,
+        rootCause: (transitionForm.rootCause ?? '').trim() || undefined,
+        correctiveAction: (transitionForm.correctiveAction ?? '').trim() || undefined,
         disposition: (transitionForm.disposition || undefined) as NcrDisposition | undefined,
       });
       await loadNcrs();
@@ -522,7 +522,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     try {
       await procurementComplianceRecordService.updateRecord(record.id, {
         status: recordForm.status,
-        evidence: recordForm.evidence.trim() || undefined,
+        evidence: (recordForm.evidence ?? '').trim() || undefined,
         dueDate: recordForm.dueDate || undefined,
         completedDate:
           recordForm.status === 'compliant' && !record.completedDate
@@ -582,10 +582,10 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     setFormError(null);
     try {
       await procurementQualityService.createTemplate({
-        name: templateForm.name.trim(),
-        category: templateForm.category.trim() || undefined,
+        name: (templateForm.name ?? '').trim(),
+        category: (templateForm.category ?? '').trim() || undefined,
         checkpoints: Number(templateForm.checkpoints) || 0,
-        description: templateForm.description.trim() || undefined,
+        description: (templateForm.description ?? '').trim() || undefined,
       });
       await loadTemplates();
       closeModal();
@@ -628,10 +628,10 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     setFormError(null);
     try {
       await procurementQualityService.updateTemplate(template.id, {
-        name: templateForm.name.trim(),
-        category: templateForm.category.trim() || undefined,
+        name: (templateForm.name ?? '').trim(),
+        category: (templateForm.category ?? '').trim() || undefined,
         checkpoints: Number(templateForm.checkpoints) || 0,
-        description: templateForm.description.trim() || undefined,
+        description: (templateForm.description ?? '').trim() || undefined,
       });
       await loadTemplates();
       closeModal();
@@ -876,7 +876,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                 inspection.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
                 'bg-green-100 text-green-800'
               }`}>
-                {inspection.priority.toUpperCase()}
+                {(inspection.priority ?? '').toUpperCase()}
               </span>
             </div>
 
@@ -891,7 +891,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600 text-sm">Quantity:</span>
-                <span className="text-sm">{inspection.quantity.toLocaleString()}</span>
+                <span className="text-sm">{(inspection.quantity ?? 0).toLocaleString()}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600 text-sm">Due Date:</span>
@@ -904,7 +904,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                   inspection.riskLevel === 'medium' ? 'text-yellow-600' :
                   'text-green-600'
                 }`}>
-                  {inspection.riskLevel.toUpperCase()}
+                  {(inspection.riskLevel ?? '').toUpperCase()}
                 </span>
               </div>
             </div>
@@ -916,7 +916,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                 inspection.status === 'completed' ? 'bg-green-100 text-green-800' :
                 'bg-red-100 text-red-800'
               }`}>
-                {inspection.status.replace('_', ' ').toUpperCase()}
+                {(inspection.status ?? '').replace('_', ' ').toUpperCase()}
               </span>
 
               <div className="flex gap-2">
@@ -1162,7 +1162,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                 standard.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                 'bg-red-100 text-red-800'
               }`}>
-                {standard.status.toUpperCase()}
+                {(standard.status ?? '').toUpperCase()}
               </span>
             </div>
 
@@ -1224,7 +1224,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                       r.status === 'non_compliant' ? 'bg-red-100 text-red-800' :
                       'bg-yellow-100 text-yellow-800'
                     }`}>
-                      {r.status.replace(/_/g, ' ')}
+                      {(r.status ?? '').replace(/_/g, ' ')}
                     </span>
                   </td>
                   <td className="py-2">{r.dueDate ? String(r.dueDate).slice(0, 10) : '—'}</td>
@@ -1858,11 +1858,11 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               </div>
             )}
           </div>
-          {Array.isArray(n.history) && n.history.length > 0 && (
+          {Array.isArray(n.history) && (n.history ?? []).length > 0 && (
             <div className="pt-2 border-t">
               <div className="font-medium mb-1">History</div>
               <ul className="space-y-1">
-                {n.history.map((h, i) => (
+                {(n.history ?? []).map((h, i) => (
                   <li key={i} className="text-gray-700">
                     {String(h.at).slice(0, 16).replace('T', ' ')} — {h.from ? `${NCR_STATUS_LABEL[h.from] ?? h.from} → ` : ''}{NCR_STATUS_LABEL[h.to] ?? h.to}
                     {h.by ? ` by ${h.by}` : ''}{h.notes ? `: ${h.notes}` : ''}

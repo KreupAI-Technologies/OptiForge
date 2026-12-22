@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService } from '@/services/InventoryService';
 import {
   Settings,
@@ -98,7 +99,7 @@ export default function AdjustmentsPage() {
           warehouse: a.warehouseName ?? a.warehouseId ?? '-',
           type: typeMap[a.adjustmentType] ?? 'quantity',
           reason: a.referenceType ?? a.approvalRemarks ?? '-',
-          itemsCount: Number(a.itemsCount ?? (Array.isArray(a.items) ? a.items.length : 0)),
+          itemsCount: Number(a.itemsCount ?? (Array.isArray(a.items) ? (a.items ?? []).length : 0)),
           adjustmentValue: Math.abs(total),
           adjustmentType: total < 0 ? 'decrease' : 'increase',
           createdBy: a.createdByName ?? a.counterName ?? a.createdBy ?? '-',
@@ -156,12 +157,12 @@ export default function AdjustmentsPage() {
   const approvedThisMonth = adjustments.filter(a => a.status === 'approved').length;
 
   const filteredAdjustments = adjustments.filter(adj => {
-    const matchesSearch = adj.adjustmentNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         adj.reason.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         adj.warehouse.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (adj.adjustmentNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (adj.reason ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (adj.warehouse ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = selectedType === 'all' || adj.type === selectedType;
     const matchesStatus = selectedStatus === 'all' || adj.status === selectedStatus;
-    const matchesWarehouse = selectedWarehouse === 'all' || adj.warehouse.toLowerCase().includes(selectedWarehouse.toLowerCase());
+    const matchesWarehouse = selectedWarehouse === 'all' || (adj.warehouse ?? '').toLowerCase().includes(selectedWarehouse.toLowerCase());
 
     return matchesSearch && matchesType && matchesStatus && matchesWarehouse;
   });
@@ -508,10 +509,7 @@ export default function AdjustmentsPage() {
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">All Warehouses</option>
-            <option value="main">Main Warehouse</option>
-            <option value="assembly">Assembly Plant</option>
-            <option value="fg">FG Store</option>
-            <option value="rm">RM Store</option>
+            <WarehouseOptions valueKey="name" />
           </select>
         </div>
       </div>
@@ -555,7 +553,7 @@ export default function AdjustmentsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(adj.type)}`}>
-                      {adj.type.replace('-', ' ').toUpperCase()}
+                      {(adj.type ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-900">
@@ -581,7 +579,7 @@ export default function AdjustmentsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(adj.status)}`}>
-                      {adj.status.replace('-', ' ').toUpperCase()}
+                      {(adj.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

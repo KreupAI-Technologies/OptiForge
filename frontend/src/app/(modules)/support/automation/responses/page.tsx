@@ -73,7 +73,7 @@ export default function AutoResponses() {
   const q = searchQuery.toLowerCase()
   const filtered = templates.filter(t =>
     (selectedCategory === 'All' || (t.category ?? 'General') === selectedCategory) &&
-    (t.name.toLowerCase().includes(q) || (t.subject ?? '').toLowerCase().includes(q)),
+    ((t.name ?? '').toLowerCase().includes(q) || (t.subject ?? '').toLowerCase().includes(q)),
   )
 
   const save = async () => {
@@ -83,12 +83,12 @@ export default function AutoResponses() {
     setSaving(true)
     setFormError(null)
     const body = {
-      name: form.name.trim(),
+      name: (form.name ?? '').trim(),
       category: form.category,
-      subject: form.subject.trim() || null,
+      subject: (form.subject ?? '').trim() || null,
       body: form.body,
-      trigger: { type: 'Suggested Reply', conditions: form.keywords.split(',').map(k => k.trim()).filter(Boolean) },
-      language: form.language.trim() || 'English',
+      trigger: { type: 'Suggested Reply', conditions: (form.keywords ?? '').split(',').map(k => k.trim()).filter(Boolean) },
+      language: (form.language ?? '').trim() || 'English',
       active: form.active,
     }
     try {

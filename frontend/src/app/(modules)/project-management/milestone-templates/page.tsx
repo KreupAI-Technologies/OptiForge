@@ -265,8 +265,8 @@ export default function MilestoneTemplatesPage() {
 
  const filteredTemplates = effectiveTemplates.filter((template) => {
   const matchesSearch =
-   template.templateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   template.description.toLowerCase().includes(searchTerm.toLowerCase());
+   (template.templateName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (template.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
   const matchesType = projectTypeFilter === 'all' || template.projectType === projectTypeFilter;
   return matchesSearch && matchesType;
  });
@@ -423,7 +423,7 @@ export default function MilestoneTemplatesPage() {
        </div>
        <div className="bg-green-50 rounded-lg p-2">
         <p className="text-lg font-bold text-green-600">
-         {template.milestones.filter(m => m.criticalMilestone).length}
+         {(template.milestones ?? []).filter(m => m.criticalMilestone).length}
         </p>
         <p className="text-xs text-gray-600">Critical</p>
        </div>

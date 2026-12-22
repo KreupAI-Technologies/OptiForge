@@ -201,7 +201,7 @@ export function ViewStockDetailsModal({
                 {stockStatus.replace('-', ' ').toUpperCase()}
               </span>
               <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusBadgeColor(item.status)}`}>
-                {item.status.toUpperCase()}
+                {(item.status ?? '').toUpperCase()}
               </span>
               <span className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-medium border border-blue-200">
                 {item.category}
@@ -309,7 +309,7 @@ export function ViewStockDetailsModal({
           </div>
 
           {/* Location Breakdown */}
-          {item.locations && item.locations.length > 0 && (
+          {item.locations && (item.locations ?? []).length > 0 && (
             <div className="mb-3">
               <h4 className="text-lg font-semibold text-gray-900 mb-2">Location Breakdown</h4>
               <div className="border border-gray-200 rounded-lg overflow-hidden">
@@ -324,7 +324,7 @@ export function ViewStockDetailsModal({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {item.locations.map((loc, idx) => (
+                    {(item.locations ?? []).map((loc, idx) => (
                       <tr key={idx} className="hover:bg-gray-50">
                         <td className="px-4 py-3 text-sm text-gray-900">{loc.warehouse}</td>
                         <td className="px-4 py-3 text-sm text-gray-900">{loc.zone}</td>

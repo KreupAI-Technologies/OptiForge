@@ -3910,13 +3910,13 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const matchesSearch = (item: MenuItem | SubMenuItem, query: string): boolean => {
     if (!query) return true;
     const q = query.toLowerCase();
-    const nameMatches = item.name.toLowerCase().includes(q);
+    const nameMatches = (item.name ?? '').toLowerCase().includes(q);
     const descMatches = item.description?.toLowerCase().includes(q) || false;
 
     if (nameMatches || descMatches) return true;
 
     if ('subItems' in item && item.subItems) {
-      return item.subItems.some(sub => matchesSearch(sub, query));
+      return (item.subItems ?? []).some(sub => matchesSearch(sub, query));
     }
 
     return false;
@@ -3940,7 +3940,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
 
       const checkMatches = (item: MenuItem | SubMenuItem, parentId?: string) => {
         const q = searchQuery.toLowerCase();
-        const matches = item.name.toLowerCase().includes(q) ||
+        const matches = (item.name ?? '').toLowerCase().includes(q) ||
           item.description?.toLowerCase().includes(q);
 
         if (matches && parentId) {
@@ -3948,7 +3948,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
         }
 
         if (item.subItems) {
-          item.subItems.forEach(sub => checkMatches(sub, parentId || item.id));
+          (item.subItems ?? []).forEach(sub => checkMatches(sub, parentId || item.id));
         }
       };
 
@@ -4003,7 +4003,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
     return (
       <div className={`${level === 1 ? 'bg-brand-blue/10' : 'bg-transparent'} border-l border-brand-lightBlue/30 ml-3`}>
         {subItems.map((subItem) => {
-          const hasNestedItems = subItem.subItems && subItem.subItems.length > 0;
+          const hasNestedItems = subItem.subItems && (subItem.subItems ?? []).length > 0;
           const fullId = `${parentId}-${subItem.id}`;
           const isExpanded = expandedSubItems.has(fullId);
           const isActive = subItem.href !== '#' && (pathname === subItem.href || pathname?.startsWith(subItem.href + '/'));
@@ -4113,8 +4113,8 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
             filteredItems.map((item) => {
               const Icon = item.icon;
               const isExpanded = expandedItems.has(item.id);
-              const isActive = item.href ? (pathname === item.href) : (item.subItems && item.subItems.some(sub => pathname === sub.href || (sub.subItems && sub.subItems.some(ss => pathname === ss.href))));
-              const hasSubItems = item.subItems && item.subItems.length > 0;
+              const isActive = item.href ? (pathname === item.href) : (item.subItems && (item.subItems ?? []).some(sub => pathname === sub.href || (sub.subItems && (sub.subItems ?? []).some(ss => pathname === ss.href))));
+              const hasSubItems = item.subItems && (item.subItems ?? []).length > 0;
 
               return (
                 <div key={item.id} className="px-2 mb-0.5">

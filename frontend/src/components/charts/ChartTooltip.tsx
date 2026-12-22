@@ -10,6 +10,7 @@ import {
   AlertTriangle,
   CheckCircle,
 } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 // Types
 export interface TooltipDataItem {
@@ -165,7 +166,7 @@ export function ChartTooltip({
 
               <div className="flex items-center gap-2 flex-shrink-0">
                 <span className={`font-semibold ${variant === 'compact' ? 'text-xs' : 'text-sm'}`}>
-                  {item.formattedValue || (typeof item.value === 'number' ? item.value.toLocaleString() : item.value)}
+                  {item.formattedValue || (typeof item.value === 'number' ? (item.value ?? 0).toLocaleString() : item.value)}
                 </span>
 
                 {showPercentage && total && typeof item.value === 'number' && (
@@ -233,7 +234,7 @@ export function CrosshairTooltip({
   const items: TooltipDataItem[] = series.map(s => ({
     label: s.name,
     value: s.value,
-    formattedValue: formatYValue ? formatYValue(s.value) : s.value.toLocaleString(),
+    formattedValue: formatYValue ? formatYValue(s.value) : (s.value ?? 0).toLocaleString(),
     color: s.color,
   }));
 
@@ -275,7 +276,7 @@ export function StatusTooltip({
     info: { icon: <Info className="w-4 h-4" />, color: 'text-blue-500', bg: 'bg-blue-500' },
   };
 
-  const config = statusConfig[status];
+  const config = lookup(statusConfig, status);
 
   if (!visible) return null;
 

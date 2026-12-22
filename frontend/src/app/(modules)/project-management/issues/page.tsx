@@ -211,7 +211,7 @@ export default function IssuesRisksPage() {
      const res = await projectIssuesService.bulk(selectedIssues.map((i) => i.id), action, data.value);
      await reload();
      setSelectedIssues([]);
-     setNotice(`${res.done.length} updated${res.failed.length ? `; ${res.failed.length} failed: ${res.failed.map((f) => f.error).join('; ')}` : ''}`);
+     setNotice(`${(res.done ?? []).length} updated${(res.failed ?? []).length ? `; ${(res.failed ?? []).length} failed: ${(res.failed ?? []).map((f) => f.error).join('; ')}` : ''}`);
     } catch (e) {
      setError((e as Error).message);
     }
@@ -234,9 +234,9 @@ export default function IssuesRisksPage() {
  // Filter items
  const filteredItems = items.filter(item => {
   const matchesSearch =
-   item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   item.number.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   item.projectName.toLowerCase().includes(searchTerm.toLowerCase());
+   (item.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (item.number ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (item.projectName ?? '').toLowerCase().includes(searchTerm.toLowerCase());
   const matchesType = typeFilter === 'All' || item.type === typeFilter;
   const matchesStatus = statusFilter === 'All' || item.status === statusFilter;
   const matchesImpact = impactFilter === 'All' || item.impact === impactFilter;

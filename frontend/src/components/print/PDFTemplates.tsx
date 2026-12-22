@@ -237,7 +237,7 @@ export function QuoteTemplate({
                 {item.quantity} {item.unit || ''}
               </td>
               <td className="border border-gray-300 px-4 py-2 text-right">
-                ${item.unitPrice.toFixed(2)}
+                ${Number(item.unitPrice ?? 0).toFixed(2)}
               </td>
               {lineItems.some(i => i.discount) && (
                 <td className="border border-gray-300 px-4 py-2 text-right">
@@ -245,7 +245,7 @@ export function QuoteTemplate({
                 </td>
               )}
               <td className="border border-gray-300 px-4 py-2 text-right font-medium">
-                ${item.total.toFixed(2)}
+                ${Number(item.total ?? 0).toFixed(2)}
               </td>
             </tr>
           ))}
@@ -424,8 +424,8 @@ export function InvoiceTemplate({
             <tr key={item.id} className={index % 2 === 0 ? 'bg-gray-50' : ''}>
               <td className="px-4 py-3">{item.description}</td>
               <td className="px-4 py-3 text-center">{item.quantity}</td>
-              <td className="px-4 py-3 text-right">${item.unitPrice.toFixed(2)}</td>
-              <td className="px-4 py-3 text-right font-medium">${item.total.toFixed(2)}</td>
+              <td className="px-4 py-3 text-right">${Number(item.unitPrice ?? 0).toFixed(2)}</td>
+              <td className="px-4 py-3 text-right font-medium">${Number(item.total ?? 0).toFixed(2)}</td>
             </tr>
           ))}
         </tbody>

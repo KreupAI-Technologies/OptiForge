@@ -31,7 +31,7 @@ export default function LicensedModulesPage() {
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
       {licence && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {licence.modules.map((m) => (
+          {(licence.modules ?? []).map((m) => (
             <div key={m.code} className={`rounded-xl border p-4 ${m.included ? 'bg-white border-gray-200' : 'bg-gray-50 border-gray-200'}`}>
               <div className="flex items-center gap-2">
                 {m.included ? <CheckCircle2 className="w-5 h-5 text-green-600" /> : <XCircle className="w-5 h-5 text-gray-400" />}

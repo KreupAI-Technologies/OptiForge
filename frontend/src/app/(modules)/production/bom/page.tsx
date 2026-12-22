@@ -74,8 +74,8 @@ function mapServiceBOMToLocal(bom: ServiceBOM): BOM {
     productName: bom.productName,
     category: bom.bomType,
     version: bom.version,
-    revision: parseInt(bom.version.replace(/[^0-9]/g, '')) || 1,
-    levels: bom.components.filter(c => c.isPhantom).length + 1,
+    revision: parseInt((bom.version ?? '').replace(/[^0-9]/g, '')) || 1,
+    levels: (bom.components ?? []).filter(c => c.isPhantom).length + 1,
     totalComponents: bom.componentCount,
     totalCost: bom.totalMaterialCost,
     laborCost: bom.totalLaborCost,
@@ -83,10 +83,10 @@ function mapServiceBOMToLocal(bom: ServiceBOM): BOM {
     totalMfgCost: bom.totalCost,
     status: statusMap[bom.status] || 'draft',
     createdBy: bom.createdBy,
-    createdDate: bom.createdAt.split('T')[0],
-    lastModified: bom.updatedAt.split('T')[0],
+    createdDate: (bom.createdAt ?? '').split('T')[0],
+    lastModified: (bom.updatedAt ?? '').split('T')[0],
     approvedBy: bom.approvedBy || '',
-    approvedDate: bom.approvedAt ? bom.approvedAt.split('T')[0] : '',
+    approvedDate: bom.approvedAt ? (bom.approvedAt ?? '').split('T')[0] : '',
     effectiveFrom: bom.effectiveDate,
     effectiveTo: bom.expiryDate || '',
   };
@@ -132,9 +132,9 @@ export default function BOMPage() {
 
   const filteredBOMs = boms.filter(bom => {
     const matchesSearch =
-      bom.bomCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      bom.productCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      bom.productName.toLowerCase().includes(searchTerm.toLowerCase());
+      (bom.bomCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (bom.productCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (bom.productName ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = filterStatus === 'all' || bom.status === filterStatus;
     const matchesCategory = filterCategory === 'all' || bom.category === filterCategory;
@@ -461,13 +461,13 @@ export default function BOMPage() {
                       </div>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="text-sm font-medium text-gray-900">₹{bom.totalCost.toLocaleString()}</div>
+                      <div className="text-sm font-medium text-gray-900">₹{(bom.totalCost ?? 0).toLocaleString()}</div>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="text-sm font-medium text-gray-900">₹{bom.laborCost.toLocaleString()}</div>
+                      <div className="text-sm font-medium text-gray-900">₹{(bom.laborCost ?? 0).toLocaleString()}</div>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="text-sm font-medium text-blue-900">₹{bom.totalMfgCost.toLocaleString()}</div>
+                      <div className="text-sm font-medium text-blue-900">₹{(bom.totalMfgCost ?? 0).toLocaleString()}</div>
                     </td>
                     <td className="px-4 py-4">
                       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusInfo.color}`}>

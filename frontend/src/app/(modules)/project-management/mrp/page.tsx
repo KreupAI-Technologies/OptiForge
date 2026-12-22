@@ -101,8 +101,8 @@ export default function MRPPage() {
  // Filter materials
  const filteredMaterials = materials.filter(material => {
   const matchesSearch =
-   material.itemName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   material.itemCode.toLowerCase().includes(searchTerm.toLowerCase());
+   (material.itemName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (material.itemCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
   const matchesStatus = statusFilter === 'All' || material.status === statusFilter;
   const matchesCategory = categoryFilter === 'All' || material.category === categoryFilter;
   return matchesSearch && matchesStatus && matchesCategory;

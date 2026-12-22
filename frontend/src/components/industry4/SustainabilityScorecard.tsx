@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { exportToCsv } from '@/lib/export';
+import { lookup } from '@/lib/lookup';
 
 // Types
 export type KPICategory = 'carbon' | 'energy' | 'water' | 'waste' | 'social' | 'governance';
@@ -113,11 +114,11 @@ export function SustainabilityScorecard({
   const exportReport = () => {
     exportToCsv('sustainability-scorecard', kpis.map(k => ({
       KPI: k.name,
-      Category: categoryConfig[k.category].name,
+      Category: lookup(categoryConfig, k.category).name,
       Current: k.current,
       Target: k.target,
       Unit: k.unit,
-      Status: statusConfig[k.status].name,
+      Status: lookup(statusConfig, k.status).name,
       'Trend %': k.trend,
     })));
   };
@@ -238,7 +239,7 @@ export function SustainabilityScorecard({
       {/* KPI Status Summary */}
       <div className="grid grid-cols-4 gap-2">
         {Object.entries(statusConfig).map(([status, config]) => (
-          <div key={status} className={`bg-gray-800 rounded-lg p-3 border-l-4 ${config.bgColor.replace('bg-', 'border-')}`}>
+          <div key={status} className={`bg-gray-800 rounded-lg p-3 border-l-4 ${(config.bgColor ?? '').replace('bg-', 'border-')}`}>
             <div className="flex items-center justify-between">
               <span className={`text-3xl font-bold ${config.color}`}>
                 {kpisByStatus[status as KPIStatus]}
@@ -247,7 +248,7 @@ export function SustainabilityScorecard({
                 {config.name}
               </span>
             </div>
-            <p className="text-gray-400 text-sm mt-1">KPIs {config.name.toLowerCase()}</p>
+            <p className="text-gray-400 text-sm mt-1">KPIs {(config.name ?? '').toLowerCase()}</p>
           </div>
         ))}
       </div>
@@ -326,8 +327,8 @@ export function SustainabilityScorecard({
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-2">
         {filteredKPIs.map(kpi => {
-          const catConfig = categoryConfig[kpi.category];
-          const statConfig = statusConfig[kpi.status];
+          const catConfig = lookup(categoryConfig, kpi.category);
+          const statConfig = lookup(statusConfig, kpi.status);
           const colors = getColorClass(catConfig.color);
           const progress = (kpi.current / kpi.target) * 100;
 
@@ -419,7 +420,7 @@ export function SustainabilityScorecard({
         <h3 className="text-lg font-semibold text-white mb-2">Improvement Opportunities</h3>
         <div className="space-y-3">
           {kpis.filter(k => k.status === 'at_risk' || k.status === 'behind').map(kpi => {
-            const catConfig = categoryConfig[kpi.category];
+            const catConfig = lookup(categoryConfig, kpi.category);
             const gap = kpi.target - kpi.current;
 
             return (
@@ -451,7 +452,7 @@ export function SustainabilityScorecard({
                       {related.map(i => (
                         <li key={i.id} className="flex justify-between text-gray-300">
                           <span>{i.name}{i.impact ? ` — ${i.impact}` : ''}</span>
-                          <span className="text-xs text-yellow-300">{i.status.replace('_', ' ')}</span>
+                          <span className="text-xs text-yellow-300">{(i.status ?? '').replace('_', ' ')}</span>
                         </li>
                       ))}
                     </ul>
@@ -511,7 +512,7 @@ export function SustainabilityScorecard({
                 <li key={k.id} className="flex items-start gap-3">
                   <span className={`${ok ? 'text-green-400' : 'text-yellow-400'} mt-1`}>{ok ? '✓' : '⚠'}</span>
                   <p className="text-gray-300">
-                    {k.name}: {k.current} {k.unit} against a target of {k.target} {k.unit} ({statusConfig[k.status].name.toLowerCase()})
+                    {k.name}: {k.current} {k.unit} against a target of {k.target} {k.unit} ({lookup(statusConfig, k.status).name.toLowerCase()})
                   </p>
                 </li>
               );

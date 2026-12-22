@@ -618,7 +618,7 @@ export default function ProductionFloorViewPage() {
                       floorData.status
                     )}`}
                   >
-                    {floorData.status.toUpperCase()}
+                    {(floorData.status ?? '').toUpperCase()}
                   </span>
                 </div>
               </div>
@@ -758,7 +758,7 @@ export default function ProductionFloorViewPage() {
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Live Work Center Status</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {floorData.floorActivities.map((activity) => (
+                  {(floorData.floorActivities ?? []).map((activity) => (
                     <div
                       key={activity.id}
                       className={`bg-white border-2 rounded-lg p-3 ${
@@ -785,7 +785,7 @@ export default function ProductionFloorViewPage() {
                           )}`}
                         >
                           {getStatusIcon(activity.status)}
-                          <span>{activity.status.toUpperCase()}</span>
+                          <span>{(activity.status ?? '').toUpperCase()}</span>
                         </span>
                         <span className="text-xs text-gray-500">{activity.lastUpdate}</span>
                       </div>
@@ -816,7 +816,7 @@ export default function ProductionFloorViewPage() {
                             style={{ width: `${activity.progress}%` }}
                           ></div>
                         </div>
-                        <p className="text-xs text-gray-500 mt-1">{activity.progress.toFixed(1)}% completed</p>
+                        <p className="text-xs text-gray-500 mt-1">{Number(activity.progress ?? 0).toFixed(1)}% completed</p>
                       </div>
 
                       {/* Cycle Time */}
@@ -907,7 +907,7 @@ export default function ProductionFloorViewPage() {
                     <span>Downtime Alerts</span>
                   </h3>
                   <div className="space-y-3">
-                    {floorData.downtimeAlerts.map((alert) => (
+                    {(floorData.downtimeAlerts ?? []).map((alert) => (
                       <div
                         key={alert.id}
                         className={`bg-white border-l-4 rounded-lg p-3 ${
@@ -924,7 +924,7 @@ export default function ProductionFloorViewPage() {
                               alert.severity
                             )}`}
                           >
-                            {alert.severity.toUpperCase()}
+                            {(alert.severity ?? '').toUpperCase()}
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-sm">
@@ -944,7 +944,7 @@ export default function ProductionFloorViewPage() {
                                 : 'bg-green-100 text-green-800'
                             }`}
                           >
-                            {alert.status.toUpperCase()}
+                            {(alert.status ?? '').toUpperCase()}
                           </span>
                         </div>
                       </div>
@@ -959,7 +959,7 @@ export default function ProductionFloorViewPage() {
                     <span>Material Call-off Requests</span>
                   </h3>
                   <div className="space-y-3">
-                    {floorData.materialRequests.map((request) => (
+                    {(floorData.materialRequests ?? []).map((request) => (
                       <div key={request.id} className="bg-white border rounded-lg p-3">
                         <div className="flex items-start justify-between mb-2">
                           <div>
@@ -972,7 +972,7 @@ export default function ProductionFloorViewPage() {
                               request.urgency
                             )}`}
                           >
-                            {request.urgency.toUpperCase()}
+                            {(request.urgency ?? '').toUpperCase()}
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-sm mb-2">
@@ -992,7 +992,7 @@ export default function ProductionFloorViewPage() {
                                 : 'bg-red-100 text-red-800'
                             }`}
                           >
-                            {request.status.toUpperCase()}
+                            {(request.status ?? '').toUpperCase()}
                           </span>
                         </div>
                       </div>
@@ -1010,7 +1010,7 @@ export default function ProductionFloorViewPage() {
                     <span>Quality Alerts</span>
                   </h3>
                   <div className="space-y-3">
-                    {floorData.qualityAlerts.map((alert) => (
+                    {(floorData.qualityAlerts ?? []).map((alert) => (
                       <div key={alert.id} className="bg-white border-l-4 border-purple-500 rounded-lg p-3">
                         <div className="flex items-start justify-between mb-2">
                           <div>
@@ -1023,7 +1023,7 @@ export default function ProductionFloorViewPage() {
                               alert.severity
                             )}`}
                           >
-                            {alert.severity.toUpperCase()}
+                            {(alert.severity ?? '').toUpperCase()}
                           </span>
                         </div>
                         <div className="mb-2">
@@ -1044,7 +1044,7 @@ export default function ProductionFloorViewPage() {
                                 : 'bg-green-100 text-green-800'
                             }`}
                           >
-                            {alert.status.replace('_', ' ').toUpperCase()}
+                            {(alert.status ?? '').replace('_', ' ').toUpperCase()}
                           </span>
                         </div>
                       </div>
@@ -1058,7 +1058,7 @@ export default function ProductionFloorViewPage() {
                     <MessageSquare className="w-5 h-5 text-blue-600" />
                     <span>Shift Handover Notes</span>
                   </h3>
-                  {floorData.shiftHandoverNotes.map((note) => (
+                  {(floorData.shiftHandoverNotes ?? []).map((note) => (
                     <div key={note.id} className="bg-white border rounded-lg p-3">
                       <div className="flex items-center justify-between mb-3">
                         <div>
@@ -1077,7 +1077,7 @@ export default function ProductionFloorViewPage() {
                       <div className="mb-3">
                         <p className="text-sm font-medium text-gray-900 mb-2">Pending Issues:</p>
                         <ul className="space-y-1">
-                          {note.pendingIssues.map((issue, index) => (
+                          {(note.pendingIssues ?? []).map((issue, index) => (
                             <li key={index} className="text-sm text-gray-600 flex items-start space-x-2">
                               <AlertCircle className="w-4 h-4 text-orange-500 mt-0.5 flex-shrink-0" />
                               <span>{issue}</span>
@@ -1117,7 +1117,7 @@ export default function ProductionFloorViewPage() {
                 </h3>
                 <div className="bg-white border rounded-lg p-3">
                   <div className="space-y-2">
-                    {floorData.activityTimeline.map((activity, index) => (
+                    {(floorData.activityTimeline ?? []).map((activity, index) => (
                       <div key={activity.id} className="flex items-start space-x-4">
                         <div className="flex flex-col items-center">
                           <div
@@ -1125,7 +1125,7 @@ export default function ProductionFloorViewPage() {
                               activity.severity
                             )}`}
                           ></div>
-                          {index < floorData.activityTimeline.length - 1 && (
+                          {index < (floorData.activityTimeline ?? []).length - 1 && (
                             <div className="w-0.5 h-12 bg-gray-300 my-1"></div>
                           )}
                         </div>
@@ -1213,7 +1213,7 @@ export default function ProductionFloorViewPage() {
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">All Operators</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {floorData.operatorPerformance.map((operator) => (
+                  {(floorData.operatorPerformance ?? []).map((operator) => (
                     <div key={operator.id} className="bg-white border rounded-lg p-3">
                       {/* Header */}
                       <div className="flex items-center justify-between mb-2">
@@ -1232,7 +1232,7 @@ export default function ProductionFloorViewPage() {
                             operator.performanceRating
                           )}`}
                         >
-                          {operator.performanceRating.toUpperCase()}
+                          {(operator.performanceRating ?? '').toUpperCase()}
                         </span>
                       </div>
 
@@ -1282,7 +1282,7 @@ export default function ProductionFloorViewPage() {
                         <div>
                           <p className="text-xs text-gray-600">Hours Worked</p>
                           <p className="text-sm font-medium text-gray-900">
-                            {operator.hoursWorked.toFixed(2)}h
+                            {Number(operator.hoursWorked ?? 0).toFixed(2)}h
                           </p>
                         </div>
                       </div>
@@ -1301,7 +1301,7 @@ export default function ProductionFloorViewPage() {
                       <div className="mb-2">
                         <p className="text-xs font-medium text-gray-700 mb-2">Skills:</p>
                         <div className="flex flex-wrap gap-1">
-                          {operator.skills.map((skill, index) => (
+                          {(operator.skills ?? []).map((skill, index) => (
                             <span
                               key={index}
                               className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs"
@@ -1316,7 +1316,7 @@ export default function ProductionFloorViewPage() {
                       <div className="mb-2">
                         <p className="text-xs font-medium text-gray-700 mb-2">Certifications:</p>
                         <div className="flex flex-wrap gap-1">
-                          {operator.certifications.map((cert, index) => (
+                          {(operator.certifications ?? []).map((cert, index) => (
                             <span
                               key={index}
                               className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs"
@@ -1328,14 +1328,14 @@ export default function ProductionFloorViewPage() {
                       </div>
 
                       {/* Training Needed */}
-                      {operator.trainingNeeded.length > 0 && (
+                      {(operator.trainingNeeded ?? []).length > 0 && (
                         <div>
                           <p className="text-xs font-medium text-gray-700 mb-2 flex items-center space-x-1">
                             <BookOpen className="w-3 h-3" />
                             <span>Training Needed:</span>
                           </p>
                           <div className="flex flex-wrap gap-1">
-                            {operator.trainingNeeded.map((training, index) => (
+                            {(operator.trainingNeeded ?? []).map((training, index) => (
                               <span
                                 key={index}
                                 className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs"
@@ -1363,7 +1363,7 @@ export default function ProductionFloorViewPage() {
                     <div>
                       <p className="text-sm text-blue-600">Total Materials</p>
                       <p className="text-2xl font-bold text-blue-900">
-                        {floorData.materialConsumption.length}
+                        {(floorData.materialConsumption ?? []).length}
                       </p>
                     </div>
                     <Box className="w-8 h-8 text-blue-600" />
@@ -1389,10 +1389,10 @@ export default function ProductionFloorViewPage() {
                       <p className="text-sm text-yellow-600">Avg Scrap %</p>
                       <p className="text-2xl font-bold text-yellow-900">
                         {(
-                          floorData.materialConsumption.reduce(
+                          (floorData.materialConsumption ?? []).reduce(
                             (sum, mat) => sum + mat.scrapPercent,
                             0
-                          ) / floorData.materialConsumption.length
+                          ) / (floorData.materialConsumption ?? []).length
                         ).toFixed(1)}
                         %
                       </p>
@@ -1405,7 +1405,7 @@ export default function ProductionFloorViewPage() {
                     <div>
                       <p className="text-sm text-red-600">Critical Items</p>
                       <p className="text-2xl font-bold text-red-900">
-                        {floorData.materialConsumption.filter((mat) => mat.status === 'critical').length}
+                        {(floorData.materialConsumption ?? []).filter((mat) => mat.status === 'critical').length}
                       </p>
                     </div>
                     <AlertCircle className="w-8 h-8 text-red-600" />
@@ -1454,7 +1454,7 @@ export default function ProductionFloorViewPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
-                        {floorData.materialConsumption.map((material) => (
+                        {(floorData.materialConsumption ?? []).map((material) => (
                           <tr key={material.id} className="hover:bg-gray-50">
                             <td className="px-4 py-3">
                               <div>
@@ -1499,14 +1499,14 @@ export default function ProductionFloorViewPage() {
                                   }`}
                                 >
                                   ({material.variancePercent > 0 ? '+' : ''}
-                                  {material.variancePercent.toFixed(1)}%)
+                                  {Number(material.variancePercent ?? 0).toFixed(1)}%)
                                 </p>
                               </div>
                             </td>
                             <td className="px-4 py-3 text-center">
                               <div>
                                 <p className="font-medium text-gray-900">{material.scrapQuantity}</p>
-                                <p className="text-xs text-gray-600">({material.scrapPercent.toFixed(1)}%)</p>
+                                <p className="text-xs text-gray-600">({Number(material.scrapPercent ?? 0).toFixed(1)}%)</p>
                               </div>
                             </td>
                             <td className="px-4 py-3">
@@ -1520,7 +1520,7 @@ export default function ProductionFloorViewPage() {
                             </td>
                             <td className="px-4 py-3 text-center">
                               <p className="font-medium text-gray-900">
-                                ₹{material.totalCost.toLocaleString()}
+                                ₹{(material.totalCost ?? 0).toLocaleString()}
                               </p>
                               <p className="text-xs text-gray-600">
                                 @₹{material.unitCost}/unit
@@ -1532,7 +1532,7 @@ export default function ProductionFloorViewPage() {
                                   material.status
                                 )}`}
                               >
-                                {material.status.toUpperCase()}
+                                {(material.status ?? '').toUpperCase()}
                               </span>
                             </td>
                           </tr>
@@ -1555,7 +1555,7 @@ export default function ProductionFloorViewPage() {
                     <div>
                       <p className="text-sm text-green-600">Active Tools</p>
                       <p className="text-2xl font-bold text-green-900">
-                        {floorData.toolTracking.filter((tool) => tool.status === 'active').length}
+                        {(floorData.toolTracking ?? []).filter((tool) => tool.status === 'active').length}
                       </p>
                     </div>
                     <CheckCircle2 className="w-8 h-8 text-green-600" />
@@ -1567,7 +1567,7 @@ export default function ProductionFloorViewPage() {
                       <p className="text-sm text-yellow-600">Due for Maintenance</p>
                       <p className="text-2xl font-bold text-yellow-900">
                         {
-                          floorData.toolTracking.filter((tool) => tool.status === 'due_for_maintenance')
+                          (floorData.toolTracking ?? []).filter((tool) => tool.status === 'due_for_maintenance')
                             .length
                         }
                       </p>
@@ -1580,7 +1580,7 @@ export default function ProductionFloorViewPage() {
                     <div>
                       <p className="text-sm text-red-600">Replacement Due</p>
                       <p className="text-2xl font-bold text-red-900">
-                        {floorData.toolTracking.filter((tool) => tool.status === 'replacement_due').length}
+                        {(floorData.toolTracking ?? []).filter((tool) => tool.status === 'replacement_due').length}
                       </p>
                     </div>
                     <AlertTriangle className="w-8 h-8 text-red-600" />
@@ -1591,7 +1591,7 @@ export default function ProductionFloorViewPage() {
                     <div>
                       <p className="text-sm text-blue-600">Total Tools</p>
                       <p className="text-2xl font-bold text-blue-900">
-                        {floorData.toolTracking.length}
+                        {(floorData.toolTracking ?? []).length}
                       </p>
                     </div>
                     <Wrench className="w-8 h-8 text-blue-600" />
@@ -1603,7 +1603,7 @@ export default function ProductionFloorViewPage() {
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Active Tools & Dies</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {floorData.toolTracking.map((tool) => (
+                  {(floorData.toolTracking ?? []).map((tool) => (
                     <div
                       key={tool.id}
                       className={`bg-white border-2 rounded-lg p-3 ${
@@ -1630,10 +1630,10 @@ export default function ProductionFloorViewPage() {
                             tool.status
                           )}`}
                         >
-                          {tool.status.replace('_', ' ').toUpperCase()}
+                          {(tool.status ?? '').replace('_', ' ').toUpperCase()}
                         </span>
                         <span className="ml-2 px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                          {tool.toolType.toUpperCase()}
+                          {(tool.toolType ?? '').toUpperCase()}
                         </span>
                       </div>
 
@@ -1662,7 +1662,7 @@ export default function ProductionFloorViewPage() {
                           ></div>
                         </div>
                         <p className="text-xs text-gray-500 mt-1">
-                          {tool.remainingLife.toLocaleString()} / {tool.totalLifeCapacity.toLocaleString()}{' '}
+                          {(tool.remainingLife ?? 0).toLocaleString()} / {(tool.totalLifeCapacity ?? 0).toLocaleString()}{' '}
                           remaining
                         </p>
                       </div>
@@ -1672,7 +1672,7 @@ export default function ProductionFloorViewPage() {
                         <div className="bg-blue-50 p-2 rounded">
                           <p className="text-xs text-blue-600">Used Life</p>
                           <p className="text-sm font-semibold text-blue-900">
-                            {tool.usedLife.toLocaleString()}
+                            {(tool.usedLife ?? 0).toLocaleString()}
                           </p>
                         </div>
                         <div className="bg-purple-50 p-2 rounded">

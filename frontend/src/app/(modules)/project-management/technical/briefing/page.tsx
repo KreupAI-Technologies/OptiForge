@@ -269,7 +269,7 @@ export default function LayoutBriefingPage() {
                   <Label className="text-xs uppercase font-bold text-gray-500">Documents Handed Over</Label>
                   {briefing?.documents?.length ? (
                     <ul className="text-sm text-gray-700 list-disc pl-5">
-                      {briefing.documents.map((d) => <li key={d.id}>{d.name} <span className="text-xs text-gray-500">({d.type})</span></li>)}
+                      {(briefing.documents ?? []).map((d) => <li key={d.id}>{d.name} <span className="text-xs text-gray-500">({d.type})</span></li>)}
                     </ul>
                   ) : (
                     <p className="text-sm text-gray-500">None yet. Share them from Technical → Share documents.</p>

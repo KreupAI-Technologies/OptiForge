@@ -84,15 +84,15 @@ export function CostBreakdownModal({ isOpen, onClose, project }: CostBreakdownMo
           <div className="grid grid-cols-4 gap-2">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-xs text-gray-600 mb-1">Total Budget</p>
-              <p className="text-lg font-bold text-gray-900">₹{project.totalBudget.toLocaleString('en-IN')}</p>
+              <p className="text-lg font-bold text-gray-900">₹{(project.totalBudget ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
               <p className="text-xs text-purple-600 mb-1">Actual Cost</p>
-              <p className="text-lg font-bold text-purple-900">₹{project.actualCost.toLocaleString('en-IN')}</p>
+              <p className="text-lg font-bold text-purple-900">₹{(project.actualCost ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
               <p className="text-xs text-orange-600 mb-1">Committed</p>
-              <p className="text-lg font-bold text-orange-900">₹{project.committedCost.toLocaleString('en-IN')}</p>
+              <p className="text-lg font-bold text-orange-900">₹{(project.committedCost ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className={`border rounded-lg p-3 ${project.variance >= 0 ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
               <p className={`text-xs mb-1 ${project.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>Variance</p>
@@ -115,16 +115,16 @@ export function CostBreakdownModal({ isOpen, onClose, project }: CostBreakdownMo
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {project.costBreakdown.map((item, index) => (
+                {(project.costBreakdown ?? []).map((item, index) => (
                   <tr key={index} className="hover:bg-gray-50">
                     <td className="px-4 py-3 text-sm font-medium text-gray-900">{item.category}</td>
-                    <td className="px-4 py-3 text-sm text-gray-900 text-right">₹{item.budgeted.toLocaleString('en-IN')}</td>
-                    <td className="px-4 py-3 text-sm text-gray-900 text-right">₹{item.actual.toLocaleString('en-IN')}</td>
+                    <td className="px-4 py-3 text-sm text-gray-900 text-right">₹{(item.budgeted ?? 0).toLocaleString('en-IN')}</td>
+                    <td className="px-4 py-3 text-sm text-gray-900 text-right">₹{(item.actual ?? 0).toLocaleString('en-IN')}</td>
                     <td className={`px-4 py-3 text-sm font-medium text-right ${item.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {item.variance >= 0 ? '+' : ''}₹{item.variance.toLocaleString('en-IN')}
+                      {item.variance >= 0 ? '+' : ''}₹{(item.variance ?? 0).toLocaleString('en-IN')}
                     </td>
                     <td className={`px-4 py-3 text-sm font-medium text-right ${item.variancePercent >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {item.variancePercent >= 0 ? '+' : ''}{item.variancePercent.toFixed(1)}%
+                      {item.variancePercent >= 0 ? '+' : ''}{Number(item.variancePercent ?? 0).toFixed(1)}%
                     </td>
                     <td className="px-4 py-3 text-center">
                       <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
@@ -348,7 +348,7 @@ export function CostVarianceModal({ isOpen, onClose, project }: CostVarianceModa
           <div className="grid grid-cols-3 gap-2">
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-xs text-blue-600 mb-1">Budget</p>
-              <p className="text-2xl font-bold text-blue-900">₹{project.totalBudget.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-blue-900">₹{(project.totalBudget ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
               <p className="text-xs text-purple-600 mb-1">Actual + Committed</p>
@@ -375,7 +375,7 @@ export function CostVarianceModal({ isOpen, onClose, project }: CostVarianceModa
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Forecasted Final Cost:</span>
-                <span className="font-semibold text-gray-900">₹{project.forecastedCost.toLocaleString('en-IN')}</span>
+                <span className="font-semibold text-gray-900">₹{(project.forecastedCost ?? 0).toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Forecasted Variance:</span>
@@ -410,11 +410,11 @@ export function CostVarianceModal({ isOpen, onClose, project }: CostVarianceModa
           <div className="bg-white border border-gray-200 rounded-lg p-3">
             <h4 className="font-semibold text-gray-900 mb-3">Category Variances</h4>
             <div className="space-y-2">
-              {project.costBreakdown.map((item, index) => (
+              {(project.costBreakdown ?? []).map((item, index) => (
                 <div key={index} className="flex justify-between items-center">
                   <span className="text-sm text-gray-700">{item.category}:</span>
                   <span className={`text-sm font-semibold ${item.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {item.variance >= 0 ? '+' : ''}₹{item.variance.toLocaleString('en-IN')} ({item.variancePercent.toFixed(1)}%)
+                    {item.variance >= 0 ? '+' : ''}₹{(item.variance ?? 0).toLocaleString('en-IN')} ({Number(item.variancePercent ?? 0).toFixed(1)}%)
                   </span>
                 </div>
               ))}
@@ -515,7 +515,7 @@ export function ProfitMarginModal({ isOpen, onClose, project }: ProfitMarginModa
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Actual Profit (Current):</span>
                   <span className={`font-semibold ${project.actualProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    ₹{project.actualProfit.toLocaleString('en-IN')}
+                    ₹{(project.actualProfit ?? 0).toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -628,15 +628,15 @@ export function CostForecastModal({ isOpen, onClose, project }: CostForecastModa
           <div className="grid grid-cols-3 gap-2">
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-xs text-blue-600 mb-1">Budget (BAC)</p>
-              <p className="text-xl font-bold text-blue-900">₹{project.totalBudget.toLocaleString('en-IN')}</p>
+              <p className="text-xl font-bold text-blue-900">₹{(project.totalBudget ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-green-50 border border-green-200 rounded-lg p-3">
               <p className="text-xs text-green-600 mb-1">Actual Cost (AC)</p>
-              <p className="text-xl font-bold text-green-900">₹{project.actualCost.toLocaleString('en-IN')}</p>
+              <p className="text-xl font-bold text-green-900">₹{(project.actualCost ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
               <p className="text-xs text-orange-600 mb-1">Estimate at Completion</p>
-              <p className="text-xl font-bold text-orange-900">₹{project.forecastedCost.toLocaleString('en-IN')}</p>
+              <p className="text-xl font-bold text-orange-900">₹{(project.forecastedCost ?? 0).toLocaleString('en-IN')}</p>
             </div>
           </div>
 
@@ -716,17 +716,17 @@ export function ResourceCostModal({ isOpen, onClose, project }: ResourceCostModa
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            {project.costBreakdown.filter(c => c.category === 'Labor' || c.category === 'Subcontractors').map((item, index) => (
+            {(project.costBreakdown ?? []).filter(c => c.category === 'Labor' || c.category === 'Subcontractors').map((item, index) => (
               <div key={index} className="bg-white border border-gray-200 rounded-lg p-3">
                 <h4 className="font-semibold text-gray-900 mb-2">{item.category}</h4>
                 <div className="space-y-1">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Budgeted:</span>
-                    <span className="font-medium">₹{item.budgeted.toLocaleString('en-IN')}</span>
+                    <span className="font-medium">₹{(item.budgeted ?? 0).toLocaleString('en-IN')}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Actual:</span>
-                    <span className="font-medium">₹{item.actual.toLocaleString('en-IN')}</span>
+                    <span className="font-medium">₹{(item.actual ?? 0).toLocaleString('en-IN')}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Utilization:</span>
@@ -743,21 +743,21 @@ export function ResourceCostModal({ isOpen, onClose, project }: ResourceCostModa
               <div className="flex justify-between">
                 <span className="text-sm text-gray-600">Total Resource Budget:</span>
                 <span className="font-semibold text-gray-900">
-                  ₹{project.costBreakdown.filter(c => c.category === 'Labor' || c.category === 'Subcontractors')
+                  ₹{(project.costBreakdown ?? []).filter(c => c.category === 'Labor' || c.category === 'Subcontractors')
                     .reduce((sum, item) => sum + item.budgeted, 0).toLocaleString('en-IN')}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-gray-600">Total Resource Actual:</span>
                 <span className="font-semibold text-gray-900">
-                  ₹{project.costBreakdown.filter(c => c.category === 'Labor' || c.category === 'Subcontractors')
+                  ₹{(project.costBreakdown ?? []).filter(c => c.category === 'Labor' || c.category === 'Subcontractors')
                     .reduce((sum, item) => sum + item.actual, 0).toLocaleString('en-IN')}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-gray-600">Resource Cost % of Total:</span>
                 <span className="font-semibold text-gray-900">
-                  {((project.costBreakdown.filter(c => c.category === 'Labor' || c.category === 'Subcontractors')
+                  {(((project.costBreakdown ?? []).filter(c => c.category === 'Labor' || c.category === 'Subcontractors')
                     .reduce((sum, item) => sum + item.actual, 0) / project.actualCost) * 100).toFixed(1)}%
                 </span>
               </div>
@@ -849,7 +849,7 @@ export function CostComparisonModal({ isOpen, onClose, projects }: CostCompariso
                     <td className="px-4 py-3 text-sm font-medium text-gray-900">Budget</td>
                     {compareProjects.map((p) => (
                       <td key={p.id} className="px-4 py-3 text-sm text-gray-900 text-right">
-                        ₹{p.totalBudget.toLocaleString('en-IN')}
+                        ₹{(p.totalBudget ?? 0).toLocaleString('en-IN')}
                       </td>
                     ))}
                   </tr>
@@ -857,7 +857,7 @@ export function CostComparisonModal({ isOpen, onClose, projects }: CostCompariso
                     <td className="px-4 py-3 text-sm font-medium text-gray-900">Actual Cost</td>
                     {compareProjects.map((p) => (
                       <td key={p.id} className="px-4 py-3 text-sm text-gray-900 text-right">
-                        ₹{p.actualCost.toLocaleString('en-IN')}
+                        ₹{(p.actualCost ?? 0).toLocaleString('en-IN')}
                       </td>
                     ))}
                   </tr>
@@ -865,7 +865,7 @@ export function CostComparisonModal({ isOpen, onClose, projects }: CostCompariso
                     <td className="px-4 py-3 text-sm font-medium text-gray-900">Variance</td>
                     {compareProjects.map((p) => (
                       <td key={p.id} className={`px-4 py-3 text-sm font-medium text-right ${p.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {p.variance >= 0 ? '+' : ''}₹{p.variance.toLocaleString('en-IN')}
+                        {p.variance >= 0 ? '+' : ''}₹{(p.variance ?? 0).toLocaleString('en-IN')}
                       </td>
                     ))}
                   </tr>

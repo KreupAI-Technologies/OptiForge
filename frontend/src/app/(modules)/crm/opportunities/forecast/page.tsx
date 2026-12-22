@@ -375,7 +375,7 @@ export default function SalesForecastPage() {
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-600">Team Avg Win Rate</p>
-            <p className="text-2xl font-bold text-blue-900">{teamStats.avgWinRate.toFixed(0)}%</p>
+            <p className="text-2xl font-bold text-blue-900">{Number(teamStats.avgWinRate ?? 0).toFixed(0)}%</p>
           </div>
         </div>
         <div className="overflow-x-auto">
@@ -416,7 +416,7 @@ export default function SalesForecastPage() {
                     <td className="px-3 py-2">
                       <div className="flex items-center">
                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold mr-3">
-                          {member.name.split(' ').map((n) => n[0]).join('')}
+                          {(member.name ?? '').split(' ').map((n) => n[0]).join('')}
                         </div>
                         <span className="font-semibold text-gray-900">{member.name}</span>
                       </div>

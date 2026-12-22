@@ -99,7 +99,7 @@ export default function KanbanBoardPage() {
             priority,
             dueDate: String(r.dueDate ?? ''),
             estimatedHours: Number(r.estimatedHours ?? 0),
-            tags: Array.isArray(r.tags) ? r.tags.map((t: any) => String(t)) : [],
+            tags: Array.isArray(r.tags) ? (r.tags ?? []).map((t: any) => String(t)) : [],
             column,
           };
         });
@@ -125,9 +125,9 @@ export default function KanbanBoardPage() {
   const filteredCards = useMemo(() => {
     return rows.filter(card => {
       const matchesSearch = searchTerm === '' ||
-        card.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        card.taskNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        card.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+        (card.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (card.taskNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (card.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
 
       const matchesProject = projectFilter === 'all' || card.projectName === projectFilter;
       const matchesPriority = priorityFilter === 'all' || card.priority === priorityFilter;
@@ -334,7 +334,7 @@ export default function KanbanBoardPage() {
                     <div key={card.id} className="bg-white rounded-lg border border-gray-200 p-3 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
                       <div className="flex items-start justify-between mb-2">
                         <span className={`px-2 py-1 text-xs font-medium rounded border ${getPriorityColor(card.priority)}`}>
-                          {card.priority.toUpperCase()}
+                          {(card.priority ?? '').toUpperCase()}
                         </span>
                         {isOverdue(card.dueDate) && card.column !== 'done' && (
                           <span className="px-2 py-1 text-xs font-medium bg-red-100 text-red-700 rounded border border-red-300 flex items-center gap-1">
@@ -360,8 +360,8 @@ export default function KanbanBoardPage() {
                             {tag}
                           </span>
                         ))}
-                        {card.tags.length > 2 && (
-                          <span className="text-xs text-gray-500">+{card.tags.length - 2}</span>
+                        {(card.tags ?? []).length > 2 && (
+                          <span className="text-xs text-gray-500">+{(card.tags ?? []).length - 2}</span>
                         )}
                       </div>
 

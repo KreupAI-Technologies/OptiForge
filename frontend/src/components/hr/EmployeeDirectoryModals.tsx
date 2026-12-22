@@ -219,7 +219,7 @@ export function ExportEmployeesModal({ isOpen, onClose, onExport }: any) {
               <div>
                 <span className="text-emerald-700">Format:</span>
                 <span className="ml-2 font-medium text-emerald-900">
-                  {formData.format.toUpperCase()}
+                  {(formData.format ?? '').toUpperCase()}
                 </span>
               </div>
               <div>

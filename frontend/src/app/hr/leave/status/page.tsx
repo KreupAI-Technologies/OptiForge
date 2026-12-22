@@ -113,9 +113,9 @@ export default function LeaveStatusPage() {
   const filteredData = useMemo(() => {
     return transactions.filter(transaction => {
       const matchesSearch =
-        transaction.leaveTypeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        transaction.reason.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        transaction.id.toLowerCase().includes(searchTerm.toLowerCase());
+        (transaction.leaveTypeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (transaction.reason ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (transaction.id ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesStatus = filterStatus === 'all' || transaction.status === filterStatus;
       const matchesLeaveType = filterLeaveType === 'all' || transaction.leaveTypeCode === filterLeaveType;

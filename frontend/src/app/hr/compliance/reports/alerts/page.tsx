@@ -92,7 +92,7 @@ export default function Page() {
                   <div className="flex items-center gap-3 mb-2">
                     <AlertCircle className={`h-5 w-5 ${t.icon}`} />
                     <h3 className="font-bold text-gray-900">{a.alertTitle}</h3>
-                    <span className={`px-2 py-1 text-xs rounded ${t.pill}`}>{a.severity.toUpperCase()}</span>
+                    <span className={`px-2 py-1 text-xs rounded ${t.pill}`}>{(a.severity ?? '').toUpperCase()}</span>
                   </div>
                   <p className="text-sm text-gray-700 mb-2">{a.alertMessage}{a.actionRequired ? ` · ${a.actionRequired}` : ''}</p>
                   {a.dueDate && (

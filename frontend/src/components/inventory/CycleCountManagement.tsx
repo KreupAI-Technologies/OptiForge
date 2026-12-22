@@ -49,7 +49,7 @@ export default function CycleCountManagement() {
                 <td className="px-3 py-2">{r.scheduledDate?.slice(0, 10) || '—'}</td>
                 <td className="px-3 py-2 text-right">{r.itemsCounted}/{r.itemsToCount}</td>
                 <td className={`px-3 py-2 text-right ${r.variancesFound ? 'text-red-600' : ''}`}>{r.variancesFound}</td>
-                <td className="px-3 py-2 capitalize">{r.status.replace('-', ' ')}</td>
+                <td className="px-3 py-2 capitalize">{(r.status ?? '').replace('-', ' ')}</td>
               </tr>
             ))}
           </tbody>

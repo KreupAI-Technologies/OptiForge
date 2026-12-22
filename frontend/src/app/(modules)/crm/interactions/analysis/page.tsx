@@ -257,7 +257,7 @@ export default function InteractionsAnalysisPage() {
                     style={{ width: `${getPercentage(interactionsByType.calls)}%` }}
                   ></div>
                 </div>
-                <div className="text-xs text-gray-600 mt-1">{interactionsByType.calls.toLocaleString()} total</div>
+                <div className="text-xs text-gray-600 mt-1">{(interactionsByType.calls ?? 0).toLocaleString()} total</div>
               </div>
 
               <div>
@@ -274,7 +274,7 @@ export default function InteractionsAnalysisPage() {
                     style={{ width: `${getPercentage(interactionsByType.emails)}%` }}
                   ></div>
                 </div>
-                <div className="text-xs text-gray-600 mt-1">{interactionsByType.emails.toLocaleString()} total</div>
+                <div className="text-xs text-gray-600 mt-1">{(interactionsByType.emails ?? 0).toLocaleString()} total</div>
               </div>
 
               <div>
@@ -291,7 +291,7 @@ export default function InteractionsAnalysisPage() {
                     style={{ width: `${getPercentage(interactionsByType.meetings)}%` }}
                   ></div>
                 </div>
-                <div className="text-xs text-gray-600 mt-1">{interactionsByType.meetings.toLocaleString()} total</div>
+                <div className="text-xs text-gray-600 mt-1">{(interactionsByType.meetings ?? 0).toLocaleString()} total</div>
               </div>
 
               <div>
@@ -308,7 +308,7 @@ export default function InteractionsAnalysisPage() {
                     style={{ width: `${getPercentage(interactionsByType.notes)}%` }}
                   ></div>
                 </div>
-                <div className="text-xs text-gray-600 mt-1">{interactionsByType.notes.toLocaleString()} total</div>
+                <div className="text-xs text-gray-600 mt-1">{(interactionsByType.notes ?? 0).toLocaleString()} total</div>
               </div>
             </div>
           </div>
@@ -329,7 +329,7 @@ export default function InteractionsAnalysisPage() {
               <div className="space-y-3">
                 <div>
                   <div className="text-sm text-gray-600 mb-1">Total Count</div>
-                  <div className="text-2xl font-bold text-gray-900">{metric.count.toLocaleString()}</div>
+                  <div className="text-2xl font-bold text-gray-900">{(metric.count ?? 0).toLocaleString()}</div>
                 </div>
 
                 {metric.avgDuration && (
@@ -342,7 +342,7 @@ export default function InteractionsAnalysisPage() {
                 <div>
                   <div className="text-sm text-gray-600 mb-1">Success Rate</div>
                   <div className="flex items-center gap-2">
-                    <div className="text-xl font-bold text-green-600">{metric.successRate.toFixed(1)}%</div>
+                    <div className="text-xl font-bold text-green-600">{Number(metric.successRate ?? 0).toFixed(1)}%</div>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
                     <div

@@ -859,7 +859,7 @@ class CommonMastersService {
     // ===========================
     // ITEM GROUP CRUD
     // ===========================
-    async createItemGroup(data: { name: string; categoryId: string; companyId: string }): Promise<ItemGroup> {
+    async createItemGroup(data: { name: string; categoryId: string; companyId?: string }): Promise<ItemGroup> {
         const response = await apiClient.post<ItemGroup>('/common-masters/item-groups', data);
         return unwrap(response);
     }

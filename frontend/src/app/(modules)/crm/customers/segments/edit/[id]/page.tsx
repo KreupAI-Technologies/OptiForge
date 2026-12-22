@@ -111,7 +111,7 @@ export default function EditSegmentPage() {
   }, [segmentId, isNew]);
 
   // Server-side count of customers matching the current rules (debounced).
-  const rulesKey = JSON.stringify(formData.criteria.map(({ field, operator, value }) => ({ field, operator, value })));
+  const rulesKey = JSON.stringify((formData.criteria ?? []).map(({ field, operator, value }) => ({ field, operator, value })));
   useEffect(() => {
     if (isLoading) return;
     let cancelled = false;
@@ -131,7 +131,7 @@ export default function EditSegmentPage() {
   const handleCriteriaChange = (id: string, field: keyof CriteriaRule, value: string) => {
     setFormData(prev => ({
       ...prev,
-      criteria: prev.criteria.map(rule =>
+      criteria: (prev.criteria ?? []).map(rule =>
         rule.id === id ? { ...rule, [field]: value } : rule
       ),
     }));
@@ -155,7 +155,7 @@ export default function EditSegmentPage() {
   const handleRemoveCriteria = (id: string) => {
     setFormData(prev => ({
       ...prev,
-      criteria: prev.criteria.filter(rule => rule.id !== id),
+      criteria: (prev.criteria ?? []).filter(rule => rule.id !== id),
     }));
     setHasUnsavedChanges(true);
   };
@@ -168,11 +168,11 @@ export default function EditSegmentPage() {
     setSaving(true);
     try {
       const body = {
-        name: formData.name.trim(),
+        name: (formData.name ?? '').trim(),
         description: formData.description,
         status: formData.status,
         criteria: formData.criteria
-          .filter((r) => r.value.trim() !== '')
+          .filter((r) => (r.value ?? '').trim() !== '')
           .map(({ field, operator, value }) => ({ field, operator, value: value.trim() })),
       };
       const saved = isNew
@@ -327,7 +327,7 @@ export default function EditSegmentPage() {
             </div>
 
             <div className="space-y-3">
-              {formData.criteria.map((rule, index) => (
+              {(formData.criteria ?? []).map((rule, index) => (
                 <div key={rule.id} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
                   {index > 0 && (
                     <div className="flex items-center justify-center w-16 pt-2">
@@ -397,14 +397,14 @@ export default function EditSegmentPage() {
                 </div>
               ))}
 
-              {formData.legacy.length > 0 && (
+              {(formData.legacy ?? []).length > 0 && (
                 <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
                   <p className="font-medium">Free-text criteria from an older version</p>
-                  <p className="mt-1 text-xs">These can&apos;t be evaluated and are removed when you save. Rebuild them as rules: {formData.legacy.join('; ')}</p>
+                  <p className="mt-1 text-xs">These can&apos;t be evaluated and are removed when you save. Rebuild them as rules: {(formData.legacy ?? []).join('; ')}</p>
                 </div>
               )}
 
-              {formData.criteria.length === 0 && (
+              {(formData.criteria ?? []).length === 0 && (
                 <div className="text-center py-8 text-gray-500">
                   <AlertCircle className="h-12 w-12 mb-3 text-gray-400" />
                   <p className="text-sm">No criteria defined yet</p>
@@ -428,7 +428,7 @@ export default function EditSegmentPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <h2 className="text-lg font-semibold text-gray-900 mb-2">Criteria Summary</h2>
             <div className="space-y-2">
-              {formData.criteria.map((rule, index) => (
+              {(formData.criteria ?? []).map((rule, index) => (
                 <div key={rule.id} className="flex items-center gap-2 text-sm">
                   {index > 0 && <span className="text-gray-500 font-medium">AND</span>}
                   <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded font-medium">
@@ -442,7 +442,7 @@ export default function EditSegmentPage() {
                   </span>
                 </div>
               ))}
-              {formData.criteria.length === 0 && (
+              {(formData.criteria ?? []).length === 0 && (
                 <p className="text-sm text-gray-500 italic">No criteria defined</p>
               )}
             </div>
@@ -461,7 +461,7 @@ export default function EditSegmentPage() {
                 <Target className="h-5 w-5 text-blue-600" />
               </div>
               <div className="text-3xl font-bold text-gray-900 mb-1">
-                {estimate?.customerCount != null ? estimate.customerCount.toLocaleString() : '—'}
+                {estimate?.customerCount != null ? (estimate.customerCount ?? 0).toLocaleString() : '—'}
               </div>
               <div className="flex items-center gap-1 text-sm text-gray-500">
                 <Users className="h-4 w-4" />
@@ -470,14 +470,14 @@ export default function EditSegmentPage() {
                     ? estimateError
                     : !estimate
                       ? 'counting…'
-                      : estimate.unmeasurable.length
-                        ? `can't evaluate: ${estimate.unmeasurable.join(', ')}`
+                      : (estimate.unmeasurable ?? []).length
+                        ? `can't evaluate: ${(estimate.unmeasurable ?? []).join(', ')}`
                         : 'matching all criteria'}
                 </span>
               </div>
               {estimate?.totalRevenue != null && (
                 <p className="mt-2 text-xs text-gray-500">
-                  Sales orders: {estimate.totalRevenue.toLocaleString()} total, {(estimate.avgLifetimeValue ?? 0).toLocaleString()} per customer
+                  Sales orders: {(estimate.totalRevenue ?? 0).toLocaleString()} total, {(estimate.avgLifetimeValue ?? 0).toLocaleString()} per customer
                 </p>
               )}
             </div>

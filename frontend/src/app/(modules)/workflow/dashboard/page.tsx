@@ -21,6 +21,7 @@ import {
   Bell,
 } from 'lucide-react';
 import { WorkflowService } from '@/services/workflow.service';
+import { lookup } from '@/lib/lookup';
 
 // Order status types matching backend
 type OrderTrackingStatus =
@@ -155,7 +156,7 @@ export default function WorkflowDashboardPage() {
         completedToday: mapped.filter(
           (o) =>
             (o.status === 'completed' || o.status === 'delivered') &&
-            o.events.some(
+            (o.events ?? []).some(
               (e) => e.timestamp && new Date(e.timestamp).toDateString() === today,
             ),
         ).length,
@@ -179,8 +180,8 @@ export default function WorkflowDashboardPage() {
 
   // Filter orders based on search and status
   const filteredOrders = orders.filter(order => {
-    const matchesSearch = order.orderNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.customerName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (order.orderNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (order.customerName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -387,7 +388,7 @@ export default function WorkflowDashboardPage() {
 
           <div className="divide-y divide-gray-200">
             {filteredOrders.map((order) => {
-              const config = statusConfig[order.status];
+              const config = lookup(statusConfig, order.status);
               const Icon = config.icon;
               return (
                 <div
@@ -437,10 +438,10 @@ export default function WorkflowDashboardPage() {
                   </div>
 
                   {/* Work Orders */}
-                  {order.workOrders.length > 0 && (
+                  {(order.workOrders ?? []).length > 0 && (
                     <div className="mt-3 pl-14">
                       <div className="flex items-center gap-2 flex-wrap">
-                        {order.workOrders.map((wo) => (
+                        {(order.workOrders ?? []).map((wo) => (
                           <span
                             key={wo.workOrderNumber}
                             className={`px-2 py-1 text-xs rounded ${wo.status === 'completed'

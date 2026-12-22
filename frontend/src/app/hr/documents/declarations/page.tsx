@@ -289,11 +289,11 @@ export default function DeclarationsPage() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{dec.declarationType}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[dec.status]}`}>
-                    {dec.status.charAt(0).toUpperCase() + dec.status.slice(1).replace('_', ' ')}
+                    {(dec.status ?? '').charAt(0).toUpperCase() + dec.status.slice(1).replace('_', ' ')}
                   </span>
                   {dec.proofStatus && (
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${proofStatusColors[dec.proofStatus]}`}>
-                      Proof: {dec.proofStatus.charAt(0).toUpperCase() + dec.proofStatus.slice(1)}
+                      Proof: {(dec.proofStatus ?? '').charAt(0).toUpperCase() + dec.proofStatus.slice(1)}
                     </span>
                   )}
                 </div>

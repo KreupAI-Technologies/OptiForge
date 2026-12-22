@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { WorkCenter, WorkCenterStatus } from '../entities/work-center.entity';
 import { ProductionEntry } from '../entities/production-entry.entity';
 import { CreateWorkCenterDto, UpdateWorkCenterDto, WorkCenterResponseDto } from '../dto';
@@ -15,6 +16,7 @@ export class WorkCenterService {
   ) {}
 
   async create(createDto: CreateWorkCenterDto): Promise<WorkCenterResponseDto> {
+    requireFields(createDto, 'workCenterCode');
     const existing = await this.workCenterRepository.findOne({
       where: { workCenterCode: createDto.workCenterCode },
     });
@@ -171,6 +173,7 @@ export class WorkCenterService {
       location: workCenter.location,
       numberOfStations: workCenter.numberOfStations,
       workingHoursPerDay: workCenter.workingHoursPerDay,
+      workingDaysPerWeek: workCenter.workingDaysPerWeek,
       availableCapacityHoursPerDay: workCenter.availableCapacityHoursPerDay,
       utilisedCapacityHoursPerDay: workCenter.utilisedCapacityHoursPerDay,
       capacityUtilizationPercentage: workCenter.capacityUtilizationPercentage,

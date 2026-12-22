@@ -295,7 +295,7 @@ export function ManageMilestonesModal({ isOpen, onClose, onSave, template }: Man
   const [editing, setEditing] = useState<number | null>(null);
   useEffect(() => {
     if (isOpen && template) {
-      setItems(Array.isArray(template.milestones) ? template.milestones.map((m: M) => ({ ...m })) : []);
+      setItems(Array.isArray(template.milestones) ? (template.milestones ?? []).map((m: M) => ({ ...m })) : []);
       setEditing(null);
     }
   }, [isOpen, template]);
@@ -481,7 +481,7 @@ export function ViewTemplateDetailsModal({ isOpen, onClose, template }: ViewTemp
               </div>
               <div className="bg-red-50 rounded-lg p-3 text-center">
                 <p className="text-2xl font-bold text-red-600">
-                  {template.milestones.filter((m: any) => m.criticalMilestone).length}
+                  {(template.milestones ?? []).filter((m: any) => m.criticalMilestone).length}
                 </p>
                 <p className="text-xs text-gray-600">Critical</p>
               </div>
@@ -511,9 +511,9 @@ export function ViewTemplateDetailsModal({ isOpen, onClose, template }: ViewTemp
                     </div>
                   </div>
                 ))}
-                {template.milestones.length > 5 && (
+                {(template.milestones ?? []).length > 5 && (
                   <p className="text-sm text-gray-500 text-center">
-                    +{template.milestones.length - 5} more milestones
+                    +{(template.milestones ?? []).length - 5} more milestones
                   </p>
                 )}
               </div>

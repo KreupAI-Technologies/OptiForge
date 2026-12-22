@@ -269,7 +269,7 @@ function SensorCard({ sensor }: { sensor: SensorData }) {
       <div className="flex items-end justify-between mb-3">
         <div>
           <span className="text-3xl font-bold text-gray-900 dark:text-white">
-            {sensor.currentValue.toFixed(1)}
+            {Number(sensor.currentValue ?? 0).toFixed(1)}
           </span>
           <span className="text-sm text-gray-500 ml-1">{sensor.unit}</span>
         </div>
@@ -277,8 +277,8 @@ function SensorCard({ sensor }: { sensor: SensorData }) {
           {getTrendIcon()}
           <span className="text-xs text-gray-500">
             {sensor.trend === 'up' ? '+' : sensor.trend === 'down' ? '-' : ''}
-            {Math.abs(sensor.readings.length > 1
-              ? sensor.currentValue - sensor.readings[sensor.readings.length - 2]?.value
+            {Math.abs((sensor.readings ?? []).length > 1
+              ? sensor.currentValue - sensor.readings[(sensor.readings ?? []).length - 2]?.value
               : 0
             ).toFixed(1)}
           </span>
@@ -307,7 +307,7 @@ function SensorCard({ sensor }: { sensor: SensorData }) {
             <span>Max: {sensor.maxThreshold}{sensor.unit}</span>
           </>
         )}
-        <span>{sensor.readings.length} reading{sensor.readings.length === 1 ? '' : 's'}</span>
+        <span>{(sensor.readings ?? []).length} reading{(sensor.readings ?? []).length === 1 ? '' : 's'}</span>
       </div>
     </div>
   );
@@ -395,7 +395,7 @@ function LargeLineChart({
 // ============================================================================
 
 export function IoTSensorCharts({ sensors, machineName = null, loading = false }: IoTSensorChartsProps) {
-  const points = sensors.reduce((m, x) => Math.max(m, x.readings.length), 0);
+  const points = sensors.reduce((m, x) => Math.max(m, (x.readings ?? []).length), 0);
   // Count alerts
   const alertCount = sensors.filter(s => s.status !== 'normal').length;
 

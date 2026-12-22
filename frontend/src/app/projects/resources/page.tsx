@@ -96,7 +96,7 @@ export default function ResourceAllocationPage() {
       full: ppl.filter((p) => p.allocation >= 100).length,
       avg: booked.length ? Math.round(booked.reduce((s, p) => s + p.allocation, 0) / booked.length) : 0,
       departments: new Set(ppl.map((p) => p.department || 'Unassigned')).size,
-      assignments: ppl.reduce((s, p) => s + p.assignments.filter((a) => a.inWindow).length, 0),
+      assignments: ppl.reduce((s, p) => s + (p.assignments ?? []).filter((a) => a.inWindow).length, 0),
     };
   }, [workload]);
 
@@ -283,7 +283,7 @@ export default function ResourceAllocationPage() {
         department: data?.department,
         method: data?.method,
       });
-      const count = Array.isArray(result?.recommendations) ? result.recommendations.length : 0;
+      const count = Array.isArray(result?.recommendations) ? (result.recommendations ?? []).length : 0;
       setIsWorkloadBalancingModalOpen(false);
       toast?.({
         title: "Workload analysed",

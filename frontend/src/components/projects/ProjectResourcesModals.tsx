@@ -501,11 +501,11 @@ function ResourceDetailsBody({ onClose, resource }: { onClose: () => void; resou
 
                   <div>
                     <h4 className="text-lg font-semibold text-gray-900 mb-3">Assignments on live projects</h4>
-                    {person.assignments.length === 0 ? (
+                    {(person.assignments ?? []).length === 0 ? (
                       <p className="text-sm text-gray-500">No assignments on live projects.</p>
                     ) : (
                       <div className="space-y-3">
-                        {person.assignments.map((a) => (
+                        {(person.assignments ?? []).map((a) => (
                           <div key={a.id} className={`border rounded-lg p-3 ${a.inWindow ? 'border-gray-200' : 'border-dashed border-gray-200 opacity-70'}`}>
                             <div className="flex items-start justify-between">
                               <div className="flex-1">
@@ -528,11 +528,11 @@ function ResourceDetailsBody({ onClose, resource }: { onClose: () => void; resou
 
                   <div>
                     <h4 className="text-lg font-semibold text-gray-900 mb-3">Skills</h4>
-                    {person.skills.length === 0 ? (
+                    {(person.skills ?? []).length === 0 ? (
                       <p className="text-sm text-gray-500">No skills recorded. Use Manage Skills to add them.</p>
                     ) : (
                       <div className="flex flex-wrap gap-2">
-                        {person.skills.map((skill) => (
+                        {(person.skills ?? []).map((skill) => (
                           <span key={skill} className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">{skill}</span>
                         ))}
                       </div>
@@ -896,7 +896,7 @@ function ResourceAvailabilityBody({ onClose, startDate, endDate }: { onClose: ()
                         <div className="flex-1">
                           <p className="font-semibold text-gray-900">{p.name}</p>
                           <p className="text-sm text-gray-600">{[p.designation, p.department].filter(Boolean).join(' - ') || 'No designation'}</p>
-                          {p.skills.length > 0 && <p className="text-xs text-gray-500">Skills: {p.skills.join(', ')}</p>}
+                          {(p.skills ?? []).length > 0 && <p className="text-xs text-gray-500">Skills: {(p.skills ?? []).join(', ')}</p>}
                         </div>
                         <div className="text-right">
                           <div className="inline-flex items-center px-3 py-1 bg-teal-100 text-teal-800 rounded-full text-sm font-semibold">
@@ -1780,11 +1780,11 @@ function ResourceForecastBody({ onClose, startDate, endDate }: { onClose: () => 
 
               <div>
                 <h4 className="text-lg font-semibold text-gray-900 mb-3">By department (FTE)</h4>
-                {data.forecast.byDepartment.length === 0 ? (
+                {(data.forecast.byDepartment ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">No project assignments yet.</p>
                 ) : (
                   <div className="space-y-3">
-                    {data.forecast.byDepartment.map((d) => (
+                    {(data.forecast.byDepartment ?? []).map((d) => (
                       <div key={d.department} className="border border-gray-200 rounded-lg p-3">
                         <div className="flex items-center justify-between mb-2">
                           <p className="font-semibold text-gray-900">{d.department}</p>

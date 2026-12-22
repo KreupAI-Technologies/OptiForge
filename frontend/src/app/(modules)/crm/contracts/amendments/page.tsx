@@ -144,11 +144,11 @@ export default function ContractAmendmentsPage() {
   };
 
   const filteredAmendments = amendments.filter(amendment => {
-    const matchesSearch = amendment.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         amendment.amendmentNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         amendment.contractNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         amendment.customerCompany.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         amendment.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesSearch = (amendment.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (amendment.amendmentNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (amendment.contractNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (amendment.customerCompany ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (amendment.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesStatus = filterStatus === 'all' || amendment.status === filterStatus;
     const matchesType = filterType === 'all' || amendment.amendmentType === filterType;
     return matchesSearch && matchesStatus && matchesType;
@@ -329,10 +329,10 @@ export default function ContractAmendmentsPage() {
                   <h3 className="text-lg font-semibold text-gray-900">{amendment.description}</h3>
                   <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(amendment.status)}`}>
                     {getStatusIcon(amendment.status)}
-                    {amendment.status.replace('_', ' ')}
+                    {(amendment.status ?? '').replace('_', ' ')}
                   </span>
                   <span className={`px-2 py-1 rounded text-xs font-medium ${getTypeColor(amendment.amendmentType)}`}>
-                    {amendment.amendmentType.replace('_', ' ')}
+                    {(amendment.amendmentType ?? '').replace('_', ' ')}
                   </span>
                   <span className={`px-2 py-1 rounded text-xs font-medium border ${getPriorityColor(amendment.priority)}`}>
                     {amendment.priority}
@@ -475,9 +475,9 @@ export default function ContractAmendmentsPage() {
 
             {/* Impacted Clauses */}
             <div className="mb-2">
-              <div className="text-xs text-gray-600 mb-2">Impacted Clauses ({amendment.impactedClauses.length}):</div>
+              <div className="text-xs text-gray-600 mb-2">Impacted Clauses ({(amendment.impactedClauses ?? []).length}):</div>
               <div className="flex flex-wrap gap-2">
-                {amendment.impactedClauses.map((clause, index) => (
+                {(amendment.impactedClauses ?? []).map((clause, index) => (
                   <span key={index} className="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-xs">
                     {clause}
                   </span>
@@ -531,7 +531,7 @@ export default function ContractAmendmentsPage() {
 
             {/* Tags */}
             <div className="flex flex-wrap gap-2">
-              {amendment.tags.map((tag, index) => (
+              {(amendment.tags ?? []).map((tag, index) => (
                 <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                   {tag}
                 </span>

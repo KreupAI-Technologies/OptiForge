@@ -447,12 +447,12 @@ function RulesTab({
 
 function RuleCard({ rule, onSaved, onBanner }: { rule: AlertRuleDto; onSaved: (r: AlertRuleDto) => void; onBanner: (b: Banner) => void }) {
   const [draft, setDraft] = useState<AlertRuleUpdate>({});
-  const [emails, setEmails] = useState(rule.notifyEmails.join(', '));
+  const [emails, setEmails] = useState((rule.notifyEmails ?? []).join(', '));
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setDraft({});
-    setEmails(rule.notifyEmails.join(', '));
+    setEmails((rule.notifyEmails ?? []).join(', '));
   }, [rule]);
 
   const value = <K extends keyof AlertRuleUpdate>(k: K) => (draft[k] !== undefined ? draft[k] : rule[k]) as AlertRuleDto[K];
@@ -460,7 +460,7 @@ function RuleCard({ rule, onSaved, onBanner }: { rule: AlertRuleDto; onSaved: (r
     .split(/[,;\s]+/)
     .map((e) => e.trim())
     .filter(Boolean);
-  const dirty = Object.keys(draft).length > 0 || emailList.join(',') !== rule.notifyEmails.join(',');
+  const dirty = Object.keys(draft).length > 0 || emailList.join(',') !== (rule.notifyEmails ?? []).join(',');
 
   const save = async (patch: AlertRuleUpdate) => {
     setBusy(true);

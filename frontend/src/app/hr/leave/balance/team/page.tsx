@@ -99,9 +99,9 @@ export default function TeamLeaveBalancePage() {
   const filteredData = useMemo(() => {
     return teamMembers.filter(member => {
       const matchesSearch =
-        member.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        member.employeeCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        member.designation.toLowerCase().includes(searchTerm.toLowerCase());
+        (member.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (member.employeeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (member.designation ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesShift = filterShift === 'all' || member.shift === filterShift;
       const matchesStatus = filterStatus === 'all' || member.status === filterStatus;
@@ -562,7 +562,7 @@ export default function TeamLeaveBalancePage() {
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="text-xs text-gray-500 mb-1">Status</div>
                   <div className="font-semibold text-gray-900 capitalize">
-                    {selectedMember.status.replace('-', ' ')}
+                    {(selectedMember.status ?? '').replace('-', ' ')}
                   </div>
                 </div>
               </div>

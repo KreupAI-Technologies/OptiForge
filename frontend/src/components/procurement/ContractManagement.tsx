@@ -142,7 +142,7 @@ export default function ContractManagement() {
         procurementContractService.getInsights(),
       ])
       setInsights(ins)
-      const checked = new Map(ins.perContract.map((p) => [p.id, p]))
+      const checked = new Map((ins.perContract ?? []).map((p) => [p.id, p]))
       if (Array.isArray(raw) && raw.length) {
         setContracts(raw.map((c: any, idx: number): Contract => ({
           id: c.contractNumber ?? c.id ?? `CTR-${idx + 1}`,
@@ -410,8 +410,8 @@ export default function ContractManagement() {
             <div className="flex-1">
               <h4 className="font-medium text-gray-900">Renewals need a decision</h4>
               <p className="text-sm text-gray-600 mt-1">
-                {insights.renewals.length} live contracts end within 90 days or are inside their renewal notice period;{' '}
-                {insights.renewals.filter((r) => !r.autoRenewal).length} do not renew automatically.
+                {(insights.renewals ?? []).length} live contracts end within 90 days or are inside their renewal notice period;{' '}
+                {(insights.renewals ?? []).filter((r) => !r.autoRenewal).length} do not renew automatically.
               </p>
             </div>
             <button onClick={() => setShowRenewalAlert(false)} className="text-gray-400 hover:text-gray-600">
@@ -643,7 +643,7 @@ export default function ContractManagement() {
                           {contract.compliance === null ? (
                             <span className="text-sm text-gray-400">—</span>
                           ) : (
-                            <div className="flex items-center gap-2" title={contract.issues.map((x) => x.label).join('\n') || 'All checks passed'}>
+                            <div className="flex items-center gap-2" title={(contract.issues ?? []).map((x) => x.label).join('\n') || 'All checks passed'}>
                               <div className="flex-1 bg-gray-200 rounded-full h-2">
                                 <div
                                   className={`h-2 rounded-full ${contract.compliance >= 90 ? 'bg-green-500' : contract.compliance >= 70 ? 'bg-yellow-500' : 'bg-red-500'}`}
@@ -839,7 +839,7 @@ export default function ContractManagement() {
                             <div className="font-medium text-gray-900">{check.label}</div>
                             <div className="text-xs text-gray-500">
                               Severity {check.severity}
-                              {hit ? ` · ${hit.contractNumbers.slice(0, 6).join(', ')}${hit.contractNumbers.length > 6 ? '…' : ''}` : ''}
+                              {hit ? ` · ${hit.contractNumbers.slice(0, 6).join(', ')}${(hit.contractNumbers ?? []).length > 6 ? '…' : ''}` : ''}
                             </div>
                           </div>
                         </div>
@@ -976,14 +976,14 @@ export default function ContractManagement() {
                   <p className="text-sm text-gray-500">Every live contract passes every check.</p>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {insights.issueSummary.map((item) => (
+                    {(insights.issueSummary ?? []).map((item) => (
                       <div key={item.key} className="p-4 bg-gray-50 rounded-lg flex items-start gap-3">
                         <AlertCircle className={`w-5 h-5 mt-0.5 ${item.severity === 'critical' || item.severity === 'high' ? 'text-red-600' : 'text-amber-600'}`} />
                         <div>
                           <div className="font-medium text-gray-900">{item.issue}</div>
                           <div className="text-sm text-gray-600 mt-1">
                             {item.contracts} contracts: {item.contractNumbers.slice(0, 5).join(', ')}
-                            {item.contractNumbers.length > 5 ? '…' : ''}
+                            {(item.contractNumbers ?? []).length > 5 ? '…' : ''}
                           </div>
                         </div>
                       </div>
@@ -1016,7 +1016,7 @@ export default function ContractManagement() {
               <dt className="text-gray-500">Status</dt>
               <dd className="font-medium capitalize">{selectedContract.status}</dd>
               <dt className="text-gray-500">Value</dt>
-              <dd className="font-medium">{selectedContract.value.toLocaleString()}</dd>
+              <dd className="font-medium">{(selectedContract.value ?? 0).toLocaleString()}</dd>
               <dt className="text-gray-500">Term</dt>
               <dd className="font-medium">
                 {selectedContract.startDate} to {selectedContract.endDate}

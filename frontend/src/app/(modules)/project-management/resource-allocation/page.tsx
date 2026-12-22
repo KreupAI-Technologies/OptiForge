@@ -1,9 +1,9 @@
 'use client';
 
+import { ProjectOptions } from '@/components/ui/MasterOptions';
 import React, { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
-import { EmployeeService } from '@/services/employee.service';
 import {
  Users,
  Plus,
@@ -69,13 +69,17 @@ export default function ResourceAllocationPage() {
  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
  const refreshAllocations = async () => {
-  const raw = (await projectManagementService.listAllResources()) as any[];
+  const [raw, people] = await Promise.all([
+   projectManagementService.listAllResources() as Promise<any[]>,
+   projectManagementService.getResourcePeople(),
+  ]);
+  const names = new Map(people.map((p) => [p.id, p.name]));
   const mapped: Allocation[] = raw.map((r, i) => ({
    id: String(r?.id ?? i),
    resourceId: String(r?.userId ?? r?.resourceId ?? ''),
-   resourceName: String(r?.user?.name ?? r?.resourceName ?? r?.userId ?? 'Unassigned'),
+   resourceName: String(r?.user?.name ?? r?.resourceName ?? names.get(String(r?.userId)) ?? r?.userId ?? 'Unassigned'),
    role: String(r?.role ?? ''),
-   projectPhase: String(r?.projectPhase ?? r?.projectId ?? ''),
+   projectPhase: String(r?.projectPhase ?? r?.project?.name ?? r?.projectId ?? ''),
    allocatedHours: Number(r?.allocatedHours ?? 0),
    startDate: String(r?.startDate ?? ''),
    endDate: String(r?.endDate ?? ''),
@@ -90,17 +94,16 @@ export default function ResourceAllocationPage() {
    setIsLoading(true);
    setLoadError(null);
    try {
-    // Load the resource picker from the real employee master.
-    const employees = await EmployeeService.getAllEmployees();
+    const people = await projectManagementService.getResourcePeople();
     if (!cancelled) {
      setResources(
-      (employees ?? []).map((e) => ({
-       id: String(e.id),
-       name: `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode || 'Unnamed',
-       role: e.designation ?? '',
+      people.map((p) => ({
+       id: p.id,
+       name: p.name,
+       role: p.designation ?? '',
        currentAllocation: 0,
        availability: 100,
-       costRate: Number(e.salary ?? 0),
+       costRate: 0,
        skills: [],
       }))
      );
@@ -148,8 +151,8 @@ export default function ResourceAllocationPage() {
  const [selectedResourceForWorkload, setSelectedResourceForWorkload] = useState<Resource | null>(null);
 
  const filteredResources = resources.filter(r =>
-  r.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-  r.role.toLowerCase().includes(searchTerm.toLowerCase())
+  (r.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+  (r.role ?? '').toLowerCase().includes(searchTerm.toLowerCase())
  );
 
  const calculateResourceCost = (resource: Resource, hours: number) => {
@@ -182,7 +185,6 @@ export default function ResourceAllocationPage() {
     allocationPercentage: newAllocation.allocation,
     startDate: newAllocation.startDate || undefined,
     endDate: newAllocation.endDate || undefined,
-    hourlyRate: resource.costRate ? resource.costRate / 8 : undefined,
    });
    await refreshAllocations();
    setActionSuccess('Resource allocated successfully');
@@ -242,17 +244,18 @@ export default function ResourceAllocationPage() {
  };
 
  const handleAllocate = (data: any) => {
-  const match = resources.find(
-   (r) => r.name.toLowerCase() === String(data?.resource ?? '').toLowerCase()
-  );
+  const person = resources.find((r) => r.id === data.resource);
+  if (!person || !data.task) {
+   setActionError('Choose a person and a project');
+   return;
+  }
   runAction(
    () =>
     projectManagementService.createResource({
-     projectId: String(data?.task ?? ''),
-     userId: match ? match.id : String(data?.resource ?? ''),
-     role: match?.role,
-     allocationPercentage: undefined,
-     hourlyRate: data?.hours ? Number(data.hours) : undefined,
+     projectId: data.task,
+     userId: person.id,
+     role: person.role || undefined,
+     allocationPercentage: Number(data.hours) || 100,
     }).then(() => undefined),
    'Resource allocated successfully',
    () => setShowAllocateModal(false)
@@ -276,13 +279,16 @@ export default function ResourceAllocationPage() {
 
  const handleReassign = (data: any) => {
   if (!selectedAllocation) return;
-  const match = resources.find(
-   (r) => r.name.toLowerCase() === String(data?.newResource ?? '').toLowerCase()
-  );
+  const person = resources.find((r) => r.id === data?.newResource);
+  if (!person) {
+   setActionError('Choose who takes over');
+   return;
+  }
   runAction(
    () =>
     projectManagementService.updateResource(selectedAllocation.id, {
-     role: match?.role ?? selectedAllocation.role,
+     userId: person.id,
+     role: person.role || selectedAllocation.role,
     }).then(() => undefined),
    'Resource reassigned',
    () => {
@@ -293,19 +299,18 @@ export default function ResourceAllocationPage() {
  };
 
  const handleBulkAllocate = async (data: any) => {
-  const projectId = String(data?.tasks ?? '').split(',')[0]?.trim();
-  const names = String(data?.resources ?? '')
-   .split(',')
-   .map((s) => s.trim())
-   .filter(Boolean);
+  const chosen = resources.filter((r) => data.resources.includes(r.id));
+  if (!chosen.length || !data.tasks) {
+   setActionError('Choose at least one person and a project');
+   return;
+  }
   runAction(
    async () => {
-    for (const name of names) {
-     const match = resources.find((r) => r.name.toLowerCase() === name.toLowerCase());
+    for (const person of chosen) {
      await projectManagementService.createResource({
-      projectId,
-      userId: match ? match.id : name,
-      role: match?.role,
+      projectId: data.tasks,
+      userId: person.id,
+      role: person.role || undefined,
      });
     }
    },
@@ -557,7 +562,7 @@ export default function ResourceAllocationPage() {
          <td className="px-3 py-2">
           <div className="flex items-center gap-3">
            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold">
-            {resource.name.split(' ').map(n => n[0]).join('')}
+            {(resource.name ?? '').split(' ').map(n => n[0]).join('')}
            </div>
            <p className="font-medium text-gray-900">{resource.name}</p>
           </div>
@@ -567,7 +572,7 @@ export default function ResourceAllocationPage() {
          </td>
          <td className="px-3 py-2">
           <div className="flex flex-wrap gap-1">
-           {resource.skills.map((skill, idx) => (
+           {(resource.skills ?? []).map((skill, idx) => (
             <span key={idx} className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
              {skill}
             </span>
@@ -740,14 +745,15 @@ export default function ResourceAllocationPage() {
        </div>
 
        <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Project Phase</label>
-        <input
-         type="text"
+        <label className="block text-sm font-medium text-gray-700 mb-2">Project</label>
+        <select
          value={newAllocation.projectPhase}
          onChange={(e) => setNewAllocation({ ...newAllocation, projectPhase: e.target.value })}
          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-         placeholder="e.g., Equipment Installation"
-        />
+        >
+         <option value="">Choose a project</option>
+         <ProjectOptions />
+        </select>
        </div>
 
        <div className="grid grid-cols-2 gap-2">

@@ -37,9 +37,14 @@ export class ExpenseClaimService {
   ) {}
 
   async create(data: Partial<ExpenseClaim>): Promise<ExpenseClaim> {
+    const employeeId = data.employeeId || TenantContext.current()?.employeeId;
+    if (!employeeId) {
+      throw new BadRequestException('Your sign-in is not linked to an employee record');
+    }
     const claimNumber = await this.generateClaimNumber();
     const claim = this.expenseClaimRepository.create({
       ...withoutControl(data),
+      employeeId,
       claimNumber,
       status: 'draft',
     });

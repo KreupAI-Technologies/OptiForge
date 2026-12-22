@@ -232,7 +232,7 @@ function CreatePurchaseOrderForm() {
     setVendor(selectedVendor)
     setPaymentTerms((prev) => ({
       ...prev,
-      paymentTerm: selectedVendor.paymentTerms.toLowerCase().replace(' ', ''),
+      paymentTerm: (selectedVendor.paymentTerms ?? '').toLowerCase().replace(' ', ''),
       currency: selectedVendor.currency
     }))
     setShowVendorSearch(false)
@@ -313,12 +313,12 @@ function CreatePurchaseOrderForm() {
 
   /** Find the requisition by number and copy its department and lines into the PO. */
   const handleRequisitionSearch = async () => {
-    const q = formData.requisitionNumber.trim()
+    const q = (formData.requisitionNumber ?? '').trim()
     if (!q) return
     setPrLookup({ busy: true, message: null })
     try {
       const { data } = await purchaseRequisitionService.getAllRequisitions({ search: q })
-      const pr = data.find((r) => r.prNumber.toLowerCase() === q.toLowerCase()) ?? data[0]
+      const pr = data.find((r) => (r.prNumber ?? '').toLowerCase() === q.toLowerCase()) ?? data[0]
       if (!pr) {
         setPrLookup({ busy: false, message: `No requisition matches ${q}.` })
         return
@@ -344,7 +344,7 @@ function CreatePurchaseOrderForm() {
           deliveryDate: it.requiredDate,
         })),
       ])
-      setPrLookup({ busy: false, message: `Loaded ${full.items.length} line(s) from ${full.prNumber} (${full.status}).`, prId: full.id })
+      setPrLookup({ busy: false, message: `Loaded ${(full.items ?? []).length} line(s) from ${full.prNumber} (${full.status}).`, prId: full.id })
     } catch (err) {
       setPrLookup({ busy: false, message: apiErrorMessage(err, 'Requisition lookup failed') })
     }
@@ -843,7 +843,7 @@ function CreatePurchaseOrderForm() {
                       </td>
                       <td className="px-4 py-3">
                         <p className="text-sm font-semibold text-gray-900">
-                          ${item.totalPrice.toFixed(2)}
+                          ${Number(item.totalPrice ?? 0).toFixed(2)}
                         </p>
                       </td>
                       <td className="px-4 py-3">
@@ -876,15 +876,15 @@ function CreatePurchaseOrderForm() {
                   <div className="w-64 space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Subtotal:</span>
-                      <span className="font-medium">${totals.subtotal.toFixed(2)}</span>
+                      <span className="font-medium">${Number(totals.subtotal ?? 0).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Total Tax:</span>
-                      <span className="font-medium">${totals.totalTax.toFixed(2)}</span>
+                      <span className="font-medium">${Number(totals.totalTax ?? 0).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-lg font-semibold pt-2 border-t">
                       <span>Grand Total:</span>
-                      <span className="text-blue-600">${totals.total.toFixed(2)}</span>
+                      <span className="text-blue-600">${Number(totals.total ?? 0).toFixed(2)}</span>
                     </div>
                   </div>
                 </div>

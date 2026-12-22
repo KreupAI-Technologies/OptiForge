@@ -81,7 +81,7 @@ export default function PortalOrdersPage() {
                         : '';
                     const total = Number(o?.totalAmount ?? o?.subtotal ?? 0);
                     const itemNames = Array.isArray(o?.items)
-                        ? o.items.map((it) => it?.itemName).filter(Boolean).join(', ')
+                        ? (o.items ?? []).map((it) => it?.itemName).filter(Boolean).join(', ')
                         : '';
                     const active = statusToStepIndex(status);
                     return {
@@ -111,7 +111,7 @@ export default function PortalOrdersPage() {
     const q = search.trim().toLowerCase();
     const visibleOrders = orders.filter((o) =>
         (!statusFilter || o.status === statusFilter) &&
-        (!q || o.id.toLowerCase().includes(q) || o.items.toLowerCase().includes(q)));
+        (!q || (o.id ?? '').toLowerCase().includes(q) || (o.items ?? '').toLowerCase().includes(q)));
 
     return (
         <div className="w-full min-h-screen bg-gray-50 p-3">
@@ -200,7 +200,7 @@ export default function PortalOrdersPage() {
                                 ></div>
 
                                 <div className="relative flex justify-between">
-                                    {order.steps.map((step, i) => (
+                                    {(order.steps ?? []).map((step, i) => (
                                         <div key={i} className="flex flex-col items-center">
                                             <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 z-10 bg-white ${step.completed ? 'border-green-500 text-green-500' :
                                                     step.current ? 'border-blue-500 text-blue-500' : 'border-gray-300 text-gray-300'

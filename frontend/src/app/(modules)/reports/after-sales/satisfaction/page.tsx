@@ -109,7 +109,7 @@ export default function CustomerSatisfactionReport() {
                     <CardHeader><CardTitle>Rating by Category</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-2">
-                            {data.byCategory.map((cat) => (
+                            {(data.byCategory ?? []).map((cat) => (
                                 <div key={cat.id} className="cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/after-sales/satisfaction/region?category=${cat.category}`)}>
                                     <div className="flex justify-between mb-2">
                                         <span className="font-medium">{cat.category}</span>
@@ -128,7 +128,7 @@ export default function CustomerSatisfactionReport() {
                     <CardHeader><CardTitle>Rating Distribution</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {data.ratingDistribution.map((rating, idx) => (
+                            {(data.ratingDistribution ?? []).map((rating, idx) => (
                                 <div key={idx} className="flex items-center gap-3 cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/after-sales/satisfaction/region?rating=${rating.stars}`)}>
                                     <div className="flex items-center gap-1 w-20">
                                         <span className="text-sm font-medium">{rating.stars}</span>
@@ -137,7 +137,7 @@ export default function CustomerSatisfactionReport() {
                                     <div className="flex-1 bg-gray-200 rounded-full h-3">
                                         <div className={`h-3 rounded-full ${rating.stars >= 4 ? 'bg-green-600' : rating.stars === 3 ? 'bg-blue-600' : 'bg-red-600'}`} style={{ width: `${rating.percentage}%` }} />
                                     </div>
-                                    <span className="text-sm w-16 text-right">{rating.count} ({rating.percentage.toFixed(0)}%)</span>
+                                    <span className="text-sm w-16 text-right">{rating.count} ({Number(rating.percentage ?? 0).toFixed(0)}%)</span>
                                 </div>
                             ))}
                         </div>

@@ -122,7 +122,7 @@ export default function CPQContractsClausesPage() {
               {c.clauseType === 'legal_required' && <Lock className="h-4 w-4 text-red-600" />}
             </div>
             <p className="mt-2 text-sm text-gray-700 line-clamp-3 whitespace-pre-line">{c.content}</p>
-            {!!c.tags?.length && <p className="mt-2 text-xs text-gray-500">{c.tags.map((t) => `#${t}`).join(' ')}</p>}
+            {!!c.tags?.length && <p className="mt-2 text-xs text-gray-500">{(c.tags ?? []).map((t) => `#${t}`).join(' ')}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               <button onClick={() => setDialog({ kind: 'add', clause: c })} disabled={!c.isActive} className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1 disabled:opacity-50">
                 <FilePlus className="h-4 w-4" /> Add to Contract
@@ -173,12 +173,12 @@ function ClauseDialog({ clause, onClose, onSaved }: { clause: Partial<ContractCl
         setBusy(true)
         setError(null)
         const body = {
-          name: form.name.trim(),
+          name: (form.name ?? '').trim(),
           content: form.content,
           category: form.category?.trim() || undefined,
           clauseType: form.clauseType,
           isActive: form.isActive ?? true,
-          tags: form.tagsText.split(',').map((t) => t.trim()).filter(Boolean),
+          tags: (form.tagsText ?? '').split(',').map((t) => t.trim()).filter(Boolean),
         }
         try {
           if (clause.id) await cpqContractService.updateClause(clause.id, body)

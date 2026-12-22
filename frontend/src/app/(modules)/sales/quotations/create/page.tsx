@@ -51,7 +51,7 @@ export default function CreateQuotationPage() {
   // Default payment terms: the customer's, else the company default.
   useEffect(() => {
     if (paymentTerms || !masters.paymentTerms.length) return;
-    const def = masters.paymentTerms.find((t) => t.isDefault) ?? masters.paymentTerms[0];
+    const def = (masters.paymentTerms ?? []).find((t) => t.isDefault) ?? masters.paymentTerms[0];
     setPaymentTerms(def.name);
   }, [masters.paymentTerms, paymentTerms]);
 
@@ -62,7 +62,7 @@ export default function CreateQuotationPage() {
   };
 
   const totals = documentTotals(lines);
-  const filled = lines.filter((l) => l.productName.trim() || l.productCode.trim());
+  const filled = lines.filter((l) => (l.productName ?? '').trim() || (l.productCode ?? '').trim());
 
   const validate = (): string[] => {
     const e: string[] = [];
@@ -94,8 +94,8 @@ export default function CreateQuotationPage() {
         termsAndConditions: terms,
         items: filled.map((l) => ({
           productId: l.productId ?? '',
-          productCode: l.productCode.trim(),
-          productName: l.productName.trim(),
+          productCode: (l.productCode ?? '').trim(),
+          productName: (l.productName ?? '').trim(),
           description: l.description,
           quantity: Number(l.quantity),
           unitPrice: Number(l.unitPrice),
@@ -150,7 +150,7 @@ export default function CreateQuotationPage() {
   const importCsv = async (file: File) => {
     try {
       const imported = parseLinesCsv(await file.text(), 18);
-      setLines((cur) => [...cur.filter((l) => l.productName.trim() || l.productCode.trim()), ...imported]);
+      setLines((cur) => [...cur.filter((l) => (l.productName ?? '').trim() || (l.productCode ?? '').trim()), ...imported]);
       setErrors([]);
     } catch (err) {
       setErrors([`Import: ${err instanceof Error ? err.message : 'could not read the file'}`]);
@@ -178,7 +178,7 @@ export default function CreateQuotationPage() {
         </button>
       </div>
 
-      {(errors.length > 0 || masters.errors.length > 0) && (
+      {(errors.length > 0 || (masters.errors ?? []).length > 0) && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex justify-between gap-2">
           <ul className="list-disc pl-4">
             {[...errors, ...masters.errors].map((e) => (
@@ -236,7 +236,7 @@ export default function CreateQuotationPage() {
                 <span className="text-xs text-gray-600">Payment terms</span>
                 <select className={input} value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)}>
                   {paymentTerms && !masters.paymentTerms.some((t) => t.name === paymentTerms) && <option>{paymentTerms}</option>}
-                  {masters.paymentTerms.map((t) => (
+                  {(masters.paymentTerms ?? []).map((t) => (
                     <option key={t.id} value={t.name}>
                       {t.name}
                       {t.isDefault ? ' (default)' : ''}
@@ -319,7 +319,7 @@ export default function CreateQuotationPage() {
             <div className="flex gap-2">
               <select className={`${input} flex-1`} value={template} onChange={(e) => setTemplate(e.target.value)} aria-label="Terms template">
                 <option value="">Terms template…</option>
-                {masters.termsTemplates.map((t) => (
+                {(masters.termsTemplates ?? []).map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
                   </option>
@@ -329,7 +329,7 @@ export default function CreateQuotationPage() {
                 type="button"
                 disabled={!template}
                 onClick={() => {
-                  const t = masters.termsTemplates.find((x) => x.id === template);
+                  const t = (masters.termsTemplates ?? []).find((x) => x.id === template);
                   if (t) setTerms((cur) => (cur.trim() ? `${cur.trim()}\n\n${t.content ?? ''}` : t.content ?? ''));
                 }}
                 className="px-3 py-2 border border-gray-300 rounded-lg text-xs hover:bg-gray-50 disabled:opacity-50"

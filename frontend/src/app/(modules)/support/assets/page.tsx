@@ -32,7 +32,7 @@ export default function Assets() {
           assetTag: r.assetTag ?? r.tag ?? '',
           name: r.name ?? r.assetName ?? '',
           type: r.type ?? r.assetType ?? 'Hardware',
-          assignedTo: r.assignedTo ?? r.assignee ?? '',
+          assignedTo: r.assignedTo?.name ?? r.assignedTo ?? r.assignee ?? '',
           status: r.status ?? '',
           purchaseDate: r.purchaseDate ?? '',
           value: r.value ?? '',

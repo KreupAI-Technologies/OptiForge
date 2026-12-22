@@ -98,7 +98,7 @@ export function summariseElearning(
       certification: Boolean(course?.certification),
     };
   });
-  courseRows.sort((a, b) => b.enrolled - a.enrolled || a.name.localeCompare(b.name));
+  courseRows.sort((a, b) => b.enrolled - a.enrolled || (a.name ?? '').localeCompare(b.name ?? ''));
 
   const achievements = certified
     .map((p) => ({
@@ -107,7 +107,7 @@ export function summariseElearning(
       course: courseById.get(p.courseId ?? '')?.title ?? '',
       date: (p.updatedAt ?? '').slice(0, 10),
     }))
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
     .slice(0, 5);
 
   return {

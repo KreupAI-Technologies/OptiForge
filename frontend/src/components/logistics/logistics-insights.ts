@@ -72,6 +72,6 @@ export function carrierActivity(carrier: Record<string, unknown> | null, shipmen
     if (s.dispatchedDate) events.push({ at: s.dispatchedDate, text: `${s.shipmentNumber} dispatched to ${s.destinationName ?? s.destinationCity ?? 'destination'}` });
     if (s.actualDeliveryDate) events.push({ at: s.actualDeliveryDate, text: `${s.shipmentNumber} delivered` });
   }
-  return events.filter((e) => !Number.isNaN(new Date(e.at).getTime())).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50);
+  return events.filter((e) => !Number.isNaN(new Date(e.at).getTime())).sort((a, b) => (b.at ?? '').localeCompare(a.at ?? '')).slice(0, 50);
 }
 

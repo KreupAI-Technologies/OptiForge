@@ -5,6 +5,7 @@ import { Briefcase, Upload, Download, Eye, CheckCircle, XCircle, Clock, AlertCir
 import { HrComplianceDocsService, HrDocument } from '@/services/hr-compliance-docs.service';
 import { DocumentManagementService } from '@/services/document-management.service';
 import { openUrl } from '@/lib/safe-url';
+import { lookup } from '@/lib/lookup';
 
 interface EmploymentDocument {
   id: string;
@@ -256,7 +257,7 @@ export default function EmploymentDocumentsPage() {
 
       <div className="grid grid-cols-1 gap-2">
         {filteredDocuments.map(doc => {
-          const StatusIcon = statusIcons[doc.status];
+          const StatusIcon = lookup(statusIcons, doc.status);
 
           return (
             <div key={doc.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
@@ -266,7 +267,7 @@ export default function EmploymentDocumentsPage() {
                     <h3 className="text-lg font-bold text-gray-900">{doc.documentType}</h3>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full flex items-center gap-1 ${statusColors[doc.status]}`}>
                       <StatusIcon className="h-3 w-3" />
-                      {doc.status.charAt(0).toUpperCase() + doc.status.slice(1)}
+                      {(doc.status ?? '').charAt(0).toUpperCase() + doc.status.slice(1)}
                     </span>
                   </div>
                   <p className="text-md font-semibold text-gray-800">{doc.companyName}</p>

@@ -93,8 +93,8 @@ export default function ABCAnalysisPage() {
   }, [reloadKey]);
 
   const filteredItems = abcItems.filter(item => {
-    const matchesSearch = item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.itemName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesClass = filterClass === 'all' || item.abcClass === filterClass;
     const matchesCategory = filterCategory === 'all' || item.category === filterCategory;
     return matchesSearch && matchesClass && matchesCategory;
@@ -320,7 +320,7 @@ export default function ABCAnalysisPage() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="text-sm font-semibold text-gray-900">
-                      {item.annualUsageQty.toLocaleString()} {item.uom}
+                      {(item.annualUsageQty ?? 0).toLocaleString()} {item.uom}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -328,17 +328,17 @@ export default function ABCAnalysisPage() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="text-sm font-bold text-blue-600">
-                      ${item.annualUsageValue.toLocaleString()}
+                      ${(item.annualUsageValue ?? 0).toLocaleString()}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <div className="text-sm font-bold text-gray-900">{item.percentOfTotal.toFixed(1)}%</div>
+                    <div className="text-sm font-bold text-gray-900">{Number(item.percentOfTotal ?? 0).toFixed(1)}%</div>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <div className="text-sm font-semibold text-purple-600">{item.cumulativePercent.toFixed(1)}%</div>
+                    <div className="text-sm font-semibold text-purple-600">{Number(item.cumulativePercent ?? 0).toFixed(1)}%</div>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <div className="text-sm font-semibold text-green-600">{item.turnoverRate.toFixed(1)}x</div>
+                    <div className="text-sm font-semibold text-green-600">{Number(item.turnoverRate ?? 0).toFixed(1)}x</div>
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-bold border ${getClassColor(item.abcClass)}`}>

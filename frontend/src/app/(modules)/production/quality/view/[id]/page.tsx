@@ -449,7 +449,7 @@ export default function QualityControlViewPage() {
                   <div className={`flex items-center space-x-2 px-3 py-1 rounded-full border ${getStatusBadge(inspection.status)}`}>
                     {getStatusIcon(inspection.status)}
                     <span className="font-medium capitalize">
-                      {inspection.status.replace('_', ' ')}
+                      {(inspection.status ?? '').replace('_', ' ')}
                     </span>
                   </div>
                 </div>
@@ -468,7 +468,7 @@ export default function QualityControlViewPage() {
                   </div>
                   <div className="flex items-center space-x-1">
                     <Package className="h-4 w-4" />
-                    <span>{inspection.inspectionType.replace('_', ' ').toUpperCase()}</span>
+                    <span>{(inspection.inspectionType ?? '').replace('_', ' ').toUpperCase()}</span>
                   </div>
                   <div className="flex items-center space-x-1">
                     <Calendar className="h-4 w-4" />
@@ -537,7 +537,7 @@ export default function QualityControlViewPage() {
                   <p className="text-sm text-purple-600 font-medium">Tested Quantity</p>
                   <p className="text-2xl font-bold text-purple-900">{inspection.testedQty}</p>
                   <p className="text-xs text-purple-600 mt-1">
-                    {inspection.testParameters.length} parameters
+                    {(inspection.testParameters ?? []).length} parameters
                   </p>
                 </div>
                 <ClipboardCheck className="h-8 w-8 text-purple-600" />
@@ -561,7 +561,7 @@ export default function QualityControlViewPage() {
                   <p className="text-sm text-red-600 font-medium">Defects Found</p>
                   <p className="text-2xl font-bold text-red-900">{inspection.defectsFound}</p>
                   <p className="text-xs text-red-600 mt-1">
-                    {inspection.defects.filter(d => d.severity === 'critical').length} critical
+                    {(inspection.defects ?? []).filter(d => d.severity === 'critical').length} critical
                   </p>
                 </div>
                 <AlertTriangle className="h-8 w-8 text-red-600" />
@@ -630,7 +630,7 @@ export default function QualityControlViewPage() {
                       <label className="text-sm font-medium text-gray-600">Status</label>
                       <div className={`inline-flex items-center space-x-2 px-3 py-1 rounded-full border ${getStatusBadge(inspection.status)}`}>
                         {getStatusIcon(inspection.status)}
-                        <span className="capitalize">{inspection.status.replace('_', ' ')}</span>
+                        <span className="capitalize">{(inspection.status ?? '').replace('_', ' ')}</span>
                       </div>
                     </div>
                   </div>
@@ -651,13 +651,13 @@ export default function QualityControlViewPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
-                      {inspection.testParameters.map((param) => (
+                      {(inspection.testParameters ?? []).map((param) => (
                         <tr key={param.id} className="hover:bg-gray-50">
                           <td className="px-4 py-3 font-medium text-gray-900">{param.parameterName}</td>
                           <td className="px-4 py-3 text-center">{param.measuredValue} {param.unit}</td>
                           <td className="px-4 py-3 text-center">
                             <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${getResultBadge(param.result)}`}>
-                              {param.result.toUpperCase()}
+                              {(param.result ?? '').toUpperCase()}
                             </span>
                           </td>
                         </tr>
@@ -677,23 +677,23 @@ export default function QualityControlViewPage() {
                     <div className="grid grid-cols-5 gap-2">
                       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                         <p className="text-xs text-blue-600 font-medium">Cp</p>
-                        <p className="text-xl font-bold text-blue-900 mt-1">{spc.cp.toFixed(2)}</p>
+                        <p className="text-xl font-bold text-blue-900 mt-1">{Number(spc.cp ?? 0).toFixed(2)}</p>
                       </div>
                       <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                         <p className="text-xs text-green-600 font-medium">Cpk</p>
-                        <p className="text-xl font-bold text-green-900 mt-1">{spc.cpk.toFixed(2)}</p>
+                        <p className="text-xl font-bold text-green-900 mt-1">{Number(spc.cpk ?? 0).toFixed(2)}</p>
                       </div>
                       <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
                         <p className="text-xs text-purple-600 font-medium">Pp</p>
-                        <p className="text-xl font-bold text-purple-900 mt-1">{spc.pp.toFixed(2)}</p>
+                        <p className="text-xl font-bold text-purple-900 mt-1">{Number(spc.pp ?? 0).toFixed(2)}</p>
                       </div>
                       <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
                         <p className="text-xs text-orange-600 font-medium">Ppk</p>
-                        <p className="text-xl font-bold text-orange-900 mt-1">{spc.ppk.toFixed(2)}</p>
+                        <p className="text-xl font-bold text-orange-900 mt-1">{Number(spc.ppk ?? 0).toFixed(2)}</p>
                       </div>
                       <div className="bg-teal-50 border border-teal-200 rounded-lg p-3">
                         <p className="text-xs text-teal-600 font-medium">Sigma</p>
-                        <p className="text-xl font-bold text-teal-900 mt-1">{spc.sigmaLevel.toFixed(2)}σ</p>
+                        <p className="text-xl font-bold text-teal-900 mt-1">{Number(spc.sigmaLevel ?? 0).toFixed(2)}σ</p>
                       </div>
                     </div>
                   </div>
@@ -720,7 +720,7 @@ export default function QualityControlViewPage() {
                 <span>Activity Timeline</span>
               </h3>
               <div className="space-y-3">
-                {inspection.activityLog.map((activity) => (
+                {(inspection.activityLog ?? []).map((activity) => (
                   <div key={activity.id} className="relative pl-6 pb-3 border-l-2 border-gray-200 last:border-l-0 last:pb-0">
                     <div className="absolute -left-2 top-0 h-4 w-4 rounded-full bg-blue-600 border-2 border-white"></div>
                     <div className="text-xs text-gray-500">{activity.timestamp}</div>

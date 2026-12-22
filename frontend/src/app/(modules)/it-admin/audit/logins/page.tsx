@@ -98,11 +98,11 @@ const LoginAuditLogsPage = () => {
   };
 
   const filteredLogs = logs.filter(log => {
-    const matchesAction = filterAction === 'all' || log.action.toLowerCase().includes(filterAction.toLowerCase());
-    const matchesStatus = filterStatus === 'all' || log.status.toLowerCase() === filterStatus.toLowerCase();
-    const matchesDevice = filterDevice === 'all' || log.device.toLowerCase() === filterDevice.toLowerCase();
-    const matchesSearch = log.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         log.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    const matchesAction = filterAction === 'all' || (log.action ?? '').toLowerCase().includes(filterAction.toLowerCase());
+    const matchesStatus = filterStatus === 'all' || (log.status ?? '').toLowerCase() === filterStatus.toLowerCase();
+    const matchesDevice = filterDevice === 'all' || (log.device ?? '').toLowerCase() === filterDevice.toLowerCase();
+    const matchesSearch = (log.userName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (log.email ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                          log.ipAddress.includes(searchQuery);
     return matchesAction && matchesStatus && matchesDevice && matchesSearch;
   });

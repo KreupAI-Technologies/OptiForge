@@ -64,7 +64,7 @@ export default function PIPTrackingPage() {
     const target = activePIPs.find(p => p.id === pipId);
     if (!target) return;
 
-    const updatedItems = target.actionItems.map(item =>
+    const updatedItems = (target.actionItems ?? []).map(item =>
       item.id === itemId ? { ...item, completed: !item.completed } : item
     );
     const newProgress = Math.round(
@@ -119,7 +119,7 @@ export default function PIPTrackingPage() {
                       </span>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${pip.status === 'active' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'
                         }`}>
-                        {pip.status.toUpperCase()}
+                        {(pip.status ?? '').toUpperCase()}
                       </span>
                     </div>
                   </div>
@@ -152,7 +152,7 @@ export default function PIPTrackingPage() {
                 <div className="mt-6 pt-6 border-t border-gray-100">
                   <h4 className="font-medium text-gray-900 mb-2">Action Items & Milestones</h4>
                   <div className="space-y-3">
-                    {pip.actionItems.map((item) => (
+                    {(pip.actionItems ?? []).map((item) => (
                       <div
                         key={item.id}
                         className={`flex items-start gap-3 p-3 rounded-lg border transition-colors ${item.completed ? 'bg-green-50 border-green-100' : 'bg-white border-gray-200'

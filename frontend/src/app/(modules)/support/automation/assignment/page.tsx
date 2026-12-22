@@ -123,17 +123,17 @@ export default function AutoAssignment() {
   const saveRule = async () => {
     if (!form) return
     if (!form.name.trim()) { setFormError('Give the rule a name.'); return }
-    if (form.conditions.some(c => !c.value.trim())) { setFormError('Every condition needs a value.'); return }
+    if ((form.conditions ?? []).some(c => !c.value.trim())) { setFormError('Every condition needs a value.'); return }
     setSaving(true)
     setFormError(null)
     const body = {
-      name: form.name.trim(),
-      description: form.description.trim() || null,
+      name: (form.name ?? '').trim(),
+      description: (form.description ?? '').trim() || null,
       priority: Number(form.priority) || 100,
       assignmentLogic: form.assignmentLogic,
-      assignTo: form.assignTo.trim() || null,
+      assignTo: (form.assignTo ?? '').trim() || null,
       active: form.active,
-      conditions: form.conditions.map(c => ({ ...c, value: c.value.trim() })),
+      conditions: (form.conditions ?? []).map(c => ({ ...c, value: (c.value ?? '').trim() })),
     }
     try {
       if (form.id) await supportAutomation.assignmentRules.update(form.id, body)

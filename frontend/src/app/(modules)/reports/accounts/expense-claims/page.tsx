@@ -118,7 +118,7 @@ export default function ExpenseClaimsReport() {
                     <CardHeader><CardTitle>Claims by Status</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {data.byStatus.map((item, idx) => (
+                            {(data.byStatus ?? []).map((item, idx) => (
                                 <div key={idx} className="cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/accounts/expense-claims/status?status=${item.status}`)}>
                                     <div className="flex justify-between mb-2">
                                         <Badge variant="outline">{item.status}</Badge>
@@ -137,7 +137,7 @@ export default function ExpenseClaimsReport() {
                     <CardHeader><CardTitle>Claims by Category</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {data.byCategory.map((item) => (
+                            {(data.byCategory ?? []).map((item) => (
                                 <div key={item.id} className="flex items-center justify-between cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/accounts/expense-claims/status?category=${item.category}`)}>
                                     <span className="font-medium">{item.category}</span>
                                     <div className="flex items-center gap-3">
@@ -166,7 +166,7 @@ export default function ExpenseClaimsReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.topClaimants.map((emp) => (
+                            {(data.topClaimants ?? []).map((emp) => (
                                 <ClickableTableRow
                                     key={emp.id}
                                     onClick={() => router.push(`/hr/employees/view/${emp.id}`)}
@@ -174,7 +174,7 @@ export default function ExpenseClaimsReport() {
                                     <td className="px-4 py-3 text-sm font-medium">{emp.name}</td>
                                     <td className="px-4 py-3 text-sm">{emp.dept}</td>
                                     <td className="px-4 py-3 text-center"><Badge variant="outline">{emp.claims}</Badge></td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold text-green-600">${emp.amount.toLocaleString()}</td>
+                                    <td className="px-4 py-3 text-sm text-right font-semibold text-green-600">${(emp.amount ?? 0).toLocaleString()}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>

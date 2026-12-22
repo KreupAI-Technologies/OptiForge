@@ -24,7 +24,7 @@ export function GreenSupplierBadges({ className = '' }: GreenSupplierBadgesProps
     ((await MasterDataService.getVendors()) as any[]).map((x) => ({ id: String(x.id), name: x.name ?? x.vendorName ?? x.companyName ?? x.code ?? String(x.id) })),
   );
   const v = useMemo(() => supplierView(rows, today()), [rows]);
-  const vendorNames = vendors.rows.map((x) => `${x.name} | ${x.id}`);
+  const vendorNames = (vendors.rows ?? []).map((x) => `${x.name} | ${x.id}`);
 
   return (
     <div className={`space-y-3 ${className}`}>
@@ -48,7 +48,7 @@ export function GreenSupplierBadges({ className = '' }: GreenSupplierBadgesProps
               { key: 'nextAssessmentDate', label: 'Next assessment', type: 'date', initial: '' },
             ]}
             onSubmit={async (f) => {
-              const [name, id] = f.vendor.split(' | ');
+              const [name, id] = (f.vendor ?? '').split(' | ');
               const score = num(f.sustainabilityScore) ?? 0;
               if (score < 0 || score > 100) throw new Error('Scores are 0 to 100');
               await sustainabilityService.createGreenSupplier({
@@ -71,8 +71,8 @@ export function GreenSupplierBadges({ className = '' }: GreenSupplierBadgesProps
             <Stat title="Profiles" value={v.suppliers} hint={`${v.preferred} preferred`} />
             <Stat title="Average score" value={fmt(v.avgScore, 1)} tone="text-green-400" />
             <Stat title="Certified" value={v.certified} />
-            <Stat title="Certificates expiring (90 d)" value={v.expiring.length} tone={v.expiring.length ? 'text-yellow-400' : 'text-white'} hint={v.expired.length ? `${v.expired.length} already expired` : undefined} />
-            <Stat title="Assessments due" value={v.assessmentsDue.length} tone={v.assessmentsDue.length ? 'text-orange-400' : 'text-white'} />
+            <Stat title="Certificates expiring (90 d)" value={(v.expiring ?? []).length} tone={(v.expiring ?? []).length ? 'text-yellow-400' : 'text-white'} hint={(v.expired ?? []).length ? `${(v.expired ?? []).length} already expired` : undefined} />
+            <Stat title="Assessments due" value={(v.assessmentsDue ?? []).length} tone={(v.assessmentsDue ?? []).length ? 'text-orange-400' : 'text-white'} />
           </div>
           <Panel title="Suppliers by score">
             <div className="overflow-x-auto">
@@ -81,14 +81,14 @@ export function GreenSupplierBadges({ className = '' }: GreenSupplierBadgesProps
                   <tr><th className="py-1">Supplier</th><th>Tier</th><th className="text-right">Score</th><th className="text-right">E / S / G</th><th>Certifications</th><th>Next assessment</th></tr>
                 </thead>
                 <tbody>
-                  {v.list.map((s) => (
+                  {(v.list ?? []).map((s) => (
                     <tr key={s.id} className="border-t border-gray-800">
                       <td className="py-1.5">{s.name}{s.preferred ? <span className="ml-1 text-xs text-green-400">preferred</span> : null}</td>
                       <td><span className={`rounded px-2 py-0.5 text-xs ${TIER_STYLE[s.tier] ?? TIER_STYLE.standard}`}>{label(s.tier)}</span></td>
                       <td className="text-right font-semibold">{fmt(n(s.score), 1)}</td>
                       <td className="text-right">{[s.e, s.s, s.g].map((x) => (x === null ? '—' : fmt(x))).join(' / ')}</td>
                       <td className="text-xs">
-                        {s.certifications.length === 0 ? '—' : s.certifications.map((c) => (
+                        {(s.certifications ?? []).length === 0 ? '—' : (s.certifications ?? []).map((c) => (
                           <span key={c.name} className={`mr-1 rounded px-1.5 py-0.5 ${c.expired ? 'bg-red-900 text-red-200' : 'bg-gray-800'}`}>{c.name}{c.expiry ? ` · ${c.expiry}` : ''}</span>
                         ))}
                       </td>

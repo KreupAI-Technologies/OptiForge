@@ -70,12 +70,12 @@ export default function ProjectSchedulePage() {
           status: normalizeScheduleStatus(r.status),
           isCriticalPath: Boolean(r.isCriticalPath ?? false),
           totalFloat: Number(r.totalFloat ?? 0),
-          predecessors: Array.isArray(r.dependencies) ? r.dependencies.map((d: any) => String(d)) : [],
-          successors: Array.isArray(r.successors) ? r.successors.map((s: any) => String(s)) : [],
+          predecessors: Array.isArray(r.dependencies) ? (r.dependencies ?? []).map((d: any) => String(d)) : [],
+          successors: Array.isArray(r.successors) ? (r.successors ?? []).map((s: any) => String(s)) : [],
           responsiblePerson: r.assignee ?? '',
           plannedHours: Number(r.plannedHours ?? 0),
           actualHours: Number(r.actualHours ?? 0),
-          resourcesRequired: Array.isArray(r.resourcesRequired) ? r.resourcesRequired.map((x: any) => String(x)) : [],
+          resourcesRequired: Array.isArray(r.resourcesRequired) ? (r.resourcesRequired ?? []).map((x: any) => String(x)) : [],
         }));
         if (!cancelled) {
           setRows(mapped);
@@ -110,9 +110,9 @@ export default function ProjectSchedulePage() {
   const filteredActivities = useMemo(() => {
     return rows.filter(activity => {
       const matchesSearch = searchTerm === '' ||
-        activity.activityName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        activity.activityCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        activity.wbsCode.toLowerCase().includes(searchTerm.toLowerCase());
+        (activity.activityName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (activity.activityCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (activity.wbsCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesProject = projectFilter === 'all' || activity.projectName === projectFilter;
       const matchesStatus = statusFilter === 'all' || activity.status === statusFilter;
@@ -426,7 +426,7 @@ export default function ProjectSchedulePage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-medium rounded border ${getStatusColor(activity.status)}`}>
-                      {activity.status.replace('-', ' ').toUpperCase()}
+                      {(activity.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-4 py-3">
@@ -436,17 +436,17 @@ export default function ProjectSchedulePage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="text-xs text-gray-600">
-                      {activity.predecessors.length > 0 && (
+                      {(activity.predecessors ?? []).length > 0 && (
                         <div className="mb-1">
-                          <span className="font-medium">Pred:</span> {activity.predecessors.join(', ')}
+                          <span className="font-medium">Pred:</span> {(activity.predecessors ?? []).join(', ')}
                         </div>
                       )}
-                      {activity.successors.length > 0 && (
+                      {(activity.successors ?? []).length > 0 && (
                         <div>
-                          <span className="font-medium">Succ:</span> {activity.successors.join(', ')}
+                          <span className="font-medium">Succ:</span> {(activity.successors ?? []).join(', ')}
                         </div>
                       )}
-                      {activity.predecessors.length === 0 && activity.successors.length === 0 && (
+                      {(activity.predecessors ?? []).length === 0 && (activity.successors ?? []).length === 0 && (
                         <span className="text-gray-400">—</span>
                       )}
                     </div>

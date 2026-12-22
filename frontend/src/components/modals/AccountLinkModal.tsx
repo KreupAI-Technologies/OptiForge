@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { X, Search, Link2, Building2, Users, TrendingUp, Target, ArrowLeftRight } from 'lucide-react'
+import { lookup } from '@/lib/lookup';
 
 export interface AccountLink {
   id?: string
@@ -144,7 +145,7 @@ export default function AccountLinkModal({
   const filteredAccounts = accounts
     .filter(account =>
       account.id !== currentAccountId &&
-      (account.name.toLowerCase().includes(query) ||
+      ((account.name ?? '').toLowerCase().includes(query) ||
        (account.industry ?? '').toLowerCase().includes(query))
     )
     .slice(0, 50)
@@ -272,7 +273,7 @@ export default function AccountLinkModal({
             </label>
             <div className="grid grid-cols-2 gap-3">
               {(Object.keys(relationshipConfig) as Array<keyof typeof relationshipConfig>).map((type) => {
-                const config = relationshipConfig[type]
+                const config = lookup(relationshipConfig, type)
                 const Icon = config.icon
                 return (
                   <button
@@ -326,7 +327,7 @@ export default function AccountLinkModal({
               <div className="flex items-center gap-3 text-sm">
                 <span className="font-medium text-gray-900">Current Account</span>
                 <ArrowLeftRight className={`w-4 h-4 ${formData.bidirectional ? 'text-blue-600' : 'text-gray-400'}`} />
-                <span className="text-gray-600">{relationshipConfig[formData.relationshipType].label}</span>
+                <span className="text-gray-600">{lookup(relationshipConfig, formData.relationshipType).label}</span>
                 <ArrowLeftRight className={`w-4 h-4 ${formData.bidirectional ? 'text-blue-600' : 'text-gray-400'}`} />
                 <span className="font-medium text-gray-900">{formData.targetAccountName}</span>
               </div>

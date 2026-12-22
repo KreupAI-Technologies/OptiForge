@@ -75,8 +75,8 @@ export default function ChartOfAccountsMaster() {
   const [activeTab, setActiveTab] = useState('basic');
 
   const filteredAccounts = accounts.filter(account => {
-    const matchesSearch = account.accountName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      account.accountCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const matchesSearch = (account.accountName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (account.accountCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (account.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = filterType === 'all' || account.accountType === filterType;
     const matchesStatus = filterStatus === 'all' || account.status === filterStatus;
@@ -86,13 +86,13 @@ export default function ChartOfAccountsMaster() {
   });
 
   const buildAccountTree = (accounts: Account[]): Account[] => {
-    return accounts.filter(acc => !acc.parentId).sort((a, b) => a.accountCode.localeCompare(b.accountCode));
+    return accounts.filter(acc => !acc.parentId).sort((a, b) => (a.accountCode ?? '').localeCompare(b.accountCode ?? ''));
   };
 
   const getChildAccounts = (parentId: string): Account[] => {
     return accounts
       .filter(acc => acc.parentId === parentId)
-      .sort((a, b) => a.accountCode.localeCompare(b.accountCode));
+      .sort((a, b) => (a.accountCode ?? '').localeCompare(b.accountCode ?? ''));
   };
 
   const toggleExpanded = (accountId: string) => {

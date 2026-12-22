@@ -109,7 +109,7 @@ export default function MarkAttendancePage() {
                         id: String(r?.id ?? ''),
                         employeeId: r?.employeeCode ?? '',
                         name: fullName || '',
-                        department: r?.departmentName ?? r?.department ?? '',
+                        department: r?.departmentName ?? r?.department?.name ?? r?.department ?? '',
                         designation: r?.designation ?? '',
                         status: 'Not Marked' as Employee['status'],
                     };
@@ -125,8 +125,8 @@ export default function MarkAttendancePage() {
     const departments = Array.from(new Set(employees.map(e => e.department)));
 
     const filteredEmployees = employees.filter(emp => {
-        const matchesSearch = emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            emp.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = (emp.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (emp.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesDept = departmentFilter === 'all' || emp.department === departmentFilter;
         return matchesSearch && matchesDept;
     });
@@ -260,7 +260,7 @@ export default function MarkAttendancePage() {
                                     <td className="p-4">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
-                                                {emp.name.charAt(0)}
+                                                {(emp.name ?? '').charAt(0)}
                                             </div>
                                             <div>
                                                 <p className="text-white font-medium">{emp.name}</p>

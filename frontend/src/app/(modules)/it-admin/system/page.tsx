@@ -74,7 +74,7 @@ export default function SystemSettingsPage() {
         <section key={g.name} className="space-y-2">
           <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">{g.name}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {g.items.map((i) => (
+            {(g.items ?? []).map((i) => (
               <Link
                 key={i.href}
                 href={i.href}

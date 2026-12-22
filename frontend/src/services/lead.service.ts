@@ -113,9 +113,11 @@ export class LeadService {
     if (filters?.assignedTo) queryParams.set('assignedTo', filters.assignedTo);
     if (filters?.search) queryParams.set('search', filters.search);
     if (filters?.page) queryParams.set('page', filters.page.toString());
-    if (filters?.limit) queryParams.set('limit', filters.limit.toString());
+    // The API pages at 10 by default; the lead screens filter and page the full list themselves.
+    queryParams.set('limit', (filters?.limit ?? 1000).toString());
 
-    return this.request<Lead[]>(`/crm/leads?${queryParams.toString()}`);
+    const res = await this.request<Lead[] | { data?: Lead[] }>(`/crm/leads?${queryParams.toString()}`);
+    return Array.isArray(res) ? res : (res?.data ?? []);
   }
 
   /**

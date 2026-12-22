@@ -21,6 +21,7 @@ import {
   ChevronRight,
   XCircle,
 } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 // ============================================================================
 // Types
@@ -199,7 +200,7 @@ function MetricBar({ metric }: { metric: HealthMetric }) {
           <span className="text-xs text-gray-600 dark:text-gray-400">{metric.name}</span>
           <div className="flex items-center gap-1">
             <span className="text-xs font-medium text-gray-900 dark:text-white">
-              {metric.value.toFixed(1)}{metric.unit}
+              {Number(metric.value ?? 0).toFixed(1)}{metric.unit}
             </span>
             <TrendIcon className={`w-3 h-3 ${trendColor}`} />
           </div>
@@ -233,7 +234,7 @@ function PredictionCard({
     critical: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200' },
   };
 
-  const config = severityConfig[prediction.severity];
+  const config = lookup(severityConfig, prediction.severity);
   const daysUntilFailure = Math.ceil((prediction.predictedFailure.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 
   return (
@@ -278,7 +279,7 @@ function EquipmentHealthCard({
 }) {
   const config = healthConfig[equipment.status];
   const StatusIcon = config.icon;
-  const hasCriticalPrediction = equipment.predictions.some(p => p.severity === 'critical' || p.severity === 'high');
+  const hasCriticalPrediction = (equipment.predictions ?? []).some(p => p.severity === 'critical' || p.severity === 'high');
 
   return (
     <div
@@ -319,7 +320,7 @@ function EquipmentHealthCard({
                 Runtime
               </span>
               <span className="font-medium text-gray-900 dark:text-white">
-                {equipment.totalRuntime.toLocaleString()}h
+                {(equipment.totalRuntime ?? 0).toLocaleString()}h
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
@@ -362,7 +363,7 @@ function EquipmentHealthCard({
         </div>
 
         {/* Predictions */}
-        {equipment.predictions.length > 0 && (
+        {(equipment.predictions ?? []).length > 0 && (
           <div className="space-y-2">
             <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider flex items-center gap-2">
               <AlertTriangle className="w-4 h-4" />

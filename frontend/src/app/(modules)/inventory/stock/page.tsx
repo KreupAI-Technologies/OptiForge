@@ -105,9 +105,9 @@ export default function StockPage() {
 
   const filteredItems = stockItems.filter((item) => {
     const matchesSearch =
-      item.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.location.toLowerCase().includes(searchQuery.toLowerCase());
+      (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (item.location ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
     const matchesCategory = categoryFilter === 'all' || item.category === categoryFilter;
     return matchesSearch && matchesStatus && matchesCategory;
@@ -291,9 +291,9 @@ export default function StockPage() {
       trackExpiry: false,
       status: 'active',
       locations: [{
-        warehouse: item.location.split('-')[0] || 'WH-01',
-        zone: item.location.split('-')[1] || 'Zone-A',
-        bin: item.location.split('-')[2] || 'Bin-01',
+        warehouse: (item.location ?? '').split('-')[0] || 'WH-01',
+        zone: (item.location ?? '').split('-')[1] || 'Zone-A',
+        bin: (item.location ?? '').split('-')[2] || 'Bin-01',
         quantity: item.currentStock,
         status: 'active'
       }],
@@ -462,14 +462,14 @@ export default function StockPage() {
                   <div className="font-bold text-blue-900">
                     {item.currentStock} {item.unit}
                   </div>
-                  <div className="text-xs text-gray-500">${item.unitCost.toFixed(2)}/{item.unit}</div>
+                  <div className="text-xs text-gray-500">${Number(item.unitCost ?? 0).toFixed(2)}/{item.unit}</div>
                 </td>
                 <td className="px-3 py-2 text-sm">
                   <div className="text-gray-700">Min: {item.reorderLevel}</div>
                   <div className="text-gray-700">Max: {item.maxLevel}</div>
                 </td>
                 <td className="px-3 py-2 text-sm font-mono text-gray-600">{item.location}</td>
-                <td className="px-3 py-2 font-semibold text-green-700">${item.totalValue.toLocaleString()}</td>
+                <td className="px-3 py-2 font-semibold text-green-700">${(item.totalValue ?? 0).toLocaleString()}</td>
                 <td className="px-3 py-2">
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[item.status]}`}>
                     {statusLabels[item.status]}

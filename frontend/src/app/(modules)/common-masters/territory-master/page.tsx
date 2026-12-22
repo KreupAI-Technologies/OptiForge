@@ -160,9 +160,9 @@ export default function TerritoryMasterPage() {
   const filteredData = useMemo(() => {
     return territories.filter(territory => {
       const matchesSearch =
-        territory.territoryName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        territory.territoryCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        territory.salesManager.toLowerCase().includes(searchTerm.toLowerCase());
+        (territory.territoryName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (territory.territoryCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (territory.salesManager ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesType = filterType === 'all' || territory.territoryType === filterType;
       const matchesRegion = filterRegion === 'all' || territory.region === filterRegion;
@@ -262,7 +262,7 @@ export default function TerritoryMasterPage() {
       render: (value, row) => (
         <div className="text-sm">
           <div className="font-medium text-gray-900">{value}</div>
-          <div className="text-xs text-gray-500">Team: {row.salesTeam.length} members</div>
+          <div className="text-xs text-gray-500">Team: {(row.salesTeam ?? []).length} members</div>
         </div>
       )
     },
@@ -306,7 +306,7 @@ export default function TerritoryMasterPage() {
           </div>
           <div className="text-xs text-gray-500 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" />
-            {row.growthRate > 0 ? '+' : ''}{row.growthRate.toFixed(1)}% YoY
+            {row.growthRate > 0 ? '+' : ''}{Number(row.growthRate ?? 0).toFixed(1)}% YoY
           </div>
         </div>
       )

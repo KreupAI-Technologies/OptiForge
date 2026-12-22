@@ -63,7 +63,7 @@ export default function ProposalViewPage() {
             contactPerson: raw.contactPerson ?? raw.contactName ?? '',
             status: (raw.status ?? 'draft') as Proposal['status'],
             totalValue: Number(raw.totalValue ?? raw.amount ?? 0),
-            sections: Number(raw.sections ?? (Array.isArray(raw.sectionList) ? raw.sectionList.length : 0)),
+            sections: Number(raw.sections ?? (Array.isArray(raw.sectionList) ? (raw.sectionList ?? []).length : 0)),
             pages: Number(raw.pages ?? 0),
             submittedDate: raw.submittedDate ? raw.submittedDate.toString().slice(0, 10) : undefined,
             viewedDate: raw.viewedDate ? raw.viewedDate.toString().slice(0, 10) : undefined,
@@ -73,7 +73,7 @@ export default function ProposalViewPage() {
             assignedTo: raw.assignedToName ?? raw.ownerName ?? '',
             tags: Array.isArray(raw.tags) ? raw.tags : [],
             notes: raw.notes ?? '',
-            attachments: Array.isArray(raw.attachments) ? raw.attachments.length : Number(raw.attachments ?? 0),
+            attachments: Array.isArray(raw.attachments) ? (raw.attachments ?? []).length : Number(raw.attachments ?? 0),
             lastActivity: (raw.updatedAt ?? raw.createdAt ?? '').toString().slice(0, 10),
             createdDate: (raw.createdAt ?? '').toString().slice(0, 10),
           });
@@ -213,7 +213,7 @@ export default function ProposalViewPage() {
               <h1 className="text-3xl font-bold text-gray-900">{proposal.proposalNumber}</h1>
               <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm ${getStatusColor(proposal.status)}`}>
                 {getStatusIcon(proposal.status)}
-                {proposal.status.charAt(0).toUpperCase() + proposal.status.slice(1)}
+                {(proposal.status ?? '').charAt(0).toUpperCase() + proposal.status.slice(1)}
               </span>
               {isExpiringSoon(proposal.validUntil) && proposal.status !== 'accepted' && proposal.status !== 'rejected' && proposal.status !== 'expired' && (
                 <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm font-medium flex items-center gap-1">
@@ -317,7 +317,7 @@ export default function ProposalViewPage() {
               <div>
                 <h3 className="text-sm font-medium text-gray-700 mb-2">Executive Summary</h3>
                 <p className="text-gray-600 leading-relaxed">
-                  This comprehensive proposal outlines our recommended approach for {proposal.title.toLowerCase()}.
+                  This comprehensive proposal outlines our recommended approach for {(proposal.title ?? '').toLowerCase()}.
                   Our solution is designed to address your specific business needs while ensuring scalability,
                   security, and measurable ROI.
                 </p>
@@ -356,11 +356,11 @@ export default function ProposalViewPage() {
           </div>
 
           {/* Tags */}
-          {proposal.tags && proposal.tags.length > 0 && (
+          {proposal.tags && (proposal.tags ?? []).length > 0 && (
             <div className="bg-white rounded-xl border border-gray-200 p-3">
               <h2 className="text-lg font-semibold text-gray-900 mb-2">Tags</h2>
               <div className="flex flex-wrap gap-2">
-                {proposal.tags.map((tag, index) => (
+                {(proposal.tags ?? []).map((tag, index) => (
                   <span
                     key={index}
                     className="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-sm border border-blue-200"
@@ -399,7 +399,7 @@ export default function ProposalViewPage() {
                 <p className="text-sm text-gray-500 mb-1">Status</p>
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm ${getStatusColor(proposal.status)}`}>
                   {getStatusIcon(proposal.status)}
-                  {proposal.status.charAt(0).toUpperCase() + proposal.status.slice(1)}
+                  {(proposal.status ?? '').charAt(0).toUpperCase() + proposal.status.slice(1)}
                 </span>
               </div>
 
@@ -471,7 +471,7 @@ export default function ProposalViewPage() {
                 <Mail className="w-5 h-5 text-gray-400 mt-0.5" />
                 <div>
                   <p className="text-sm text-gray-500">Email</p>
-                  <p className="text-sm font-medium text-blue-600">contact@{proposal.customerCompany.toLowerCase().replace(/\s+/g, '')}.com</p>
+                  <p className="text-sm font-medium text-blue-600">contact@{(proposal.customerCompany ?? '').toLowerCase().replace(/\s+/g, '')}.com</p>
                 </div>
               </div>
 

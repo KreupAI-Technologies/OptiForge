@@ -33,7 +33,7 @@ export default function DocumentationPage() {
         if (!q) return articles;
         return articles.filter(
             (a) =>
-                a.title.toLowerCase().includes(q) ||
+                (a.title ?? '').toLowerCase().includes(q) ||
                 (a.body || '').toLowerCase().includes(q) ||
                 (a.tags || '').toLowerCase().includes(q),
         );
@@ -130,7 +130,7 @@ export default function DocumentationPage() {
                                                 <div className="min-w-0">
                                                     <h4 className="font-medium text-gray-900 truncate">{doc.title}</h4>
                                                     <p className="text-sm text-gray-500 truncate">
-                                                        {doc.tags ? doc.tags.split(',').slice(0, 3).join(' · ') : category}
+                                                        {doc.tags ? (doc.tags ?? '').split(',').slice(0, 3).join(' · ') : category}
                                                     </p>
                                                 </div>
                                             </div>

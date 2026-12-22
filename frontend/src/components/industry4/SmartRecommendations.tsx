@@ -213,7 +213,7 @@ function RecommendationCard({
         <div className="grid grid-cols-3 gap-3 mb-2">
           {recommendation.estimatedSavings && (
             <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded-lg text-center">
-              <p className="text-lg font-bold text-green-600">${recommendation.estimatedSavings.toLocaleString()}</p>
+              <p className="text-lg font-bold text-green-600">${(recommendation.estimatedSavings ?? 0).toLocaleString()}</p>
               <p className="text-xs text-gray-500">Est. Savings</p>
             </div>
           )}
@@ -230,11 +230,11 @@ function RecommendationCard({
         </div>
 
         {/* Affected Items */}
-        {recommendation.affectedItems.length > 0 && (
+        {(recommendation.affectedItems ?? []).length > 0 && (
           <div className="mb-2">
             <p className="text-xs text-gray-500 mb-2">Affected Items:</p>
             <div className="flex flex-wrap gap-1">
-              {recommendation.affectedItems.map((item, index) => (
+              {(recommendation.affectedItems ?? []).map((item, index) => (
                 <span
                   key={index}
                   className="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded"
@@ -249,7 +249,7 @@ function RecommendationCard({
         {/* Actions */}
         {recommendation.status === 'pending' && (
           <div className="flex gap-2">
-            {recommendation.actions.map((action, index) => (
+            {(recommendation.actions ?? []).map((action, index) => (
               <button
                 key={index}
                 onClick={() => onAction?.(action.label)}

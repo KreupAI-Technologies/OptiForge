@@ -150,10 +150,10 @@ export default function EstimateWorkflowConvertedPage() {
     const q = searchTerm.trim().toLowerCase()
     if (!q) return true
     return (
-      e.estimateNumber.toLowerCase().includes(q) ||
-      e.orderNumber.toLowerCase().includes(q) ||
-      e.projectName.toLowerCase().includes(q) ||
-      e.customerName.toLowerCase().includes(q)
+      (e.estimateNumber ?? '').toLowerCase().includes(q) ||
+      (e.orderNumber ?? '').toLowerCase().includes(q) ||
+      (e.projectName ?? '').toLowerCase().includes(q) ||
+      (e.customerName ?? '').toLowerCase().includes(q)
     )
   })
 
@@ -331,7 +331,7 @@ export default function EstimateWorkflowConvertedPage() {
                         {estimate.variance > 0 ? '+' : ''}₹{(Math.abs(estimate.variance) / 1000).toFixed(0)}K
                       </p>
                       <p className={`text-xs ${getVarianceColor(estimate.variance)}`}>
-                        {estimate.variancePercent > 0 ? '+' : ''}{estimate.variancePercent.toFixed(1)}%
+                        {estimate.variancePercent > 0 ? '+' : ''}{Number(estimate.variancePercent ?? 0).toFixed(1)}%
                       </p>
                     </div>
                   </td>
@@ -344,7 +344,7 @@ export default function EstimateWorkflowConvertedPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(estimate.status)}`}>
-                      {estimate.status.toUpperCase().replace('-', ' ')}
+                      {(estimate.status ?? '').toUpperCase().replace('-', ' ')}
                     </span>
                   </td>
                   <td className="px-3 py-2">

@@ -272,7 +272,7 @@ export default function ExperienceCertificatePage() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{request.purpose}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
-                    {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+                    {(request.status ?? '').charAt(0).toUpperCase() + request.status.slice(1)}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600">Request ID: {request.id}</p>

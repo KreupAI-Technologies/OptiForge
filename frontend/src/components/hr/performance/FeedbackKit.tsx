@@ -46,7 +46,7 @@ export function GiveFeedbackForm({ request, onSent, onCancel }: { request?: Feed
   const [error, setError] = useState<string | null>(null);
   const send = async () => {
     if (!f.to) return setError('Choose who the feedback is for');
-    if (f.message.trim().length < 10) return setError('Write at least a sentence (10 characters)');
+    if ((f.message ?? '').trim().length < 10) return setError('Write at least a sentence (10 characters)');
     setBusy(true);
     setError(null);
     try {
@@ -54,7 +54,7 @@ export function GiveFeedbackForm({ request, onSent, onCancel }: { request?: Feed
         toEmployeeId: f.to,
         type: f.type,
         category: f.category,
-        message: f.message.trim(),
+        message: (f.message ?? '').trim(),
         anonymous: f.anonymous,
         requestId: request?.id,
       });
@@ -78,7 +78,7 @@ export function GiveFeedbackForm({ request, onSent, onCancel }: { request?: Feed
       {request ? (
         <p className="text-sm text-gray-700">
           Answering <span className="font-medium">{request.requesterName}</span>&apos;s request
-          {request.topics.length ? ` on ${request.topics.map(categoryLabel).join(', ')}` : ''}.
+          {(request.topics ?? []).length ? ` on ${(request.topics ?? []).map(categoryLabel).join(', ')}` : ''}.
           {request.message && <span className="mt-1 block italic text-gray-600">“{request.message}”</span>}
         </p>
       ) : (

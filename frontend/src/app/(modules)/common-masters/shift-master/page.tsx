@@ -137,8 +137,8 @@ export default function ShiftMasterPage() {
     try {
       setIsSaving(true);
       const payload = {
-        code: form.code.trim(),
-        name: form.name.trim(),
+        code: (form.code ?? '').trim(),
+        name: (form.name ?? '').trim(),
         startTime: form.startTime,
         endTime: form.endTime,
         companyId: DEFAULT_COMPANY_ID,
@@ -181,8 +181,8 @@ export default function ShiftMasterPage() {
   const filteredData = useMemo(() => {
     return shifts.filter(shift => {
       const matchesSearch =
-        shift.shiftName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        shift.shiftCode.toLowerCase().includes(searchTerm.toLowerCase());
+        (shift.shiftName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (shift.shiftCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesType = filterType === 'all' || shift.shiftType === filterType;
       const matchesApplicable = filterApplicable === 'all' || shift.applicableFor === filterApplicable;
@@ -307,10 +307,10 @@ export default function ShiftMasterPage() {
       render: (value) => (
         <div className="text-xs text-gray-600">
           {value.shiftAllowance > 0 && (
-            <div>Shift: ₹{value.shiftAllowance.toLocaleString()}/mo</div>
+            <div>Shift: ₹{(value.shiftAllowance ?? 0).toLocaleString()}/mo</div>
           )}
           {value.nightAllowance && (
-            <div>Night: ₹{value.nightAllowance.toLocaleString()}/mo</div>
+            <div>Night: ₹{(value.nightAllowance ?? 0).toLocaleString()}/mo</div>
           )}
           <div className="text-gray-500">OT: {value.overtimeMultiplier}x</div>
         </div>

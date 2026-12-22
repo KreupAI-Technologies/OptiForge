@@ -28,7 +28,7 @@ export default function PerformanceMetricsPage() {
     return (data?.projects ?? []).filter(
       (p) =>
         (status === 'all' || p.status === status) &&
-        (!q || p.projectCode.toLowerCase().includes(q) || p.projectName.toLowerCase().includes(q)),
+        (!q || (p.projectCode ?? '').toLowerCase().includes(q) || (p.projectName ?? '').toLowerCase().includes(q)),
     );
   }, [data, search, status]);
   const s = data?.summary;
@@ -52,7 +52,7 @@ export default function PerformanceMetricsPage() {
         hrefLabel="Project tracking"
         loading={loading}
         error={error}
-        empty={!!data && data.projects.length === 0}
+        empty={!!data && (data.projects ?? []).length === 0}
         emptyText="No projects yet."
         onRetry={retry}
       >
@@ -147,7 +147,7 @@ export default function PerformanceMetricsPage() {
                       <td className="p-3 text-right">{r.openIssues}{r.openHighIssues ? <span className="text-xs text-red-600"> ({r.openHighIssues} high)</span> : null}</td>
                       <td className="p-3">
                         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[r.status]}`}>{r.status}</span>
-                        {r.reasons.length > 0 && <div className="mt-1 text-xs text-gray-500">{r.reasons.join(', ')}</div>}
+                        {(r.reasons ?? []).length > 0 && <div className="mt-1 text-xs text-gray-500">{(r.reasons ?? []).join(', ')}</div>}
                       </td>
                     </tr>
                   ))}

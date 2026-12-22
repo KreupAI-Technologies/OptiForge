@@ -42,7 +42,7 @@ export default function BOMComparisonPage() {
         const list = await bomService.getAllBOMs();
         if (cancelled) return;
         setBoms(list);
-        const byVersion = (a: BOM, b: BOM) => Number(b.version) - Number(a.version) || b.updatedAt.localeCompare(a.updatedAt);
+        const byVersion = (a: BOM, b: BOM) => Number(b.version) - Number(a.version) || (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '');
         const products = new Map<string, BOM[]>();
         list.forEach((b) => products.set(b.productCode, [...(products.get(b.productCode) ?? []), b]));
         const versions = [...products.values()].find((v) => v.length >= 2)?.sort(byVersion) ?? [...list].sort(byVersion);
@@ -328,7 +328,7 @@ export default function BOMComparisonPage() {
                     </td>
                     <td className="px-4 py-4 text-center">
                       {comp.version1TotalCost !== null ? (
-                        <span className="text-sm font-medium text-gray-900">₹{comp.version1TotalCost.toLocaleString()}</span>
+                        <span className="text-sm font-medium text-gray-900">₹{(comp.version1TotalCost ?? 0).toLocaleString()}</span>
                       ) : (
                         <span className="text-sm text-gray-400">-</span>
                       )}
@@ -342,7 +342,7 @@ export default function BOMComparisonPage() {
                     </td>
                     <td className="px-4 py-4 text-center">
                       {comp.version2TotalCost !== null ? (
-                        <span className="text-sm font-medium text-gray-900">₹{comp.version2TotalCost.toLocaleString()}</span>
+                        <span className="text-sm font-medium text-gray-900">₹{(comp.version2TotalCost ?? 0).toLocaleString()}</span>
                       ) : (
                         <span className="text-sm text-gray-400">-</span>
                       )}

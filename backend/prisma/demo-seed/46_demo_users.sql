@@ -62,6 +62,15 @@ FROM (VALUES
 JOIN it_users u ON u.email = m.email
 JOIN it_roles r ON r.code = m.role_code;
 
+-- The built-in administrator signs in as employee EMP-ADMIN-001. Without that
+-- employee, every self-service screen (my leave, my claims, feedback, site
+-- check-in) answers "your sign-in is not linked to an employee record".
+INSERT INTO hr_employees ("companyId", "employeeCode", "firstName", "lastName", "fullName", gender, "companyEmail",
+  "departmentId", "joiningDate", "confirmationDate", status, "basicSalary", "grossSalary", ctc)
+SELECT :company, 'EMP-ADMIN-001', 'Demo', 'Administrator', 'Demo Administrator', 'Other', 'demo.administrator@example.com',
+  (SELECT id FROM hr_departments WHERE code = 'IT' AND "companyId" = :company), '2024-04-01', '2024-10-01', 'Active', 60000, 84000, 96000
+WHERE NOT EXISTS (SELECT 1 FROM hr_employees WHERE "employeeCode" = 'EMP-ADMIN-001' AND "companyId" = :company);
+
 -- Restore the schema (no default company).
 ALTER TABLE "it_users" ALTER COLUMN "companyId" DROP DEFAULT;
 

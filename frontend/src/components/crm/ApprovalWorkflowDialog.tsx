@@ -85,18 +85,18 @@ export function ApprovalWorkflowDialog({
     if (stages.length === 0) return setError('Add at least one approval stage');
     const built: WorkflowStageInput[] = stages.map((s, i) => ({
       id: s.id,
-      name: s.name.trim(),
+      name: (s.name ?? '').trim(),
       order: i + 1,
       approvers: parseApprovers(s.approversText),
       approvalType: s.approvalType,
       escalationHours: s.escalationHours ? Number(s.escalationHours) : undefined,
       escalateTo: s.escalateTo?.trim() || undefined,
     }));
-    const bad = built.find((s) => !s.name || s.approvers.length === 0);
+    const bad = built.find((s) => !s.name || (s.approvers ?? []).length === 0);
     if (bad) return setError('Every stage needs a name and at least one approver');
     const conds = conditions
-      .filter((c) => c.field.trim())
-      .map((c) => ({ ...c, field: c.field.trim(), value: c.value !== '' && !Number.isNaN(Number(c.value)) ? Number(c.value) : c.value }));
+      .filter((c) => (c.field ?? '').trim())
+      .map((c) => ({ ...c, field: (c.field ?? '').trim(), value: c.value !== '' && !Number.isNaN(Number(c.value)) ? Number(c.value) : c.value }));
     setBusy(true);
     setError(null);
     try {

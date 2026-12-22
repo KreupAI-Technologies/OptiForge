@@ -417,7 +417,7 @@ export default function GLEntryViewPage() {
             <div className="flex-1">
               <h3 className="text-sm font-semibold text-green-900">Entry Balanced</h3>
               <p className="text-sm text-green-700 mt-1">
-                Total Debits (₹{entry.totalDebit.toLocaleString()}) = Total Credits (₹{entry.totalCredit.toLocaleString()})
+                Total Debits (₹{(entry.totalDebit ?? 0).toLocaleString()}) = Total Credits (₹{(entry.totalCredit ?? 0).toLocaleString()})
               </p>
             </div>
           </div>
@@ -455,7 +455,7 @@ export default function GLEntryViewPage() {
               }`}
           >
             <BookOpen className="h-4 w-4 inline mr-2" />
-            Journal Lines ({entry.journalLines.length})
+            Journal Lines ({(entry.journalLines ?? []).length})
           </button>
           <button
             onClick={() => setActiveTab('audit')}
@@ -465,7 +465,7 @@ export default function GLEntryViewPage() {
               }`}
           >
             <Shield className="h-4 w-4 inline mr-2" />
-            Audit Trail ({entry.auditTrail.length})
+            Audit Trail ({(entry.auditTrail ?? []).length})
           </button>
         </nav>
       </div>
@@ -530,7 +530,7 @@ export default function GLEntryViewPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-orange-600">Total Debits</p>
-                    <p className="text-2xl font-bold text-orange-900 mt-1">₹{entry.totalDebit.toLocaleString()}</p>
+                    <p className="text-2xl font-bold text-orange-900 mt-1">₹{(entry.totalDebit ?? 0).toLocaleString()}</p>
                   </div>
                   <ArrowUpCircle className="h-10 w-10 text-orange-600" />
                 </div>
@@ -540,7 +540,7 @@ export default function GLEntryViewPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-green-600">Total Credits</p>
-                    <p className="text-2xl font-bold text-green-900 mt-1">₹{entry.totalCredit.toLocaleString()}</p>
+                    <p className="text-2xl font-bold text-green-900 mt-1">₹{(entry.totalCredit ?? 0).toLocaleString()}</p>
                   </div>
                   <ArrowDownCircle className="h-10 w-10 text-green-600" />
                 </div>
@@ -656,7 +656,7 @@ export default function GLEntryViewPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {entry.journalLines.map((line) => (
+                {(entry.journalLines ?? []).map((line) => (
                   <tr key={line.id} className="hover:bg-gray-50">
                     <td className="px-3 py-2">
                       <span className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 text-blue-700 font-semibold text-sm">
@@ -673,7 +673,7 @@ export default function GLEntryViewPage() {
                     <td className="px-3 py-2 text-right">
                       {line.debitAmount > 0 ? (
                         <span className="font-bold text-orange-700">
-                          {line.debitAmount.toLocaleString()}
+                          {(line.debitAmount ?? 0).toLocaleString()}
                         </span>
                       ) : (
                         <span className="text-gray-400">-</span>
@@ -682,7 +682,7 @@ export default function GLEntryViewPage() {
                     <td className="px-3 py-2 text-right">
                       {line.creditAmount > 0 ? (
                         <span className="font-bold text-green-700">
-                          {line.creditAmount.toLocaleString()}
+                          {(line.creditAmount ?? 0).toLocaleString()}
                         </span>
                       ) : (
                         <span className="text-gray-400">-</span>
@@ -718,12 +718,12 @@ export default function GLEntryViewPage() {
                   </td>
                   <td className="px-3 py-2 text-right">
                     <span className="font-bold text-orange-700 text-lg">
-                      ₹{entry.totalDebit.toLocaleString()}
+                      ₹{(entry.totalDebit ?? 0).toLocaleString()}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-right">
                     <span className="font-bold text-green-700 text-lg">
-                      ₹{entry.totalCredit.toLocaleString()}
+                      ₹{(entry.totalCredit ?? 0).toLocaleString()}
                     </span>
                   </td>
                   <td colSpan={2} className="px-3 py-2">
@@ -749,12 +749,12 @@ export default function GLEntryViewPage() {
       {activeTab === 'audit' && (
         <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
           <div className="divide-y divide-gray-200">
-            {entry.auditTrail.map((audit, index) => (
+            {(entry.auditTrail ?? []).map((audit, index) => (
               <div key={audit.id} className="p-6 hover:bg-gray-50 transition-colors">
                 <div className="flex items-start space-x-4">
                   <div className="flex-shrink-0">
                     <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
-                      {audit.performedBy.charAt(0)}
+                      {(audit.performedBy ?? '').charAt(0)}
                     </div>
                   </div>
                   <div className="flex-1">

@@ -90,7 +90,7 @@ export const HistoricalBenchmarking: React.FC<HistoricalBenchmarkingProps> = ({
       <div className="grid grid-cols-4 gap-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-600 mb-1">Average Accuracy</p>
-          <p className="text-2xl font-bold text-blue-600">{metrics.averageAccuracy.toFixed(1)}%</p>
+          <p className="text-2xl font-bold text-blue-600">{Number(metrics.averageAccuracy ?? 0).toFixed(1)}%</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-600 mb-1">On Budget</p>
@@ -102,7 +102,7 @@ export const HistoricalBenchmarking: React.FC<HistoricalBenchmarkingProps> = ({
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-600 mb-1">Avg Variance</p>
-          <p className="text-2xl font-bold text-orange-600">{metrics.avgVariancePercent.toFixed(1)}%</p>
+          <p className="text-2xl font-bold text-orange-600">{Number(metrics.avgVariancePercent ?? 0).toFixed(1)}%</p>
         </div>
       </div>
 
@@ -141,7 +141,7 @@ export const HistoricalBenchmarking: React.FC<HistoricalBenchmarkingProps> = ({
                   <div>
                     <p className="text-xs text-gray-500">Variance %</p>
                     <p className={`text-sm font-bold ${project.variancePercent > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                      {project.variancePercent > 0 ? '+' : ''}{project.variancePercent.toFixed(1)}%
+                      {project.variancePercent > 0 ? '+' : ''}{Number(project.variancePercent ?? 0).toFixed(1)}%
                     </p>
                   </div>
                 </div>

@@ -193,7 +193,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         />
                       ) : (
                         <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
-                          {conversation.customer.name.charAt(0).toUpperCase()}
+                          {(conversation.customer.name ?? '').charAt(0).toUpperCase()}
                         </div>
                       )}
                     </div>
@@ -236,10 +236,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                             <Paperclip className="h-3 w-3 text-gray-400" />
                           )}
 
-                          {conversation.tags && conversation.tags.length > 0 && (
+                          {conversation.tags && (conversation.tags ?? []).length > 0 && (
                             <div className="flex items-center gap-1">
                               <Tag className="h-3 w-3 text-gray-400" />
-                              <span className="text-xs text-gray-500">{conversation.tags.length}</span>
+                              <span className="text-xs text-gray-500">{(conversation.tags ?? []).length}</span>
                             </div>
                           )}
                         </div>

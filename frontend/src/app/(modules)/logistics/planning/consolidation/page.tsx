@@ -147,10 +147,10 @@ export default function ConsolidationPlanningPage() {
   const avgUtilization = totalOpportunities ? (opportunities.reduce((sum, o) => sum + o.utilizationPercentage, 0) / totalOpportunities).toFixed(1) : '0.0';
 
   const filteredOpportunities = opportunities.filter(opportunity => {
-    const matchesSearch = opportunity.consolidationId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         opportunity.opportunityName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         opportunity.origin.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         opportunity.destination.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (opportunity.consolidationId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (opportunity.opportunityName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (opportunity.origin ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (opportunity.destination ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === 'all' || opportunity.status === selectedStatus;
     const matchesDestination = selectedDestination === 'all' || opportunity.destination.includes(selectedDestination);
     return matchesSearch && matchesStatus && matchesDestination;
@@ -354,7 +354,7 @@ export default function ConsolidationPlanningPage() {
                     <div className="flex items-center space-x-2">
                       {getStatusIcon(opportunity.status)}
                       <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(opportunity.status)}`}>
-                        {opportunity.status.toUpperCase()}
+                        {(opportunity.status ?? '').toUpperCase()}
                       </span>
                     </div>
                   </td>
@@ -376,10 +376,10 @@ export default function ConsolidationPlanningPage() {
                     <td colSpan={9} className="px-3 py-2 text-sm">
                       <div className="font-medium text-gray-700 mb-1">Shipments</div>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                        {opportunity.shipmentDetails.map((d) => (
+                        {(opportunity.shipmentDetails ?? []).map((d) => (
                           <div key={d.shipmentId} className="bg-white border rounded px-2 py-1 flex justify-between">
                             <span>{d.shipmentId}</span>
-                            <span className="text-gray-500">{d.weight.toLocaleString()} kg · {d.priority}</span>
+                            <span className="text-gray-500">{(d.weight ?? 0).toLocaleString()} kg · {d.priority}</span>
                           </div>
                         ))}
                       </div>

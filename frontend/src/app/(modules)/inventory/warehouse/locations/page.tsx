@@ -149,7 +149,7 @@ export default function WarehouseLocationsPage() {
     return locations.filter(
       (l) =>
         (!q ||
-          l.locationCode.toLowerCase().includes(q) ||
+          (l.locationCode ?? '').toLowerCase().includes(q) ||
           (l.locationName ?? '').toLowerCase().includes(q) ||
           (l.zone ?? '').toLowerCase().includes(q)) &&
         (filterWarehouse === 'all' || l.warehouseId === filterWarehouse) &&
@@ -194,15 +194,15 @@ export default function WarehouseLocationsPage() {
     const opt = (v: string) => (v.trim() ? v.trim() : null);
     const body: StockLocationInput = {
       warehouseId: form.warehouseId,
-      locationCode: form.locationCode.trim(),
-      locationName: form.locationName.trim() || form.locationCode.trim(),
+      locationCode: (form.locationCode ?? '').trim(),
+      locationName: (form.locationName ?? '').trim() || (form.locationCode ?? '').trim(),
       locationType: form.locationType,
       zone: opt(form.zone),
       aisle: opt(form.aisle),
       rack: opt(form.rack),
       shelf: opt(form.shelf),
       bin: opt(form.bin),
-      maxCapacity: form.maxCapacity.trim() ? Number(form.maxCapacity) : null,
+      maxCapacity: (form.maxCapacity ?? '').trim() ? Number(form.maxCapacity) : null,
       putawaySequence: Number(form.putawaySequence) || 0,
       pickingSequence: Number(form.pickingSequence) || 0,
       isMixedItemAllowed: form.isMixedItemAllowed,
@@ -470,12 +470,12 @@ export default function WarehouseLocationsPage() {
               <p className="text-sm text-gray-500">Loading…</p>
             ) : contents.error ? (
               <p className="text-sm text-red-600">{contents.error}</p>
-            ) : contents.rows.length === 0 ? (
+            ) : (contents.rows ?? []).length === 0 ? (
               <p className="text-sm text-gray-500">Empty.</p>
             ) : (
               <table className="w-full text-sm">
                 <tbody>
-                  {contents.rows.map((r) => (
+                  {(contents.rows ?? []).map((r) => (
                     <tr key={r.id} className="border-t">
                       <td className="py-1">{r.itemCode ?? r.itemId}</td>
                       <td className="py-1">{r.itemName}</td>

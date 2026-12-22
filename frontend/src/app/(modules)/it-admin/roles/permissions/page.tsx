@@ -42,7 +42,7 @@ export default function RolePermissionsPage() {
       .then((r) => {
         if (!live) return;
         setRoles((rows) => rows.map((x) => (x.id === r.id ? { ...x, ...r } : x)));
-        setSelected(new Set(r.permissions.map((p) => p.id)));
+        setSelected(new Set((r.permissions ?? []).map((p) => p.id)));
       })
       .catch((err) => live && setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to load the role' }));
     return () => {

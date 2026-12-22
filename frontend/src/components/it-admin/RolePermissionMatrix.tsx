@@ -45,7 +45,7 @@ export function RolePermissionMatrix({
 }) {
   const { rows, actions } = useMemo(() => permissionRows(permissions), [permissions]);
   const q = filter.trim().toLowerCase();
-  const visible = q ? rows.filter((r) => r.module.toLowerCase().includes(q)) : rows;
+  const visible = q ? rows.filter((r) => (r.module ?? '').toLowerCase().includes(q)) : rows;
 
   const toggle = (ids: string[], on: boolean) => {
     const next = new Set(selected);

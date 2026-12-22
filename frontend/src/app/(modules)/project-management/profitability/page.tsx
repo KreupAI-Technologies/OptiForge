@@ -134,9 +134,9 @@ export default function ProfitabilityAnalysisPage() {
 
   const filteredProjects = mockProjects.filter((project) => {
     const matchesSearch =
-      project.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      project.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      project.projectId.toLowerCase().includes(searchTerm.toLowerCase());
+      (project.projectName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (project.clientName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (project.projectId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || project.status === statusFilter;
     const matchesType = projectTypeFilter === 'all' || project.projectType === projectTypeFilter;
     return matchesSearch && matchesStatus && matchesType;
@@ -353,8 +353,8 @@ export default function ProfitabilityAnalysisPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Avg Gross Margin</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{metrics.avgGrossMargin.toFixed(1)}%</p>
-                <p className="text-xs text-gray-600 mt-1">Net: {metrics.avgNetMargin.toFixed(1)}%</p>
+                <p className="text-2xl font-bold text-gray-900 mt-1">{Number(metrics.avgGrossMargin ?? 0).toFixed(1)}%</p>
+                <p className="text-xs text-gray-600 mt-1">Net: {Number(metrics.avgNetMargin ?? 0).toFixed(1)}%</p>
               </div>
               <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
                 <PieChart className="w-6 h-6 text-purple-600" />
@@ -518,7 +518,7 @@ export default function ProfitabilityAnalysisPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-center">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getMarginColor(project.grossMargin)}`}>
-                      {project.grossMargin.toFixed(1)}%
+                      {Number(project.grossMargin ?? 0).toFixed(1)}%
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
@@ -528,7 +528,7 @@ export default function ProfitabilityAnalysisPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-center">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getMarginColor(project.netMargin)}`}>
-                      {project.netMargin.toFixed(1)}%
+                      {Number(project.netMargin ?? 0).toFixed(1)}%
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-center">

@@ -8,6 +8,7 @@ import {
   ArrowDown, Layers, FileText, Calendar
 } from 'lucide-react';
 import { manufacturingMastersService, Routing as BackendRouting, RoutingStep as BackendRoutingStep } from '../../services/manufacturing-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface RoutingStep {
   stepNumber: number;
@@ -220,7 +221,7 @@ export default function RoutingMaster() {
       'Draft': { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: FileText },
       'Obsolete': { bg: 'bg-red-100', text: 'text-red-800', icon: AlertCircle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -232,9 +233,9 @@ export default function RoutingMaster() {
 
   const filteredRoutings = useMemo(() => {
     return routings.filter(routing => {
-      const matchesSearch = routing.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        routing.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        routing.item.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (routing.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (routing.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (routing.item ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === 'All' || routing.status === filterStatus;
       return matchesSearch && matchesStatus;
     });
@@ -335,7 +336,7 @@ export default function RoutingMaster() {
                     <div>
                       <div className="flex items-center gap-1 text-sm">
                         <Layers className="h-3 w-3 text-gray-400" />
-                        <span>{routing.steps.length} Steps</span>
+                        <span>{(routing.steps ?? []).length} Steps</span>
                       </div>
                       <div className="flex items-center gap-1 text-xs text-gray-500">
                         <Clock className="h-3 w-3" />
@@ -345,7 +346,7 @@ export default function RoutingMaster() {
                     <div>
                       <div className="flex items-center gap-1 text-sm">
                         <DollarSign className="h-3 w-3 text-gray-400" />
-                        <span>${routing.totalCost.toFixed(2)}</span>
+                        <span>${Number(routing.totalCost ?? 0).toFixed(2)}</span>
                       </div>
                       <div className="text-xs text-gray-500">Total Cost</div>
                     </div>
@@ -397,7 +398,7 @@ export default function RoutingMaster() {
                     Process Steps
                   </h4>
                   <div className="space-y-2">
-                    {routing.steps.map((step, index) => (
+                    {(routing.steps ?? []).map((step, index) => (
                       <div key={index} className="bg-white p-3 rounded border border-gray-200">
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
@@ -427,7 +428,7 @@ export default function RoutingMaster() {
                               </div>
                             </div>
                           </div>
-                          {index < routing.steps.length - 1 && (
+                          {index < (routing.steps ?? []).length - 1 && (
                             <ArrowRight className="h-4 w-4 text-gray-400 mt-2 ml-2" />
                           )}
                         </div>

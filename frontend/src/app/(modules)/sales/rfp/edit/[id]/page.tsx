@@ -199,7 +199,7 @@ export default function RFPEditPage({ params: paramsPromise }: { params: Promise
               <label className="block text-sm font-medium text-gray-700 mb-1">Submission Deadline</label>
               <input
                 type="date"
-                value={rfp.submissionDeadline ? rfp.submissionDeadline.split('T')[0] : ''}
+                value={rfp.submissionDeadline ? (rfp.submissionDeadline ?? '').split('T')[0] : ''}
                 onChange={(e) => update('submissionDeadline', e.target.value)}
                 className={inputClass}
               />

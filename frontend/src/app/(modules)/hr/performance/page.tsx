@@ -119,7 +119,7 @@ export default function PerformancePage() {
             reviewer: v.reviewer,
             goalsSet: goals.set,
             goalsAchieved: goals.achieved,
-            keyAchievements: v.achievements ? v.achievements.split('\n').filter(Boolean) : [],
+            keyAchievements: v.achievements ? (v.achievements ?? '').split('\n').filter(Boolean) : [],
             improvementAreas: v.areasOfImprovement,
             reviewDate: v.reviewDate || v.scheduledDate,
             nextReviewDate: v.nextReviewDate,
@@ -143,10 +143,10 @@ export default function PerformancePage() {
 
   const filteredReviews = reviews.filter((review) => {
     const matchesSearch =
-      review.employeeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      review.reviewId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      review.employeeId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      review.reviewer.toLowerCase().includes(searchQuery.toLowerCase());
+      (review.employeeName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (review.reviewId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (review.employeeId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (review.reviewer ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || review.status === statusFilter;
     const matchesDepartment = departmentFilter === 'all' || review.department === departmentFilter;
     return matchesSearch && matchesStatus && matchesDepartment;
@@ -334,7 +334,7 @@ export default function PerformancePage() {
                       </div>
                     </div>
                     <div className={`text-sm font-bold mt-1 ${getRatingColor(review.rating)}`}>
-                      {review.rating ? `${review.rating.toFixed(1)}${review.ratingLabel ? ` - ${review.ratingLabel}` : ''}` : 'Not rated yet'}
+                      {review.rating ? `${Number(review.rating ?? 0).toFixed(1)}${review.ratingLabel ? ` - ${review.ratingLabel}` : ''}` : 'Not rated yet'}
                     </div>
                   </td>
                   <td className="px-3 py-2">

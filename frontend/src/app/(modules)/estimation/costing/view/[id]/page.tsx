@@ -186,7 +186,7 @@ export default function ViewCostingPage() {
                 <p className="text-lg text-gray-600 mt-1">{costing.projectName}</p>
                 <div className="flex items-center space-x-4 mt-2">
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full ${statusColors[costing.status]}`}>
-                    {costing.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                    {(costing.status ?? '').replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                   </span>
                   <span className="text-sm text-gray-500">Linked BOQ: {costing.boqNumber}</span>
                   <span className="text-sm text-gray-500">Created by: {costing.createdBy}</span>
@@ -342,19 +342,19 @@ export default function ViewCostingPage() {
               <div className="bg-gray-50 rounded-lg p-3 space-y-3">
                 <div>
                   <p className="text-xs font-medium text-gray-500 uppercase mb-1">Material Cost</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{costing.totalMaterialCost.toLocaleString()}</p>
+                  <p className="text-sm font-semibold text-gray-900">₹{(costing.totalMaterialCost ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 uppercase mb-1">Labor Cost</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{costing.totalLaborCost.toLocaleString()}</p>
+                  <p className="text-sm font-semibold text-gray-900">₹{(costing.totalLaborCost ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 uppercase mb-1">Overhead Cost</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{costing.totalOverheadCost.toLocaleString()}</p>
+                  <p className="text-sm font-semibold text-gray-900">₹{(costing.totalOverheadCost ?? 0).toLocaleString()}</p>
                 </div>
                 <div className="pt-3 border-t border-gray-300">
                   <p className="text-xs font-medium text-gray-500 uppercase mb-1">Total Cost</p>
-                  <p className="text-xl font-bold text-blue-900">₹{costing.totalCost.toLocaleString()}</p>
+                  <p className="text-xl font-bold text-blue-900">₹{(costing.totalCost ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>
@@ -380,7 +380,7 @@ export default function ViewCostingPage() {
                 </div>
                 <div className="pt-3 border-t border-gray-300">
                   <p className="text-xs font-medium text-gray-500 uppercase mb-1">Margin Amount</p>
-                  <p className="text-lg font-bold text-green-900">₹{costing.marginAmount.toLocaleString()}</p>
+                  <p className="text-lg font-bold text-green-900">₹{(costing.marginAmount ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>
@@ -424,19 +424,19 @@ export default function ViewCostingPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
               <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
                 <p className="text-xs font-medium text-blue-600 uppercase mb-1">Materials</p>
-                <p className="text-xl font-bold text-blue-900">₹{categoryTotals.materials.toLocaleString()}</p>
+                <p className="text-xl font-bold text-blue-900">₹{(categoryTotals.materials ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
                 <p className="text-xs font-medium text-green-600 uppercase mb-1">Labor</p>
-                <p className="text-xl font-bold text-green-900">₹{categoryTotals.labor.toLocaleString()}</p>
+                <p className="text-xl font-bold text-green-900">₹{(categoryTotals.labor ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
                 <p className="text-xs font-medium text-orange-600 uppercase mb-1">Equipment</p>
-                <p className="text-xl font-bold text-orange-900">₹{categoryTotals.equipment.toLocaleString()}</p>
+                <p className="text-xl font-bold text-orange-900">₹{(categoryTotals.equipment ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
                 <p className="text-xs font-medium text-purple-600 uppercase mb-1">Overhead</p>
-                <p className="text-xl font-bold text-purple-900">₹{categoryTotals.overhead.toLocaleString()}</p>
+                <p className="text-xl font-bold text-purple-900">₹{(categoryTotals.overhead ?? 0).toLocaleString()}</p>
               </div>
             </div>
 
@@ -463,9 +463,9 @@ export default function ViewCostingPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-900">{item.unit}</td>
-                      <td className="px-4 py-3 text-sm text-right font-semibold text-gray-900">{item.quantity.toLocaleString()}</td>
-                      <td className="px-4 py-3 text-sm text-right text-gray-900">₹{item.unitCost.toLocaleString()}</td>
-                      <td className="px-4 py-3 text-sm text-right font-bold text-blue-900">₹{item.totalCost.toLocaleString()}</td>
+                      <td className="px-4 py-3 text-sm text-right font-semibold text-gray-900">{(item.quantity ?? 0).toLocaleString()}</td>
+                      <td className="px-4 py-3 text-sm text-right text-gray-900">₹{(item.unitCost ?? 0).toLocaleString()}</td>
+                      <td className="px-4 py-3 text-sm text-right font-bold text-blue-900">₹{(item.totalCost ?? 0).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>

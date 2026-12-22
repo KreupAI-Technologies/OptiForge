@@ -365,10 +365,10 @@ export default function SalesAnalyticsPage() {
                     <span className="text-sm text-gray-600 font-mono">{product.code}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className="font-medium text-gray-900">{product.units.toLocaleString('en-IN')}</span>
+                    <span className="font-medium text-gray-900">{(product.units ?? 0).toLocaleString('en-IN')}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className="text-gray-700">₹{product.avgPrice.toLocaleString('en-IN')}</span>
+                    <span className="text-gray-700">₹{(product.avgPrice ?? 0).toLocaleString('en-IN')}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
                     <span className="font-semibold text-green-600">₹{(product.revenue / 100000).toFixed(2)}L</span>

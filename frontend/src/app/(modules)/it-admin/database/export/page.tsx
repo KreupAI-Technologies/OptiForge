@@ -13,7 +13,7 @@ export default function DatabaseExportPage() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const tables = useMemo(
-    () => (data ?? []).filter((t) => t.table.toLowerCase().includes(search.trim().toLowerCase())),
+    () => (data ?? []).filter((t) => (t.table ?? '').toLowerCase().includes(search.trim().toLowerCase())),
     [data, search],
   );
   const totalRows = (data ?? []).reduce((a, t) => a + t.rows, 0);
@@ -81,7 +81,7 @@ export default function DatabaseExportPage() {
               {tables.map((t) => (
                 <tr key={t.table} className="hover:bg-gray-50">
                   <td className="px-3 py-2 font-mono text-gray-900"><Table2 className="mr-2 inline h-4 w-4 text-gray-400" />{t.table}</td>
-                  <td className="px-3 py-2 text-right">{t.rows.toLocaleString()}</td>
+                  <td className="px-3 py-2 text-right">{(t.rows ?? 0).toLocaleString()}</td>
                   <td className="px-3 py-2 text-right">
                     <button
                       onClick={() => download(t.table, () => ItAdminService.downloadCompanyTableCsv(t.table))}

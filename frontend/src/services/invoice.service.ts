@@ -505,9 +505,9 @@ export class InvoiceService {
     if (filters?.status === InvoiceStatus.POSTED) data = data.filter((i) => i.status === InvoiceStatus.POSTED);
     if (filters?.status === InvoiceStatus.APPROVED) data = data.filter((i) => i.status === InvoiceStatus.APPROVED);
     if (filters?.search) {
-      const q = filters.search.toLowerCase();
+      const q = (filters.search ?? '').toLowerCase();
       data = data.filter(
-        (i) => i.invoiceNumber.toLowerCase().includes(q) || i.partyName.toLowerCase().includes(q),
+        (i) => (i.invoiceNumber ?? '').toLowerCase().includes(q) || (i.partyName ?? '').toLowerCase().includes(q),
       );
     }
     const total = data.length;

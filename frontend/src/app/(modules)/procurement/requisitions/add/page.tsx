@@ -203,8 +203,8 @@ export default function AddRequisitionPage() {
         if (!form.purpose) newErrors.purpose = 'Purpose is required'
         break
       case 2:
-        if (form.items.length === 0) newErrors.items = 'At least one item is required'
-        form.items.forEach((item, index) => {
+        if ((form.items ?? []).length === 0) newErrors.items = 'At least one item is required'
+        ;(form.items ?? []).forEach((item, index) => {
           if (!item.itemName) newErrors[`item_${index}_name`] = 'Item name is required'
           if (!item.category) newErrors[`item_${index}_category`] = 'Category is required'
           if (item.quantity <= 0) newErrors[`item_${index}_quantity`] = 'Quantity must be greater than 0'
@@ -268,10 +268,10 @@ export default function AddRequisitionPage() {
       totalPrice: item.quantity * item.estimatedPrice
     }
 
-    if (form.items.find(i => i.id === item.id)) {
+    if ((form.items ?? []).find(i => i.id === item.id)) {
       setForm({
         ...form,
-        items: form.items.map(i => i.id === item.id ? updatedItem : i)
+        items: (form.items ?? []).map(i => i.id === item.id ? updatedItem : i)
       })
     } else {
       setForm({
@@ -284,7 +284,7 @@ export default function AddRequisitionPage() {
     setEditingItem(null)
 
     // Recalculate total
-    const newTotal = form.items.reduce((sum, i) => {
+    const newTotal = (form.items ?? []).reduce((sum, i) => {
       if (i.id === item.id) return sum + updatedItem.totalPrice
       return sum + i.totalPrice
     }, 0)
@@ -293,7 +293,7 @@ export default function AddRequisitionPage() {
   }
 
   const handleDeleteItem = (id: string) => {
-    const updatedItems = form.items.filter(i => i.id !== id)
+    const updatedItems = (form.items ?? []).filter(i => i.id !== id)
     const newTotal = updatedItems.reduce((sum, item) => sum + item.totalPrice, 0)
     setForm({
       ...form,
@@ -330,7 +330,7 @@ export default function AddRequisitionPage() {
     projectId: form.projectCode || undefined,
     budgetCode: form.budgetCode || undefined,
     costCenter: form.costCenter || undefined,
-    items: form.items.map(i => ({
+    items: (form.items ?? []).map(i => ({
       itemId: i.itemId || i.itemCode,
       itemCode: i.itemCode,
       itemName: i.itemName || i.description || i.itemCode,
@@ -557,7 +557,7 @@ export default function AddRequisitionPage() {
                   </p>
                 )}
                 <p className="mt-1 text-xs text-gray-500">
-                  {form.purpose.length}/500 characters
+                  {(form.purpose ?? []).length}/500 characters
                 </p>
               </div>
             </div>
@@ -572,8 +572,8 @@ export default function AddRequisitionPage() {
               <div>
                 <h3 className="text-lg font-semibold text-gray-900">Requisition Items</h3>
                 <p className="text-sm text-gray-600 mt-1">
-                  {form.items.length} item{form.items.length !== 1 ? 's' : ''} added •
-                  Total: ₹{form.estimatedTotal.toLocaleString()}
+                  {(form.items ?? []).length} item{(form.items ?? []).length !== 1 ? 's' : ''} added •
+                  Total: ₹{(form.estimatedTotal ?? 0).toLocaleString()}
                 </p>
               </div>
               <div className="flex items-center gap-3">
@@ -604,9 +604,9 @@ export default function AddRequisitionPage() {
             )}
 
             {/* Items List */}
-            {form.items.length > 0 ? (
+            {(form.items ?? []).length > 0 ? (
               <div className="space-y-3">
-                {form.items.map((item, index) => (
+                {(form.items ?? []).map((item, index) => (
                   <div key={item.id} className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -638,11 +638,11 @@ export default function AddRequisitionPage() {
                           </div>
                           <div>
                             <span className="text-gray-500">Unit Price:</span>
-                            <span className="ml-2 font-medium text-gray-900">₹{item.estimatedPrice.toLocaleString()}</span>
+                            <span className="ml-2 font-medium text-gray-900">₹{(item.estimatedPrice ?? 0).toLocaleString()}</span>
                           </div>
                           <div>
                             <span className="text-gray-500">Total:</span>
-                            <span className="ml-2 font-bold text-green-700">₹{item.totalPrice.toLocaleString()}</span>
+                            <span className="ml-2 font-bold text-green-700">₹{(item.totalPrice ?? 0).toLocaleString()}</span>
                           </div>
                         </div>
                       </div>
@@ -684,14 +684,14 @@ export default function AddRequisitionPage() {
                 <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-600">Total Items: {form.items.length}</p>
+                      <p className="text-sm text-gray-600">Total Items: {(form.items ?? []).length}</p>
                       <p className="text-xs text-gray-500 mt-1">
-                        {form.items.filter(i => i.urgency === 'urgent').length} urgent items
+                        {(form.items ?? []).filter(i => i.urgency === 'urgent').length} urgent items
                       </p>
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-gray-600">Estimated Total</p>
-                      <p className="text-2xl font-bold text-green-700">₹{form.estimatedTotal.toLocaleString()}</p>
+                      <p className="text-2xl font-bold text-green-700">₹{(form.estimatedTotal ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
                 </div>
@@ -947,11 +947,11 @@ export default function AddRequisitionPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between pb-3 border-b border-gray-200">
                   <span className="text-gray-600">Requisition Total:</span>
-                  <span className="font-semibold text-gray-900 text-lg">₹{form.estimatedTotal.toLocaleString()}</span>
+                  <span className="font-semibold text-gray-900 text-lg">₹{(form.estimatedTotal ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-gray-600">Available Budget:</span>
-                  <span className="font-semibold text-gray-900">₹{form.budgetAvailable.toLocaleString()}</span>
+                  <span className="font-semibold text-gray-900">₹{(form.budgetAvailable ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                   <span className="text-gray-700 font-medium">Remaining After Approval:</span>
@@ -1011,7 +1011,7 @@ export default function AddRequisitionPage() {
                             form.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                               'bg-gray-100 text-gray-700'
                         }`}>
-                        {form.priority.toUpperCase()}
+                        {(form.priority ?? '').toUpperCase()}
                       </span>
                     </div>
                   </div>
@@ -1021,7 +1021,7 @@ export default function AddRequisitionPage() {
                 <div>
                   <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
                     <Package className="h-4 w-4 text-gray-500" />
-                    Items ({form.items.length})
+                    Items ({(form.items ?? []).length})
                   </h4>
                   <div className="border border-gray-200 rounded-lg overflow-hidden">
                     <table className="w-full text-sm">
@@ -1034,7 +1034,7 @@ export default function AddRequisitionPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
-                        {form.items.map((item) => (
+                        {(form.items ?? []).map((item) => (
                           <tr key={item.id} className="hover:bg-gray-50">
                             <td className="px-4 py-2">
                               <div>
@@ -1043,8 +1043,8 @@ export default function AddRequisitionPage() {
                               </div>
                             </td>
                             <td className="px-4 py-2 text-center">{item.quantity} {item.unit}</td>
-                            <td className="px-4 py-2 text-right">₹{item.estimatedPrice.toLocaleString()}</td>
-                            <td className="px-4 py-2 text-right font-medium">₹{item.totalPrice.toLocaleString()}</td>
+                            <td className="px-4 py-2 text-right">₹{(item.estimatedPrice ?? 0).toLocaleString()}</td>
+                            <td className="px-4 py-2 text-right font-medium">₹{(item.totalPrice ?? 0).toLocaleString()}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1052,7 +1052,7 @@ export default function AddRequisitionPage() {
                         <tr>
                           <td colSpan={3} className="px-4 py-3 text-right font-semibold">Grand Total:</td>
                           <td className="px-4 py-3 text-right font-bold text-green-700 text-lg">
-                            ₹{form.estimatedTotal.toLocaleString()}
+                            ₹{(form.estimatedTotal ?? 0).toLocaleString()}
                           </td>
                         </tr>
                       </tfoot>
@@ -1162,9 +1162,9 @@ export default function AddRequisitionPage() {
                   Select Files
                 </button>
               </div>
-              {form.attachments.length > 0 && (
+              {(form.attachments ?? []).length > 0 && (
                 <div className="mt-3 space-y-2">
-                  {form.attachments.map((file, index) => (
+                  {(form.attachments ?? []).map((file, index) => (
                     <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
                       <div className="flex items-center gap-2">
                         <FileText className="h-4 w-4 text-gray-500" />
@@ -1174,7 +1174,7 @@ export default function AddRequisitionPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          const newAttachments = form.attachments.filter((_, i) => i !== index)
+                          const newAttachments = (form.attachments ?? []).filter((_, i) => i !== index)
                           setForm({ ...form, attachments: newAttachments })
                         }}
                         className="text-red-600 hover:text-red-700"
@@ -1363,7 +1363,7 @@ export default function AddRequisitionPage() {
           <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
             <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
               <h3 className="text-lg font-semibold text-gray-900">
-                {form.items.find(i => i.id === editingItem.id) ? 'Edit Item' : 'Add New Item'}
+                {(form.items ?? []).find(i => i.id === editingItem.id) ? 'Edit Item' : 'Add New Item'}
               </h3>
             </div>
 
@@ -1384,8 +1384,8 @@ export default function AddRequisitionPage() {
                   <div className="space-y-2 max-h-40 overflow-y-auto">
                     {itemCatalog
                       .filter(item =>
-                        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                        item.code.toLowerCase().includes(searchQuery.toLowerCase())
+                        (item.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                        (item.code ?? '').toLowerCase().includes(searchQuery.toLowerCase())
                       )
                       .map(item => (
                         <div
@@ -1617,7 +1617,7 @@ export default function AddRequisitionPage() {
                 }}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                {form.items.find(i => i.id === editingItem.id) ? 'Update Item' : 'Add Item'}
+                {(form.items ?? []).find(i => i.id === editingItem.id) ? 'Update Item' : 'Add Item'}
               </button>
             </div>
           </div>

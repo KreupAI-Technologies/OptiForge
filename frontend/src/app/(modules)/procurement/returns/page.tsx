@@ -49,7 +49,7 @@ export default function PurchaseReturnsPage() {
         limit: PAGE_SIZE,
       })
       setRows(res.results)
-      setTotal(res.pagination.total ?? res.results.length)
+      setTotal(res.pagination.total ?? (res.results ?? []).length)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load purchase returns')
     } finally {

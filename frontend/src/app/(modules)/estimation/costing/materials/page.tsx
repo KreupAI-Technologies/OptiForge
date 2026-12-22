@@ -107,10 +107,10 @@ export default function MaterialsCostingPage() {
     const q = searchTerm.trim().toLowerCase()
     if (!q) return true
     return (
-      m.materialName.toLowerCase().includes(q) ||
-      m.materialCode.toLowerCase().includes(q) ||
-      m.category.toLowerCase().includes(q) ||
-      m.supplier.toLowerCase().includes(q)
+      (m.materialName ?? '').toLowerCase().includes(q) ||
+      (m.materialCode ?? '').toLowerCase().includes(q) ||
+      (m.category ?? '').toLowerCase().includes(q) ||
+      (m.supplier ?? '').toLowerCase().includes(q)
     )
   })
 
@@ -304,18 +304,18 @@ export default function MaterialsCostingPage() {
                     <p className="text-xs text-gray-600 mt-1">{cat.totalMaterials} materials</p>
                   </div>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(cat.status)}`}>
-                    {cat.status.toUpperCase()}
+                    {(cat.status ?? '').toUpperCase()}
                   </span>
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Avg Cost:</span>
-                    <span className="font-semibold text-gray-900">₹{cat.avgCost.toLocaleString()}</span>
+                    <span className="font-semibold text-gray-900">₹{(cat.avgCost ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Variance:</span>
                     <span className={`font-semibold ${getVarianceColor(cat.totalVariance)}`}>
-                      {cat.totalVariance > 0 ? '+' : ''}{cat.totalVariance.toFixed(1)}%
+                      {cat.totalVariance > 0 ? '+' : ''}{Number(cat.totalVariance ?? 0).toFixed(1)}%
                     </span>
                   </div>
                 </div>
@@ -370,11 +370,11 @@ export default function MaterialsCostingPage() {
                     <p className="text-sm text-gray-900">{material.category}</p>
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{material.standardCost.toLocaleString()}</p>
+                    <p className="text-sm font-medium text-gray-900">₹{(material.standardCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-gray-600">per {material.unit}</p>
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{material.currentCost.toLocaleString()}</p>
+                    <p className="text-sm font-medium text-gray-900">₹{(material.currentCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-gray-600">{material.lastPurchaseDate}</p>
                   </td>
                   <td className="px-3 py-2">
@@ -388,7 +388,7 @@ export default function MaterialsCostingPage() {
                       )}
                       <div>
                         <p className={`text-sm font-semibold ${getVarianceColor(material.variancePercent)}`}>
-                          {material.variancePercent > 0 ? '+' : ''}{material.variancePercent.toFixed(1)}%
+                          {material.variancePercent > 0 ? '+' : ''}{Number(material.variancePercent ?? 0).toFixed(1)}%
                         </p>
                         <p className="text-xs text-gray-600">₹{material.variance > 0 ? '+' : ''}{material.variance}</p>
                       </div>
@@ -404,7 +404,7 @@ export default function MaterialsCostingPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(material.status)}`}>
-                      {material.status.toUpperCase()}
+                      {(material.status ?? '').toUpperCase()}
                     </span>
                   </td>
                 </tr>

@@ -121,11 +121,11 @@ export default function OnboardingBoard({
     return focus
       .map((k) => {
         if (k === 'documents') {
-          const m = r.documents.filter((d) => d.isMandatory);
+          const m = (r.documents ?? []).filter((d) => d.isMandatory);
           return `${m.filter((d) => d.status === 'verified').length}/${m.length} documents verified`;
         }
-        const it = r.checklistItems.find((i) => i.itemName.startsWith(STEP[k]));
-        return `${STEP[k]}: ${it ? it.status.replace('_', ' ') : '—'}`;
+        const it = (r.checklistItems ?? []).find((i) => (i.itemName ?? '').startsWith(STEP[k]));
+        return `${STEP[k]}: ${it ? (it.status ?? '').replace('_', ' ') : '—'}`;
       })
       .join(' · ');
   };

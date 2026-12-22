@@ -53,7 +53,7 @@ export default function FinancialRollup() {
                 <td className="px-3 py-2 text-right">{money(r.budget)}</td>
                 <td className="px-3 py-2 text-right">{money(r.spent)}</td>
                 <td className={`px-3 py-2 text-right ${r.variance < 0 ? 'text-red-600' : ''}`}>{money(r.variance)}</td>
-                <td className="px-3 py-2 text-right">{r.budget > 0 ? `${r.used.toFixed(0)}%` : '—'}</td>
+                <td className="px-3 py-2 text-right">{r.budget > 0 ? `${Number(r.used ?? 0).toFixed(0)}%` : '—'}</td>
               </tr>
             ))}
           </tbody>

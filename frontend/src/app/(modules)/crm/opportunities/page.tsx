@@ -201,7 +201,7 @@ export default function OpportunitiesPage() {
           .filter((m: { status?: string }) => (m.status ?? 'active') === 'active')
           .map((m: { id: string; name: string }) => ({ id: String(m.id), name: String(m.name ?? '') }))
           .filter((m) => m.name)
-          .sort((a, b) => a.name.localeCompare(b.name)),
+          .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '')),
       );
     } catch (err) {
       setAssigneesError(err instanceof Error ? err.message : 'Could not load the sales team');
@@ -227,7 +227,7 @@ export default function OpportunitiesPage() {
 
         if (!opportunity) return;
 
-        switch (e.key.toLowerCase()) {
+        switch ((e.key ?? '').toLowerCase()) {
           case 'd':
             e.preventDefault();
             handleDeleteOpportunity(opportunity);
@@ -255,8 +255,8 @@ export default function OpportunitiesPage() {
 
   const filteredOpportunities = opportunities.filter((opp) => {
     const matchesSearch =
-      opp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      opp.account.toLowerCase().includes(searchQuery.toLowerCase());
+      (opp.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (opp.account ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStage = stageFilter === 'all' || opp.stage === stageFilter;
     const matchesOwner = ownerFilter === 'all' || opp.owner === ownerFilter;
 
@@ -1020,7 +1020,7 @@ export default function OpportunitiesPage() {
                     )}
                   </div>
                 </td>
-                <td className="px-3 py-2 font-semibold text-gray-900">${opp.amount.toLocaleString()}</td>
+                <td className="px-3 py-2 font-semibold text-gray-900">${(opp.amount ?? 0).toLocaleString()}</td>
                 <td className="px-3 py-2">
                   <div className="flex items-center space-x-2">
                     <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden w-16">
@@ -1353,11 +1353,11 @@ export default function OpportunitiesPage() {
               </button>
             </div>
             {importResult && (
-              <div className={`mt-4 rounded-lg border p-3 text-sm ${importResult.errors.length ? 'border-yellow-200 bg-yellow-50' : 'border-green-200 bg-green-50'}`}>
+              <div className={`mt-4 rounded-lg border p-3 text-sm ${(importResult.errors ?? []).length ? 'border-yellow-200 bg-yellow-50' : 'border-green-200 bg-green-50'}`}>
                 <p className="font-medium">{importResult.created} opportunit{importResult.created === 1 ? 'y' : 'ies'} imported.</p>
-                {importResult.errors.length > 0 && (
+                {(importResult.errors ?? []).length > 0 && (
                   <ul className="mt-2 max-h-40 overflow-y-auto list-disc pl-5 text-yellow-800">
-                    {importResult.errors.map((err) => (
+                    {(importResult.errors ?? []).map((err) => (
                       <li key={err}>{err}</li>
                     ))}
                   </ul>

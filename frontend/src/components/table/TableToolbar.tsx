@@ -352,7 +352,7 @@ export function TableToolbar({
                   value={activeFilters[filter.id] || ''}
                   onChange={(e) => onFilterChange?.(filter.id, e.target.value || undefined)}
                   className="px-3 py-1.5 text-sm bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder={`Filter by ${filter.label.toLowerCase()}`}
+                  placeholder={`Filter by ${(filter.label ?? '').toLowerCase()}`}
                 />
               )}
             </div>

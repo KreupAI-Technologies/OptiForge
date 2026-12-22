@@ -132,7 +132,7 @@ export default function EditOpportunityPage() {
             leadSource: raw.leadSource ?? '',
             productInterest: Array.isArray(raw.productInterest) ? raw.productInterest : [],
             customProducts: Array.isArray(raw.products)
-              ? raw.products.map((p: any) => ({
+              ? (raw.products ?? []).map((p: any) => ({
                   product: p.name ?? p.productName ?? '',
                   quantity: String(p.quantity ?? '1'),
                   unitPrice: String(p.unitPrice ?? p.price ?? '0'),
@@ -184,7 +184,7 @@ export default function EditOpportunityPage() {
   };
 
   const removeCustomProduct = (index: number) => {
-    updateFormData('customProducts', formData.customProducts.filter((_, i) => i !== index));
+    updateFormData('customProducts', (formData.customProducts ?? []).filter((_, i) => i !== index));
   };
 
   const calculateTotal = (quantity: string, unitPrice: string) => {
@@ -199,7 +199,7 @@ export default function EditOpportunityPage() {
   };
 
   const removeTag = (tag: string) => {
-    updateFormData('tags', formData.tags.filter(t => t !== tag));
+    updateFormData('tags', (formData.tags ?? []).filter(t => t !== tag));
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -240,7 +240,7 @@ export default function EditOpportunityPage() {
         nextStep: formData.nextStep,
         leadSource: formData.leadSource,
         productInterest: formData.productInterest,
-        products: formData.customProducts.map(p => ({
+        products: (formData.customProducts ?? []).map(p => ({
           name: p.product,
           quantity: parseFloat(p.quantity) || 0,
           unitPrice: parseFloat(p.unitPrice) || 0,
@@ -568,11 +568,11 @@ export default function EditOpportunityPage() {
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">Product Interest (Kitchen Related)</h3>
 
                   {/* Selected Products */}
-                  {formData.productInterest.length > 0 && (
+                  {(formData.productInterest ?? []).length > 0 && (
                     <div className="mb-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                      <p className="text-sm font-medium text-blue-900 mb-3">Selected Products ({formData.productInterest.length})</p>
+                      <p className="text-sm font-medium text-blue-900 mb-3">Selected Products ({(formData.productInterest ?? []).length})</p>
                       <div className="flex flex-wrap gap-2">
-                        {formData.productInterest.map(product => (
+                        {(formData.productInterest ?? []).map(product => (
                           <span
                             key={product}
                             className="inline-flex items-center px-3 py-1 bg-blue-600 text-white rounded-full text-sm font-medium"
@@ -620,9 +620,9 @@ export default function EditOpportunityPage() {
                     </button>
                   </div>
 
-                  {formData.customProducts.length > 0 && (
+                  {(formData.customProducts ?? []).length > 0 && (
                     <div className="space-y-3">
-                      {formData.customProducts.map((item, index) => (
+                      {(formData.customProducts ?? []).map((item, index) => (
                         <div key={index} className="grid grid-cols-12 gap-3 items-end p-3 bg-gray-50 rounded-lg border border-gray-200">
                           <div className="col-span-5">
                             <label className="block text-xs font-medium text-gray-700 mb-1">Product/Service</label>
@@ -674,7 +674,7 @@ export default function EditOpportunityPage() {
                         <div className="text-right">
                           <p className="text-sm font-medium text-gray-600">Grand Total</p>
                           <p className="text-2xl font-bold text-blue-900">
-                            ${formData.customProducts.reduce((sum, item) => sum + calculateTotal(item.quantity, item.unitPrice), 0).toLocaleString()}
+                            ${(formData.customProducts ?? []).reduce((sum, item) => sum + calculateTotal(item.quantity, item.unitPrice), 0).toLocaleString()}
                           </p>
                         </div>
                       </div>
@@ -814,7 +814,7 @@ export default function EditOpportunityPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
                   <div className="flex flex-wrap gap-2 mb-3">
-                    {formData.tags.map(tag => (
+                    {(formData.tags ?? []).map(tag => (
                       <span
                         key={tag}
                         className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm"

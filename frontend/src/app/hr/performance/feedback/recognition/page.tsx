@@ -21,11 +21,11 @@ function GiveDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
   const [error, setError] = useState<string | null>(null);
   const save = async () => {
     if (!f.to) return setError('Choose who you are recognising');
-    if (f.title.trim().length < 2 || f.message.trim().length < 5) return setError('Add a title and a message');
+    if ((f.title ?? '').trim().length < 2 || (f.message ?? '').trim().length < 5) return setError('Add a title and a message');
     setBusy(true);
     setError(null);
     try {
-      await HrPerformanceService.createRecognition({ toEmployeeId: f.to, category: f.category, title: f.title.trim(), message: f.message.trim(), visibility: f.visibility });
+      await HrPerformanceService.createRecognition({ toEmployeeId: f.to, category: f.category, title: (f.title ?? '').trim(), message: (f.message ?? '').trim(), visibility: f.visibility });
       onSaved();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to send the recognition');

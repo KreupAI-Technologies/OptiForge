@@ -38,7 +38,7 @@ export default function PoshCommittee({ onChange }: { onChange?: (count: number,
     form &&
     act(async () => {
       await poshCommitteeService.create({
-        name: form.name.trim(),
+        name: (form.name ?? '').trim(),
         designation: form.designation || null,
         role: form.role,
         gender: form.gender,

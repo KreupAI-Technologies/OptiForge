@@ -117,7 +117,7 @@ export default function ProjectPerformanceReport() {
                     <CardHeader><CardTitle>Projects by Status</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {data.byStatus.map((item, idx) => (
+                            {(data.byStatus ?? []).map((item, idx) => (
                                 <div key={idx} className="flex items-center justify-between cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/project-management/performance/status?status=${item.status}`)}>
                                     <span className="font-medium">{item.status}</span>
                                     <div className="flex items-center gap-3">
@@ -147,7 +147,7 @@ export default function ProjectPerformanceReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.projects.map((proj) => (
+                            {(data.projects ?? []).map((proj) => (
                                 <ClickableTableRow
                                     key={proj.id}
                                     onClick={() => router.push(`/project-management/${proj.id}`)}

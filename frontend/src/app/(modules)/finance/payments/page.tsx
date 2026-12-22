@@ -52,7 +52,7 @@ function mapPaymentMethod(method: ServicePaymentMethod): Payment['paymentMethod'
 
 // Transform service payment to UI payment
 function transformPayment(pay: ServicePayment): Payment {
-  const allocatedInvoice = pay.allocations.length > 0 ? pay.allocations[0].invoiceNumber : '';
+  const allocatedInvoice = (pay.allocations ?? []).length > 0 ? pay.allocations[0].invoiceNumber : '';
   return {
     id: pay.id,
     paymentNumber: pay.paymentNumber,
@@ -157,7 +157,7 @@ export default function PaymentsPage() {
           type: PaymentType.RECEIVED, // Get received payments
           limit: 100,
         });
-        const transformedPayments = response.data.map(transformPayment);
+        const transformedPayments = (response.data ?? []).map(transformPayment);
         setPayments(transformedPayments);
       } catch (err) {
         console.error('Failed to fetch payments:', err);
@@ -178,7 +178,7 @@ export default function PaymentsPage() {
         type: PaymentType.RECEIVED,
         limit: 100,
       });
-      const transformedPayments = response.data.map(transformPayment);
+      const transformedPayments = (response.data ?? []).map(transformPayment);
       setPayments(transformedPayments);
     } catch (err) {
       console.error('Failed to refresh payments:', err);
@@ -189,10 +189,10 @@ export default function PaymentsPage() {
 
   const filteredPayments = payments.filter((payment) => {
     const matchesSearch =
-      payment.paymentNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      payment.invoiceNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      payment.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      payment.transactionId.toLowerCase().includes(searchQuery.toLowerCase());
+      (payment.paymentNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (payment.invoiceNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (payment.customerName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (payment.transactionId ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || payment.status === statusFilter;
     const matchesMethod = methodFilter === 'all' || payment.paymentMethod === methodFilter;
     return matchesSearch && matchesStatus && matchesMethod;
@@ -430,7 +430,7 @@ export default function PaymentsPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2">
-                    <div className="font-bold text-green-700">${payment.amount.toLocaleString()}</div>
+                    <div className="font-bold text-green-700">${(payment.amount ?? 0).toLocaleString()}</div>
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${methodColors[payment.paymentMethod]}`}>

@@ -158,7 +158,7 @@ export default function CampaignPerformancePage() {
                 <Eye className="w-6 h-6 text-purple-600" />
               </div>
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">{totals.avgOpenRate.toFixed(1)}%</div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">{Number(totals.avgOpenRate ?? 0).toFixed(1)}%</div>
             <div className="text-sm text-gray-600 mb-2">Avg Open Rate</div>
           </div>
 
@@ -168,7 +168,7 @@ export default function CampaignPerformancePage() {
                 <MousePointer className="w-6 h-6 text-orange-600" />
               </div>
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">{totals.avgClickRate.toFixed(1)}%</div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">{Number(totals.avgClickRate ?? 0).toFixed(1)}%</div>
             <div className="text-sm text-gray-600 mb-2">Avg Click Rate</div>
           </div>
 
@@ -190,11 +190,11 @@ export default function CampaignPerformancePage() {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-700">Sent</span>
-                <span className="text-sm font-bold text-gray-900">{totals.sent.toLocaleString()} (100%)</span>
+                <span className="text-sm font-bold text-gray-900">{(totals.sent ?? 0).toLocaleString()} (100%)</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-8">
                 <div className="bg-blue-600 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium" style={{ width: '100%' }}>
-                  {totals.sent.toLocaleString()}
+                  {(totals.sent ?? 0).toLocaleString()}
                 </div>
               </div>
             </div>
@@ -203,7 +203,7 @@ export default function CampaignPerformancePage() {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-700">Opened</span>
                 <span className="text-sm font-bold text-gray-900">
-                  {totals.opened.toLocaleString()} ({((totals.opened / sentSafe) * 100).toFixed(1)}%)
+                  {(totals.opened ?? 0).toLocaleString()} ({((totals.opened / sentSafe) * 100).toFixed(1)}%)
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-8">
@@ -211,7 +211,7 @@ export default function CampaignPerformancePage() {
                   className="bg-purple-600 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium"
                   style={{ width: `${(totals.opened / sentSafe) * 100}%` }}
                 >
-                  {totals.opened.toLocaleString()}
+                  {(totals.opened ?? 0).toLocaleString()}
                 </div>
               </div>
             </div>
@@ -220,7 +220,7 @@ export default function CampaignPerformancePage() {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-700">Clicked</span>
                 <span className="text-sm font-bold text-gray-900">
-                  {totals.clicked.toLocaleString()} ({((totals.clicked / sentSafe) * 100).toFixed(1)}%)
+                  {(totals.clicked ?? 0).toLocaleString()} ({((totals.clicked / sentSafe) * 100).toFixed(1)}%)
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-8">
@@ -228,7 +228,7 @@ export default function CampaignPerformancePage() {
                   className="bg-orange-600 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium"
                   style={{ width: `${(totals.clicked / sentSafe) * 100}%` }}
                 >
-                  {totals.clicked.toLocaleString()}
+                  {(totals.clicked ?? 0).toLocaleString()}
                 </div>
               </div>
             </div>
@@ -237,7 +237,7 @@ export default function CampaignPerformancePage() {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-700">Converted</span>
                 <span className="text-sm font-bold text-gray-900">
-                  {totals.converted.toLocaleString()} ({((totals.converted / sentSafe) * 100).toFixed(2)}%)
+                  {(totals.converted ?? 0).toLocaleString()} ({((totals.converted / sentSafe) * 100).toFixed(2)}%)
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-8">
@@ -245,7 +245,7 @@ export default function CampaignPerformancePage() {
                   className="bg-green-600 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium"
                   style={{ width: `${(totals.converted / sentSafe) * 100 * 10}%`, minWidth: '80px' }}
                 >
-                  {totals.converted.toLocaleString()}
+                  {(totals.converted ?? 0).toLocaleString()}
                 </div>
               </div>
             </div>
@@ -290,17 +290,17 @@ export default function CampaignPerformancePage() {
             <div className="grid grid-cols-6 gap-2 mb-2">
               <div className="bg-blue-50 rounded-lg p-3">
                 <div className="text-xs text-blue-600 mb-1">Sent</div>
-                <div className="text-lg font-bold text-blue-900">{campaign.sent.toLocaleString()}</div>
+                <div className="text-lg font-bold text-blue-900">{(campaign.sent ?? 0).toLocaleString()}</div>
               </div>
 
               <div className="bg-purple-50 rounded-lg p-3">
                 <div className="text-xs text-purple-600 mb-1">Open Rate</div>
-                <div className="text-lg font-bold text-purple-900">{campaign.openRate.toFixed(1)}%</div>
+                <div className="text-lg font-bold text-purple-900">{Number(campaign.openRate ?? 0).toFixed(1)}%</div>
               </div>
 
               <div className="bg-orange-50 rounded-lg p-3">
                 <div className="text-xs text-orange-600 mb-1">Click Rate</div>
-                <div className="text-lg font-bold text-orange-900">{campaign.clickRate.toFixed(1)}%</div>
+                <div className="text-lg font-bold text-orange-900">{Number(campaign.clickRate ?? 0).toFixed(1)}%</div>
               </div>
 
               <div className="bg-green-50 rounded-lg p-3">
@@ -315,14 +315,14 @@ export default function CampaignPerformancePage() {
 
               <div className="bg-pink-50 rounded-lg p-3">
                 <div className="text-xs text-pink-600 mb-1">ROI</div>
-                <div className="text-lg font-bold text-pink-900">{campaign.roi.toFixed(0)}%</div>
+                <div className="text-lg font-bold text-pink-900">{Number(campaign.roi ?? 0).toFixed(0)}%</div>
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-2 pt-4 border-t border-gray-100">
               <div>
                 <div className="text-xs text-gray-600 mb-1">Conversion Rate</div>
-                <div className="text-sm font-bold text-gray-900">{campaign.conversionRate.toFixed(2)}%</div>
+                <div className="text-sm font-bold text-gray-900">{Number(campaign.conversionRate ?? 0).toFixed(2)}%</div>
               </div>
               <div>
                 <div className="text-xs text-gray-600 mb-1">Cost Per Lead</div>
@@ -330,7 +330,7 @@ export default function CampaignPerformancePage() {
               </div>
               <div>
                 <div className="text-xs text-gray-600 mb-1">Cost Per Acquisition</div>
-                <div className="text-sm font-bold text-gray-900">${campaign.costPerAcquisition.toLocaleString()}</div>
+                <div className="text-sm font-bold text-gray-900">${(campaign.costPerAcquisition ?? 0).toLocaleString()}</div>
               </div>
             </div>
           </div>

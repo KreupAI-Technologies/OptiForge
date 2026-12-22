@@ -67,9 +67,9 @@ export function CarbonFootprintTracker({ className = '' }: CarbonFootprintTracke
               ]} />
             </Panel>
             <Panel title="Against targets (records with a target)">
-              {v.targets.length === 0 ? <p className="text-sm text-gray-500">No targets recorded with the emissions.</p> : (
+              {(v.targets ?? []).length === 0 ? <p className="text-sm text-gray-500">No targets recorded with the emissions.</p> : (
                 <div className="space-y-2 text-sm">
-                  {v.targets.map((t) => (
+                  {(v.targets ?? []).map((t) => (
                     <div key={t.scope} className="flex justify-between">
                       <span className="text-gray-300">{label(t.scope)}</span>
                       <span className={t.vsTarget !== null && t.vsTarget > 0 ? 'text-red-400' : 'text-green-400'}>

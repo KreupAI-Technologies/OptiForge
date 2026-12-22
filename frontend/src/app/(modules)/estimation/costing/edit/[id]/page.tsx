@@ -182,11 +182,11 @@ export default function EditCostingPage() {
   };
 
   const removeItem = (index: number) => {
-    if (formData.items.length === 1) {
+    if ((formData.items ?? []).length === 1) {
       alert('At least one cost item is required');
       return;
     }
-    const updatedItems = formData.items.filter((_, i) => i !== index);
+    const updatedItems = (formData.items ?? []).filter((_, i) => i !== index);
     setFormData(prev => ({ ...prev, items: updatedItems }));
   };
 
@@ -238,14 +238,14 @@ export default function EditCostingPage() {
     if (!formData.projectName.trim()) {
       newErrors.projectName = 'Project name is required';
     }
-    if (formData.items.length === 0) {
+    if ((formData.items ?? []).length === 0) {
       newErrors.items = 'At least one cost item is required';
     }
     if (formData.profitMarginPercent < 0 || formData.profitMarginPercent > 100) {
       newErrors.profitMarginPercent = 'Profit margin must be between 0 and 100';
     }
 
-    formData.items.forEach((item, index) => {
+    (formData.items ?? []).forEach((item, index) => {
       if (!item.description.trim()) {
         newErrors[`item_${index}_description`] = 'Description is required';
       }
@@ -453,7 +453,7 @@ export default function EditCostingPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {formData.items.map((item, index) => (
+                  {(formData.items ?? []).map((item, index) => (
                     <tr key={item.id} className="hover:bg-gray-50">
                       <td className="px-3 py-3">
                         <input
@@ -514,7 +514,7 @@ export default function EditCostingPage() {
                       </td>
                       <td className="px-3 py-3 text-right">
                         <span className="text-sm font-semibold text-gray-900">
-                          ₹{item.totalCost.toLocaleString()}
+                          ₹{(item.totalCost ?? 0).toLocaleString()}
                         </span>
                       </td>
                       <td className="px-3 py-3">
@@ -545,19 +545,19 @@ export default function EditCostingPage() {
             <div className="mt-6 grid grid-cols-1 md:grid-cols-4 gap-2">
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                 <p className="text-xs font-medium text-blue-600 uppercase mb-1">Materials</p>
-                <p className="text-lg font-bold text-blue-900">₹{formData.totalMaterialCost.toLocaleString()}</p>
+                <p className="text-lg font-bold text-blue-900">₹{(formData.totalMaterialCost ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                 <p className="text-xs font-medium text-green-600 uppercase mb-1">Labor</p>
-                <p className="text-lg font-bold text-green-900">₹{formData.totalLaborCost.toLocaleString()}</p>
+                <p className="text-lg font-bold text-green-900">₹{(formData.totalLaborCost ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
                 <p className="text-xs font-medium text-orange-600 uppercase mb-1">Equipment</p>
-                <p className="text-lg font-bold text-orange-900">₹{formData.totalEquipmentCost.toLocaleString()}</p>
+                <p className="text-lg font-bold text-orange-900">₹{(formData.totalEquipmentCost ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
                 <p className="text-xs font-medium text-purple-600 uppercase mb-1">Overhead</p>
-                <p className="text-lg font-bold text-purple-900">₹{formData.totalOverheadCost.toLocaleString()}</p>
+                <p className="text-lg font-bold text-purple-900">₹{(formData.totalOverheadCost ?? 0).toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -631,7 +631,7 @@ export default function EditCostingPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between py-2 border-b border-gray-300">
                   <span className="text-sm text-gray-700">Subtotal (All Items)</span>
-                  <span className="text-sm font-semibold text-gray-900">₹{formData.subtotalCost.toLocaleString()}</span>
+                  <span className="text-sm font-semibold text-gray-900">₹{(formData.subtotalCost ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex items-center justify-between py-2 border-b border-gray-300">
                   <span className="text-sm text-gray-700">Manufacturing Overhead ({formData.manufacturingOverheadPercent}%)</span>
@@ -647,15 +647,15 @@ export default function EditCostingPage() {
                 </div>
                 <div className="flex items-center justify-between py-2 border-b-2 border-gray-400">
                   <span className="text-base font-bold text-gray-900">Total Cost</span>
-                  <span className="text-lg font-bold text-blue-900">₹{formData.totalCost.toLocaleString()}</span>
+                  <span className="text-lg font-bold text-blue-900">₹{(formData.totalCost ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex items-center justify-between py-2 border-b border-gray-300">
                   <span className="text-sm text-green-700">Profit Margin ({formData.profitMarginPercent}%)</span>
-                  <span className="text-sm font-semibold text-green-900">₹{formData.marginAmount.toLocaleString()}</span>
+                  <span className="text-sm font-semibold text-green-900">₹{(formData.marginAmount ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex items-center justify-between py-3 bg-blue-100 rounded-lg px-4">
                   <span className="text-lg font-bold text-blue-900">Final Quoted Price</span>
-                  <span className="text-2xl font-bold text-blue-900">₹{formData.finalPrice.toLocaleString()}</span>
+                  <span className="text-2xl font-bold text-blue-900">₹{(formData.finalPrice ?? 0).toLocaleString()}</span>
                 </div>
               </div>
             </div>

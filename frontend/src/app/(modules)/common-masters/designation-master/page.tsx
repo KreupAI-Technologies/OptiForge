@@ -148,9 +148,9 @@ export default function DesignationMasterPage() {
   const filteredData = useMemo(() => {
     return designations.filter(designation => {
       const matchesSearch =
-        designation.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        designation.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        designation.department.toLowerCase().includes(searchTerm.toLowerCase());
+        (designation.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (designation.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (designation.department ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesDepartment = filterDepartment === 'all' || designation.department === filterDepartment;
       const matchesLevel = filterLevel === 'all' || designation.level === parseInt(filterLevel);

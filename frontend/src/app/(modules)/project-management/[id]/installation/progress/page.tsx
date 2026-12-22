@@ -324,7 +324,7 @@ export default function DailyProgressPage() {
                                             <div className="flex items-center gap-4 text-[10px] text-muted-foreground pt-1">
                                                 <span className="flex items-center gap-1">
                                                     <Camera className="h-3 w-3" />
-                                                    {report.progressPhotos.length + report.cleaningPhotos.length} Photos
+                                                    {(report.progressPhotos ?? []).length + (report.cleaningPhotos ?? []).length} Photos
                                                 </span>
                                                 <span className="flex items-center gap-1">
                                                     <Users className="h-3 w-3" />

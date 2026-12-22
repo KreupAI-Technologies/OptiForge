@@ -232,14 +232,14 @@ export default function InventoryVelocityPage() {
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-1">
                       <Package className="w-4 h-4 text-gray-400" />
-                      <span className="font-medium text-gray-900">{item.currentStock.toLocaleString()}</span>
+                      <span className="font-medium text-gray-900">{(item.currentStock ?? 0).toLocaleString()}</span>
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-blue-600">
-                    {item.avgDailyUsage.toFixed(1)} units/day
+                    {Number(item.avgDailyUsage ?? 0).toFixed(1)} units/day
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
-                    {item.avgMonthlyUsage.toLocaleString()} units/mo
+                    {(item.avgMonthlyUsage ?? 0).toLocaleString()} units/mo
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-1">

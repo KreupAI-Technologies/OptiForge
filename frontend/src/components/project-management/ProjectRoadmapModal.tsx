@@ -179,7 +179,7 @@ export function ProjectRoadmapModal({ isOpen, onClose, project }: ProjectRoadmap
                                         <div>
                                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1">Phase</label>
                                             <div className="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full inline-block">
-                                                {selectedStep.phaseId.replace('phase-', 'Phase ')}
+                                                {(selectedStep.phaseId ?? '').replace('phase-', 'Phase ')}
                                             </div>
                                         </div>
                                     </div>

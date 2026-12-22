@@ -57,7 +57,7 @@ export default function InvoicesPage() {
           InvoiceService.getAllInvoices({ type: InvoiceType.CREDIT_NOTE }),
         ]);
         const summary = empty();
-        const live = sales.data.filter((inv) => bucketOf(inv));
+        const live = (sales.data ?? []).filter((inv) => bucketOf(inv));
         live.forEach((inv) => {
           const b = bucketOf(inv)!;
           summary[b].total += b === 'paid' ? inv.totalAmount : inv.amountDue;
@@ -91,7 +91,7 @@ export default function InvoicesPage() {
   const recentInvoices: RecentInvoice[] = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return invoices
-      .filter((i) => !q || i.invoiceNumber.toLowerCase().includes(q) || i.partyName.toLowerCase().includes(q))
+      .filter((i) => !q || (i.invoiceNumber ?? '').toLowerCase().includes(q) || (i.partyName ?? '').toLowerCase().includes(q))
       .sort((a, b) => new Date(b.invoiceDate).getTime() - new Date(a.invoiceDate).getTime())
       .slice(0, q ? 20 : 5)
       .map((i) => ({
@@ -338,7 +338,7 @@ export default function InvoicesPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-gray-900">₹{invoice.amount.toLocaleString('en-IN')}</p>
+                    <p className="font-semibold text-gray-900">₹{(invoice.amount ?? 0).toLocaleString('en-IN')}</p>
                     <p className="text-sm text-gray-600">Due: {new Date(invoice.dueDate).toLocaleDateString('en-IN')}</p>
                   </div>
                 </Link>

@@ -255,7 +255,7 @@ export function ForecastRunModal({ plan, onClose, onRan }: { plan: DemandPlanRow
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {run.items.map((i) => (
+                {(run.items ?? []).map((i) => (
                   <tr key={i.itemId}>
                     <td className="px-3 py-2">
                       <span className="font-mono">{i.itemCode}</span> {i.itemName}
@@ -266,7 +266,7 @@ export function ForecastRunModal({ plan, onClose, onRan }: { plan: DemandPlanRow
                       )}
                     </td>
                     <td className="px-3 py-2 text-right">{i.historyMonths ?? '—'}</td>
-                    <td className="px-3 py-2 text-right">{i.totalForecast ?? (i.forecastResults.length ? i.forecastResults.reduce((s, p) => s + p.forecast, 0) : '—')}</td>
+                    <td className="px-3 py-2 text-right">{i.totalForecast ?? ((i.forecastResults ?? []).length ? (i.forecastResults ?? []).reduce((s, p) => s + p.forecast, 0) : '—')}</td>
                     <td className="px-3 py-2 text-right">{i.accuracy?.mape != null ? `${i.accuracy.mape}%` : '—'}</td>
                     <td className="px-3 py-2 text-right">{i.accuracy ? i.accuracy.bias : '—'}</td>
                     <td className="px-3 py-2 text-right">{i.accuracy ? i.accuracy.rmse : '—'}</td>
@@ -276,11 +276,11 @@ export function ForecastRunModal({ plan, onClose, onRan }: { plan: DemandPlanRow
             </table>
           </div>
 
-          {run.items.some((i) => i.seasonalFactors?.length) && (
+          {(run.items ?? []).some((i) => i.seasonalFactors?.length) && (
             <div className="rounded-lg border border-gray-200 p-3">
               <h3 className="mb-2 text-sm font-semibold text-gray-900">Seasonal factors (1.00 = an average month)</h3>
               <div className="grid grid-cols-6 gap-2 text-center text-xs md:grid-cols-12">
-                {(run.items.find((i) => i.seasonalFactors?.length)!.seasonalFactors ?? []).map((f, m) => (
+                {((run.items ?? []).find((i) => i.seasonalFactors?.length)!.seasonalFactors ?? []).map((f, m) => (
                   <div key={m} className="rounded bg-gray-50 p-2">
                     <div className="text-gray-500">{['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m]}</div>
                     <div className={`font-semibold ${f > 1 ? 'text-green-700' : f < 1 ? 'text-orange-700' : 'text-gray-900'}`}>{Number(f).toFixed(2)}</div>

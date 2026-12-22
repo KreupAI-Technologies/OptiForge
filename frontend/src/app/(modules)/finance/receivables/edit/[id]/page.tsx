@@ -181,7 +181,7 @@ export default function EditReceivablePage() {
   };
 
   const removeFollowUp = (index: number) => {
-    const updatedSchedule = formData.followUpSchedule.filter((_, i) => i !== index);
+    const updatedSchedule = (formData.followUpSchedule ?? []).filter((_, i) => i !== index);
     setFormData({
       ...formData,
       followUpSchedule: updatedSchedule,
@@ -497,13 +497,13 @@ export default function EditReceivablePage() {
           </div>
 
           <div className="space-y-2">
-            {formData.followUpSchedule.length === 0 ? (
+            {(formData.followUpSchedule ?? []).length === 0 ? (
               <div className="text-center py-8 text-gray-500">
                 <Calendar className="h-12 w-12 mb-3 text-gray-400" />
                 <p>No follow-ups scheduled. Click "Add Follow-up" to create one.</p>
               </div>
             ) : (
-              formData.followUpSchedule.map((followUp, index) => (
+              (formData.followUpSchedule ?? []).map((followUp, index) => (
                 <div key={followUp.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="font-semibold text-gray-900">Follow-up {index + 1}</h3>

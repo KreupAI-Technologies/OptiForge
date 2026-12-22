@@ -73,8 +73,8 @@ export function WarrantyActionDialog({
           laborCost: labor ? Number(labor) : undefined,
           otherCosts: other ? Number(other) : undefined,
           partsReplaced: parts
-            .filter((p) => p.description.trim())
-            .map((p) => ({ partNumber: p.partNumber.trim() || undefined, description: p.description.trim(), quantity: Number(p.quantity) || 1, unitPrice: Number(p.unitPrice) || 0 })),
+            .filter((p) => (p.description ?? '').trim())
+            .map((p) => ({ partNumber: (p.partNumber ?? '').trim() || undefined, description: (p.description ?? '').trim(), quantity: Number(p.quantity) || 1, unitPrice: Number(p.unitPrice) || 0 })),
         });
       } else if (action === 'extend') {
         await warrantyService.extend(warranty.id, { months: Number(months), cost: cost ? Number(cost) : undefined, note: text.trim() || undefined });

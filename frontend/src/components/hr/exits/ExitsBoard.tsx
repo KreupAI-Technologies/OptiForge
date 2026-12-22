@@ -101,9 +101,9 @@ export default function ExitsBoard({
       const done = keys.filter((k) => (r.clearance as any)[`${k}Clearance`]).length;
       return `${done}/${keys.length} signed off`;
     }
-    if (focus === 'settlement') return r.settlement ? `${money(r.settlement.netPayable)} · ${r.settlement.status.replace('_', ' ')}` : 'not calculated';
+    if (focus === 'settlement') return r.settlement ? `${money(r.settlement.netPayable)} · ${(r.settlement.status ?? '').replace('_', ' ')}` : 'not calculated';
     if (focus === 'interview') return r.exitInterview ? `${r.exitInterview.status} ${day(r.exitInterview.scheduledDate)}` : 'not scheduled';
-    if (focus === 'documents') return `${r.exitDocuments.length} issued`;
+    if (focus === 'documents') return `${(r.exitDocuments ?? []).length} issued`;
     return RESIGNATION_REASONS[r.resignationReason] ?? r.resignationReason;
   };
 

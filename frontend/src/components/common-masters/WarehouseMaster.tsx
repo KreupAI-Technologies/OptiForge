@@ -206,9 +206,9 @@ export default function WarehouseMaster() {
   }, []);
 
   const filteredWarehouses = warehouses.filter(warehouse => {
-    const matchesSearch = warehouse.warehouseName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         warehouse.warehouseCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         warehouse.address.city.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (warehouse.warehouseName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (warehouse.warehouseCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (warehouse.address.city ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = filterType === 'all' || warehouse.warehouseType === filterType;
     const matchesStatus = filterStatus === 'all' || warehouse.status === filterStatus;
 
@@ -402,7 +402,7 @@ export default function WarehouseMaster() {
                         <div className="text-sm font-medium text-gray-900">{warehouse.warehouseName}</div>
                         <div className="text-sm text-gray-500">{warehouse.warehouseCode}</div>
                         <span className={getTypeBadge(warehouse.warehouseType)}>
-                          {warehouse.warehouseType.replace('_', ' ')}
+                          {(warehouse.warehouseType ?? '').replace('_', ' ')}
                         </span>
                       </div>
                     </td>
@@ -416,10 +416,10 @@ export default function WarehouseMaster() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
-                        {warehouse.capacity.totalArea.toLocaleString()} {warehouse.capacity.areaUnit}
+                        {(warehouse.capacity.totalArea ?? 0).toLocaleString()} {warehouse.capacity.areaUnit}
                       </div>
                       <div className="text-sm text-gray-500">
-                        {warehouse.capacity.storageCapacity.toLocaleString()} {warehouse.capacity.capacityUnit}
+                        {(warehouse.capacity.storageCapacity ?? 0).toLocaleString()} {warehouse.capacity.capacityUnit}
                       </div>
                       <div className={`text-sm font-medium ${getUtilizationColor(warehouse.capacity.currentUtilization)}`}>
                         {warehouse.capacity.currentUtilization}% utilized
@@ -428,16 +428,16 @@ export default function WarehouseMaster() {
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm text-gray-900">{warehouse.operations.operatingHours}</div>
                       <div className="text-sm text-gray-500">{warehouse.operations.staffCount} staff</div>
-                      <div className="text-sm text-gray-500">{warehouse.operations.pickingMethod.toUpperCase()}</div>
+                      <div className="text-sm text-gray-500">{(warehouse.operations.pickingMethod ?? '').toUpperCase()}</div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{warehouse.inventory.totalItems.toLocaleString()} items</div>
-                      <div className="text-sm text-gray-500">${warehouse.inventory.totalValue.toLocaleString()}</div>
+                      <div className="text-sm text-gray-900">{(warehouse.inventory.totalItems ?? 0).toLocaleString()} items</div>
+                      <div className="text-sm text-gray-500">${(warehouse.inventory.totalValue ?? 0).toLocaleString()}</div>
                       <div className="text-sm text-gray-500">Count: {warehouse.inventory.cycleCountFrequency}</div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={getStatusBadge(warehouse.status)}>
-                        {warehouse.status.replace('_', ' ')}
+                        {(warehouse.status ?? '').replace('_', ' ')}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
@@ -477,7 +477,7 @@ export default function WarehouseMaster() {
                   <h3 className="text-lg font-semibold text-gray-900">{warehouse.warehouseName}</h3>
                   <p className="text-sm text-gray-500">{warehouse.warehouseCode}</p>
                   <span className={getTypeBadge(warehouse.warehouseType)}>
-                    {warehouse.warehouseType.replace('_', ' ')}
+                    {(warehouse.warehouseType ?? '').replace('_', ' ')}
                   </span>
                 </div>
                 <div className="flex gap-1">
@@ -502,7 +502,7 @@ export default function WarehouseMaster() {
                 </div>
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <Package className="w-4 h-4" />
-                  {warehouse.capacity.totalArea.toLocaleString()} {warehouse.capacity.areaUnit}
+                  {(warehouse.capacity.totalArea ?? 0).toLocaleString()} {warehouse.capacity.areaUnit}
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   <BarChart3 className="w-4 h-4" />
@@ -519,10 +519,10 @@ export default function WarehouseMaster() {
               </div>
               <div className="flex justify-between items-center">
                 <span className={getStatusBadge(warehouse.status)}>
-                  {warehouse.status.replace('_', ' ')}
+                  {(warehouse.status ?? '').replace('_', ' ')}
                 </span>
                 <span className="text-sm text-gray-600">
-                  {warehouse.inventory.totalItems.toLocaleString()} items
+                  {(warehouse.inventory.totalItems ?? 0).toLocaleString()} items
                 </span>
               </div>
             </div>
@@ -968,7 +968,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                           onChange={(e) => {
                             const days = e.target.checked
                               ? [...formData.operations.workingDays, day]
-                              : formData.operations.workingDays.filter(d => d !== day);
+                              : (formData.operations.workingDays ?? []).filter(d => d !== day);
                             setFormData({...formData, operations: {...formData.operations, workingDays: days}});
                           }}
                           className="mr-2"

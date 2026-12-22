@@ -73,8 +73,8 @@ export default function CreateReplenishmentPage() {
   }, []);
 
   const filteredItems = availableItems.filter(item =>
-    item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.itemName.toLowerCase().includes(searchQuery.toLowerCase())
+    (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleSelectItem = (item: ItemOption) => {

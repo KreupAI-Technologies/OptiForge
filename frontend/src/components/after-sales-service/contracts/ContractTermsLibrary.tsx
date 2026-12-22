@@ -31,7 +31,7 @@ export function ContractTermsLibrary() {
         for (const c of list) for (const x of c[key] ?? []) t.set(x, (t.get(x) ?? 0) + 1);
         return [...t.entries()].sort((a, b) => b[1] - a[1]);
       };
-      const latest = [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+      const latest = [...list].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))[0];
       return {
         type,
         coverage,

@@ -140,8 +140,8 @@ export default function UOMPage() {
   const derivedUnits = uoms.filter(u => u.baseUnit).length;
 
   const filteredUOMs = uoms.filter(uom => {
-    const matchesSearch = uom.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         uom.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (uom.code ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (uom.name ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = selectedType === 'all' || uom.uomType === selectedType;
     return matchesSearch && matchesType;
   });
@@ -256,7 +256,7 @@ export default function UOMPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(uom.uomType)}`}>
-                      {uom.uomType.toUpperCase()}
+                      {(uom.uomType ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
@@ -275,7 +275,7 @@ export default function UOMPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(uom.status)}`}>
-                      {uom.status.toUpperCase()}
+                      {(uom.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

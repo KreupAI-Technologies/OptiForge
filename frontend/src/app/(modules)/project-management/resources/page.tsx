@@ -138,8 +138,8 @@ export default function ResourcesListPage() {
    const skills = new Map<string, string[]>()
    for (const row of skillRows) {
     const list = Array.isArray(row.skills) ? row.skills : []
-    if (row.resourceName) skills.set(row.resourceName.toLowerCase(), list)
-    if (row.resourceId) skills.set(row.resourceId.toLowerCase(), list)
+    if (row.resourceName) skills.set((row.resourceName ?? '').toLowerCase(), list)
+    if (row.resourceId) skills.set((row.resourceId ?? '').toLowerCase(), list)
    }
    const skillsOf = (a: ResourceAllocation) =>
     skills.get(keyOf(a)) ?? skills.get((a.resourceName || '').toLowerCase()) ?? []
@@ -310,10 +310,10 @@ export default function ResourcesListPage() {
  // Filter resources
  const filteredResources = resources.filter(resource => {
   const matchesSearch =
-   resource.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   resource.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   resource.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   resource.skills.some(skill => skill.toLowerCase().includes(searchTerm.toLowerCase()));
+   (resource.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (resource.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (resource.role ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (resource.skills ?? []).some(skill => skill.toLowerCase().includes(searchTerm.toLowerCase()));
   const matchesStatus = statusFilter === 'All' || resource.status === statusFilter;
   const matchesRole = roleFilter === 'All' || resource.role === roleFilter;
   return matchesSearch && matchesStatus && matchesRole;
@@ -521,7 +521,7 @@ export default function ResourcesListPage() {
         <div className="flex items-start gap-2 flex-1">
          {/* Avatar */}
          <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0 text-white text-xl font-bold">
-          {resource.name.split(' ').map(n => n[0]).join('')}
+          {(resource.name ?? '').split(' ').map(n => n[0]).join('')}
          </div>
 
          {/* Details */}
@@ -603,7 +603,7 @@ export default function ResourcesListPage() {
           <div className="mb-3">
            <p className="text-xs text-gray-500 mb-2">Skills</p>
            <div className="flex flex-wrap gap-2">
-            {resource.skills.map((skill, index) => (
+            {(resource.skills ?? []).map((skill, index) => (
              <span
               key={index}
               className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded"

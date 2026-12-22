@@ -102,7 +102,7 @@ export default function AutomationRules() {
 
   const q = searchQuery.toLowerCase()
   const filteredRules = rules.filter(rule => {
-    const matchesSearch = rule.name.toLowerCase().includes(q) ||
+    const matchesSearch = (rule.name ?? '').toLowerCase().includes(q) ||
       (rule.description ?? '').toLowerCase().includes(q) ||
       (rule.ruleId ?? '').toLowerCase().includes(q)
     const matchesStatus = statusFilter === 'all' || (statusFilter === 'active' && rule.active) || (statusFilter === 'inactive' && !rule.active)
@@ -143,12 +143,12 @@ export default function AutomationRules() {
     setSaving(true)
     setFormError(null)
     const body: Partial<AutomationRuleRecord> = {
-      name: form.name.trim(),
+      name: (form.name ?? '').trim(),
       description: form.description,
       category: form.category,
       priority: Number(form.priority) || 100,
       active: form.active,
-      trigger: { type: form.triggerType, conditions: form.criteria.map(conditionText), criteria: form.criteria },
+      trigger: { type: form.triggerType, conditions: (form.criteria ?? []).map(conditionText), criteria: form.criteria },
       actions: form.actions,
     }
     try {
@@ -179,7 +179,7 @@ export default function AutomationRules() {
   }
 
   const setAction = (i: number, patch: Partial<AutomationAction>) =>
-    form && setForm({ ...form, actions: form.actions.map((a, j) => (j === i ? { ...a, ...patch } : a)) })
+    form && setForm({ ...form, actions: (form.actions ?? []).map((a, j) => (j === i ? { ...a, ...patch } : a)) })
 
   return (
     <div className="p-6 space-y-3">
@@ -362,14 +362,14 @@ export default function AutomationRules() {
               <div>
                 <h4 className="text-sm font-semibold mb-2">Actions (in order)</h4>
                 <div className="space-y-2">
-                  {form.actions.map((a, i) => (
+                  {(form.actions ?? []).map((a, i) => (
                     <div key={i} className="flex gap-2">
                       <select className="px-3 py-2 border rounded-lg text-sm" value={a.type} onChange={e => setAction(i, { type: e.target.value })}>
                         {RULE_ACTIONS.map(t => <option key={t}>{t}</option>)}
                       </select>
                       <input className="px-3 py-2 border rounded-lg text-sm w-56" placeholder={VALUE_HINT[a.type]} value={a.value ?? ''} onChange={e => setAction(i, { value: e.target.value })} />
                       <input className="flex-1 px-3 py-2 border rounded-lg text-sm" placeholder="details / message" value={a.details} onChange={e => setAction(i, { details: e.target.value })} />
-                      <button onClick={() => setForm({ ...form, actions: form.actions.filter((_, j) => j !== i) })} className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 className="h-4 w-4" /></button>
+                      <button onClick={() => setForm({ ...form, actions: (form.actions ?? []).filter((_, j) => j !== i) })} className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 className="h-4 w-4" /></button>
                     </div>
                   ))}
                   <button onClick={() => setForm({ ...form, actions: [...form.actions, { type: 'Add Tag', value: '', details: '' }] })} className="inline-flex items-center gap-1 text-sm text-blue-600">

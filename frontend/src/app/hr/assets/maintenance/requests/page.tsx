@@ -341,10 +341,10 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[request.assetCategory]}`}>
-                    {request.assetCategory.charAt(0).toUpperCase() + request.assetCategory.slice(1)}
+                    {(request.assetCategory ?? '').charAt(0).toUpperCase() + request.assetCategory.slice(1)}
                   </span>
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[request.priority]}`}>
-                    {request.priority.charAt(0).toUpperCase() + request.priority.slice(1)} Priority
+                    {(request.priority ?? '').charAt(0).toUpperCase() + request.priority.slice(1)} Priority
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
                     {statusLabel[request.status]}
@@ -360,7 +360,7 @@ export default function Page() {
               {request.estimatedCost && (
                 <div className="text-right">
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Estimated Cost</p>
-                  <p className="text-2xl font-bold text-blue-600">₹{request.estimatedCost.toLocaleString('en-IN')}</p>
+                  <p className="text-2xl font-bold text-blue-600">₹{(request.estimatedCost ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               )}
             </div>
@@ -496,7 +496,7 @@ export default function Page() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Priority</p>
-                  <p className="text-gray-900 font-semibold">{detailRequest.priority.charAt(0).toUpperCase() + detailRequest.priority.slice(1)}</p>
+                  <p className="text-gray-900 font-semibold">{(detailRequest.priority ?? '').charAt(0).toUpperCase() + detailRequest.priority.slice(1)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p>

@@ -78,7 +78,7 @@ export default function Page() {
 
   const filteredMetrics = selectedCategory === 'all'
     ? allMetrics
-    : allMetrics.filter(m => m.category.toLowerCase() === selectedCategory.toLowerCase());
+    : allMetrics.filter(m => (m.category ?? '').toLowerCase() === selectedCategory.toLowerCase());
 
   return (
     <div className="w-full h-full px-3 py-2">
@@ -274,27 +274,27 @@ export default function Page() {
                   <td className="px-4 py-3 text-sm text-center">
                     <div className="flex flex-col items-center">
                       <span className="font-bold text-blue-700">{dept.male}</span>
-                      <span className="text-xs text-blue-600">{dept.malePercentage.toFixed(1)}%</span>
+                      <span className="text-xs text-blue-600">{Number(dept.malePercentage ?? 0).toFixed(1)}%</span>
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-center">
                     <div className="flex flex-col items-center">
                       <span className="font-bold text-pink-700">{dept.female}</span>
-                      <span className="text-xs text-pink-600">{dept.femalePercentage.toFixed(1)}%</span>
+                      <span className="text-xs text-pink-600">{Number(dept.femalePercentage ?? 0).toFixed(1)}%</span>
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-center">
                     <div className="flex flex-col items-center">
                       <span className="font-bold text-purple-700">{dept.other}</span>
-                      <span className="text-xs text-purple-600">{dept.otherPercentage.toFixed(1)}%</span>
+                      <span className="text-xs text-purple-600">{Number(dept.otherPercentage ?? 0).toFixed(1)}%</span>
                     </div>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1">
                       <div className="flex-1 flex h-4 rounded-full overflow-hidden">
-                        <div className="bg-blue-500" style={{ width: `${dept.malePercentage}%` }} title={`Male: ${dept.malePercentage.toFixed(1)}%`} />
-                        <div className="bg-pink-500" style={{ width: `${dept.femalePercentage}%` }} title={`Female: ${dept.femalePercentage.toFixed(1)}%`} />
-                        <div className="bg-purple-500" style={{ width: `${dept.otherPercentage}%` }} title={`Other: ${dept.otherPercentage.toFixed(1)}%`} />
+                        <div className="bg-blue-500" style={{ width: `${dept.malePercentage}%` }} title={`Male: ${Number(dept.malePercentage ?? 0).toFixed(1)}%`} />
+                        <div className="bg-pink-500" style={{ width: `${dept.femalePercentage}%` }} title={`Female: ${Number(dept.femalePercentage ?? 0).toFixed(1)}%`} />
+                        <div className="bg-purple-500" style={{ width: `${dept.otherPercentage}%` }} title={`Other: ${Number(dept.otherPercentage ?? 0).toFixed(1)}%`} />
                       </div>
                     </div>
                   </td>

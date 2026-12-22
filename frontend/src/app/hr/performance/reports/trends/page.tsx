@@ -88,7 +88,7 @@ export default function PerformanceTrendsPage() {
             avgGoalProgress: b.progressN > 0 ? Math.round(b.progressSum / b.progressN) : 0,
             goalCount: b.progressN,
           }))
-          .sort((a, b) => a.period.localeCompare(b.period));
+          .sort((a, b) => (a.period ?? '').localeCompare(b.period ?? ''));
 
         if (!cancelled) setTrend(points);
       } catch (err) {
@@ -136,7 +136,7 @@ export default function PerformanceTrendsPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-4">
             <p className="text-xs text-gray-500">Avg. Rating</p>
-            <p className="text-2xl font-bold text-blue-600">{overall.avg > 0 ? overall.avg.toFixed(1) : '—'}</p>
+            <p className="text-2xl font-bold text-blue-600">{overall.avg > 0 ? Number(overall.avg ?? 0).toFixed(1) : '—'}</p>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-4">
             <p className="text-xs text-gray-500">Reviews Scored</p>
@@ -185,7 +185,7 @@ export default function PerformanceTrendsPage() {
                       />
                     </div>
                     <span className="text-xs font-semibold text-gray-700 w-8 text-right">
-                      {t.avgRating > 0 ? t.avgRating.toFixed(1) : '—'}
+                      {t.avgRating > 0 ? Number(t.avgRating ?? 0).toFixed(1) : '—'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">

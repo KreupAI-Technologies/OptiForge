@@ -96,7 +96,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
 
     if (!formData.description.trim()) {
       newErrors.description = 'Description is required';
-    } else if (formData.description.trim().length < 20) {
+    } else if ((formData.description ?? '').trim().length < 20) {
       newErrors.description = 'Description must be at least 20 characters';
     }
 
@@ -402,8 +402,8 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
               />
               <div className="flex justify-between items-center mt-1">
                 {errors.description && <p className="text-red-500 text-xs">{errors.description}</p>}
-                <p className={`text-xs ml-auto ${formData.description.length < 20 ? 'text-red-500' : 'text-gray-500'}`}>
-                  {formData.description.length} / 20 minimum characters
+                <p className={`text-xs ml-auto ${(formData.description ?? []).length < 20 ? 'text-red-500' : 'text-gray-500'}`}>
+                  {(formData.description ?? []).length} / 20 minimum characters
                 </p>
               </div>
             </div>
@@ -732,7 +732,7 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <div className="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
                 <p className="text-xs text-yellow-600 mb-1">Cost Impact</p>
-                <p className="text-xl font-bold text-yellow-900">${ncr.costImpact.toFixed(2)}</p>
+                <p className="text-xl font-bold text-yellow-900">${Number(ncr.costImpact ?? 0).toFixed(2)}</p>
               </div>
               <div className={`p-3 rounded-lg border ${
                 ncr.customerImpact
@@ -840,7 +840,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
 
     if (!formData.description?.trim()) {
       newErrors.description = 'Description is required';
-    } else if (formData.description.trim().length < 20) {
+    } else if ((formData.description ?? '').trim().length < 20) {
       newErrors.description = 'Description must be at least 20 characters';
     }
 

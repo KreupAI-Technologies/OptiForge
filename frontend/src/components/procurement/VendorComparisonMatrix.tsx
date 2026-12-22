@@ -119,7 +119,7 @@ export function VendorComparisonMatrix({
         financialStability: v.metrics.financialStability,
         paymentTerms: v.metrics.paymentTerms,
         minimumOrder: v.metrics.minimumOrder,
-        certifications: v.metrics.certifications.join('; '),
+        certifications: (v.metrics.certifications ?? []).join('; '),
         totalSpend: v.totalSpend ?? '',
         lastOrderDate: v.lastOrderDate ?? '',
       })),
@@ -423,7 +423,7 @@ export function VendorComparisonMatrix({
                   {sortedVendors.map(vendor => (
                     <td key={vendor.id} className="px-4 py-3">
                       <div className="flex flex-wrap justify-center gap-1">
-                        {vendor.metrics.certifications.map(cert => (
+                        {(vendor.metrics.certifications ?? []).map(cert => (
                           <span
                             key={cert}
                             className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs"
@@ -508,7 +508,7 @@ export function VendorComparisonMatrix({
                   {sortedVendors.map(vendor => (
                     <td key={vendor.id} className="px-4 py-3">
                       <ul className="space-y-1">
-                        {vendor.strengths.map((strength, idx) => (
+                        {(vendor.strengths ?? []).map((strength, idx) => (
                           <li key={idx} className="flex items-start gap-1 text-xs text-gray-600 dark:text-gray-400">
                             <Check className="h-3 w-3 text-green-500 mt-0.5 flex-shrink-0" />
                             {strength}
@@ -527,7 +527,7 @@ export function VendorComparisonMatrix({
                   {sortedVendors.map(vendor => (
                     <td key={vendor.id} className="px-4 py-3">
                       <ul className="space-y-1">
-                        {vendor.weaknesses.map((weakness, idx) => (
+                        {(vendor.weaknesses ?? []).map((weakness, idx) => (
                           <li key={idx} className="flex items-start gap-1 text-xs text-gray-600 dark:text-gray-400">
                             <X className="h-3 w-3 text-red-500 mt-0.5 flex-shrink-0" />
                             {weakness}
@@ -556,7 +556,7 @@ export function VendorComparisonMatrix({
                   onClick={() => onViewDetails?.(vendor.id)}
                   className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300"
                 >
-                  View {vendor.name.split(' ')[0]}
+                  View {(vendor.name ?? '').split(' ')[0]}
                 </button>
                 <button
                   onClick={() => onRequestQuote?.(vendor.id)}

@@ -71,7 +71,7 @@ export default function MaintenanceHistoryPage() {
         };
         const mapped: MaintenanceHistory[] = (Array.isArray(raw) ? raw : []).map((m: any, i: number) => {
           const parts: string[] = Array.isArray(m?.partsReplaced)
-            ? m.partsReplaced.map((p: any) => (typeof p === 'string' ? p : (p?.name ?? p?.itemName ?? String(p)))).filter(Boolean)
+            ? (m.partsReplaced ?? []).map((p: any) => (typeof p === 'string' ? p : (p?.name ?? p?.itemName ?? String(p)))).filter(Boolean)
             : [];
           return {
             id: String(m?.id ?? i),
@@ -110,10 +110,10 @@ export default function MaintenanceHistoryPage() {
 
   const filteredHistory = maintenanceHistory.filter(record => {
     const matchesSearch =
-      record.maintenanceId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      record.equipmentCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      record.equipmentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      record.technician.toLowerCase().includes(searchTerm.toLowerCase());
+      (record.maintenanceId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (record.equipmentCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (record.equipmentName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (record.technician ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesType = filterType === 'all' || record.maintenanceType === filterType;
 
@@ -442,7 +442,7 @@ export default function MaintenanceHistoryPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Cost</label>
-                  <p className="text-gray-900 font-semibold">₹{selectedHistory.cost.toLocaleString()}</p>
+                  <p className="text-gray-900 font-semibold">₹{(selectedHistory.cost ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Downtime</label>
@@ -459,11 +459,11 @@ export default function MaintenanceHistoryPage() {
                 <label className="text-sm font-medium text-gray-700">Work Description</label>
                 <p className="text-gray-900 mt-1">{selectedHistory.workDescription}</p>
               </div>
-              {selectedHistory.partsReplaced.length > 0 && (
+              {(selectedHistory.partsReplaced ?? []).length > 0 && (
                 <div>
                   <label className="text-sm font-medium text-gray-700">Parts Replaced</label>
                   <ul className="mt-1 space-y-1">
-                    {selectedHistory.partsReplaced.map((part, idx) => (
+                    {(selectedHistory.partsReplaced ?? []).map((part, idx) => (
                       <li key={idx} className="text-gray-900 flex items-center gap-2">
                         <CheckCircle className="w-4 h-4 text-green-600" />
                         {part}

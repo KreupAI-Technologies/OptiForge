@@ -144,9 +144,9 @@ export default function CreateInvoicePage() {
     paymentTerms: paymentTerms.toUpperCase(),
     notes: notes.trim() || undefined,
     items: items
-      .filter((i) => i.description.trim())
+      .filter((i) => (i.description ?? '').trim())
       .map((i) => ({
-        productName: i.description.trim(),
+        productName: (i.description ?? '').trim(),
         quantity: i.quantity,
         unitPrice: i.unitPrice,
         discountPercent:
@@ -161,7 +161,7 @@ export default function CreateInvoicePage() {
 
   const validate = (): boolean => {
     if (!customerId) { setFormError('Choose the customer.'); return false; }
-    if (!items.some((i) => i.description.trim() && i.unitPrice > 0)) {
+    if (!items.some((i) => (i.description ?? '').trim() && i.unitPrice > 0)) {
       setFormError('Add at least one line item with a description and price.');
       return false;
     }
@@ -428,7 +428,7 @@ export default function CreateInvoicePage() {
                     </label>
                     <input
                       type="text"
-                      value={item.amount.toFixed(2)}
+                      value={Number(item.amount ?? 0).toFixed(2)}
                       readOnly
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 font-medium"
                     />

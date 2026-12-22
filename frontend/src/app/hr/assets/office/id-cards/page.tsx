@@ -379,10 +379,10 @@ export default function Page() {
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${cardTypeColors[card.cardType]}`}>
-                      {card.cardType.charAt(0).toUpperCase() + card.cardType.slice(1)}
+                      {(card.cardType ?? '').charAt(0).toUpperCase() + card.cardType.slice(1)}
                     </span>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[card.status]}`}>
-                      {card.status.charAt(0).toUpperCase() + card.status.slice(1)}
+                      {(card.status ?? '').charAt(0).toUpperCase() + card.status.slice(1)}
                     </span>
                     {expiringSoon && (
                       <span className="px-2 py-1 text-xs font-semibold rounded bg-yellow-50 text-yellow-700 flex items-center gap-1">

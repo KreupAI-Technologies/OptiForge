@@ -134,7 +134,7 @@ export function ViewVersionModal({ isOpen, onClose, version, onCompare, onCreate
             <h3 className="text-sm font-semibold text-gray-900 mb-3">Change Type</h3>
             <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border ${getChangeTypeColor(version.changeType)}`}>
               {getChangeTypeIcon(version.changeType)}
-              <span className="font-semibold capitalize">{version.changeType.replace(/-/g, ' ')}</span>
+              <span className="font-semibold capitalize">{(version.changeType ?? '').replace(/-/g, ' ')}</span>
             </div>
           </div>
 
@@ -142,7 +142,7 @@ export function ViewVersionModal({ isOpen, onClose, version, onCompare, onCreate
           <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
             <h3 className="text-sm font-semibold text-gray-900 mb-3">Changes Made in This Version</h3>
             <ul className="space-y-2">
-              {version.changes.map((change, idx) => (
+              {(version.changes ?? []).map((change, idx) => (
                 <li key={idx} className="flex items-start gap-3 bg-white rounded-lg p-3 border border-gray-200">
                   <span className="flex-shrink-0 w-6 h-6 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-xs font-semibold">
                     {idx + 1}
@@ -258,7 +258,7 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-500 mb-1">Change Type</label>
-                  <p className="text-sm text-gray-900 capitalize">{version1.changeType.replace(/-/g, ' ')}</p>
+                  <p className="text-sm text-gray-900 capitalize">{(version1.changeType ?? '').replace(/-/g, ' ')}</p>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-500 mb-1">Created By</label>
@@ -273,7 +273,7 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
                 <div>
                   <label className="block text-xs font-medium text-gray-500 mb-2">Changes</label>
                   <ul className="space-y-1">
-                    {version1.changes.map((change, idx) => (
+                    {(version1.changes ?? []).map((change, idx) => (
                       <li key={idx} className="text-xs text-gray-700 flex items-start gap-1">
                         <span className="text-blue-600 mt-0.5">•</span>
                         <span>{change}</span>
@@ -300,7 +300,7 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-blue-700 mb-1">Change Type</label>
-                  <p className="text-sm text-blue-900 capitalize">{version2.changeType.replace(/-/g, ' ')}</p>
+                  <p className="text-sm text-blue-900 capitalize">{(version2.changeType ?? '').replace(/-/g, ' ')}</p>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-blue-700 mb-1">Created By</label>
@@ -315,7 +315,7 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
                 <div>
                   <label className="block text-xs font-medium text-blue-700 mb-2">Changes</label>
                   <ul className="space-y-1">
-                    {version2.changes.map((change, idx) => (
+                    {(version2.changes ?? []).map((change, idx) => (
                       <li key={idx} className="text-xs text-blue-900 flex items-start gap-1">
                         <span className="text-blue-600 mt-0.5">•</span>
                         <span>{change}</span>
@@ -425,14 +425,14 @@ export function VersionTimelineModal({ isOpen, onClose, quoteNumber, versions }:
                         version.changeType === 'items-removed' ? 'bg-orange-100 text-orange-700' :
                         'bg-purple-100 text-purple-700'
                       }`}>
-                        {version.changeType.replace(/-/g, ' ')}
+                        {(version.changeType ?? '').replace(/-/g, ' ')}
                       </span>
                     </div>
 
                     <div>
                       <p className="text-xs font-medium text-gray-700 mb-1">Changes:</p>
                       <ul className="space-y-1">
-                        {version.changes.map((change, idx) => (
+                        {(version.changes ?? []).map((change, idx) => (
                           <li key={idx} className="text-xs text-gray-600 flex items-start gap-1">
                             <span className="text-blue-600 mt-0.5">•</span>
                             <span>{change}</span>

@@ -93,12 +93,12 @@ export default function MEPManagementPage() {
     drawingName: d.drawingName || '',
     version: d.revision || 'R0',
     status: (d.status as any) || 'Draft',
-    createdDate: d.createdAt ? d.createdAt.split('T')[0] : '',
+    createdDate: d.createdAt ? (d.createdAt ?? '').split('T')[0] : '',
     createdBy: d.createdBy || '',
     siteWorkProgress: 0,
     siteWorkStatus: 'Not Started',
-    assignedTo: Array.isArray(d.sharedWith) && d.sharedWith.length
-      ? d.sharedWith.join(', ')
+    assignedTo: Array.isArray(d.sharedWith) && (d.sharedWith ?? []).length
+      ? (d.sharedWith ?? []).join(', ')
       : 'Pending Assignment',
     fileSize: '—',
   } as MEPDrawing);

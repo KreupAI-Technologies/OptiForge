@@ -91,7 +91,7 @@ export default function CpqGeneralSettingsPage() {
     setError(null)
     try {
       const s = await cpqSettingsService.updateSettings({
-        defaultCurrency: form.defaultCurrency.trim().toUpperCase(),
+        defaultCurrency: (form.defaultCurrency ?? '').trim().toUpperCase(),
         defaultQuoteValidityDays: Number(form.defaultQuoteValidityDays),
         maxDiscountPercentage: Number(form.maxDiscountPercentage),
         requireQuoteApproval: form.requireQuoteApproval,

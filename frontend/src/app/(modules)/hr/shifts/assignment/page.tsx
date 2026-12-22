@@ -124,8 +124,8 @@ export default function ShiftAssignmentPage() {
     const departments = Array.from(new Set(assignments.map(a => a.department)));
 
     const filteredAssignments = assignments.filter(assignment => {
-        const matchesSearch = assignment.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            assignment.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = (assignment.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (assignment.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesDept = departmentFilter === 'all' || assignment.department === departmentFilter;
         const matchesStatus = statusFilter === 'all' || assignment.status === statusFilter;
         return matchesSearch && matchesDept && matchesStatus;
@@ -274,7 +274,7 @@ export default function ShiftAssignmentPage() {
                                     <td className="p-4">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
-                                                {assignment.employeeName.charAt(0)}
+                                                {(assignment.employeeName ?? '').charAt(0)}
                                             </div>
                                             <div>
                                                 <p className="text-white font-medium">{assignment.employeeName}</p>

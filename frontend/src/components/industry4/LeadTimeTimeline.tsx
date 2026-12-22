@@ -326,14 +326,14 @@ function OrderCard({
                   {order.poNumber}
                 </h4>
                 <span className={`px-2 py-0.5 rounded text-xs font-medium ${getPriorityBadge(order.priority)}`}>
-                  {order.priority.toUpperCase()}
+                  {(order.priority ?? '').toUpperCase()}
                 </span>
                 <span className={`px-2 py-0.5 rounded text-xs font-medium ${getStatusBgColor(order.status)} ${getStatusColor(order.status)}`}>
-                  {order.status.replace('-', ' ').toUpperCase()}
+                  {(order.status ?? '').replace('-', ' ').toUpperCase()}
                 </span>
               </div>
               <p className="text-sm text-gray-500 mt-1">{order.vendor}</p>
-              <p className="text-sm text-gray-700 dark:text-gray-300">{order.item} × {order.quantity.toLocaleString()}</p>
+              <p className="text-sm text-gray-700 dark:text-gray-300">{order.item} × {(order.quantity ?? 0).toLocaleString()}</p>
             </div>
           </div>
 
@@ -381,8 +381,8 @@ function OrderCard({
           </div>
           <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
             {(() => {
-              const completed = order.milestones.filter(m => m.status === 'completed').length;
-              const progress = (completed / order.milestones.length) * 100;
+              const completed = (order.milestones ?? []).filter(m => m.status === 'completed').length;
+              const progress = (completed / (order.milestones ?? []).length) * 100;
               return (
                 <div
                   className={`h-full rounded-full transition-all ${
@@ -495,7 +495,7 @@ function GanttView({ orders, onOrderClick }: { orders: Order[]; onOrderClick?: (
                       }`}
                       style={{
                         left: `${getPosition(order.orderDate)}%`,
-                        width: `${getWidth(order.orderDate, order.actualDelivery || order.expectedDelivery) * (order.milestones.filter(m => m.status === 'completed').length / order.milestones.length)}%`,
+                        width: `${getWidth(order.orderDate, order.actualDelivery || order.expectedDelivery) * ((order.milestones ?? []).filter(m => m.status === 'completed').length / (order.milestones ?? []).length)}%`,
                       }}
                     />
 

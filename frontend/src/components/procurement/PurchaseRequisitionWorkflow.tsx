@@ -147,7 +147,7 @@ export default function PurchaseRequisitionWorkflow() {
         priority: priorityMap[String(r.priority ?? '').toUpperCase()] ?? 'medium',
         status: statusMap[String(r.status ?? '').toUpperCase()] ?? 'draft',
         totalAmount: Number(r.estimatedTotal ?? r.totalAmount ?? 0),
-        items: Array.isArray(r.items) ? r.items.length : Number(r.itemCount ?? 0),
+        items: Array.isArray(r.items) ? (r.items ?? []).length : Number(r.itemCount ?? 0),
         approvalLevel: Number(r.approvalLevel ?? 1),
         currentApprover: r.approvedByName ?? r.currentApprover ?? '—',
         category: r.projectName ?? r.department ?? '—',
@@ -703,7 +703,7 @@ export default function PurchaseRequisitionWorkflow() {
                             </Link>
                           </div>
                           <div className="space-y-1 text-sm">
-                            {req.lines.length === 0 && <div className="text-gray-500">No item lines.</div>}
+                            {(req.lines ?? []).length === 0 && <div className="text-gray-500">No item lines.</div>}
                             {req.lines.slice(0, 3).map((line, idx) => (
                               <div key={idx} className="flex items-center justify-between">
                                 <span className="text-gray-600">

@@ -259,11 +259,11 @@ export default function OCRPage() {
                             ) : (
                                 <>
                                     <h3 className="text-sm font-medium text-gray-700 mb-1">Fields found</h3>
-                                    {selected.fields.length === 0 ? (
+                                    {(selected.fields ?? []).length === 0 ? (
                                         <p className="text-sm text-gray-500 mb-3">No labelled fields were recognised.</p>
                                     ) : (
                                         <dl className="mb-3 divide-y divide-gray-100 border rounded-lg">
-                                            {selected.fields.map((f) => (
+                                            {(selected.fields ?? []).map((f) => (
                                                 <div key={f.name} className="px-2 py-1.5" title={f.source}>
                                                     <dt className="text-xs text-gray-500">{f.label}</dt>
                                                     <dd className="text-sm font-medium text-gray-900 break-all">{f.value}</dd>
@@ -334,14 +334,14 @@ export default function OCRPage() {
                                                 className={`cursor-pointer hover:bg-gray-50 ${selectedId === doc.id ? 'bg-blue-50' : ''}`}
                                             >
                                                 <td className="px-4 py-2 text-gray-900">{doc.fileName}</td>
-                                                <td className="px-4 py-2 text-gray-600 capitalize">{doc.docType.replace(/_/g, ' ')}</td>
+                                                <td className="px-4 py-2 text-gray-600 capitalize">{(doc.docType ?? '').replace(/_/g, ' ')}</td>
                                                 <td className="px-4 py-2 text-gray-600">{new Date(doc.uploadedAt).toLocaleString()}</td>
                                                 <td className="px-4 py-2">
                                                     <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${STATUS_STYLES[doc.status] ?? STATUS_STYLES.queued}`}>
                                                         {doc.status}
                                                     </span>
                                                 </td>
-                                                <td className="px-4 py-2 text-gray-900 text-right">{doc.status === 'completed' ? doc.fields.length : '—'}</td>
+                                                <td className="px-4 py-2 text-gray-900 text-right">{doc.status === 'completed' ? (doc.fields ?? []).length : '—'}</td>
                                                 <td className="px-4 py-2 text-gray-900 text-right">
                                                     {doc.status === 'completed' ? `${Math.round((doc.confidence ?? 0) * 100)}%` : '—'}
                                                 </td>

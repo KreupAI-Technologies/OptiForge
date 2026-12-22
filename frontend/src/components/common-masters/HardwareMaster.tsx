@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { manufacturingMastersService, KitchenHardware as BackendHardware } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface Hardware {
   id: string;
@@ -181,7 +182,7 @@ export default function HardwareMaster() {
       'Inactive': { bg: 'bg-gray-100', text: 'text-gray-800', icon: XCircle },
       'Discontinued': { bg: 'bg-red-100', text: 'text-red-800', icon: XCircle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -199,9 +200,9 @@ export default function HardwareMaster() {
 
   const filteredHardware = useMemo(() => {
     return hardware.filter(item => {
-      const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.brand.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (item.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.brand ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = filterCategory === 'All' || item.category === filterCategory;
       return matchesSearch && matchesCategory;
     });
@@ -331,7 +332,7 @@ export default function HardwareMaster() {
                   </td>
                   <td className="px-3 py-2">
                     <div className="text-sm">
-                      <div>{item.stock.toLocaleString()} units</div>
+                      <div>{(item.stock ?? 0).toLocaleString()} units</div>
                       <div className="text-xs">{getStockStatus(item.stock, item.reorderLevel)}</div>
                     </div>
                   </td>

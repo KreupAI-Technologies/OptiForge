@@ -185,9 +185,9 @@ const TaskCard: React.FC<{
       </div>
 
       {/* Tags */}
-      {task.tags && task.tags.length > 0 && (
+      {task.tags && (task.tags ?? []).length > 0 && (
         <div className="flex flex-wrap gap-1 mb-3">
-          {task.tags.map((tag, index) => (
+          {(task.tags ?? []).map((tag, index) => (
             <span
               key={index}
               className="inline-flex items-center space-x-1 px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-xs"
@@ -290,7 +290,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
 
   const filteredTasks = tasks.filter((task) => {
     const matchesSearch =
-      task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (task.title ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       task.description?.toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter;

@@ -64,7 +64,7 @@ export default function CPQDashboardPage() {
           id: q.quoteNumber || String(q.id),
           customer: q.customerName || 'Unknown',
           value: Number(q.totalAmount ?? 0),
-          products: Array.isArray(q.items) ? q.items.length : 0,
+          products: Array.isArray(q.items) ? (q.items ?? []).length : 0,
           status: statusMap[String(q.status ?? '').toLowerCase()] ?? String(q.status ?? 'draft'),
           createdDate: (q.quoteDate || q.createdAt || '').toString().slice(0, 10),
         }))

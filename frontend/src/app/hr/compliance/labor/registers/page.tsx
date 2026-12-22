@@ -250,7 +250,7 @@ export default function Page() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{register.registerName}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 ${statusColors[register.status]}`}>
-                    {register.status.replace('_', ' ').toUpperCase()}
+                    {(register.status ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                 </div>
                 <p className="text-sm text-gray-700 font-medium mb-1">{register.act}</p>
@@ -266,7 +266,7 @@ export default function Page() {
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600 uppercase font-medium mb-1">Format</p>
                 <span className={`inline-block px-2 py-1 text-xs font-semibold rounded ${formatBadgeColors[register.format]}`}>
-                  {register.format === 'both' ? 'Both' : register.format.charAt(0).toUpperCase() + register.format.slice(1)}
+                  {register.format === 'both' ? 'Both' : (register.format ?? '').charAt(0).toUpperCase() + register.format.slice(1)}
                 </span>
               </div>
             </div>
@@ -283,7 +283,7 @@ export default function Page() {
                 <FileText className="h-4 w-4 text-gray-400 mt-0.5" />
                 <div>
                   <span className="text-gray-600">Total Entries:</span>
-                  <span className="font-semibold text-gray-900 ml-1">{register.totalEntries.toLocaleString('en-IN')}</span>
+                  <span className="font-semibold text-gray-900 ml-1">{(register.totalEntries ?? 0).toLocaleString('en-IN')}</span>
                 </div>
               </div>
               <div className="flex items-start gap-2">

@@ -71,11 +71,11 @@ export default function GoalAlignmentPage() {
   // parentGoalId, else by matching parentTitle.
   const alignment = useMemo(() => {
     const byId = new Map(goals.map((g) => [g.id, g]));
-    const byTitle = new Map(goals.map((g) => [g.title.toLowerCase(), g]));
+    const byTitle = new Map(goals.map((g) => [(g.title ?? '').toLowerCase(), g]));
 
     const resolveParent = (g: AlignedGoal): AlignedGoal | undefined => {
       if (g.parentGoalId && byId.has(g.parentGoalId)) return byId.get(g.parentGoalId);
-      if (g.parentTitle && byTitle.has(g.parentTitle.toLowerCase())) return byTitle.get(g.parentTitle.toLowerCase());
+      if (g.parentTitle && byTitle.has((g.parentTitle ?? '').toLowerCase())) return byTitle.get((g.parentTitle ?? '').toLowerCase());
       return undefined;
     };
 
@@ -120,7 +120,7 @@ export default function GoalAlignmentPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-4">
             <p className="text-xs text-gray-500">Top-Level Goals</p>
-            <p className="text-2xl font-bold text-indigo-600">{alignment.roots.length}</p>
+            <p className="text-2xl font-bold text-indigo-600">{(alignment.roots ?? []).length}</p>
           </div>
         </div>
       )}
@@ -143,7 +143,7 @@ export default function GoalAlignmentPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {alignment.roots.map((root) => {
+            {(alignment.roots ?? []).map((root) => {
               const children = alignment.childrenOf.get(root.id) ?? [];
               return (
                 <div key={root.id} className="border border-gray-200 rounded-lg overflow-hidden">
@@ -159,7 +159,7 @@ export default function GoalAlignmentPage() {
                     </div>
                     <div className="text-right">
                       <p className="text-sm font-semibold text-gray-700">{root.progress}%</p>
-                      <span className="text-xs text-gray-500 capitalize">{root.status.replace(/_/g, ' ')}</span>
+                      <span className="text-xs text-gray-500 capitalize">{(root.status ?? '').replace(/_/g, ' ')}</span>
                     </div>
                   </div>
                   {children.length > 0 ? (

@@ -151,7 +151,7 @@ export default function UploadRendersPage() {
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-3">
                 {files.map((file, index) => (
                   <div key={index} className="relative group aspect-video bg-gray-100 rounded-lg overflow-hidden border">
-                    {file.type.startsWith('image/') ? (
+                    {(file.type ?? '').startsWith('image/') ? (
                       <img
                         src={URL.createObjectURL(file)}
                         alt={file.name}
@@ -231,7 +231,7 @@ export default function UploadRendersPage() {
               </div>
             </div>
             <div className="flex-1 bg-black flex items-center justify-center overflow-hidden p-2">
-              {previewFile.type.startsWith('video/') ? (
+              {(previewFile.type ?? '').startsWith('video/') ? (
                 <video
                   src={URL.createObjectURL(previewFile)}
                   controls

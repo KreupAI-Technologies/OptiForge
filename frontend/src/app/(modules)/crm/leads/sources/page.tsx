@@ -163,13 +163,13 @@ export default function LeadSourcesPage() {
     const list = parents
       .map((p) => aggregate(p))
       .filter((p) => {
-        const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesSearch = (p.name ?? '').toLowerCase().includes(searchQuery.toLowerCase());
         const matchesCategory = categoryFilter === 'all' || p.category === categoryFilter;
         // If parent doesn't match, include if any child matches search/category
         if (matchesSearch && matchesCategory) return true;
         const kids = childrenByParent[p.id] || [];
         const anyChildMatches = kids.some((c) => {
-          const cs = c.name.toLowerCase().includes(searchQuery.toLowerCase());
+          const cs = (c.name ?? '').toLowerCase().includes(searchQuery.toLowerCase());
           const cc = categoryFilter === 'all' || c.category === categoryFilter;
           return cs && cc;
         });
@@ -380,7 +380,7 @@ export default function LeadSourcesPage() {
               const agg = aggregate(parent);
               // Determine if we should show child rows based on filters
               const showChild = (c: LeadSource) => {
-                const cs = c.name.toLowerCase().includes(searchQuery.toLowerCase());
+                const cs = (c.name ?? '').toLowerCase().includes(searchQuery.toLowerCase());
                 const cc = categoryFilter === 'all' || c.category === categoryFilter;
                 return cs && cc;
               };
@@ -444,7 +444,7 @@ export default function LeadSourcesPage() {
                             style={{ width: `${agg.conversionRate}%` }}
                           ></div>
                         </div>
-                        <span className="text-sm font-semibold">{agg.conversionRate.toFixed(1)}%</span>
+                        <span className="text-sm font-semibold">{Number(agg.conversionRate ?? 0).toFixed(1)}%</span>
                       </div>
                     </td>
                     <td className="px-3 py-2">
@@ -468,7 +468,7 @@ export default function LeadSourcesPage() {
                           <>
                             <ArrowUpRight className="h-4 w-4 text-green-600" />
                             <span className="text-sm font-semibold text-green-600">
-                              {agg.trendPercentage.toFixed(1)}%
+                              {Number(agg.trendPercentage ?? 0).toFixed(1)}%
                             </span>
                           </>
                         ) : agg.trend === 'down' ? (
@@ -538,7 +538,7 @@ export default function LeadSourcesPage() {
                               style={{ width: `${child.conversionRate}%` }}
                             ></div>
                           </div>
-                          <span className="text-sm font-semibold">{child.conversionRate.toFixed(1)}%</span>
+                          <span className="text-sm font-semibold">{Number(child.conversionRate ?? 0).toFixed(1)}%</span>
                         </div>
                       </td>
                       <td className="px-3 py-2">
@@ -562,7 +562,7 @@ export default function LeadSourcesPage() {
                             <>
                               <ArrowUpRight className="h-4 w-4 text-green-600" />
                               <span className="text-sm font-semibold text-green-600">
-                                {child.trendPercentage.toFixed(1)}%
+                                {Number(child.trendPercentage ?? 0).toFixed(1)}%
                               </span>
                             </>
                           ) : child.trend === 'down' ? (

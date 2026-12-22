@@ -316,7 +316,7 @@ class ShipmentService {
         if (filters?.dateFrom) rows = rows.filter((s) => s.shipmentDate >= filters.dateFrom!);
         if (filters?.dateTo) rows = rows.filter((s) => s.shipmentDate <= filters.dateTo!);
         if (filters?.search) {
-            const q = filters.search.toLowerCase();
+            const q = (filters.search ?? '').toLowerCase();
             rows = rows.filter((s) =>
                 [s.shipmentNumber, s.customerName, s.trackingNumber ?? ''].some((v) => v.toLowerCase().includes(q)),
             );

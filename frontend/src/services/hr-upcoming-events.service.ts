@@ -35,7 +35,7 @@ export function upcomingHrEvents(
   ];
   return out
     .filter((e) => e.title && e.date && e.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date))
+    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
     .slice(0, limit);
 }
 

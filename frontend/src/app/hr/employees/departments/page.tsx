@@ -114,9 +114,9 @@ export default function DepartmentsPage() {
 
   const filteredData = useMemo(() => {
     return departments.filter(dept => {
-      const matchesSearch = dept.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           dept.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           dept.headOfDepartment.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (dept.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (dept.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (dept.headOfDepartment ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === 'all' || dept.status === filterStatus;
       return matchesSearch && matchesStatus;
     });
@@ -301,7 +301,7 @@ export default function DepartmentsPage() {
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Budget Util</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.avgBudgetUtil.toFixed(0)}%</div>
+          <div className="text-2xl font-bold text-purple-600">{Number(stats.avgBudgetUtil ?? 0).toFixed(0)}%</div>
         </div>
       </div>
 

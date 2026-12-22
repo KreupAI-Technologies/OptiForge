@@ -159,11 +159,11 @@ export default function BankAccountsPage() {
     try {
       const payload: BankAccountInput = {
         ...f,
-        accountCode: f.accountCode.trim(),
-        accountName: f.accountName.trim(),
-        bankName: f.bankName.trim(),
-        branchName: f.branchName.trim(),
-        accountNumber: f.accountNumber.trim(),
+        accountCode: (f.accountCode ?? '').trim(),
+        accountName: (f.accountName ?? '').trim(),
+        bankName: (f.bankName ?? '').trim(),
+        branchName: (f.branchName ?? '').trim(),
+        accountNumber: (f.accountNumber ?? '').trim(),
         ifscCode: f.ifscCode?.trim() || undefined,
         swiftCode: f.swiftCode?.trim() || undefined,
         branchCode: f.branchCode?.trim() || undefined,

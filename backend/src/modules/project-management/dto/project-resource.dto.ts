@@ -31,6 +31,10 @@ export class CreateProjectResourceDto {
 export class UpdateProjectResourceDto {
   @IsString()
   @IsOptional()
+  userId?: string;
+
+  @IsString()
+  @IsOptional()
   role?: string;
 
   @IsNumber()

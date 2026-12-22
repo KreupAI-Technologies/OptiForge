@@ -173,7 +173,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Asset Value</p>
-                <p className="text-2xl font-bold text-blue-600">₹{emp.totalValue.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-blue-600">₹{(emp.totalValue ?? 0).toLocaleString('en-IN')}</p>
                 <p className="text-xs text-gray-600 mt-1">{emp.totalAssets} assets</p>
               </div>
             </div>
@@ -217,14 +217,14 @@ export default function Page() {
               )}
             </div>
 
-            {emp.furniture.length > 0 && (
+            {(emp.furniture ?? []).length > 0 && (
               <div className="bg-gray-50 rounded-lg p-3 mb-2">
                 <div className="flex items-center gap-2 mb-2">
                   <Package className="h-4 w-4 text-gray-600" />
                   <p className="text-xs text-gray-600 uppercase font-medium">Furniture & Others</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {emp.furniture.map((item, idx) => (
+                  {(emp.furniture ?? []).map((item, idx) => (
                     <span key={idx} className="px-2 py-1 bg-white text-gray-700 text-xs rounded border border-gray-200">
                       {item}
                     </span>

@@ -197,7 +197,7 @@ export function StatementModal({ isOpen, onClose, partyId, partyName, side = 'Cu
                       <td className="px-2 py-1" colSpan={4}>Opening balance</td>
                       <td className="px-2 py-1 text-right font-medium">{money(statement.openingBalance)}</td>
                     </tr>
-                    {statement.lines.map((l, i) => (
+                    {(statement.lines ?? []).map((l, i) => (
                       <tr key={i} className="border-t border-gray-100">
                         <td className="px-2 py-1">{l.date}</td>
                         <td className="px-2 py-1 font-mono">{l.reference}</td>

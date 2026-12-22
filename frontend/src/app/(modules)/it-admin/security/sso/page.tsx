@@ -62,8 +62,8 @@ function toInput(f: FormState): SsoSettingsInput {
   return {
     enabled: f.enabled,
     provider: f.provider,
-    issuer: f.issuer.trim() || null,
-    clientId: f.clientId.trim() || null,
+    issuer: (f.issuer ?? '').trim() || null,
+    clientId: (f.clientId ?? '').trim() || null,
     ...(f.clientSecret ? { clientSecret: f.clientSecret } : {}),
     allowedDomains: f.allowedDomains,
     requireSso: f.requireSso,
@@ -294,13 +294,13 @@ export default function SSOPage() {
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {form.allowedDomains.length === 0 && <span className="text-sm text-gray-400">No domains yet</span>}
-              {form.allowedDomains.map((d) => (
+              {(form.allowedDomains ?? []).length === 0 && <span className="text-sm text-gray-400">No domains yet</span>}
+              {(form.allowedDomains ?? []).map((d) => (
                 <span key={d} className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-full text-sm">
                   {d}
                   <button
                     type="button"
-                    onClick={() => set('allowedDomains', form.allowedDomains.filter((x) => x !== d))}
+                    onClick={() => set('allowedDomains', (form.allowedDomains ?? []).filter((x) => x !== d))}
                     className="text-gray-500 hover:text-red-600"
                     aria-label={`Remove ${d}`}
                   >

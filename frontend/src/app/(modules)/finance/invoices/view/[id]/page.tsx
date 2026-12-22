@@ -183,7 +183,7 @@ export default function ViewInvoicePage() {
       });
       const igst = (m.taxBreakup ?? []).some((t) => /IGST/i.test(t.taxName));
       setLineItems(
-        m.lineItems.map((l) => ({
+        (m.lineItems ?? []).map((l) => ({
           id: l.id,
           item: l.productName,
           description: l.description ?? '',
@@ -203,7 +203,7 @@ export default function ViewInvoicePage() {
           amount: p.allocatedAmount,
           paymentMethod: p.paymentMethod,
           transactionId: p.reference ?? p.paymentNumber,
-          notes: [`${p.paymentNumber} (${p.isPosted ? 'posted' : p.status.toLowerCase()})`, p.notes].filter(Boolean).join(' · '),
+          notes: [`${p.paymentNumber} (${p.isPosted ? 'posted' : (p.status ?? '').toLowerCase()})`, p.notes].filter(Boolean).join(' · '),
           recordedBy: p.createdBy ?? '',
         })),
       );
@@ -418,15 +418,15 @@ export default function ViewInvoicePage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
               <p className="text-xs font-medium text-blue-600 uppercase mb-1">Invoice Amount</p>
-              <p className="text-2xl font-bold text-blue-900">₹{invoice.total.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-blue-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
               <p className="text-xs font-medium text-green-600 uppercase mb-1">Paid Amount</p>
-              <p className="text-2xl font-bold text-green-900">₹{invoice.paidAmount.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-green-900">₹{(invoice.paidAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
               <p className="text-xs font-medium text-orange-600 uppercase mb-1">Balance Due</p>
-              <p className="text-2xl font-bold text-orange-900">₹{invoice.balanceDue.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-orange-900">₹{(invoice.balanceDue ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
               <p className="text-xs font-medium text-purple-600 uppercase mb-1">Due Date</p>
@@ -655,13 +655,13 @@ export default function ViewInvoicePage() {
                         </td>
                         <td className="px-3 py-2 text-sm text-gray-900">{item.hsn}</td>
                         <td className="px-3 py-2 text-sm text-gray-900 text-right">{item.quantity}</td>
-                        <td className="px-3 py-2 text-sm text-gray-900 text-right">₹{item.unitPrice.toLocaleString('en-IN')}</td>
+                        <td className="px-3 py-2 text-sm text-gray-900 text-right">₹{(item.unitPrice ?? 0).toLocaleString('en-IN')}</td>
                         <td className="px-3 py-2 text-sm text-gray-900 text-right">
                           {item.taxRate}%
                           <span className="block text-xs text-gray-500">{item.taxType}</span>
                         </td>
-                        <td className="px-3 py-2 text-sm text-gray-900 text-right">₹{item.taxAmount.toLocaleString('en-IN')}</td>
-                        <td className="px-3 py-2 text-sm font-bold text-gray-900 text-right">₹{item.total.toLocaleString('en-IN')}</td>
+                        <td className="px-3 py-2 text-sm text-gray-900 text-right">₹{(item.taxAmount ?? 0).toLocaleString('en-IN')}</td>
+                        <td className="px-3 py-2 text-sm font-bold text-gray-900 text-right">₹{(item.total ?? 0).toLocaleString('en-IN')}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -673,36 +673,36 @@ export default function ViewInvoicePage() {
                 <div className="max-w-md ml-auto space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Subtotal:</span>
-                    <span className="font-semibold text-gray-900">₹{invoice.subtotal.toLocaleString('en-IN')}</span>
+                    <span className="font-semibold text-gray-900">₹{(invoice.subtotal ?? 0).toLocaleString('en-IN')}</span>
                   </div>
                   {invoice.cgst > 0 && (
                     <>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">CGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{invoice.cgst.toLocaleString('en-IN')}</span>
+                        <span className="font-semibold text-gray-900">₹{(invoice.cgst ?? 0).toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">SGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{invoice.sgst.toLocaleString('en-IN')}</span>
+                        <span className="font-semibold text-gray-900">₹{(invoice.sgst ?? 0).toLocaleString('en-IN')}</span>
                       </div>
                     </>
                   )}
                   {invoice.igst > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">IGST (18%):</span>
-                      <span className="font-semibold text-gray-900">₹{invoice.igst.toLocaleString('en-IN')}</span>
+                      <span className="font-semibold text-gray-900">₹{(invoice.igst ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   )}
                   {invoice.discount > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Discount:</span>
-                      <span className="font-semibold text-red-600">-₹{invoice.discount.toLocaleString('en-IN')}</span>
+                      <span className="font-semibold text-red-600">-₹{(invoice.discount ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   )}
                   <div className="border-t border-gray-300 pt-2 mt-2">
                     <div className="flex justify-between">
                       <span className="text-base font-bold text-gray-900">Total Amount:</span>
-                      <span className="text-xl font-bold text-blue-900">₹{invoice.total.toLocaleString('en-IN')}</span>
+                      <span className="text-xl font-bold text-blue-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   </div>
                 </div>
@@ -731,16 +731,16 @@ export default function ViewInvoicePage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
               <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
                 <p className="text-xs font-medium text-blue-600 uppercase mb-1">Total Invoice</p>
-                <p className="text-2xl font-bold text-blue-900">₹{invoice.total.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-blue-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</p>
               </div>
               <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
                 <p className="text-xs font-medium text-green-600 uppercase mb-1">Amount Paid</p>
-                <p className="text-2xl font-bold text-green-900">₹{invoice.paidAmount.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-green-900">₹{(invoice.paidAmount ?? 0).toLocaleString('en-IN')}</p>
                 <p className="text-xs text-green-600 mt-1">{((invoice.paidAmount / invoice.total) * 100).toFixed(1)}% paid</p>
               </div>
               <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
                 <p className="text-xs font-medium text-orange-600 uppercase mb-1">Balance Due</p>
-                <p className="text-2xl font-bold text-orange-900">₹{invoice.balanceDue.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-orange-900">₹{(invoice.balanceDue ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -769,7 +769,7 @@ export default function ViewInvoicePage() {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="text-2xl font-bold text-green-900">₹{payment.amount.toLocaleString('en-IN')}</p>
+                            <p className="text-2xl font-bold text-green-900">₹{(payment.amount ?? 0).toLocaleString('en-IN')}</p>
                           </div>
                         </div>
 
@@ -813,7 +813,7 @@ export default function ViewInvoicePage() {
                         <p className="text-sm text-gray-500 mt-1">{invoice.invoiceDate}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-lg font-bold text-blue-900">₹{invoice.total.toLocaleString('en-IN')}</p>
+                        <p className="text-lg font-bold text-blue-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</p>
                       </div>
                     </div>
                   </div>

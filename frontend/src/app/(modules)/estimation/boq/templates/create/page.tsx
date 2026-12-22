@@ -378,7 +378,7 @@ export default function CreateBOQTemplate() {
                       </label>
                       <input
                         type="text"
-                        value={item.amount.toLocaleString()}
+                        value={(item.amount ?? 0).toLocaleString()}
                         disabled
                         className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
                       />

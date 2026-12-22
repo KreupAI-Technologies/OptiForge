@@ -47,6 +47,28 @@ interface DowntimeSummary {
   availability: number;
 }
 
+const API_CATEGORY: Record<string, string> = {
+  'material-shortage': 'material_shortage',
+  'no-operator': 'operator_unavailable',
+  'quality-issue': 'quality_issue',
+  'power-outage': 'other',
+};
+
+/** The log form as the downtime record the API stores. */
+const downtimeToApi = (data: LogDowntimeData) => ({
+  downtimeNumber: `DT-${Date.now()}`,
+  downtimeType: data.category === 'maintenance' || data.category === 'changeover' ? 'planned' : 'unplanned',
+  category: API_CATEGORY[data.category] ?? data.category,
+  machineName: data.equipment,
+  startTime: data.startTime ? new Date(data.startTime).toISOString() : new Date().toISOString(),
+  durationMinutes: Number(data.estimatedDuration) || null,
+  reason: data.category === 'power-outage' ? 'Power outage' : data.description,
+  description: [data.severity && `Severity: ${data.severity}`, data.affectedWO && `Work order: ${data.affectedWO}`, data.description]
+    .filter(Boolean)
+    .join('\n'),
+  reportedBy: data.reportedBy,
+});
+
 export default function DowntimeDashboardPage() {
   const router = useRouter();
   const [filterCategory, setFilterCategory] = useState<string>('all');
@@ -91,7 +113,7 @@ export default function DowntimeDashboardPage() {
         const mapped: DowntimeEvent[] = (Array.isArray(raw) ? raw : []).map((d: any, i: number) => {
           const resolved = !!(d?.endTime || d?.resolvedBy || String(d?.status).toLowerCase() === 'resolved');
           const wos: string[] = Array.isArray(d?.affectedWorkOrders)
-            ? d.affectedWorkOrders.map((w: any) => (typeof w === 'string' ? w : (w?.workOrderNumber ?? String(w)))).filter(Boolean)
+            ? (d.affectedWorkOrders ?? []).map((w: any) => (typeof w === 'string' ? w : (w?.workOrderNumber ?? String(w)))).filter(Boolean)
             : (d?.workOrderId ? [d.workOrderId] : []);
           const sev = String(d?.severity ?? '').toLowerCase();
           return {
@@ -228,7 +250,7 @@ export default function DowntimeDashboardPage() {
 
   const handleLogDowntimeSubmit = async (data: LogDowntimeData) => {
     try {
-      await ProductionOrphanService.createDowntimeRecord(data);
+      await ProductionOrphanService.createDowntimeRecord(downtimeToApi(data));
       refreshEvents();
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to log downtime event');

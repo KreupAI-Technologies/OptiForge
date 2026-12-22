@@ -57,7 +57,7 @@ export default function StockValuationPage() {
         const res = await inventoryService.getValuationReport();
         const total = res?.totalValue ?? 0;
         if (Array.isArray(res?.byCategory)) {
-          setCategoryData(res.byCategory.map((cat: any) => {
+          setCategoryData((res.byCategory ?? []).map((cat: any) => {
             const value = cat.value ?? cat.totalValue ?? 0;
             return {
               category: cat.category ?? cat.name ?? '',
@@ -99,7 +99,7 @@ export default function StockValuationPage() {
       const res = await inventoryService.getValuationReport(config?.warehouse, config?.reportDate);
       const total = res?.totalValue ?? totalValuation;
       const byCategory = Array.isArray(res?.byCategory)
-        ? res.byCategory.map((cat: any) => {
+        ? (res.byCategory ?? []).map((cat: any) => {
             const value = cat.value ?? cat.totalValue ?? 0;
             return {
               category: cat.category ?? cat.name ?? '',
@@ -299,10 +299,10 @@ export default function StockValuationPage() {
                 <tr key={index} className="hover:bg-gray-50">
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{category.category}</td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">{category.items}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">{category.quantity.toLocaleString()}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">₹{category.fifoValue.toLocaleString()}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">₹{category.lifoValue.toLocaleString()}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">₹{category.wavgValue.toLocaleString()}</td>
+                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">{(category.quantity ?? 0).toLocaleString()}</td>
+                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">₹{(category.fifoValue ?? 0).toLocaleString()}</td>
+                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">₹{(category.lifoValue ?? 0).toLocaleString()}</td>
+                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">₹{(category.wavgValue ?? 0).toLocaleString()}</td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className="text-sm font-semibold text-green-600">
                       ₹{getCurrentValue(category).toLocaleString()}
@@ -384,9 +384,9 @@ export default function StockValuationPage() {
                 return (
                   <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="px-4 py-3 text-sm text-gray-900">{record.date}</td>
-                    <td className="px-4 py-3 text-sm text-gray-900">₹{record.fifo.toLocaleString()}</td>
-                    <td className="px-4 py-3 text-sm text-gray-900">₹{record.lifo.toLocaleString()}</td>
-                    <td className="px-4 py-3 text-sm text-gray-900">₹{record.wavg.toLocaleString()}</td>
+                    <td className="px-4 py-3 text-sm text-gray-900">₹{(record.fifo ?? 0).toLocaleString()}</td>
+                    <td className="px-4 py-3 text-sm text-gray-900">₹{(record.lifo ?? 0).toLocaleString()}</td>
+                    <td className="px-4 py-3 text-sm text-gray-900">₹{(record.wavg ?? 0).toLocaleString()}</td>
                     <td className="px-4 py-3 text-sm">
                       <span className={`flex items-center space-x-1 ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
                         {isPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingUp className="w-4 h-4 rotate-180" />}

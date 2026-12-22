@@ -101,9 +101,9 @@ export default function CommissioningPage() {
 
   const filteredCommissioning = commissioning.filter((item) => {
     const matchesSearch =
-      item.projectCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.siteLocation.toLowerCase().includes(searchQuery.toLowerCase());
+      (item.projectCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (item.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (item.siteLocation ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -290,12 +290,12 @@ export default function CommissioningPage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${documentStatusColors[item.documentStatus]}`}>
-                      {item.documentStatus.charAt(0).toUpperCase() + item.documentStatus.slice(1)}
+                      {(item.documentStatus ?? '').charAt(0).toUpperCase() + item.documentStatus.slice(1)}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[item.status]}`}>
-                      {item.status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                      {(item.status ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                   </td>
                   <td className="px-4 py-3">

@@ -190,9 +190,9 @@ export default function CustomerCategoryMasterPage() {
   const filteredData = useMemo(() => {
     return categories.filter(category => {
       const matchesSearch =
-        category.categoryName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        category.categoryCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        category.description.toLowerCase().includes(searchTerm.toLowerCase());
+        (category.categoryName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (category.categoryCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (category.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesBusinessType = filterBusinessType === 'all' || category.businessType === filterBusinessType;
 

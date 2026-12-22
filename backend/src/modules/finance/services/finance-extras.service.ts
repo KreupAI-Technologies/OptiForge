@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ObjectLiteral } from 'typeorm';
+import { companyOr } from '../../../common/tenancy';
 import {
   FinanceExchangeRate,
   FinanceRecurringTransaction,
@@ -48,7 +49,7 @@ export class FinanceExtrasService {
     companyId?: string,
   ): Promise<T[]> {
     return repo.find({
-      where: { companyId: companyId || DEFAULT_COMPANY } as any,
+      where: { companyId: companyOr(companyId, DEFAULT_COMPANY) } as any,
       order: { createdAt: 'DESC' } as any,
     });
   }
@@ -64,7 +65,10 @@ export class FinanceExtrasService {
   }
 
   private async create<T extends ObjectLiteral>(repo: Repository<T>, data: any): Promise<T> {
-    const row = repo.create({ companyId: DEFAULT_COMPANY, ...stripMeta(data) } as any);
+    const row = repo.create({
+      ...stripMeta(data),
+      companyId: companyOr(data?.companyId, DEFAULT_COMPANY),
+    } as any);
     return repo.save(row as any) as any;
   }
 
@@ -176,13 +180,16 @@ export class FinanceExtrasService {
   // Audit trail (read + append only)
   async listAudit(companyId?: string): Promise<FinanceAuditTrail[]> {
     return this.auditRepo.find({
-      where: { companyId: companyId || DEFAULT_COMPANY },
+      where: { companyId: companyOr(companyId, DEFAULT_COMPANY) },
       order: { createdAt: 'DESC' },
       take: 200,
     });
   }
   createAudit(d: any) {
-    const row = this.auditRepo.create({ companyId: DEFAULT_COMPANY, ...stripMeta(d) });
+    const row = this.auditRepo.create({
+      ...stripMeta(d),
+      companyId: companyOr(d?.companyId, DEFAULT_COMPANY),
+    });
     return this.auditRepo.save(row);
   }
 

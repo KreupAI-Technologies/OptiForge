@@ -126,12 +126,12 @@ export default function EditCommissioningPage({ params: paramsPromise }: { param
     setSubmitting(true);
     try {
       const payload: Partial<PmCommissioningRecord> = {
-        projectCode: form.projectCode.trim() || undefined,
-        projectName: form.projectName.trim(),
-        siteLocation: form.siteLocation.trim() || undefined,
+        projectCode: (form.projectCode ?? '').trim() || undefined,
+        projectName: (form.projectName ?? '').trim(),
+        siteLocation: (form.siteLocation ?? '').trim() || undefined,
         commissioningDate: form.commissioningDate || undefined,
-        commissioningEngineer: form.commissioningEngineer.trim() || undefined,
-        clientRepresentative: form.clientRepresentative.trim() || undefined,
+        commissioningEngineer: (form.commissioningEngineer ?? '').trim() || undefined,
+        clientRepresentative: (form.clientRepresentative ?? '').trim() || undefined,
         status: form.status,
         testsPassed: numOrUndef(form.testsPassed),
         totalTests: numOrUndef(form.totalTests),

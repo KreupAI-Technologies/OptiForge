@@ -154,10 +154,10 @@ const SessionManagementPage = () => {
   };
 
   const filteredSessions = sessions.filter(session => {
-    const matchesDevice = filterDevice === 'all' || session.device.toLowerCase() === filterDevice.toLowerCase();
-    const matchesStatus = filterStatus === 'all' || session.status.toLowerCase() === filterStatus.toLowerCase();
-    const matchesSearch = session.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         session.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    const matchesDevice = filterDevice === 'all' || (session.device ?? '').toLowerCase() === filterDevice.toLowerCase();
+    const matchesStatus = filterStatus === 'all' || (session.status ?? '').toLowerCase() === filterStatus.toLowerCase();
+    const matchesSearch = (session.userName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (session.email ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                          session.ipAddress.includes(searchQuery);
     return matchesDevice && matchesStatus && matchesSearch;
   });

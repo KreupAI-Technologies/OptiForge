@@ -98,9 +98,9 @@ export default function GradeMasterPage() {
   const filteredData = useMemo(() => {
     return grades.filter(grade => {
       const matchesSearch =
-        grade.gradeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        grade.gradeCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        grade.description.toLowerCase().includes(searchTerm.toLowerCase());
+        (grade.gradeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (grade.gradeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (grade.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesCategory = filterCategory === 'all' || grade.category === filterCategory;
 
@@ -282,7 +282,7 @@ export default function GradeMasterPage() {
 
   // Statistics
   const stats = useMemo(() => {
-    const totalPositions = grades.reduce((sum, g) => sum + g.eligibleDesignations.length, 0);
+    const totalPositions = grades.reduce((sum, g) => sum + (g.eligibleDesignations ?? []).length, 0);
     const avgSalary = grades.reduce((sum, g) =>
       sum + (g.salaryRange.minSalary + g.salaryRange.maxSalary) / 2, 0) / grades.length;
 

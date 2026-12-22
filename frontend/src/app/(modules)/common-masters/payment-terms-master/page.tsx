@@ -173,8 +173,8 @@ export default function PaymentTermsMasterPage() {
   const filteredData = useMemo(() => {
     return terms.filter(term => {
       const matchesSearch =
-        term.termName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        term.termCode.toLowerCase().includes(searchTerm.toLowerCase());
+        (term.termName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (term.termCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesApplicability = filterApplicability === 'all' || term.applicableFor === filterApplicability;
       const matchesMethod = filterMethod === 'all' || term.paymentMethod === filterMethod;
@@ -239,7 +239,7 @@ export default function PaymentTermsMasterPage() {
           {row.advancePercentage && <div className="text-green-600">Advance: {row.advancePercentage}%</div>}
           {row.daysAfterInvoice > 0 && <div className="text-gray-600">Invoice + {row.daysAfterInvoice} days</div>}
           {row.partialPayments && (
-            <div className="text-blue-600">{row.partialPayments.length} milestones</div>
+            <div className="text-blue-600">{(row.partialPayments ?? []).length} milestones</div>
           )}
         </div>
       )

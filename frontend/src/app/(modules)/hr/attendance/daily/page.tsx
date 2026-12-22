@@ -130,8 +130,8 @@ export default function DailyAttendancePage() {
     };
 
     const filteredData = attendanceData.filter(record => {
-        const matchesSearch = record.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            record.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = (record.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (record.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesDept = departmentFilter === 'all' || record.department === departmentFilter;
         const matchesStatus = statusFilter === 'all' || record.status === statusFilter;
         return matchesSearch && matchesDept && matchesStatus;

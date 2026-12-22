@@ -150,9 +150,9 @@ export default function CurrencyMasterPage() {
   const filteredData = useMemo(() => {
     return currencies.filter(currency => {
       const matchesSearch =
-        currency.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        currency.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        currency.symbol.toLowerCase().includes(searchTerm.toLowerCase());
+        (currency.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (currency.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (currency.symbol ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesStatus = filterStatus === 'all' ||
         (filterStatus === 'active' && currency.isActive) ||

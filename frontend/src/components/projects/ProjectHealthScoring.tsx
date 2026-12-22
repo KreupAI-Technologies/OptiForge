@@ -290,7 +290,7 @@ export default function ProjectHealthScoring() {
                     <span className="text-gray-500">/100</span>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getHealthStatusColor(project.overallStatus)}`}>
-                    {project.overallStatus.toUpperCase()}
+                    {(project.overallStatus ?? '').toUpperCase()}
                   </span>
                 </div>
               </div>
@@ -315,7 +315,7 @@ export default function ProjectHealthScoring() {
                     project.riskLevel === 'medium' ? 'text-yellow-600' :
                     'text-green-600'
                   }`}>
-                    {project.riskLevel.toUpperCase()}
+                    {(project.riskLevel ?? '').toUpperCase()}
                   </p>
                 </div>
                 <div className="text-center">
@@ -333,7 +333,7 @@ export default function ProjectHealthScoring() {
             <div className="p-6">
               <h4 className="text-lg font-semibold text-gray-900 mb-2">Health Metrics Breakdown</h4>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                {project.metrics.map((metric) => (
+                {(project.metrics ?? []).map((metric) => (
                   <div key={metric.category} className="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-3">
@@ -362,11 +362,11 @@ export default function ProjectHealthScoring() {
                     </div>
 
                     {/* Issues */}
-                    {metric.issues.length > 0 && (
+                    {(metric.issues ?? []).length > 0 && (
                       <div className="mb-3">
                         <p className="text-xs font-semibold text-red-600 mb-1">Issues:</p>
                         <ul className="space-y-1">
-                          {metric.issues.map((issue, idx) => (
+                          {(metric.issues ?? []).map((issue, idx) => (
                             <li key={idx} className="text-xs text-gray-700 flex items-start gap-2">
                               <AlertCircle className="h-3 w-3 text-red-500 mt-0.5 flex-shrink-0" />
                               <span>{issue}</span>
@@ -377,11 +377,11 @@ export default function ProjectHealthScoring() {
                     )}
 
                     {/* Recommendations */}
-                    {metric.recommendations.length > 0 && (
+                    {(metric.recommendations ?? []).length > 0 && (
                       <div>
                         <p className="text-xs font-semibold text-blue-600 mb-1">Recommendations:</p>
                         <ul className="space-y-1">
-                          {metric.recommendations.map((rec, idx) => (
+                          {(metric.recommendations ?? []).map((rec, idx) => (
                             <li key={idx} className="text-xs text-gray-700 flex items-start gap-2">
                               <CheckCircle className="h-3 w-3 text-blue-500 mt-0.5 flex-shrink-0" />
                               <span>{rec}</span>

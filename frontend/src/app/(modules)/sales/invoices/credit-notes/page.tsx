@@ -55,7 +55,7 @@ export default function CreditNotesPage() {
       const updated = await next.run(n.id);
       setNotes((list) => list.map((x) => (x.id === n.id ? updated : x)));
     } catch (e) {
-      setError(e instanceof Error ? e.message : `Could not ${next.label.toLowerCase()}`);
+      setError(e instanceof Error ? e.message : `Could not ${(next.label ?? '').toLowerCase()}`);
     } finally {
       setBusy(null);
     }

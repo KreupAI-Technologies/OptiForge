@@ -100,7 +100,7 @@ export default function VendorPerformanceReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.topVendors.map((vendor) => (
+                            {(data.topVendors ?? []).map((vendor) => (
                                 <ClickableTableRow
                                     key={vendor.id}
                                     onClick={() => router.push(`/reports/procurement/vendor-performance/vendor/orders?id=${vendor.id}`)}

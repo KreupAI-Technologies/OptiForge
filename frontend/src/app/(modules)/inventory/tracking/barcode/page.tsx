@@ -90,9 +90,9 @@ export default function BarcodeTrackingPage() {
   }, []);
 
   const filteredItems = barcodeItems.filter(item => {
-    const matchesSearch = item.barcode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.itemName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (item.barcode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = filterType === 'all' || item.barcodeType === filterType;
     return matchesSearch && matchesType;
   });

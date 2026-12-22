@@ -40,4 +40,4 @@ export function CustomerPicker({ value, onChange }: { value: PickedCustomer; onC
 }
 
 export const customerBody = (v: PickedCustomer) =>
-  v.customerId ? { customerId: v.customerId } : { customerName: v.customerName.trim() || undefined };
+  v.customerId ? { customerId: v.customerId } : { customerName: (v.customerName ?? '').trim() || undefined };

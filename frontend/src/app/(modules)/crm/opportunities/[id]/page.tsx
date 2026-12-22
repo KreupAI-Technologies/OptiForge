@@ -231,7 +231,7 @@ export default function OpportunityDetailPage() {
                 Stage
               </div>
               <div className={`mt-2 px-3 py-1 rounded-full text-xs font-medium inline-block ${getStageColor(opportunity.stage)}`}>
-                {opportunity.stage.replace('_', ' ').charAt(0).toUpperCase() + opportunity.stage.slice(1)}
+                {(opportunity.stage ?? '').replace('_', ' ').charAt(0).toUpperCase() + opportunity.stage.slice(1)}
               </div>
             </div>
             <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">

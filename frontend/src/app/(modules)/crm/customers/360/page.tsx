@@ -15,7 +15,7 @@ function Workspace() {
   useEffect(() => {
     customer360Service
       .customers()
-      .then((list) => setCustomers([...list].sort((a, b) => a.customerName.localeCompare(b.customerName))))
+      .then((list) => setCustomers([...list].sort((a, b) => (a.customerName ?? '').localeCompare(b.customerName ?? ''))))
       .catch((e) => setError(e.message));
   }, []);
 

@@ -194,8 +194,8 @@ const MRPPage: React.FC = () => {
     const matchesFilter = filterStatus === 'All' || item.status === filterStatus;
     const matchesSearch =
       searchQuery === '' ||
-      item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.itemName.toLowerCase().includes(searchQuery.toLowerCase());
+      (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
@@ -647,22 +647,22 @@ const MRPPage: React.FC = () => {
                         <div className="text-xs text-gray-500">{item.description}</div>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="text-sm text-gray-900">{item.grossRequirement.toLocaleString()}</div>
+                        <div className="text-sm text-gray-900">{(item.grossRequirement ?? 0).toLocaleString()}</div>
                         <div className="text-xs text-gray-500">{item.uom}</div>
                       </td>
                       <td className="px-4 py-3 text-right text-sm text-gray-900">
-                        {item.scheduledReceipts.toLocaleString()}
+                        {(item.scheduledReceipts ?? 0).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-right text-sm text-gray-900">
-                        {item.onHandInventory.toLocaleString()}
+                        {(item.onHandInventory ?? 0).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="text-sm font-medium text-gray-900">
-                          {item.availableQty.toLocaleString()}
+                          {(item.availableQty ?? 0).toLocaleString()}
                         </div>
                       </td>
                       <td className="px-4 py-3 text-right text-sm text-gray-600">
-                        {item.safetyStock.toLocaleString()}
+                        {(item.safetyStock ?? 0).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div
@@ -670,12 +670,12 @@ const MRPPage: React.FC = () => {
                             item.netRequirement > 0 ? 'text-red-600' : 'text-green-600'
                           }`}
                         >
-                          {item.netRequirement.toLocaleString()}
+                          {(item.netRequirement ?? 0).toLocaleString()}
                         </div>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="text-sm font-medium text-blue-600">
-                          {item.plannedOrderRelease.toLocaleString()}
+                          {(item.plannedOrderRelease ?? 0).toLocaleString()}
                         </div>
                       </td>
                       <td className="px-4 py-3">
@@ -728,15 +728,15 @@ const MRPPage: React.FC = () => {
                           </div>
                           <div>
                             <span className="text-gray-600">Unit Cost:</span>
-                            <span className="ml-2 font-medium">₹{item.unitCost.toLocaleString()}</span>
+                            <span className="ml-2 font-medium">₹{(item.unitCost ?? 0).toLocaleString()}</span>
                           </div>
                           <div>
                             <span className="text-gray-600">Total Cost:</span>
-                            <span className="ml-2 font-medium">₹{item.totalCost.toLocaleString()}</span>
+                            <span className="ml-2 font-medium">₹{(item.totalCost ?? 0).toLocaleString()}</span>
                           </div>
                           <div>
                             <span className="text-gray-600">Affected Work Orders:</span>
-                            <span className="ml-2 font-medium">{item.affectedWOs.join(', ')}</span>
+                            <span className="ml-2 font-medium">{(item.affectedWOs ?? []).join(', ')}</span>
                           </div>
                         </div>
                       ) : null;
@@ -804,7 +804,7 @@ const MRPPage: React.FC = () => {
                         <div>
                           <p className="text-xs text-gray-600">Shortage Quantity</p>
                           <p className="text-sm font-semibold text-red-600">
-                            {shortage.shortageQty.toLocaleString()} units
+                            {(shortage.shortageQty ?? 0).toLocaleString()} units
                           </p>
                         </div>
                         <div>
@@ -820,7 +820,7 @@ const MRPPage: React.FC = () => {
                         <div>
                           <p className="text-xs text-gray-600">Affected Work Orders</p>
                           <p className="text-sm font-medium text-gray-900">
-                            {shortage.affectedWOs.length} WOs
+                            {(shortage.affectedWOs ?? []).length} WOs
                           </p>
                         </div>
                       </div>
@@ -921,7 +921,7 @@ const MRPPage: React.FC = () => {
                         <div className="text-xs text-gray-500">{item.itemName}</div>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="text-sm text-gray-900">{item.suggestedQty.toLocaleString()}</div>
+                        <div className="text-sm text-gray-900">{(item.suggestedQty ?? 0).toLocaleString()}</div>
                         <div className="text-xs text-gray-500">{item.uom}</div>
                       </td>
                       <td className="px-4 py-3">
@@ -931,11 +931,11 @@ const MRPPage: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-right text-sm text-gray-900">
-                        ₹{item.unitCost.toLocaleString()}
+                        ₹{(item.unitCost ?? 0).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="text-sm font-medium text-gray-900">
-                          ₹{item.totalCost.toLocaleString()}
+                          ₹{(item.totalCost ?? 0).toLocaleString()}
                         </div>
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-900">{item.requiredDate}</td>
@@ -1009,10 +1009,10 @@ const MRPPage: React.FC = () => {
                         <div className="text-xs text-gray-500">{item.itemName}</div>
                       </td>
                       <td className="px-4 py-3 text-right text-sm font-medium text-gray-900">
-                        {item.excessQty.toLocaleString()}
+                        {(item.excessQty ?? 0).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-right text-sm font-medium text-gray-900">
-                        ₹{item.valueAmount.toLocaleString()}
+                        ₹{(item.valueAmount ?? 0).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-900">{item.lastMovementDate}</td>
                       <td className="px-4 py-3 text-right">
@@ -1098,10 +1098,10 @@ const MRPPage: React.FC = () => {
                         {phase.weekStart} to {phase.weekEnd}
                       </td>
                       <td className="px-4 py-3 text-right text-sm text-gray-900">
-                        {phase.grossRequirement.toLocaleString()}
+                        {(phase.grossRequirement ?? 0).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-right text-sm text-green-600 font-medium">
-                        {phase.scheduledReceipts.toLocaleString()}
+                        {(phase.scheduledReceipts ?? 0).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <span
@@ -1109,12 +1109,12 @@ const MRPPage: React.FC = () => {
                             phase.projectedOnHand < 0 ? 'text-red-600' : 'text-green-600'
                           }`}
                         >
-                          {phase.projectedOnHand.toLocaleString()}
+                          {(phase.projectedOnHand ?? 0).toLocaleString()}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <span className="text-sm font-medium text-blue-600">
-                          {phase.plannedOrderRelease > 0 ? phase.plannedOrderRelease.toLocaleString() : '-'}
+                          {phase.plannedOrderRelease > 0 ? (phase.plannedOrderRelease ?? 0).toLocaleString() : '-'}
                         </span>
                       </td>
                       <td className="px-4 py-3">

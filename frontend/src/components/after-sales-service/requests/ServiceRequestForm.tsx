@@ -48,7 +48,7 @@ export function ServiceRequestForm({ existing, presetCustomerId }: { existing?: 
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (f.subject.trim().length < 3) return setError('Enter a short subject');
+    if ((f.subject ?? '').trim().length < 3) return setError('Enter a short subject');
     if (!existing && !f.customerId && !f.customerName.trim()) return setError('Pick the customer or type their name');
     setBusy(true);
     setError(null);
@@ -62,7 +62,7 @@ export function ServiceRequestForm({ existing, presetCustomerId }: { existing?: 
         priority: f.priority,
         serviceType: f.serviceType,
         channel: f.channel,
-        subject: f.subject.trim(),
+        subject: (f.subject ?? '').trim(),
         description: opt(f.description),
         issueCategory: opt(f.issueCategory),
         productName: opt(f.productName),
@@ -74,7 +74,7 @@ export function ServiceRequestForm({ existing, presetCustomerId }: { existing?: 
         : await afterSalesRequests.create({
             ...common,
             customerId: f.customerId || undefined,
-            customerName: f.customerId ? undefined : f.customerName.trim(),
+            customerName: f.customerId ? undefined : (f.customerName ?? '').trim(),
             preferredServiceDate: f.preferredServiceDate ? new Date(f.preferredServiceDate).toISOString() : undefined,
           });
       router.push(`/after-sales-service/service-requests/view/${saved.id}`);

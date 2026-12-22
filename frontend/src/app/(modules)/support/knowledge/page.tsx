@@ -103,7 +103,7 @@ export default function KnowledgePage() {
           status: statusMap[a.status] ?? 'draft',
           views: Number(a.viewCount ?? a.views ?? 0),
           likes: Number(a.likes ?? 0),
-          comments: Number(Array.isArray(a.comments) ? a.comments.length : a.comments ?? 0),
+          comments: Number(Array.isArray(a.comments) ? (a.comments ?? []).length : a.comments ?? 0),
           helpful: Number(a.helpfulCount ?? a.helpful ?? 0),
           notHelpful: Number(a.notHelpfulCount ?? a.notHelpful ?? 0),
           tags: Array.isArray(a.tags) ? a.tags : [],
@@ -118,7 +118,7 @@ export default function KnowledgePage() {
               : a.attachments ?? 0,
           ),
           relatedArticles: Number(
-            Array.isArray(a.relatedArticles) ? a.relatedArticles.length : a.relatedArticles ?? 0,
+            Array.isArray(a.relatedArticles) ? (a.relatedArticles ?? []).length : a.relatedArticles ?? 0,
           ),
         }));
         if (!cancelled) setArticles(mapped);
@@ -148,10 +148,10 @@ export default function KnowledgePage() {
 
   let filteredArticles = articles.filter((article) => {
     const matchesSearch =
-      article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      article.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      article.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      article.articleId.toLowerCase().includes(searchQuery.toLowerCase());
+      (article.title ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (article.summary ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (article.tags ?? []).some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      (article.articleId ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = categoryFilter === 'all' || article.category === categoryFilter;
     const matchesStatus = statusFilter === 'all' || article.status === statusFilter;
     const matchesDifficulty = difficultyFilter === 'all' || article.difficulty === difficultyFilter;
@@ -252,7 +252,7 @@ export default function KnowledgePage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-purple-600">Total Views</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{stats.totalViews.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-purple-900 mt-1">{(stats.totalViews ?? 0).toLocaleString()}</p>
               </div>
               <Eye className="h-8 w-8 text-purple-600" />
             </div>
@@ -421,22 +421,22 @@ export default function KnowledgePage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${categoryColors[article.category]}`}>
-                      {article.category.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                      {(article.category ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                     <div className="text-xs text-gray-500 mt-1">{article.subcategory}</div>
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[article.status]}`}>
-                      {article.status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                      {(article.status ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${difficultyColors[article.difficulty]}`}>
-                      {article.difficulty.charAt(0).toUpperCase() + article.difficulty.slice(1)}
+                      {(article.difficulty ?? '').charAt(0).toUpperCase() + article.difficulty.slice(1)}
                     </span>
                     <div className="text-xs text-gray-500 mt-1">{article.estimatedReadTime} min read</div>
                   </td>
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{article.views.toLocaleString()}</td>
+                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{(article.views ?? 0).toLocaleString()}</td>
                   <td className="px-4 py-3">
                     <div className="text-xs text-gray-700 flex items-center gap-2">
                       <span className="flex items-center gap-1">

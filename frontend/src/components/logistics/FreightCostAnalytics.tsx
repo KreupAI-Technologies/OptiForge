@@ -33,7 +33,7 @@ export default function FreightCostAnalytics() {
         <div className="rounded-lg bg-white p-4 shadow-sm">
           <h3 className="mb-3 font-semibold text-gray-900">By charge type</h3>
           <div className="space-y-3">
-            {b.rows.map((r) => (
+            {(b.rows ?? []).map((r) => (
               <div key={r.type}>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-700">{r.type}</span>

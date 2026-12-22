@@ -152,8 +152,8 @@ export default function AddJournalEntryPage() {
   // Filter accounts based on search
   const filteredAccounts = accounts.filter(
     (account) =>
-      account.code.toLowerCase().includes(accountSearchQuery.toLowerCase()) ||
-      account.name.toLowerCase().includes(accountSearchQuery.toLowerCase())
+      (account.code ?? '').toLowerCase().includes(accountSearchQuery.toLowerCase()) ||
+      (account.name ?? '').toLowerCase().includes(accountSearchQuery.toLowerCase())
   );
 
   const handleAddLine = () => {
@@ -231,7 +231,7 @@ export default function AddJournalEntryPage() {
   };
 
   const handleLoadTemplate = (template: JournalTemplate) => {
-    const newLines: JournalLine[] = template.lines.map((line, index) => ({
+    const newLines: JournalLine[] = (template.lines ?? []).map((line, index) => ({
       ...line,
       id: `JL-${Date.now()}-${index}`,
       lineNumber: index + 1,
@@ -481,7 +481,7 @@ export default function AddJournalEntryPage() {
                           <h3 className="font-semibold text-gray-900 mb-1">{template.name}</h3>
                           <p className="text-sm text-gray-600 mb-3">{template.description}</p>
                           <div className="space-y-1">
-                            {template.lines.map((line, index) => (
+                            {(template.lines ?? []).map((line, index) => (
                               <div key={index} className="text-xs text-gray-500 flex items-center space-x-2">
                                 <span className="font-mono">{line.accountCode}</span>
                                 <span>•</span>
@@ -672,7 +672,7 @@ export default function AddJournalEntryPage() {
                               >
                                 <div className="font-mono font-semibold text-blue-600">{account.code}</div>
                                 <div className="text-sm text-gray-700">{account.name}</div>
-                                <div className="text-xs text-gray-500">{account.type} • Balance: ₹{account.balance.toLocaleString()}</div>
+                                <div className="text-xs text-gray-500">{account.type} • Balance: ₹{(account.balance ?? 0).toLocaleString()}</div>
                               </button>
                             ))}
                           </div>

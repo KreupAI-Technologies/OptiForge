@@ -260,7 +260,7 @@ export default function RenewalRemindersPage() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{renewal.documentType}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${urgencyColors[renewal.urgency]}`}>
-                    {renewal.urgency.toUpperCase()}
+                    {(renewal.urgency ?? '').toUpperCase()}
                   </span>
                   <span className="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
                     {categoryLabels[renewal.category]}

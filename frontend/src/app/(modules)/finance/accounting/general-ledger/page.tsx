@@ -180,8 +180,8 @@ export default function GeneralLedgerPage() {
 
   const filteredEntries = (ledgerData.entries || []).filter(entry => {
     const matchesSearch =
-      entry.voucherNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      entry.description.toLowerCase().includes(searchTerm.toLowerCase());
+      (entry.voucherNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (entry.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesVoucherType = voucherTypeFilter === 'all' || entry.voucherType === voucherTypeFilter;
     const matchesReconciled = showReconciled || !entry.reconciled;
@@ -190,10 +190,10 @@ export default function GeneralLedgerPage() {
   });
 
   // Calculate statistics
-  const totalDebit = ledgerData.entries.reduce((sum, e) => sum + e.debit, 0);
-  const totalCredit = ledgerData.entries.reduce((sum, e) => sum + e.credit, 0);
+  const totalDebit = (ledgerData.entries ?? []).reduce((sum, e) => sum + e.debit, 0);
+  const totalCredit = (ledgerData.entries ?? []).reduce((sum, e) => sum + e.credit, 0);
   const netMovement = totalDebit - totalCredit;
-  const reconciledCount = ledgerData.entries.filter(e => e.reconciled).length;
+  const reconciledCount = (ledgerData.entries ?? []).filter(e => e.reconciled).length;
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -291,7 +291,7 @@ export default function GeneralLedgerPage() {
                 </div>
                 <div className="text-2xl font-bold mb-1">{formatCurrency(totalDebit)}</div>
                 <div className="text-green-100 text-sm">Total Debits</div>
-                <div className="mt-2 text-xs text-green-100">{ledgerData.entries.filter(e => e.debit > 0).length} transactions</div>
+                <div className="mt-2 text-xs text-green-100">{(ledgerData.entries ?? []).filter(e => e.debit > 0).length} transactions</div>
               </div>
 
               <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-3 text-white shadow-lg">
@@ -301,7 +301,7 @@ export default function GeneralLedgerPage() {
                 </div>
                 <div className="text-2xl font-bold mb-1">{formatCurrency(totalCredit)}</div>
                 <div className="text-red-100 text-sm">Total Credits</div>
-                <div className="mt-2 text-xs text-red-100">{ledgerData.entries.filter(e => e.credit > 0).length} transactions</div>
+                <div className="mt-2 text-xs text-red-100">{(ledgerData.entries ?? []).filter(e => e.credit > 0).length} transactions</div>
               </div>
 
               <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-3 text-white shadow-lg">
@@ -410,7 +410,7 @@ export default function GeneralLedgerPage() {
                     ? 'Loading…'
                     : error
                       ? <span className="text-red-400">{error}</span>
-                      : `Showing ${filteredEntries.length} of ${ledgerData.entries.length} entries`}
+                      : `Showing ${filteredEntries.length} of ${(ledgerData.entries ?? []).length} entries`}
                 </div>
               </div>
             </div>
@@ -582,7 +582,7 @@ export default function GeneralLedgerPage() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-gray-400">Total Entries:</span>
-                    <span className="text-white font-medium">{ledgerData.entries.length}</span>
+                    <span className="text-white font-medium">{(ledgerData.entries ?? []).length}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-gray-400">Reconciled:</span>
@@ -590,7 +590,7 @@ export default function GeneralLedgerPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-gray-400">Pending:</span>
-                    <span className="text-orange-400 font-medium">{ledgerData.entries.length - reconciledCount}</span>
+                    <span className="text-orange-400 font-medium">{(ledgerData.entries ?? []).length - reconciledCount}</span>
                   </div>
                 </div>
                 <div className="space-y-3">

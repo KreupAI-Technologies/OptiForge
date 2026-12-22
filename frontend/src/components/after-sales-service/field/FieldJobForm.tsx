@@ -85,7 +85,7 @@ export function FieldJobForm({ existing, presetRequestId }: { existing?: FieldJo
             ...common,
             serviceRequestId: f.serviceRequestId || undefined,
             customerId: f.serviceRequestId ? undefined : f.customerId || undefined,
-            customerName: f.serviceRequestId || f.customerId ? undefined : f.customerName.trim(),
+            customerName: f.serviceRequestId || f.customerId ? undefined : (f.customerName ?? '').trim(),
             scheduledDate: f.scheduledDate,
             scheduledTimeSlot: f.scheduledTimeSlot || undefined,
             technicianId: f.technicianId || undefined,

@@ -105,13 +105,13 @@ export default function SubcontractorsRatesPage() {
           list.filter((s) => s?.id).map((s) => [s.id as string, s]),
         )
         const mapped: SubcontractorRate[] = list.map((s) => {
-          const firstService = Array.isArray(s?.services) && s.services.length > 0 ? s.services[0] : undefined
+          const firstService = Array.isArray(s?.services) && (s.services ?? []).length > 0 ? s.services[0] : undefined
           return {
             id: s?.id || '',
             contractorCode: s?.subcontractorId || '',
             contractorName: s?.subcontractorName || '',
             serviceType: firstService?.serviceName || '',
-            specialization: Array.isArray(s?.services) ? s.services.map((sv) => sv?.serviceName).filter(Boolean) : [],
+            specialization: Array.isArray(s?.services) ? (s.services ?? []).map((sv) => sv?.serviceName).filter(Boolean) : [],
             rateType: 'fixed',
             rate: firstService?.rate ?? 0,
             unit: firstService?.unit || '',
@@ -322,7 +322,7 @@ export default function SubcontractorsRatesPage() {
                       </div>
                     ) : (
                       <div>
-                        <p className="text-sm font-bold text-blue-600">₹{subcontractor.rate.toLocaleString()}</p>
+                        <p className="text-sm font-bold text-blue-600">₹{(subcontractor.rate ?? 0).toLocaleString()}</p>
                         <p className="text-xs text-gray-600">per {subcontractor.unit}</p>
                         <p className="text-xs text-gray-600 mt-1">Min: {subcontractor.minimumOrder} {subcontractor.unit}</p>
                       </div>
@@ -332,7 +332,7 @@ export default function SubcontractorsRatesPage() {
                     <div className="flex items-center gap-1">
                       <Star className={`h-4 w-4 ${getRatingColor(subcontractor.rating)} fill-current`} />
                       <span className={`text-sm font-bold ${getRatingColor(subcontractor.rating)}`}>
-                        {subcontractor.rating.toFixed(1)}
+                        {Number(subcontractor.rating ?? 0).toFixed(1)}
                       </span>
                     </div>
                   </td>
@@ -361,7 +361,7 @@ export default function SubcontractorsRatesPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(subcontractor.status)}`}>
-                      {subcontractor.status.toUpperCase()}
+                      {(subcontractor.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2">

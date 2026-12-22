@@ -49,11 +49,11 @@ function CategoryDialog({ category, onClose, onSaved }: { category: CategoryStat
     setError(null);
     try {
       await supportDesk.saveCategory(category?.id ?? null, {
-        name: f.name.trim(),
-        description: f.description.trim() || undefined,
+        name: (f.name ?? '').trim(),
+        description: (f.description ?? '').trim() || undefined,
         color: f.color,
         defaultPriority: f.defaultPriority,
-        defaultTeam: f.defaultTeam.trim() || null,
+        defaultTeam: (f.defaultTeam ?? '').trim() || null,
         defaultAgentId: f.defaultAgentId || null,
       });
       onSaved();

@@ -127,14 +127,14 @@ function CreateQuoteForm() {
   }, []);
 
   const filteredCustomers = customers.filter(customer =>
-    customer.name.toLowerCase().includes(customerSearchTerm.toLowerCase()) ||
-    customer.company.toLowerCase().includes(customerSearchTerm.toLowerCase()) ||
-    customer.email.toLowerCase().includes(customerSearchTerm.toLowerCase())
+    (customer.name ?? '').toLowerCase().includes(customerSearchTerm.toLowerCase()) ||
+    (customer.company ?? '').toLowerCase().includes(customerSearchTerm.toLowerCase()) ||
+    (customer.email ?? '').toLowerCase().includes(customerSearchTerm.toLowerCase())
   );
 
   const filteredProducts = products.filter(product =>
-    product.name.toLowerCase().includes(productSearchTerm.toLowerCase()) ||
-    product.description.toLowerCase().includes(productSearchTerm.toLowerCase())
+    (product.name ?? '').toLowerCase().includes(productSearchTerm.toLowerCase()) ||
+    (product.description ?? '').toLowerCase().includes(productSearchTerm.toLowerCase())
   );
 
   const addProduct = (product: ProductOption) => {
@@ -464,7 +464,7 @@ function CreateQuoteForm() {
                         <div>
                           <label className="block text-xs text-gray-600 mb-1">Total</label>
                           <div className="px-2 py-1 text-sm font-semibold text-gray-900 bg-gray-50 rounded border border-gray-200">
-                            ${item.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            ${(item.total ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </div>
                         </div>
                       </div>
@@ -511,7 +511,7 @@ function CreateQuoteForm() {
                             <div className="text-sm text-gray-600">{product.description}</div>
                           </div>
                           <div className="text-lg font-semibold text-blue-600">
-                            ${product.price.toLocaleString()}
+                            ${(product.price ?? 0).toLocaleString()}
                           </div>
                         </div>
                       </button>
@@ -703,10 +703,10 @@ function CreateQuoteForm() {
                     <tr key={item.id} className="border-b">
                       <td className="py-2">{item.productName}</td>
                       <td className="py-2 text-right">{item.quantity}</td>
-                      <td className="py-2 text-right">{item.unitPrice.toFixed(2)}</td>
+                      <td className="py-2 text-right">{Number(item.unitPrice ?? 0).toFixed(2)}</td>
                       <td className="py-2 text-right">{item.discount}</td>
                       <td className="py-2 text-right">{item.tax}</td>
-                      <td className="py-2 text-right">{item.total.toFixed(2)}</td>
+                      <td className="py-2 text-right">{Number(item.total ?? 0).toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>

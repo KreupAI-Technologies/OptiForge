@@ -310,7 +310,7 @@ export default function MegaMenu({ activeMenu, onClose }: MegaMenuProps) {
 
                   {/* Section Items */}
                   <div className="space-y-1">
-                    {section.items.map((item) => (
+                    {(section.items ?? []).map((item) => (
                       <Link
                         key={item.id}
                         href={item.href}

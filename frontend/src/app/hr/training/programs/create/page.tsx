@@ -44,7 +44,7 @@ export default function CreateProgramPage() {
   const handleRemoveModule = (id: string) => {
     setFormData(prev => ({
       ...prev,
-      modules: prev.modules.filter(m => m.id !== id)
+      modules: (prev.modules ?? []).filter(m => m.id !== id)
     }));
   };
 
@@ -58,7 +58,7 @@ export default function CreateProgramPage() {
         description: formData.description,
         category: formData.category,
         mode: formData.type,
-        department: formData.audienceMap.join(', '),
+        department: (formData.audienceMap ?? []).join(', '),
         status: 'active',
       });
       router.back();
@@ -175,10 +175,10 @@ export default function CreateProgramPage() {
             </div>
 
             <div className="space-y-2">
-              {formData.modules.length === 0 && (
+              {(formData.modules ?? []).length === 0 && (
                 <p className="text-center text-gray-500 py-4 italic">No modules added yet.</p>
               )}
-              {formData.modules.map((module, index) => (
+              {(formData.modules ?? []).map((module, index) => (
                 <div key={module.id} className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:shadow-sm transition-shadow">
                   <div className="flex items-center gap-3">
                     <span className="flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-xs font-medium text-gray-600">
@@ -222,7 +222,7 @@ export default function CreateProgramPage() {
                       if (e.target.checked) {
                         setFormData(prev => ({ ...prev, audienceMap: [...prev.audienceMap, dept] }));
                       } else {
-                        setFormData(prev => ({ ...prev, audienceMap: prev.audienceMap.filter(d => d !== dept) }));
+                        setFormData(prev => ({ ...prev, audienceMap: (prev.audienceMap ?? []).filter(d => d !== dept) }));
                       }
                     }}
                   />

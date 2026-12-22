@@ -37,6 +37,7 @@ import { toast } from '@/hooks/use-toast';
 import { shipmentService, Shipment, CreateShipmentDto, ShipmentTracking } from '@/services/shipment.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { isToday } from '@/lib/local-day';
+import { lookup } from '@/lib/lookup';
 
 // ShipmentOrder Interface for UI display
 interface ShipmentOrder {
@@ -197,11 +198,11 @@ export default function LogisticsShippingPage() {
   // Filter shipments
   const filteredShipments = shipmentOrders.filter(shipment => {
     const matchesSearch =
-      shipment.shipment_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      shipment.order_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      shipment.customer_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      shipment.destination.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      shipment.tracking_number.toLowerCase().includes(searchTerm.toLowerCase());
+      (shipment.shipment_id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (shipment.order_number ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (shipment.customer_name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (shipment.destination ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (shipment.tracking_number ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || shipment.status === statusFilter;
     const matchesDestination = destinationFilter === 'all' || shipment.destination === destinationFilter;
@@ -235,7 +236,7 @@ export default function LogisticsShippingPage() {
       cancelled: AlertCircle
     };
 
-    const Icon = icons[status];
+    const Icon = lookup(icons, status);
 
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border ${styles[status]}`}>
@@ -295,7 +296,7 @@ export default function LogisticsShippingPage() {
 
   const handleSubmitCreate = async () => {
     // Parse "City, State" destination into the DTO fields
-    const [destCity = '', destState = ''] = createFormData.destination.split(',').map(s => s.trim());
+    const [destCity = '', destState = ''] = (createFormData.destination ?? '').split(',').map(s => s.trim());
     const payload: CreateShipmentDto = {
       customerId: '',
       customerName: createFormData.customer_name,
@@ -571,7 +572,7 @@ export default function LogisticsShippingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-green-600">Total Shipping Value</p>
-              <p className="text-xl font-bold text-green-900 mt-1">Rs.{stats.totalValue.toLocaleString()}</p>
+              <p className="text-xl font-bold text-green-900 mt-1">Rs.{(stats.totalValue ?? 0).toLocaleString()}</p>
             </div>
             <DollarSign className="w-8 h-8 text-green-600" />
           </div>
@@ -1014,7 +1015,7 @@ export default function LogisticsShippingPage() {
                     <DollarSign className="h-8 w-8 text-green-600" />
                     <div>
                       <p className="text-xs text-green-600">Shipping Cost</p>
-                      <p className="text-xl font-bold text-green-900">Rs.{selectedShipment.shipping_cost.toLocaleString()}</p>
+                      <p className="text-xl font-bold text-green-900">Rs.{(selectedShipment.shipping_cost ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
                 </div>
@@ -1024,7 +1025,7 @@ export default function LogisticsShippingPage() {
               {selectedShipment.declared_value > 0 && (
                 <div className="mb-3 bg-yellow-50 rounded-lg p-3 border border-yellow-200">
                   <p className="text-sm text-yellow-700 mb-2">Declared Value</p>
-                  <p className="text-2xl font-bold text-yellow-900">Rs.{selectedShipment.declared_value.toLocaleString()}</p>
+                  <p className="text-2xl font-bold text-yellow-900">Rs.{(selectedShipment.declared_value ?? 0).toLocaleString()}</p>
                 </div>
               )}
 
@@ -1095,7 +1096,7 @@ export default function LogisticsShippingPage() {
                   <StatusBadge status={selectedShipment.status} />
                   <div>
                     <p className="text-lg font-bold text-blue-900">
-                      {selectedShipment.status.replace('_', ' ').toUpperCase()}
+                      {(selectedShipment.status ?? '').replace('_', ' ').toUpperCase()}
                     </p>
                     <p className="text-xs text-blue-700">
                       Expected delivery: {selectedShipment.expected_delivery}
@@ -1114,11 +1115,11 @@ export default function LogisticsShippingPage() {
                 ) : tracking ? (
                   <>
                     <div className="space-y-2">
-                      {tracking.milestones.map((m, i) => (
+                      {(tracking.milestones ?? []).map((m, i) => (
                         <div key={m.key} className="flex gap-2">
                           <div className="flex flex-col items-center">
                             <div className={`w-4 h-4 rounded-full ${m.reached ? (m.key === 'cancelled' ? 'bg-red-500' : 'bg-green-500') : 'bg-gray-300'}`} />
-                            {i < tracking.milestones.length - 1 && <div className="w-0.5 h-10 bg-gray-300" />}
+                            {i < (tracking.milestones ?? []).length - 1 && <div className="w-0.5 h-10 bg-gray-300" />}
                           </div>
                           <div className="flex-1 pb-3">
                             <p className={`font-semibold ${m.reached ? 'text-gray-900' : 'text-gray-400'}`}>{m.label}</p>
@@ -1136,7 +1137,7 @@ export default function LogisticsShippingPage() {
                       {tracking.lastUpdate ? `Last update ${new Date(tracking.lastUpdate).toLocaleString()}.` : 'No tracking events recorded yet.'}
                       {tracking.openExceptions > 0 ? ` ${tracking.openExceptions} open exception(s).` : ''}
                     </div>
-                    {tracking.events.length > 0 && (
+                    {(tracking.events ?? []).length > 0 && (
                       <div className="mt-3 border rounded-lg divide-y divide-gray-100 max-h-56 overflow-auto">
                         {[...tracking.events].reverse().map((e, i) => (
                           <div key={i} className={`px-3 py-2 text-sm ${e.isException ? 'bg-red-50' : ''}`}>

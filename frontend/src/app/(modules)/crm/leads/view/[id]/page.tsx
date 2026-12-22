@@ -7,6 +7,7 @@ import { ArrowLeft, Edit, Mail, Phone, Building2, User, Calendar, TrendingUp, Gl
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { useRecordActivity, useLinkedActivities, openMailTo } from '@/components/crm/use-record-activity';
+import { lookup } from '@/lib/lookup';
 
 interface Lead {
   id: string;
@@ -254,7 +255,7 @@ export default function ViewLeadPage() {
                 <p className="text-lg text-gray-600 mt-1">{lead.company}</p>
                 <div className="flex items-center space-x-4 mt-2">
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full ${statusColors[lead.status]}`}>
-                    {lead.status.charAt(0).toUpperCase() + lead.status.slice(1)}
+                    {(lead.status ?? '').charAt(0).toUpperCase() + lead.status.slice(1)}
                   </span>
                   <span className="text-sm text-gray-500">Assigned to: {lead.assignedTo}</span>
                 </div>
@@ -291,7 +292,7 @@ export default function ViewLeadPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
               <p className="text-xs font-medium text-blue-600 uppercase mb-1">Deal Value</p>
-              <p className="text-2xl font-bold text-blue-900">${lead.value.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-blue-900">${(lead.value ?? 0).toLocaleString()}</p>
             </div>
             <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
               <p className="text-xs font-medium text-purple-600 uppercase mb-1">Source</p>
@@ -520,7 +521,7 @@ export default function ViewLeadPage() {
               {activities
                 .filter(activity => activity.leadId === leadId)
                 .map((activity, index) => {
-                  const ActivityIcon = activityIcons[activity.type];
+                  const ActivityIcon = lookup(activityIcons, activity.type);
                   const isLast = index === activities.filter(a => a.leadId === leadId).length - 1;
 
                   return (
@@ -616,7 +617,7 @@ export default function ViewLeadPage() {
                 <div className="bg-gray-50 rounded-lg p-3 space-y-3">
                   <div>
                     <p className="text-xs font-medium text-gray-500 uppercase mb-1">Estimated Value</p>
-                    <p className="text-lg font-bold text-blue-900">${lead.value.toLocaleString()}</p>
+                    <p className="text-lg font-bold text-blue-900">${(lead.value ?? 0).toLocaleString()}</p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 uppercase mb-1">Win Probability</p>

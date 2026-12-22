@@ -287,7 +287,7 @@ export default function CRMDashboard() {
                         <p className="text-sm text-gray-600 mt-1">{lead.company}</p>
                       </div>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getLeadStatusColor(lead.status)}`}>
-                        {lead.status.toUpperCase()}
+                        {(lead.status ?? '').toUpperCase()}
                       </span>
                     </div>
                     <div className="space-y-2 mb-3">
@@ -340,7 +340,7 @@ export default function CRMDashboard() {
                         <p className="text-sm text-gray-600 mt-1">{opp.customer}</p>
                       </div>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStageColor(opp.stage)}`}>
-                        {opp.stage.toUpperCase()}
+                        {(opp.stage ?? '').toUpperCase()}
                       </span>
                     </div>
                     <div className="space-y-2">

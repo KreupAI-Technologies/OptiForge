@@ -221,7 +221,7 @@ export default function EditWorkOrderPage() {
   };
 
   const removeSecondaryWorkCenter = (wc: string) => {
-    updateFormData('secondaryWorkCenters', formData.secondaryWorkCenters.filter(w => w !== wc));
+    updateFormData('secondaryWorkCenters', (formData.secondaryWorkCenters ?? []).filter(w => w !== wc));
   };
 
   const updateMaterialRequirement = (index: number, field: keyof MaterialRequirement, value: any) => {
@@ -246,8 +246,8 @@ export default function EditWorkOrderPage() {
   };
 
   const removeMaterialRequirement = (index: number) => {
-    if (formData.materialRequirements.length > 1) {
-      updateFormData('materialRequirements', formData.materialRequirements.filter((_, i) => i !== index));
+    if ((formData.materialRequirements ?? []).length > 1) {
+      updateFormData('materialRequirements', (formData.materialRequirements ?? []).filter((_, i) => i !== index));
     }
   };
 
@@ -260,7 +260,7 @@ export default function EditWorkOrderPage() {
   const addOperation = () => {
     const newOp: Operation = {
       id: Math.random().toString(36).substr(2, 9),
-      sequence: (formData.operations.length + 1) * 10,
+      sequence: ((formData.operations ?? []).length + 1) * 10,
       operationName: '',
       workCenter: 'Assembly Line 1',
       setupTime: '0',
@@ -271,8 +271,8 @@ export default function EditWorkOrderPage() {
   };
 
   const removeOperation = (index: number) => {
-    if (formData.operations.length > 1) {
-      updateFormData('operations', formData.operations.filter((_, i) => i !== index));
+    if ((formData.operations ?? []).length > 1) {
+      updateFormData('operations', (formData.operations ?? []).filter((_, i) => i !== index));
     }
   };
 
@@ -289,7 +289,7 @@ export default function EditWorkOrderPage() {
   };
 
   const moveOperationDown = (index: number) => {
-    if (index < formData.operations.length - 1) {
+    if (index < (formData.operations ?? []).length - 1) {
       const updated = [...formData.operations];
       [updated[index], updated[index + 1]] = [updated[index + 1], updated[index]];
       // Update sequences
@@ -342,7 +342,7 @@ export default function EditWorkOrderPage() {
         estimatedLaborCost: parseFloat(formData.estimatedLaborCost) || 0,
         estimatedOverheadCost: parseFloat(formData.estimatedOverheadCost) || 0,
         // Routing / operations
-        operations: formData.operations.map((op) => ({
+        operations: (formData.operations ?? []).map((op) => ({
           sequence: op.sequence,
           operationName: op.operationName,
           workCenter: op.workCenter,
@@ -350,7 +350,7 @@ export default function EditWorkOrderPage() {
           runTime: parseFloat(op.runTime) || 0,
         })),
         // Material requirements
-        materials: formData.materialRequirements.map((m) => ({
+        materials: (formData.materialRequirements ?? []).map((m) => ({
           itemCode: m.itemCode,
           description: m.description,
           requiredQty: parseFloat(m.requiredQty) || 0,
@@ -669,9 +669,9 @@ export default function EditWorkOrderPage() {
                       <Plus className="h-5 w-5" />
                     </button>
                   </div>
-                  {formData.secondaryWorkCenters.length > 0 && (
+                  {(formData.secondaryWorkCenters ?? []).length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
-                      {formData.secondaryWorkCenters.map(wc => (
+                      {(formData.secondaryWorkCenters ?? []).map(wc => (
                         <span key={wc} className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
                           {wc}
                           <button
@@ -760,14 +760,14 @@ export default function EditWorkOrderPage() {
               </div>
 
               {/* Material Shortage Alert */}
-              {formData.materialRequirements.some(m => m.stockStatus === 'shortage' || m.stockStatus === 'critical') && (
+              {(formData.materialRequirements ?? []).some(m => m.stockStatus === 'shortage' || m.stockStatus === 'critical') && (
                 <div className="mb-2 bg-orange-50 border-l-4 border-orange-500 p-3">
                   <div className="flex">
                     <AlertCircle className="h-5 w-5 text-orange-600" />
                     <div className="ml-3">
                       <p className="text-sm font-medium text-orange-800">Material Shortage Alert</p>
                       <p className="text-xs text-orange-700 mt-1">
-                        {formData.materialRequirements.filter(m => m.stockStatus === 'shortage' || m.stockStatus === 'critical').length} items have stock shortage. Consider creating Purchase Requisition.
+                        {(formData.materialRequirements ?? []).filter(m => m.stockStatus === 'shortage' || m.stockStatus === 'critical').length} items have stock shortage. Consider creating Purchase Requisition.
                       </p>
                     </div>
                   </div>
@@ -775,7 +775,7 @@ export default function EditWorkOrderPage() {
               )}
 
               <div className="space-y-2">
-                {formData.materialRequirements.map((material, index) => (
+                {(formData.materialRequirements ?? []).map((material, index) => (
                   <div key={material.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                     <div className="grid grid-cols-12 gap-2">
                       <div className="col-span-3">
@@ -829,7 +829,7 @@ export default function EditWorkOrderPage() {
                           onClick={() => removeMaterialRequirement(index)}
                           className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                          
-                          disabled={formData.materialRequirements.length === 1}
+                          disabled={(formData.materialRequirements ?? []).length === 1}
                         >
                           <Trash2 className="h-5 w-5" />
                         </button>
@@ -849,7 +849,7 @@ export default function EditWorkOrderPage() {
                         <div>
                           <label className="block text-xs font-medium text-gray-700 mb-1">Stock Status</label>
                           <span className={`inline-flex items-center px-3 py-2 rounded-full text-xs font-medium ${stockStatusColors[material.stockStatus]}`}>
-                            {material.stockStatus.toUpperCase()}
+                            {(material.stockStatus ?? '').toUpperCase()}
                           </span>
                         </div>
 
@@ -889,7 +889,7 @@ export default function EditWorkOrderPage() {
               </div>
 
               <div className="space-y-2">
-                {formData.operations.map((operation, index) => (
+                {(formData.operations ?? []).map((operation, index) => (
                   <div key={operation.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                     <div className="grid grid-cols-12 gap-2">
                       <div className="col-span-1">
@@ -979,7 +979,7 @@ export default function EditWorkOrderPage() {
                           onClick={() => moveOperationDown(index)}
                           className="flex-1 p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                          
-                          disabled={index === formData.operations.length - 1}
+                          disabled={index === (formData.operations ?? []).length - 1}
                         >
                           ↓
                         </button>
@@ -987,7 +987,7 @@ export default function EditWorkOrderPage() {
                           onClick={() => removeOperation(index)}
                           className="flex-1 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                          
-                          disabled={formData.operations.length === 1}
+                          disabled={(formData.operations ?? []).length === 1}
                         >
                           <Trash2 className="h-5 w-5" />
                         </button>

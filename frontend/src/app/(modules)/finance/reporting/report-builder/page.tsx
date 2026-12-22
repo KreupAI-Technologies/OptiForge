@@ -155,7 +155,7 @@ export default function ReportBuilderPage() {
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `${report.name.replace(/\s+/g, '_')}_template.json`
+    link.download = `${(report.name ?? '').replace(/\s+/g, '_')}_template.json`
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -270,7 +270,7 @@ export default function ReportBuilderPage() {
                       {getReportTypeIcon(report.reportType)}
                       <h3 className="text-lg font-semibold text-gray-900">{report.name}</h3>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(report.category)}`}>
-                        {report.category.replace('_', ' ').toUpperCase()}
+                        {(report.category ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                       {report.scheduled && (
                         <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
@@ -283,7 +283,7 @@ export default function ReportBuilderPage() {
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                     report.status === 'published' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
                   }`}>
-                    {report.status.toUpperCase()}
+                    {(report.status ?? '').toUpperCase()}
                   </span>
                 </div>
 
@@ -291,7 +291,7 @@ export default function ReportBuilderPage() {
                   <div>
                     <p className="text-xs text-gray-600 mb-1">Data Sources:</p>
                     <div className="flex flex-wrap gap-1">
-                      {report.dataSources.map((ds, idx) => (
+                      {(report.dataSources ?? []).map((ds, idx) => (
                         <span key={idx} className="px-2 py-0.5 bg-sky-100 text-sky-700 rounded text-xs">
                           {ds}
                         </span>
@@ -301,7 +301,7 @@ export default function ReportBuilderPage() {
                   <div>
                     <p className="text-xs text-gray-600 mb-1">Filters:</p>
                     <div className="flex flex-wrap gap-1">
-                      {report.filters.map((filter, idx) => (
+                      {(report.filters ?? []).map((filter, idx) => (
                         <span key={idx} className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-xs">
                           {filter}
                         </span>
@@ -325,7 +325,7 @@ export default function ReportBuilderPage() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-600">Type</p>
-                    <p className="text-sm font-medium text-gray-900">{report.reportType.toUpperCase()}</p>
+                    <p className="text-sm font-medium text-gray-900">{(report.reportType ?? '').toUpperCase()}</p>
                   </div>
                 </div>
 
@@ -386,7 +386,7 @@ export default function ReportBuilderPage() {
                         </div>
                       </div>
                       <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">
-                        {ds.type.toUpperCase()}
+                        {(ds.type ?? '').toUpperCase()}
                       </span>
                     </div>
                   )
@@ -447,9 +447,9 @@ export default function ReportBuilderPage() {
               <div className="flex justify-between"><dt className="text-gray-500">Category</dt><dd className="text-gray-900">{viewReport.category}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Type</dt><dd className="text-gray-900">{viewReport.reportType}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Status</dt><dd className="text-gray-900">{viewReport.status}</dd></div>
-              <div className="flex justify-between"><dt className="text-gray-500">Data Sources</dt><dd className="text-gray-900">{viewReport.dataSources.join(', ') || '—'}</dd></div>
-              <div className="flex justify-between"><dt className="text-gray-500">Columns</dt><dd className="text-gray-900">{viewReport.columns.join(', ') || '—'}</dd></div>
-              <div className="flex justify-between"><dt className="text-gray-500">Filters</dt><dd className="text-gray-900">{viewReport.filters.join(', ') || '—'}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Data Sources</dt><dd className="text-gray-900">{(viewReport.dataSources ?? []).join(', ') || '—'}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Columns</dt><dd className="text-gray-900">{(viewReport.columns ?? []).join(', ') || '—'}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Filters</dt><dd className="text-gray-900">{(viewReport.filters ?? []).join(', ') || '—'}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Executions</dt><dd className="text-gray-900">{viewReport.executionCount}</dd></div>
             </dl>
             <div className="mt-6 flex justify-end">

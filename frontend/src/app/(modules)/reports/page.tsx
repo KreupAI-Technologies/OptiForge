@@ -138,8 +138,8 @@ export default function ReportsPage() {
 
   const filteredCategories = reportCategories.filter(
     (cat) =>
-      cat.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      cat.description.toLowerCase().includes(searchQuery.toLowerCase())
+      (cat.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (cat.description ?? '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -243,9 +243,9 @@ export default function ReportsPage() {
                             {sub}
                           </span>
                         ))}
-                        {category.subcategories.length > 3 && (
+                        {(category.subcategories ?? []).length > 3 && (
                           <span className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded">
-                            +{category.subcategories.length - 3} more
+                            +{(category.subcategories ?? []).length - 3} more
                           </span>
                         )}
                       </div>

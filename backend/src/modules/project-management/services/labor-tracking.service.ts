@@ -1,3 +1,4 @@
+import { isUUID } from 'class-validator';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -205,7 +206,10 @@ export class LaborTrackingService {
 
   private async project(id?: string | null): Promise<Project | null> {
     if (!id) return null;
-    const project = await this.projects.findOne({ where: { id } });
+    // Imported and older entries carry the project code instead of the id.
+    const project = await this.projects.findOne({
+      where: isUUID(id) ? { id } : { projectCode: id },
+    });
     if (!project) throw new BadRequestException('Project not found');
     return project;
   }

@@ -181,8 +181,8 @@ export default function CampaignEditPage() {
     setIsSaving(true);
     setSaveError(null);
     try {
-      const cleanedGoals = formData.goals.map((g) => g.trim()).filter((g) => g !== '');
-      const cleanedChannels = formData.channels.map((c) => c.trim()).filter((c) => c !== '');
+      const cleanedGoals = (formData.goals ?? []).map((g) => g.trim()).filter((g) => g !== '');
+      const cleanedChannels = (formData.channels ?? []).map((c) => c.trim()).filter((c) => c !== '');
       const payload: any = {
         name: formData.name,
         type: formData.type,
@@ -219,7 +219,7 @@ export default function CampaignEditPage() {
   const removeGoal = (index: number) => {
     setFormData({
       ...formData,
-      goals: formData.goals.filter((_, i) => i !== index)
+      goals: (formData.goals ?? []).filter((_, i) => i !== index)
     });
   };
 
@@ -242,7 +242,7 @@ export default function CampaignEditPage() {
   const removeChannel = (index: number) => {
     setFormData({
       ...formData,
-      channels: formData.channels.filter((_, i) => i !== index)
+      channels: (formData.channels ?? []).filter((_, i) => i !== index)
     });
   };
 
@@ -522,7 +522,7 @@ export default function CampaignEditPage() {
               </div>
 
               <div className="space-y-3">
-                {formData.goals.map((goal, index) => (
+                {(formData.goals ?? []).map((goal, index) => (
                   <div key={index} className="flex items-center gap-2">
                     <input
                       type="text"
@@ -531,7 +531,7 @@ export default function CampaignEditPage() {
                       className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       placeholder="Enter campaign goal"
                     />
-                    {formData.goals.length > 1 && (
+                    {(formData.goals ?? []).length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeGoal(index)}
@@ -559,7 +559,7 @@ export default function CampaignEditPage() {
               </div>
 
               <div className="space-y-3">
-                {formData.channels.map((channel, index) => (
+                {(formData.channels ?? []).map((channel, index) => (
                   <div key={index} className="flex items-center gap-2">
                     <input
                       type="text"
@@ -568,7 +568,7 @@ export default function CampaignEditPage() {
                       className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       placeholder="Enter marketing channel"
                     />
-                    {formData.channels.length > 1 && (
+                    {(formData.channels ?? []).length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeChannel(index)}

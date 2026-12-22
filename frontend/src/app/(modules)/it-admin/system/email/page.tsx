@@ -465,15 +465,15 @@ export default function EmailSettingsPage() {
             <div className="grid grid-cols-2 gap-2 text-sm">
               <div className="bg-gray-50 rounded-lg p-2">
                 <p className="text-gray-500">Sent (24 h)</p>
-                <p className="text-xl font-bold text-gray-900">{stats.sent24h.toLocaleString()}</p>
+                <p className="text-xl font-bold text-gray-900">{(stats.sent24h ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-2">
                 <p className="text-gray-500">Sent</p>
-                <p className="text-xl font-bold text-gray-900">{stats.sentThisMonth.toLocaleString()}</p>
+                <p className="text-xl font-bold text-gray-900">{(stats.sentThisMonth ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-2">
                 <p className="text-gray-500">Failed</p>
-                <p className="text-xl font-bold text-red-600">{stats.failed.toLocaleString()}</p>
+                <p className="text-xl font-bold text-red-600">{(stats.failed ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-2">
                 <p className="text-gray-500">Delivered to server</p>

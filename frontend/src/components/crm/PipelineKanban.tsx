@@ -206,8 +206,8 @@ export function PipelineKanban({
   const filteredOpportunities = useMemo(() => {
     return opportunities.filter(opp => {
       const matchesSearch =
-        opp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        opp.company.toLowerCase().includes(searchQuery.toLowerCase());
+        (opp.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (opp.company ?? '').toLowerCase().includes(searchQuery.toLowerCase());
       const matchesOwner = filterOwner === 'all' || opp.owner.id === filterOwner;
       const matchesPriority = filterPriority === 'all' || opp.priority === filterPriority;
       return matchesSearch && matchesOwner && matchesPriority;
@@ -538,7 +538,7 @@ export function PipelineKanban({
 
                             {/* Tags */}
                             <div className="flex flex-wrap gap-1">
-                              {opp.tags.map((tag, idx) => (
+                              {(opp.tags ?? []).map((tag, idx) => (
                                 <span
                                   key={idx}
                                   className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-gray-300 rounded"

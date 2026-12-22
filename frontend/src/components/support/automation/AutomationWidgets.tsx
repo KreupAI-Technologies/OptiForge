@@ -73,11 +73,11 @@ export function RuleTestResultView({ result }: { result: RuleTestResult }) {
         {result.ticketNumber}: {result.matched ? 'conditions met' : 'conditions not met'}
         {result.applied && ' — actions applied'}
       </div>
-      {result.conditions.length > 0 && (
+      {(result.conditions ?? []).length > 0 && (
         <table className="w-full text-left">
           <thead><tr className="text-xs text-gray-500"><th>Condition</th><th>Ticket value</th><th /></tr></thead>
           <tbody>
-            {result.conditions.map((c, i) => (
+            {(result.conditions ?? []).map((c, i) => (
               <tr key={i} className="border-t">
                 <td className="py-1">{c.field} {c.operator} <strong>{c.value}</strong></td>
                 <td className="py-1 text-gray-600">{c.actual || '—'}</td>
@@ -87,9 +87,9 @@ export function RuleTestResultView({ result }: { result: RuleTestResult }) {
           </tbody>
         </table>
       )}
-      {result.actions && result.actions.length > 0 && (
+      {result.actions && (result.actions ?? []).length > 0 && (
         <ul className="space-y-1">
-          {result.actions.map((a, i) => (
+          {(result.actions ?? []).map((a, i) => (
             <li key={i} className={`rounded border px-3 py-2 ${a.ok ? 'border-green-200' : 'border-red-200 text-red-700'}`}>
               <strong>{a.description}</strong>{a.message ? ` — ${a.message}` : ''}
             </li>

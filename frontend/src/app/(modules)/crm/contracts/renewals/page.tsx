@@ -90,10 +90,10 @@ export default function ContractRenewalsPage() {
 
   const filteredRenewals = renewals
     .filter(renewal => {
-      const matchesSearch = renewal.contractTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           renewal.contractNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           renewal.customerCompany.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           renewal.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+      const matchesSearch = (renewal.contractTitle ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (renewal.contractNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (renewal.customerCompany ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (renewal.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
       const matchesStatus = filterStatus === 'all' || renewal.status === filterStatus;
 
       let matchesTimeframe = true;
@@ -258,7 +258,7 @@ export default function ContractRenewalsPage() {
                     <h3 className="text-xl font-semibold text-gray-900">{renewal.contractTitle}</h3>
                     <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(renewal.status)}`}>
                       {getStatusIcon(renewal.status)}
-                      {renewal.status.replace('_', ' ')}
+                      {(renewal.status ?? '').replace('_', ' ')}
                     </span>
                     {renewal.autoRenew && (
                       <span className="flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium">
@@ -362,7 +362,7 @@ export default function ContractRenewalsPage() {
                     renewal.valueChange > 0 ? 'text-green-700' : renewal.valueChange < 0 ? 'text-red-700' : 'text-gray-700'
                   }`}>
                     {renewal.changePercent > 0 && '+'}
-                    {renewal.changePercent.toFixed(1)}%
+                    {Number(renewal.changePercent ?? 0).toFixed(1)}%
                   </div>
                 </div>
 
@@ -384,7 +384,7 @@ export default function ContractRenewalsPage() {
                     <User className="w-4 h-4" />
                     <span className="text-xs font-medium">Contact</span>
                   </div>
-                  <div className="text-sm font-medium text-teal-900 truncate">{renewal.contactPerson.split(' - ')[0]}</div>
+                  <div className="text-sm font-medium text-teal-900 truncate">{(renewal.contactPerson ?? '').split(' - ')[0]}</div>
                   <div className="flex gap-2 mt-2">
                     <a href={`mailto:${renewal.contactEmail}`} className="inline-flex items-center gap-1.5 px-2 py-1 text-teal-700 hover:text-teal-800 hover:bg-teal-50 rounded text-xs">
                       <Mail className="w-4 h-4" />
@@ -456,7 +456,7 @@ export default function ContractRenewalsPage() {
 
               {/* Tags */}
               <div className="flex flex-wrap gap-2">
-                {renewal.tags.map((tag, index) => (
+                {(renewal.tags ?? []).map((tag, index) => (
                   <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                     {tag}
                   </span>
@@ -509,7 +509,7 @@ function ContactRenewalDialog({
   const mailto = renewal.contactEmail
     ? `mailto:${encodeURIComponent(renewal.contactEmail)}?subject=${encodeURIComponent(subject)}`
     : null;
-  const tel = renewal.contactPhone ? `tel:${renewal.contactPhone.replace(/[^+\d]/g, '')}` : null;
+  const tel = renewal.contactPhone ? `tel:${(renewal.contactPhone ?? '').replace(/[^+\d]/g, '')}` : null;
 
   const log = async () => {
     if (!subject.trim()) return setError('Add a subject');

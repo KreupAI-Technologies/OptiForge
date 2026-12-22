@@ -96,29 +96,29 @@ export default function LeaveAnalyticsPage() {
             <div className="grid gap-4 lg:grid-cols-2">
               <section className="rounded-lg border border-gray-100 bg-white p-4 shadow-sm">
                 <h2 className="mb-3 flex items-center gap-2 font-semibold text-gray-900"><CalendarDays className="h-5 w-5 text-blue-600" /> Days taken by month</h2>
-                <Bars rows={data.monthly.map((m) => ({ label: m.month, value: m.days }))} />
+                <Bars rows={(data.monthly ?? []).map((m) => ({ label: m.month, value: m.days }))} />
                 <p className="mt-3 text-sm text-gray-600">
-                  {data.peakMonths.length ? <>Busiest: <strong>{data.peakMonths.join(', ')}</strong>. </> : null}
-                  {data.quietMonths.length ? <>Quietest: <strong>{data.quietMonths.join(', ')}</strong>.</> : null}
+                  {(data.peakMonths ?? []).length ? <>Busiest: <strong>{(data.peakMonths ?? []).join(', ')}</strong>. </> : null}
+                  {(data.quietMonths ?? []).length ? <>Quietest: <strong>{(data.quietMonths ?? []).join(', ')}</strong>.</> : null}
                 </p>
               </section>
 
               <section className="rounded-lg border border-gray-100 bg-white p-4 shadow-sm">
                 <h2 className="mb-3 font-semibold text-gray-900">Year on year</h2>
-                <Bars rows={data.years.map((y) => ({ label: `FY ${y.label}`, value: y.daysTaken }))} />
+                <Bars rows={(data.years ?? []).map((y) => ({ label: `FY ${y.label}`, value: y.daysTaken }))} />
                 <p className="mt-2 text-xs text-gray-500">
-                  {data.years.map((y) => `FY ${y.label}: ${y.applications} application(s)`).join(' · ')}
+                  {(data.years ?? []).map((y) => `FY ${y.label}: ${y.applications} application(s)`).join(' · ')}
                 </p>
               </section>
 
               <section className="rounded-lg border border-gray-100 bg-white p-4 shadow-sm">
                 <h2 className="mb-3 font-semibold text-gray-900">By leave type</h2>
-                {data.byType.length ? <GroupTable rows={data.byType} /> : <p className="text-sm text-gray-500">No approved leave yet.</p>}
+                {(data.byType ?? []).length ? <GroupTable rows={data.byType} /> : <p className="text-sm text-gray-500">No approved leave yet.</p>}
               </section>
 
               <section className="rounded-lg border border-gray-100 bg-white p-4 shadow-sm">
                 <h2 className="mb-3 font-semibold text-gray-900">By department</h2>
-                {data.byDepartment.length ? <GroupTable rows={data.byDepartment} /> : <p className="text-sm text-gray-500">No approved leave yet.</p>}
+                {(data.byDepartment ?? []).length ? <GroupTable rows={data.byDepartment} /> : <p className="text-sm text-gray-500">No approved leave yet.</p>}
               </section>
 
               <section className="rounded-lg border border-gray-100 bg-white p-4 shadow-sm">
@@ -136,7 +136,7 @@ export default function LeaveAnalyticsPage() {
               <section className="rounded-lg border border-gray-100 bg-white p-4 shadow-sm">
                 <h2 className="mb-3 flex items-center gap-2 font-semibold text-gray-900"><Users className="h-5 w-5 text-indigo-600" /> On approved leave in the next 30 days</h2>
                 {data.upcoming.employees ? (
-                  <Bars rows={data.upcoming.byDepartment.map((d) => ({ label: d.name, value: d.employees }))} unit="people" />
+                  <Bars rows={(data.upcoming.byDepartment ?? []).map((d) => ({ label: d.name, value: d.employees }))} unit="people" />
                 ) : (
                   <p className="text-sm text-gray-500">Nobody has approved leave in the next 30 days.</p>
                 )}
@@ -146,7 +146,7 @@ export default function LeaveAnalyticsPage() {
             <section className="rounded-lg border border-gray-100 bg-white p-4 shadow-sm">
               <h2 className="mb-1 flex items-center gap-2 font-semibold text-gray-900"><AlertTriangle className="h-5 w-5 text-orange-600" /> Frequent short absences (Bradford factor)</h2>
               <p className="mb-3 text-xs text-gray-500">Score = spells² × days. Many short absences score far higher than one long one.</p>
-              {data.bradford.length ? (
+              {(data.bradford ?? []).length ? (
                 <table className="min-w-full text-sm">
                   <thead>
                     <tr className="text-left text-xs uppercase text-gray-500">
@@ -154,7 +154,7 @@ export default function LeaveAnalyticsPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    {data.bradford.map((b) => (
+                    {(data.bradford ?? []).map((b) => (
                       <tr key={b.employeeId}>
                         <td className="py-1 text-gray-800">{b.name}</td>
                         <td className="py-1 text-gray-600">{b.department ?? '—'}</td>

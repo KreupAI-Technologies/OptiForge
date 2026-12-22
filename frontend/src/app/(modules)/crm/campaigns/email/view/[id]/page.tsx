@@ -171,7 +171,7 @@ export default function EmailCampaignViewPage({ params: paramsPromise }: { param
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
               <Send className="w-8 h-8 opacity-80 mb-2" />
-              <div className="text-3xl font-bold mb-1">{campaign.sent.toLocaleString()}</div>
+              <div className="text-3xl font-bold mb-1">{(campaign.sent ?? 0).toLocaleString()}</div>
               <div className="text-blue-100">Sent</div>
             </div>
             <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
@@ -191,11 +191,11 @@ export default function EmailCampaignViewPage({ params: paramsPromise }: { param
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div className="bg-blue-50 rounded-lg p-3">
                 <div className="text-xs text-blue-600 mb-1">Audience</div>
-                <div className="text-lg font-bold text-blue-900">{campaign.audience.toLocaleString()}</div>
+                <div className="text-lg font-bold text-blue-900">{(campaign.audience ?? 0).toLocaleString()}</div>
               </div>
               <div className="bg-green-50 rounded-lg p-3">
                 <div className="text-xs text-green-600 mb-1">Delivered</div>
-                <div className="text-lg font-bold text-green-900">{campaign.delivered.toLocaleString()}</div>
+                <div className="text-lg font-bold text-green-900">{(campaign.delivered ?? 0).toLocaleString()}</div>
               </div>
               <div className="bg-red-50 rounded-lg p-3">
                 <div className="text-xs text-red-600 mb-1">Bounce Rate</div>

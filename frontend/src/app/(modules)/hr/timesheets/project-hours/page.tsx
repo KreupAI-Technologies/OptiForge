@@ -68,7 +68,7 @@ export default function ProjectHoursPage() {
                         teamSize: r?.teamSize ?? 0,
                         startDate: r?.startDate ?? '',
                         endDate: r?.endDate ?? '',
-                        tasks: Array.isArray(r?.tasks) ? r.tasks.map((t: any) => ({
+                        tasks: Array.isArray(r?.tasks) ? (r.tasks ?? []).map((t: any) => ({
                             taskName: t?.taskName ?? '',
                             assignedTo: t?.assignedTo ?? '',
                             hours: t?.hours ?? 0,
@@ -84,8 +84,8 @@ export default function ProjectHoursPage() {
     }, []);
 
     const filteredProjects = projects.filter(project => {
-        const matchesSearch = project.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            project.projectCode.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = (project.projectName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (project.projectCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesStatus = statusFilter === 'all' || project.status === statusFilter;
         return matchesSearch && matchesStatus;
     });
@@ -298,7 +298,7 @@ export default function ProjectHoursPage() {
                                                     Task Breakdown
                                                 </h4>
                                                 <div className="space-y-2">
-                                                    {project.tasks.map((task, index) => (
+                                                    {(project.tasks ?? []).map((task, index) => (
                                                         <div key={index} className="flex items-center justify-between text-sm">
                                                             <div>
                                                                 <span className="text-white">{task.taskName}</span>

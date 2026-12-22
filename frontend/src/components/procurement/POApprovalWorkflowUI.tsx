@@ -177,10 +177,10 @@ export function POApprovalWorkflowUI({
     }).format(amount);
   };
 
-  const currentStep = purchaseOrder.steps.find(s => s.status === 'current');
+  const currentStep = (purchaseOrder.steps ?? []).find(s => s.status === 'current');
   const isCurrentApprover = currentStep?.approver.id === currentUserId;
-  const completedSteps = purchaseOrder.steps.filter(s => s.status === 'approved').length;
-  const totalSteps = purchaseOrder.steps.length;
+  const completedSteps = (purchaseOrder.steps ?? []).filter(s => s.status === 'approved').length;
+  const totalSteps = (purchaseOrder.steps ?? []).length;
   const progress = (completedSteps / totalSteps) * 100;
 
   const handleApprove = () => {
@@ -269,10 +269,10 @@ export function POApprovalWorkflowUI({
             {/* Approval Chain Visualization */}
             <div className="relative">
               <div className="flex items-start justify-between">
-                {purchaseOrder.steps.map((step, index) => {
+                {(purchaseOrder.steps ?? []).map((step, index) => {
                   const config = getStepStatusConfig(step.status);
                   const Icon = config.icon;
-                  const isLast = index === purchaseOrder.steps.length - 1;
+                  const isLast = index === (purchaseOrder.steps ?? []).length - 1;
 
                   return (
                     <div key={step.id} className="flex-1 relative">
@@ -409,7 +409,7 @@ export function POApprovalWorkflowUI({
                 <History className="h-5 w-5" />
                 Approval Steps
               </h3>
-              {purchaseOrder.steps.map((step, index) => {
+              {(purchaseOrder.steps ?? []).map((step, index) => {
                 const config = getStepStatusConfig(step.status);
                 const Icon = config.icon;
 
@@ -440,7 +440,7 @@ export function POApprovalWorkflowUI({
                             step.status === 'current' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
                             'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400'
                           }`}>
-                            {step.status.charAt(0).toUpperCase() + step.status.slice(1)}
+                            {(step.status ?? '').charAt(0).toUpperCase() + step.status.slice(1)}
                           </span>
                         </div>
                         {step.comments && (

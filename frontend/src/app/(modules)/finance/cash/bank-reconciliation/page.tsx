@@ -275,7 +275,7 @@ function BankReconciliationInner() {
 
   const submitImport = async () => {
     if (!importing || !accountId) return;
-    if (importing.lines.length === 0) {
+    if ((importing.lines ?? []).length === 0) {
       setDialogError('Nothing to import');
       return;
     }
@@ -539,8 +539,8 @@ function BankReconciliationInner() {
       )}
 
       {importing && (
-        <Shell title="Import bank statement" subtitle={importing.fileName} onClose={() => setImporting(null)} onSubmit={submitImport} submitLabel={`Import ${importing.lines.length} line(s)`} busy={busy} error={dialogError} wide>
-          {importing.errors.length > 0 && (
+        <Shell title="Import bank statement" subtitle={importing.fileName} onClose={() => setImporting(null)} onSubmit={submitImport} submitLabel={`Import ${(importing.lines ?? []).length} line(s)`} busy={busy} error={dialogError} wide>
+          {(importing.errors ?? []).length > 0 && (
             <ul className="text-xs text-amber-800 bg-amber-50 rounded p-2 list-disc pl-5">
               {importing.errors.slice(0, 10).map((e) => <li key={e}>{e}</li>)}
             </ul>
@@ -553,7 +553,7 @@ function BankReconciliationInner() {
               ))}
             </tbody>
           </table>
-          {importing.lines.length > 50 && <p className="text-xs text-gray-500">and {importing.lines.length - 50} more</p>}
+          {(importing.lines ?? []).length > 50 && <p className="text-xs text-gray-500">and {(importing.lines ?? []).length - 50} more</p>}
           <p className="text-xs text-gray-500">Lines already imported are skipped.</p>
         </Shell>
       )}

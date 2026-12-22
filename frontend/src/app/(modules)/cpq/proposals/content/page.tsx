@@ -158,8 +158,8 @@ function ContentDialog({ item, onClose, onSaved }: { item: Partial<ContentLibrar
         setBusy(true)
         setError(null)
         const body: Partial<ContentLibraryItem> = {
-          name: form.name.trim(), description: form.description, contentType: form.contentType, category: form.category?.trim() || undefined,
-          tags: form.tagsText.split(',').map((t) => t.trim()).filter(Boolean), content: form.content, fileUrl: form.fileUrl || undefined, isActive: form.isActive ?? true,
+          name: (form.name ?? '').trim(), description: form.description, contentType: form.contentType, category: form.category?.trim() || undefined,
+          tags: (form.tagsText ?? '').split(',').map((t) => t.trim()).filter(Boolean), content: form.content, fileUrl: form.fileUrl || undefined, isActive: form.isActive ?? true,
         }
         try {
           const saved = item.id ? await cpqProposalService.updateContentLibraryItem(item.id, body) : await cpqProposalService.createContentLibraryItem(body)

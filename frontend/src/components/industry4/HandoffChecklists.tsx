@@ -184,10 +184,10 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
     );
   }
 
-  const completedItems = handoff.checklist.filter(i => i.isCompleted).length;
-  const totalItems = handoff.checklist.length;
+  const completedItems = (handoff.checklist ?? []).filter(i => i.isCompleted).length;
+  const totalItems = (handoff.checklist ?? []).length;
 
-  const groupedChecklist = handoff.checklist.reduce((acc, item) => {
+  const groupedChecklist = (handoff.checklist ?? []).reduce((acc, item) => {
     if (!acc[item.category]) acc[item.category] = [];
     acc[item.category].push(item);
     return acc;
@@ -294,14 +294,14 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
 
   const renderIssues = () => (
     <div className="space-y-2">
-      {handoff.activeIssues.length === 0 ? (
+      {(handoff.activeIssues ?? []).length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-lg p-8 text-center">
           <div className="text-4xl mb-2">✅</div>
           <h3 className="font-medium text-gray-800">No Active Issues</h3>
           <p className="text-sm text-gray-500">All systems operating normally</p>
         </div>
       ) : (
-        handoff.activeIssues.map(issue => (
+        (handoff.activeIssues ?? []).map(issue => (
           <div
             key={issue.id}
             className="bg-white border border-gray-200 rounded-lg p-3 border-l-4"
@@ -317,14 +317,14 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
                   className="px-2 py-1 rounded text-xs font-medium text-white"
                   style={{ backgroundColor: getSeverityColor(issue.severity) }}
                 >
-                  {issue.severity.toUpperCase()}
+                  {(issue.severity ?? '').toUpperCase()}
                 </span>
                 <span className={`px-2 py-1 rounded text-xs font-medium ${
                   issue.status === 'resolved' ? 'bg-green-100 text-green-700' :
                   issue.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
                   'bg-amber-100 text-amber-700'
                 }`}>
-                  {issue.status.replace('_', ' ').toUpperCase()}
+                  {(issue.status ?? '').replace('_', ' ').toUpperCase()}
                 </span>
               </div>
             </div>
@@ -400,7 +400,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
             </div>
           ))}
         </div>
-        {ps.machines.map(machine => (
+        {(ps.machines ?? []).map(machine => (
           <div key={machine.id} className="bg-white border border-gray-200 rounded-lg p-3 flex justify-between items-center">
             <h4 className="font-semibold text-gray-800">{machine.name}</h4>
             <span
@@ -464,7 +464,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
             >
               {handoffs.map(h => (
                 <option key={h.id} value={h.id}>
-                  {h.date.toLocaleDateString()} {h.outgoingShift} → {h.incomingShift}{h.area ? ` • ${h.area}` : ''} ({h.status.replace('_', ' ')})
+                  {h.date.toLocaleDateString()} {h.outgoingShift} → {h.incomingShift}{h.area ? ` • ${h.area}` : ''} ({(h.status ?? '').replace('_', ' ')})
                 </option>
               ))}
             </select>
@@ -474,7 +474,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
             handoff.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
             'bg-gray-100 text-gray-700'
           }`}>
-            {handoff.status.replace('_', ' ').toUpperCase()}
+            {(handoff.status ?? '').replace('_', ' ').toUpperCase()}
           </span>
         </div>
       </div>
@@ -523,7 +523,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
             }`}
           >
             {tab === 'checklist' && '✓ Checklist'}
-            {tab === 'issues' && `⚠️ Issues (${handoff.activeIssues.length})`}
+            {tab === 'issues' && `⚠️ Issues (${(handoff.activeIssues ?? []).length})`}
             {tab === 'production' && '📊 Production'}
             {tab === 'notes' && '📝 Notes'}
           </button>
@@ -579,7 +579,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
         {handoff.status === 'acknowledged' && (
           <span className="text-sm text-green-700">
             ✓ Acknowledged by {handoff.incomingOperator?.name ?? 'incoming shift'}
-            {handoff.acknowledgedAt ? ` at ${handoff.acknowledgedAt.toLocaleString()}` : ''}
+            {handoff.acknowledgedAt ? ` at ${(handoff.acknowledgedAt ?? 0).toLocaleString()}` : ''}
           </span>
         )}
       </div>

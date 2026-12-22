@@ -149,9 +149,9 @@ export default function WorkOrderTrackingPage() {
   }, []);
 
   const filteredOrders = trackingOrders.filter(order =>
-    order.workOrderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    order.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    order.customerName.toLowerCase().includes(searchTerm.toLowerCase())
+    (order.workOrderNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (order.productName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (order.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const getStatusBadge = (status: string) => {
@@ -368,7 +368,7 @@ export default function WorkOrderTrackingPage() {
             <div className="p-6">
               {/* Timeline */}
               <div className="space-y-3">
-                {selectedOrder.timeline.map((event, idx) => (
+                {(selectedOrder.timeline ?? []).map((event, idx) => (
                   <div key={event.id} className="flex gap-2">
                     {/* Status Indicator */}
                     <div className="flex flex-col items-center">
@@ -385,7 +385,7 @@ export default function WorkOrderTrackingPage() {
                           <Clock className="h-6 w-6 text-white" />
                         )}
                       </div>
-                      {idx < selectedOrder.timeline.length - 1 && (
+                      {idx < (selectedOrder.timeline ?? []).length - 1 && (
                         <div className={`w-1 h-16 ${
                           event.status === 'completed' ? 'bg-green-300' : 'bg-gray-200'
                         }`}></div>

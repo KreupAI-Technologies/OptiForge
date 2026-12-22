@@ -223,9 +223,9 @@ export default function ProjectsListPage() {
     // Filter projects
     const filteredProjects = projects.filter(project => {
         const matchesSearch =
-            project.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            project.projectNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            project.customer.toLowerCase().includes(searchTerm.toLowerCase());
+            (project.projectName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (project.projectNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (project.customer ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesStatus = statusFilter === 'All' || project.status === statusFilter;
         const matchesType = typeFilter === 'All' || project.projectType === typeFilter;
         const matchesPriority = priorityFilter === 'All' || project.priority === priorityFilter;
@@ -296,14 +296,14 @@ export default function ProjectsListPage() {
         act(`${selectedProjects.length} project(s) updated`, async () => {
             const res = await projectPortfolioService.bulkUpdate({
                 ids: selectedProjects.map((p) => p.id),
-                status: updates.status ? STATUS_VALUE[updates.status] ?? updates.status.toLowerCase().replace(/\s+/g, '_') : undefined,
-                priority: updates.priority ? PRIORITY_VALUE[updates.priority] ?? updates.priority.toLowerCase() : undefined,
+                status: updates.status ? STATUS_VALUE[updates.status] ?? (updates.status ?? '').toLowerCase().replace(/\s+/g, '_') : undefined,
+                priority: updates.priority ? PRIORITY_VALUE[updates.priority] ?? (updates.priority ?? '').toLowerCase() : undefined,
                 projectManager: updates.manager || undefined,
                 notes: updates.notes || undefined,
             });
             setShowBulkUpdate(false);
             setSelectedProjects([]);
-            if (res.failed.length) throw new Error(`${res.done.length} updated; ${res.failed.length} failed: ${res.failed.map((f) => f.error).join('; ')}`);
+            if ((res.failed ?? []).length) throw new Error(`${(res.done ?? []).length} updated; ${(res.failed ?? []).length} failed: ${(res.failed ?? []).map((f) => f.error).join('; ')}`);
         });
 
     const handleCloneProject = (options: { newProjectName: string; newProjectNumber?: string; includeBudget?: boolean; adjustDates?: boolean; newStartDate?: string }) =>

@@ -68,13 +68,13 @@ export default function Page() {
       employeeCode: '',
       readiness: 'ready_now',
       risk: 'low',
-      priority: formData.successors.length + 2
+      priority: (formData.successors ?? []).length + 2
     });
     setErrors([]);
   };
 
   const removeSuccessor = (index: number) => {
-    const updated = formData.successors.filter((_, i) => i !== index);
+    const updated = (formData.successors ?? []).filter((_, i) => i !== index);
     setFormData({ ...formData, successors: updated });
   };
 
@@ -88,7 +88,7 @@ export default function Page() {
   };
 
   const removeDevelopmentNeed = (index: number) => {
-    const updated = formData.developmentNeeds.filter((_, i) => i !== index);
+    const updated = (formData.developmentNeeds ?? []).filter((_, i) => i !== index);
     setFormData({ ...formData, developmentNeeds: updated });
   };
 
@@ -98,7 +98,7 @@ export default function Page() {
     if (!formData.department) newErrors.push('Department is required');
     if (!formData.currentHolder) newErrors.push('Current holder is required');
     if (!formData.location) newErrors.push('Location is required');
-    if (formData.successors.length === 0) newErrors.push('At least one successor is required');
+    if ((formData.successors ?? []).length === 0) newErrors.push('At least one successor is required');
     if (!formData.timeline) newErrors.push('Timeline is required');
 
     setErrors(newErrors);
@@ -344,9 +344,9 @@ export default function Page() {
           </div>
 
           {/* Successors List */}
-          {formData.successors.length > 0 ? (
+          {(formData.successors ?? []).length > 0 ? (
             <div className="space-y-3">
-              {formData.successors.map((successor, idx) => (
+              {(formData.successors ?? []).map((successor, idx) => (
                 <div key={idx} className="bg-white rounded-lg border border-gray-200 p-3">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -359,10 +359,10 @@ export default function Page() {
                       </div>
                       <div className="flex items-center gap-2">
                         <span className={`px-2 py-1 text-xs font-semibold rounded ${readinessColors[successor.readiness]}`}>
-                          {successor.readiness.replace('_', ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                          {(successor.readiness ?? '').replace('_', ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                         </span>
                         <span className={`px-2 py-1 text-xs font-semibold rounded ${riskColors[successor.risk]}`}>
-                          {successor.risk.charAt(0).toUpperCase() + successor.risk.slice(1)} Risk
+                          {(successor.risk ?? '').charAt(0).toUpperCase() + successor.risk.slice(1)} Risk
                         </span>
                       </div>
                     </div>
@@ -407,9 +407,9 @@ export default function Page() {
             </button>
           </div>
 
-          {formData.developmentNeeds.length > 0 && (
+          {(formData.developmentNeeds ?? []).length > 0 && (
             <div className="flex flex-wrap gap-2">
-              {formData.developmentNeeds.map((need, idx) => (
+              {(formData.developmentNeeds ?? []).map((need, idx) => (
                 <div key={idx} className="flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 text-sm rounded-full border border-blue-200">
                   <span>{need}</span>
                   <button

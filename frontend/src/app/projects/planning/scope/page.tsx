@@ -113,9 +113,9 @@ export default function ScopeManagementPage() {
   const filteredItems = useMemo(() => {
     return scopeData.filter(item => {
       const matchesSearch = searchTerm === '' ||
-        item.itemName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.itemCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.description.toLowerCase().includes(searchTerm.toLowerCase());
+        (item.itemName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.itemCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesProject = projectFilter === 'all' || item.projectName === projectFilter;
       const matchesType = typeFilter === 'all' || item.type === typeFilter;
@@ -356,10 +356,10 @@ export default function ScopeManagementPage() {
                   <h3 className="text-lg font-semibold text-gray-900">{item.itemName}</h3>
                   <span className={`px-2 py-1 text-xs font-medium rounded border ${getTypeColor(item.type)}`}>
                     {item.type === 'in-scope' ? <CheckCircle className="inline h-3 w-3 mr-1" /> : <XCircle className="inline h-3 w-3 mr-1" />}
-                    {item.type.toUpperCase().replace('-', ' ')}
+                    {(item.type ?? '').toUpperCase().replace('-', ' ')}
                   </span>
                   <span className={`px-2 py-1 text-xs font-medium rounded border ${getStatusColor(item.status)}`}>
-                    {item.status.toUpperCase()}
+                    {(item.status ?? '').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-medium rounded border bg-gray-100 text-gray-700 border-gray-300 capitalize`}>
                     {item.category}
@@ -374,7 +374,7 @@ export default function ScopeManagementPage() {
                   <span>WBS: {item.wbsReference}</span>
                   <span>•</span>
                   <span className={`font-medium ${getPriorityColor(item.priority)}`}>
-                    {item.priority.toUpperCase()} Priority
+                    {(item.priority ?? '').toUpperCase()} Priority
                   </span>
                 </div>
               </div>
@@ -384,7 +384,7 @@ export default function ScopeManagementPage() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2 p-3 bg-gray-50 rounded-lg">
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Estimated Cost</p>
-                  <p className="text-sm font-medium text-gray-900">₹{item.estimatedCost.toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-medium text-gray-900">₹{(item.estimatedCost ?? 0).toLocaleString('en-IN')}</p>
                 </div>
 
                 <div>
@@ -406,11 +406,11 @@ export default function ScopeManagementPage() {
               </div>
             )}
 
-            {item.dependencies.length > 0 && (
+            {(item.dependencies ?? []).length > 0 && (
               <div className="mb-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                 <p className="text-xs text-blue-700 font-medium mb-1">Dependencies</p>
                 <div className="flex items-center gap-2">
-                  {item.dependencies.map((dep) => (
+                  {(item.dependencies ?? []).map((dep) => (
                     <span key={dep} className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded border border-blue-300">
                       {dep}
                     </span>

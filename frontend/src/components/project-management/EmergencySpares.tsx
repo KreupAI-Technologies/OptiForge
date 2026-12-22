@@ -84,7 +84,7 @@ const EmergencySpares: React.FC<EmergencySparesProps> = ({ projectId }) => {
                 title: `Request ${updated.status}`,
                 description: updated.purchaseRequisitionNumber
                     ? `Emergency purchase requisition ${updated.purchaseRequisitionNumber} raised.`
-                    : `Request has been ${updated.status.toLowerCase()}.`,
+                    : `Request has been ${(updated.status ?? '').toLowerCase()}.`,
             });
         } catch (error: any) {
             toast({

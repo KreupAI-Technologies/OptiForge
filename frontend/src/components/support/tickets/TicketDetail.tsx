@@ -203,7 +203,7 @@ export function TicketDetail({ id }: { id: string }) {
             <Field label="Channel">{humanise(t.channel)}</Field>
             <Field label="Type">{humanise(t.ticketType)}</Field>
             <Field label="Created">{fmtDateTime(t.createdAt)}</Field>
-            {t.tags?.length ? <Field label="Tags">{t.tags.join(', ')}</Field> : null}
+            {t.tags?.length ? <Field label="Tags">{(t.tags ?? []).join(', ')}</Field> : null}
           </dl>
         </div>
       </div>

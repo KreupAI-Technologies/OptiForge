@@ -319,8 +319,8 @@ export function CategoryAnalyticsModal({
   const exportCsv = () => {
     if (!data || !category) return;
     exportToCsv(
-      `category-${category.name.replace(/\W+/g, '-').toLowerCase()}-supplier-spend.csv`,
-      data.supplierSpend.map((s) => ({
+      `category-${(category.name ?? '').replace(/\W+/g, '-').toLowerCase()}-supplier-spend.csv`,
+      (data.supplierSpend ?? []).map((s) => ({
         supplier: s.vendorName,
         role: s.role,
         plannedAllocationPct: s.allocationPct ?? '',
@@ -341,7 +341,7 @@ export function CategoryAnalyticsModal({
         <div className="flex justify-end gap-2">
           <button
             onClick={exportCsv}
-            disabled={!data || data.supplierSpend.length === 0}
+            disabled={!data || (data.supplierSpend ?? []).length === 0}
             className="inline-flex items-center gap-1 px-4 py-2 border rounded-lg disabled:opacity-50"
           >
             <Download className="h-4 w-4" /> Export supplier spend
@@ -362,7 +362,7 @@ export function CategoryAnalyticsModal({
           </div>
           <section>
             <h4 className="font-semibold mb-1">Assigned suppliers</h4>
-            {data.supplierSpend.length === 0 ? (
+            {(data.supplierSpend ?? []).length === 0 ? (
               <p className="text-gray-500">No suppliers assigned. Use Assign Suppliers to add them.</p>
             ) : (
               <table className="w-full">
@@ -372,7 +372,7 @@ export function CategoryAnalyticsModal({
                   </tr>
                 </thead>
                 <tbody>
-                  {data.supplierSpend.map((s) => (
+                  {(data.supplierSpend ?? []).map((s) => (
                     <tr key={s.vendorId} className="border-t">
                       <td className="py-1">{s.vendorName}</td>
                       <td className="py-1 capitalize">{s.role}</td>
@@ -388,11 +388,11 @@ export function CategoryAnalyticsModal({
           </section>
           <section>
             <h4 className="font-semibold mb-1">Savings initiatives in this category</h4>
-            {data.savingsInitiatives.length === 0 ? (
+            {(data.savingsInitiatives ?? []).length === 0 ? (
               <p className="text-gray-500">None recorded.</p>
             ) : (
               <ul className="space-y-1">
-                {data.savingsInitiatives.map((i) => (
+                {(data.savingsInitiatives ?? []).map((i) => (
                   <li key={i.id} className="flex justify-between border-b py-1">
                     <span>{i.title} <span className="text-gray-500">({i.status})</span></span>
                     <span>{money(i.actualSavings)} of {money(i.targetSavings)}</span>
@@ -403,13 +403,13 @@ export function CategoryAnalyticsModal({
           </section>
           <section>
             <h4 className="font-semibold mb-1">Sourcing strategies</h4>
-            {data.sourcingStrategies.length === 0 ? (
+            {(data.sourcingStrategies ?? []).length === 0 ? (
               <p className="text-gray-500">None recorded.</p>
             ) : (
               <ul className="space-y-1">
-                {data.sourcingStrategies.map((s) => (
+                {(data.sourcingStrategies ?? []).map((s) => (
                   <li key={s.id} className="flex justify-between border-b py-1">
-                    <span>{s.name} <span className="text-gray-500">({s.strategyType.replace(/_/g, ' ')})</span></span>
+                    <span>{s.name} <span className="text-gray-500">({(s.strategyType ?? '').replace(/_/g, ' ')})</span></span>
                     <span>{s.status} · {s.progress}%</span>
                   </li>
                 ))}

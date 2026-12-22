@@ -50,7 +50,7 @@ export function AllocationDialog({
     try {
       const person = people.find((p) => p.name === form.resourceName);
       const saved = await pmPlanningService.createAllocation({
-        resourceName: form.resourceName.trim(),
+        resourceName: (form.resourceName ?? '').trim(),
         resourceId: person?.id,
         role: form.role || person?.role || undefined,
         projectId: form.projectId || undefined,

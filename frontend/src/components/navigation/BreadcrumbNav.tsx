@@ -180,7 +180,7 @@ export function BreadcrumbNav({
         )}
 
         {/* Collapsed items dropdown */}
-        {displayBreadcrumbs.collapsed.length > 0 && (
+        {(displayBreadcrumbs.collapsed ?? []).length > 0 && (
           <>
             <li className="relative">
               <button
@@ -197,7 +197,7 @@ export function BreadcrumbNav({
                     onClick={() => setShowDropdown(false)}
                   />
                   <div className="absolute left-0 top-full mt-1 w-48 bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50 py-1">
-                    {displayBreadcrumbs.collapsed.map((item, i) => (
+                    {(displayBreadcrumbs.collapsed ?? []).map((item, i) => (
                       <Link
                         key={i}
                         href={item.href}
@@ -219,9 +219,9 @@ export function BreadcrumbNav({
         )}
 
         {/* Visible breadcrumb items */}
-        {displayBreadcrumbs.visible.map((item, index) => {
-          const isLast = index === displayBreadcrumbs.visible.length - 1;
-          const isCollapsedStart = displayBreadcrumbs.collapsed.length > 0 && index === 0;
+        {(displayBreadcrumbs.visible ?? []).map((item, index) => {
+          const isLast = index === (displayBreadcrumbs.visible ?? []).length - 1;
+          const isCollapsedStart = (displayBreadcrumbs.collapsed ?? []).length > 0 && index === 0;
 
           return (
             <React.Fragment key={item.href}>

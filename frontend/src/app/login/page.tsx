@@ -310,7 +310,7 @@ export default function LoginPage() {
                             you lose your phone. They will not be shown again.
                         </p>
                         <pre className="bg-gray-100 rounded-md p-3 text-sm font-mono grid grid-cols-2 gap-1">
-                            {step.codes.map((c) => (
+                            {(step.codes ?? []).map((c) => (
                                 <span key={c}>{c}</span>
                             ))}
                         </pre>

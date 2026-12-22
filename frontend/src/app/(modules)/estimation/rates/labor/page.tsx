@@ -311,7 +311,7 @@ export default function LaborRatesPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getSkillLevelColor(labor.skillLevel)}`}>
-                      {labor.skillLevel.toUpperCase()}
+                      {(labor.skillLevel ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2">
@@ -342,7 +342,7 @@ export default function LaborRatesPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(labor.status)}`}>
-                      {labor.status.toUpperCase()}
+                      {(labor.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2">

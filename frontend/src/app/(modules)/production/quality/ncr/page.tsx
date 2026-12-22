@@ -154,8 +154,8 @@ export default function NCRPage() {
   const convertNCRForModal = (ncr: NCR): any => {
     return {
       ...ncr,
-      severity: ncr.severity.charAt(0).toUpperCase() + ncr.severity.slice(1),
-      status: ncr.status.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
+      severity: (ncr.severity ?? '').charAt(0).toUpperCase() + ncr.severity.slice(1),
+      status: (ncr.status ?? '').split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
       detectionDate: ncr.detectedDate,
       detectionStage: ncr.detectedStage,
       createdDate: ncr.detectedDate,
@@ -393,7 +393,7 @@ export default function NCRPage() {
                       </div>
                       <div>
                         <p className="text-gray-500">Cost Impact</p>
-                        <p className="font-semibold text-orange-600">₹{ncr.costImpact.toLocaleString()}</p>
+                        <p className="font-semibold text-orange-600">₹{(ncr.costImpact ?? 0).toLocaleString()}</p>
                       </div>
                       <div>
                         <p className="text-gray-500 flex items-center gap-1">

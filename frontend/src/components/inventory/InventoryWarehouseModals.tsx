@@ -159,7 +159,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
   }
 
   const removeFeature = (feature: string) => {
-    setFormData({ ...formData, features: formData.features.filter(f => f !== feature) })
+    setFormData({ ...formData, features: (formData.features ?? []).filter(f => f !== feature) })
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -451,7 +451,7 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {formData.features.map((feature) => (
+              {(formData.features ?? []).map((feature) => (
                 <span
                   key={feature}
                   className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm"
@@ -1059,10 +1059,10 @@ export const ViewWarehouseDetailsModal: React.FC<ViewWarehouseDetailsModalProps>
           {/* Status & Type */}
           <div className="flex items-center gap-3 mb-3">
             <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getStatusColor(warehouse.status)}`}>
-              {warehouse.status.toUpperCase()}
+              {(warehouse.status ?? '').toUpperCase()}
             </span>
             <span className="px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 text-blue-700">
-              {warehouse.warehouseType.replace('-', ' ').toUpperCase()}
+              {(warehouse.warehouseType ?? '').replace('-', ' ').toUpperCase()}
             </span>
           </div>
 
@@ -1129,11 +1129,11 @@ export const ViewWarehouseDetailsModal: React.FC<ViewWarehouseDetailsModalProps>
           </div>
 
           {/* Features */}
-          {warehouse.features.length > 0 && (
+          {(warehouse.features ?? []).length > 0 && (
             <div className="mb-3">
               <h3 className="font-semibold text-gray-700 mb-3">Features</h3>
               <div className="flex flex-wrap gap-2">
-                {warehouse.features.map((feature, index) => (
+                {(warehouse.features ?? []).map((feature, index) => (
                   <span
                     key={index}
                     className="inline-flex items-center gap-2 bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm"
@@ -1149,7 +1149,7 @@ export const ViewWarehouseDetailsModal: React.FC<ViewWarehouseDetailsModalProps>
           {/* Zones */}
           <div>
             <div className="flex justify-between items-center mb-3">
-              <h3 className="font-semibold text-gray-700">Zones ({warehouse.zones.length})</h3>
+              <h3 className="font-semibold text-gray-700">Zones ({(warehouse.zones ?? []).length})</h3>
               {onAddZone && (
                 <button
                   onClick={onAddZone}
@@ -1160,9 +1160,9 @@ export const ViewWarehouseDetailsModal: React.FC<ViewWarehouseDetailsModalProps>
                 </button>
               )}
             </div>
-            {warehouse.zones.length > 0 ? (
+            {(warehouse.zones ?? []).length > 0 ? (
               <div className="grid grid-cols-3 gap-3">
-                {warehouse.zones.map((zone, index) => (
+                {(warehouse.zones ?? []).map((zone, index) => (
                   <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-center">
                     <Grid3x3 className="w-5 h-5 text-gray-500 mb-2" />
                     <p className="text-sm font-medium text-gray-800">{zone}</p>

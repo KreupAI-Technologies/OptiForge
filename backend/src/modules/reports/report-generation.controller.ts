@@ -1,6 +1,7 @@
 import { Controller, Get, Param, Post, Query, Res, StreamableFile } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { companyOr } from '../../common/tenancy';
 import { Permissions } from '../../common/decorators/permissions.decorator';
 import {
   contentTypeFor,
@@ -34,7 +35,7 @@ export class ReportGenerationController {
   @Post('custom/:id/run')
   @ApiOperation({ summary: 'Run a saved custom report and return its rows' })
   run(@Param('id') id: string, @Query('companyId') companyId: string) {
-    return this.generation.run(id, companyId || DEFAULT_COMPANY_ID);
+    return this.generation.run(id, companyOr(companyId, DEFAULT_COMPANY_ID));
   }
 
   @Get('custom/:id/export')
@@ -46,7 +47,10 @@ export class ReportGenerationController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
     const fmt = normalizeFormat(format);
-    const def = await this.generation.buildSavedDefinition(id, companyId || DEFAULT_COMPANY_ID);
+    const def = await this.generation.buildSavedDefinition(
+      id,
+      companyOr(companyId, DEFAULT_COMPANY_ID),
+    );
     const buffer = await renderReport(def, fmt);
     const filename = `${safeFileName(def.title)}.${fileExtensionFor(fmt)}`;
     res.set({
@@ -66,7 +70,7 @@ export class ReportGenerationController {
   ): Promise<StreamableFile> {
     const fmt = normalizeFormat(format);
     const def = await this.generation.buildFinancialDefinition(
-      companyId || DEFAULT_COMPANY_ID,
+      companyOr(companyId, DEFAULT_COMPANY_ID),
       reportKey || undefined,
     );
     const buffer = await renderReport(def, fmt);

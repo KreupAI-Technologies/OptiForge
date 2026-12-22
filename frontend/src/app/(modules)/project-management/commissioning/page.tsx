@@ -108,9 +108,9 @@ export default function CommissioningPage() {
 
  const filteredActivities = mockActivities.filter((activity) => {
   const matchesSearch =
-   activity.activityNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   activity.equipmentSystem.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   activity.projectName.toLowerCase().includes(searchQuery.toLowerCase());
+   (activity.activityNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (activity.equipmentSystem ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (activity.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
   const matchesStatus = filterStatus === 'all' || activity.status === filterStatus;
   const matchesProject = filterProject === 'all' || activity.projectId === filterProject;
   return matchesSearch && matchesStatus && matchesProject;

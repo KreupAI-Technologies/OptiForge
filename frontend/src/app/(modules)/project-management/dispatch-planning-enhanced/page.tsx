@@ -259,7 +259,7 @@ export default function DispatchPlanningEnhancedPage() {
  };
 
  const updateItem = (id: string, field: keyof DispatchItem, value: unknown) => {
-  const updatedItems = formData.items.map(item => {
+  const updatedItems = (formData.items ?? []).map(item => {
    if (item.id === id) {
     const updated = { ...item, [field]: value };
     // Auto-fill from the fetched dispatch catalog when an item code is selected
@@ -289,7 +289,7 @@ export default function DispatchPlanningEnhancedPage() {
  };
 
  const removeItem = (id: string) => {
-  const updatedItems = formData.items.filter(item => item.id !== id);
+  const updatedItems = (formData.items ?? []).filter(item => item.id !== id);
   const totalWeight = updatedItems.reduce((sum, item) => sum + (item.weight * item.quantity), 0);
   const totalVolume = updatedItems.reduce((sum, item) => sum + (item.volume * item.quantity), 0);
 
@@ -313,7 +313,7 @@ export default function DispatchPlanningEnhancedPage() {
    if (!formData.city) newErrors.city = 'City is required';
    if (!formData.pincode) newErrors.pincode = 'PIN code is required';
   } else if (step === 2) {
-   if (formData.items.length === 0) newErrors.items = 'At least one item is required';
+   if ((formData.items ?? []).length === 0) newErrors.items = 'At least one item is required';
   } else if (step === 3) {
    if (!formData.transportMode) newErrors.transportMode = 'Transport mode is required';
    if (!formData.vehicleNumber) newErrors.vehicleNumber = 'Vehicle number is required';
@@ -494,7 +494,7 @@ export default function DispatchPlanningEnhancedPage() {
           <span className="font-medium">Selected Project:</span>
           <span>{formData.projectName}</span>
           <span className={`ml-auto px-2 py-1 rounded text-xs font-medium ${getPriorityColor(formData.priority)}`}>
-           {formData.priority.toUpperCase()}
+           {(formData.priority ?? '').toUpperCase()}
           </span>
          </div>
         </div>
@@ -637,7 +637,7 @@ export default function DispatchPlanningEnhancedPage() {
         </div>
        )}
 
-       {formData.items.length === 0 ? (
+       {(formData.items ?? []).length === 0 ? (
         <div className="text-center py-8 text-gray-500 border-2 border-dashed rounded-lg">
          <Package className="h-12 w-12 mb-2 text-gray-300" />
          <p>No items added yet</p>
@@ -647,7 +647,7 @@ export default function DispatchPlanningEnhancedPage() {
         </div>
        ) : (
         <div className="space-y-2">
-         {formData.items.map((item, index) => (
+         {(formData.items ?? []).map((item, index) => (
           <Card key={item.id} className="p-4">
            <div className="flex items-start gap-2">
             <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-medium">
@@ -725,14 +725,14 @@ export default function DispatchPlanningEnhancedPage() {
         </div>
        )}
 
-       {formData.items.length > 0 && (
+       {(formData.items ?? []).length > 0 && (
         <Card className="bg-gray-50">
          <CardContent className="pt-6">
           <div className="flex justify-between items-center">
            <div className="flex gap-8">
             <div>
              <p className="text-sm text-gray-500">Total Items</p>
-             <p className="text-xl font-bold">{formData.items.length}</p>
+             <p className="text-xl font-bold">{(formData.items ?? []).length}</p>
             </div>
             <div>
              <p className="text-sm text-gray-500">Total Weight</p>
@@ -740,7 +740,7 @@ export default function DispatchPlanningEnhancedPage() {
             </div>
             <div>
              <p className="text-sm text-gray-500">Total Volume</p>
-             <p className="text-xl font-bold">{formData.totalVolume.toFixed(2)} m³</p>
+             <p className="text-xl font-bold">{Number(formData.totalVolume ?? 0).toFixed(2)} m³</p>
             </div>
            </div>
           </div>
@@ -866,7 +866,7 @@ export default function DispatchPlanningEnhancedPage() {
           <span className="font-medium">Load Summary:</span>
           <span>{formData.totalWeight} kg total weight</span>
           <span>|</span>
-          <span>{formData.totalVolume.toFixed(2)} m³ volume</span>
+          <span>{Number(formData.totalVolume ?? 0).toFixed(2)} m³ volume</span>
          </div>
         </div>
        )}
@@ -949,7 +949,7 @@ export default function DispatchPlanningEnhancedPage() {
           <div className="flex justify-between">
            <span className="text-gray-500">Priority:</span>
            <span className={`px-2 py-0.5 rounded text-xs ${getPriorityColor(formData.priority)}`}>
-            {formData.priority.toUpperCase()}
+            {(formData.priority ?? '').toUpperCase()}
            </span>
           </div>
          </CardContent>
@@ -988,7 +988,7 @@ export default function DispatchPlanningEnhancedPage() {
          <CardContent className="text-sm space-y-2">
           <div className="flex justify-between">
            <span className="text-gray-500">Total Items:</span>
-           <span className="font-medium">{formData.items.length}</span>
+           <span className="font-medium">{(formData.items ?? []).length}</span>
           </div>
           <div className="flex justify-between">
            <span className="text-gray-500">Total Weight:</span>
@@ -996,7 +996,7 @@ export default function DispatchPlanningEnhancedPage() {
           </div>
           <div className="flex justify-between">
            <span className="text-gray-500">Total Volume:</span>
-           <span className="font-medium">{formData.totalVolume.toFixed(2)} m³</span>
+           <span className="font-medium">{Number(formData.totalVolume ?? 0).toFixed(2)} m³</span>
           </div>
          </CardContent>
         </Card>

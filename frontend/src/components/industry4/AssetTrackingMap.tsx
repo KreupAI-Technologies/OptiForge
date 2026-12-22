@@ -22,6 +22,7 @@ import {
   Navigation,
   History,
 } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 // ============================================================================
 // Types
@@ -161,11 +162,11 @@ function AssetMarker({
   return (
     <g>
       {/* Movement trail */}
-      {showTrail && asset.history.length > 1 && (
+      {showTrail && (asset.history ?? []).length > 1 && (
         <polyline
-          points={asset.history.map(h => `${h.x}%,${h.y}%`).join(' ')}
+          points={(asset.history ?? []).map(h => `${h.x}%,${h.y}%`).join(' ')}
           fill="none"
-          stroke={config.bgColor.replace('bg-', '')}
+          stroke={(config.bgColor ?? '').replace('bg-', '')}
           strokeWidth="2"
           strokeDasharray="4,4"
           opacity="0.4"
@@ -185,7 +186,7 @@ function AssetMarker({
             cy="0"
             r="20"
             fill="none"
-            stroke={config.bgColor.replace('bg-', '#').replace('-500', '')}
+            stroke={(config.bgColor ?? '').replace('bg-', '#').replace('-500', '')}
             strokeWidth="3"
             className="animate-ping"
             opacity="0.5"
@@ -198,7 +199,7 @@ function AssetMarker({
             cx="0"
             cy="0"
             r="15"
-            fill={config.bgColor.replace('bg-', '#').replace('-500', '')}
+            fill={(config.bgColor ?? '').replace('bg-', '#').replace('-500', '')}
             className="animate-ping"
             opacity="0.3"
           />
@@ -209,7 +210,7 @@ function AssetMarker({
           cx="0"
           cy="0"
           r="12"
-          fill={config.bgColor.replace('bg-', '#').replace('-500', '')}
+          fill={(config.bgColor ?? '').replace('bg-', '#').replace('-500', '')}
           stroke={isSelected ? '#fff' : 'transparent'}
           strokeWidth="2"
         />
@@ -304,7 +305,7 @@ function AssetListItem({
   const config = assetTypeConfig[asset.type];
   const status = statusConfig[asset.status];
   const Icon = config.icon;
-  const TrackingIcon = trackingMethodIcons[asset.trackingMethod];
+  const TrackingIcon = lookup(trackingMethodIcons, asset.trackingMethod);
 
   const timeSince = () => {
     const seconds = Math.floor((Date.now() - asset.lastUpdate.getTime()) / 1000);
@@ -363,7 +364,7 @@ function AssetDetailPanel({
   const config = assetTypeConfig[asset.type];
   const status = statusConfig[asset.status];
   const Icon = config.icon;
-  const TrackingIcon = trackingMethodIcons[asset.trackingMethod];
+  const TrackingIcon = lookup(trackingMethodIcons, asset.trackingMethod);
 
   return (
     <div className="absolute top-4 right-4 w-80 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden z-10">
@@ -516,7 +517,7 @@ export function layoutByZone(data: TrackedAsset[]): { zones: Zone[]; assets: Tra
     return {
       ...a,
       location: { ...a.location, x, y },
-      history: a.history.map((p) => ({ ...p, ...centre(p.zone) })),
+      history: (a.history ?? []).map((p) => ({ ...p, ...centre(p.zone) })),
     };
   });
   return { zones, assets };
@@ -539,8 +540,8 @@ export function AssetTrackingMap({
 
   // Filter assets
   const filteredAssets = assets.filter(asset => {
-    const matchesSearch = asset.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         asset.trackingId.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (asset.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (asset.trackingId ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = typeFilter === 'all' || asset.type === typeFilter;
     return matchesSearch && matchesType;
   });

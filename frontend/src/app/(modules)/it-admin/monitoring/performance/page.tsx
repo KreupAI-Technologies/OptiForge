@@ -195,7 +195,7 @@ export default function PerformancePage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {data.series.map((p) => (
+                    {(data.series ?? []).map((p) => (
                       <tr key={p.at} className="border-b border-gray-100">
                         <td className="py-1 pr-3">{new Date(p.at).toLocaleString()}</td>
                         {CHARTS.map((m) => (
@@ -216,7 +216,7 @@ export default function PerformancePage() {
             <p className="text-xs text-gray-500 mb-2">
               Ranked by total time spent, on the instance that answered this page, since it started.
             </p>
-            {data.routes.length ? (
+            {(data.routes ?? []).length ? (
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-500 border-b border-gray-200">
@@ -227,12 +227,12 @@ export default function PerformancePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.routes.map((r) => (
+                  {(data.routes ?? []).map((r) => (
                     <tr key={`${r.method} ${r.route}`} className="border-b border-gray-100">
                       <td className="py-1.5 pr-3 font-mono text-xs">
                         {r.method} {r.route}
                       </td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums">{r.requests.toLocaleString()}</td>
+                      <td className="py-1.5 pr-3 text-right tabular-nums">{(r.requests ?? 0).toLocaleString()}</td>
                       <td className="py-1.5 pr-3 text-right tabular-nums">{r.errors5xx}</td>
                       <td className="py-1.5 pr-3 text-right tabular-nums">{r.avgMs} ms</td>
                     </tr>

@@ -224,8 +224,8 @@ const GRNEditPage = () => {
               return (allowed as string[]).includes(s) ? (s as GRNFormData['status']) : prev.status;
             })(),
             notes: raw.notes ?? prev.notes,
-            line_items: Array.isArray(raw.items) && raw.items.length
-              ? raw.items.map((it: any, idx: number) => ({
+            line_items: Array.isArray(raw.items) && (raw.items ?? []).length
+              ? (raw.items ?? []).map((it: any, idx: number) => ({
                   ...(prev.line_items[idx] ?? prev.line_items[0]),
                   id: it.id ?? String(idx),
                   item_code: it.itemCode ?? prev.line_items[idx]?.item_code ?? '',
@@ -351,7 +351,7 @@ const GRNEditPage = () => {
   const removeDocument = (docId: string) => {
     setFormData(prev => ({
       ...prev,
-      documents: prev.documents.filter(doc => doc.id !== docId)
+      documents: (prev.documents ?? []).filter(doc => doc.id !== docId)
     }));
   };
 
@@ -365,7 +365,7 @@ const GRNEditPage = () => {
     if (formData.invoice_value <= 0) newErrors.invoice_value = 'Invoice value must be greater than 0';
 
     // Validate line items
-    formData.line_items.forEach((item, index) => {
+    (formData.line_items ?? []).forEach((item, index) => {
       if (item.received_quantity > item.pending_quantity) {
         newErrors[`line_item_${index}_received`] = 'Received quantity cannot exceed pending quantity';
       }
@@ -394,7 +394,7 @@ const GRNEditPage = () => {
       await goodsReceiptService.updateGoodsReceipt(grnId, {
         deliveryNoteNumber: formData.invoice_number || undefined,
         notes: formData.notes || undefined,
-        items: formData.line_items.map((li) => ({
+        items: (formData.line_items ?? []).map((li) => ({
           id: li.id,
           receivedQuantity: Number(li.received_quantity ?? 0),
           batchNumber: li.batch_number || undefined,
@@ -761,7 +761,7 @@ const GRNEditPage = () => {
                 </tr>
               </thead>
               <tbody>
-                {formData.line_items.map((item, index) => (
+                {(formData.line_items ?? []).map((item, index) => (
                   <tr key={item.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                     <td className="p-3 border-b">
                       <div>
@@ -771,13 +771,13 @@ const GRNEditPage = () => {
                     </td>
                     <td className="p-3 border-b text-center text-sm text-gray-700">{item.unit}</td>
                     <td className="p-3 border-b text-right text-sm text-gray-700">
-                      {item.po_quantity.toLocaleString()}
+                      {(item.po_quantity ?? 0).toLocaleString()}
                     </td>
                     <td className="p-3 border-b text-right text-sm text-gray-500">
-                      {item.previously_received.toLocaleString()}
+                      {(item.previously_received ?? 0).toLocaleString()}
                     </td>
                     <td className="p-3 border-b text-right text-sm font-medium text-blue-700">
-                      {item.pending_quantity.toLocaleString()}
+                      {(item.pending_quantity ?? 0).toLocaleString()}
                     </td>
                     <td className="p-3 border-b">
                       <input
@@ -891,11 +891,11 @@ const GRNEditPage = () => {
             </div>
           </div>
 
-          {formData.documents.length > 0 && (
+          {(formData.documents ?? []).length > 0 && (
             <div className="space-y-2">
               <h3 className="text-sm font-medium text-gray-700">Uploaded Documents</h3>
               <div className="grid grid-cols-2 gap-2">
-                {formData.documents.map(doc => (
+                {(formData.documents ?? []).map(doc => (
                   <div key={doc.id} className="flex items-center justify-between p-2 bg-gray-50 rounded border border-gray-200">
                     <span className="text-sm text-gray-700 truncate">{doc.document_name}</span>
                     <button

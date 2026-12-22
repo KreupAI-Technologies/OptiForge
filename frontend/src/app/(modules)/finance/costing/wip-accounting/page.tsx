@@ -269,7 +269,7 @@ export default function WIPAccountingPage() {
                       <p className="text-2xl font-bold">{item.completionPercentage}%</p>
                     </div>
                     <span className={`px-3 py-1 rounded-full text-sm font-medium border border-white/30 bg-white/20`}>
-                      {item.status.replace('_', ' ').toUpperCase()}
+                      {(item.status ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                     <button onClick={() => handleDelete(item.id)} className="px-3 py-1 rounded-full text-sm font-medium border border-white/30 bg-white/20 hover:bg-white/30 transition-colors">
                       Delete

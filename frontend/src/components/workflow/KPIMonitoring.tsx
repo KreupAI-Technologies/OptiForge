@@ -159,7 +159,7 @@ export default function KPIMonitoring() {
                     <tr key={kpi.workflowType} className="hover:bg-gray-50 transition-colors">
                       <td className="px-3 py-2 whitespace-nowrap font-medium text-gray-900">{kpi.workflowType}</td>
                       <td className="px-3 py-2 whitespace-nowrap">
-                        <div className="font-medium text-gray-900">{kpi.total.toLocaleString()}</div>
+                        <div className="font-medium text-gray-900">{(kpi.total ?? 0).toLocaleString()}</div>
                         <div className="text-xs text-gray-500">
                           {kpi.approved} approved • {kpi.rejected} rejected • {kpi.pending} pending
                         </div>

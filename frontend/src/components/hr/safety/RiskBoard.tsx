@@ -367,12 +367,12 @@ function IdentifyDialog(p: P<{ title: string; category: string; location: string
       submitLabel="Record hazard"
       onSubmit={() =>
         p.onSave({
-          title: f.title.trim(),
+          title: (f.title ?? '').trim(),
           category: f.category,
-          location: f.location.trim(),
-          department: f.department.trim() || undefined,
-          activity: f.activity.trim() || undefined,
-          description: f.description.trim() || undefined,
+          location: (f.location ?? '').trim(),
+          department: (f.department ?? '').trim() || undefined,
+          activity: (f.activity ?? '').trim() || undefined,
+          description: (f.description ?? '').trim() || undefined,
         })
       }
     >
@@ -473,7 +473,7 @@ function ControlDialog({ hazards, busy, error, onClose, onSave }: { hazards: Haz
       busy={busy}
       error={error}
       submitLabel="Add control"
-      onSubmit={() => onSave(hazardId, { control: f.control.trim(), hierarchy: f.hierarchy, owner: f.owner.trim(), dueDate: f.dueDate })}
+      onSubmit={() => onSave(hazardId, { control: (f.control ?? '').trim(), hierarchy: f.hierarchy, owner: (f.owner ?? '').trim(), dueDate: f.dueDate })}
     >
       <Field label="Hazard">
         <select className={inputCls} required value={hazardId} onChange={(e) => setHazardId(e.target.value)}>

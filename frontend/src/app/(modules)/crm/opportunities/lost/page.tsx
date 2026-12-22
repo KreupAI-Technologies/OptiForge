@@ -148,8 +148,8 @@ export default function LostOpportunitiesPage() {
   const filteredOpportunities = opportunities
     .filter((opp) => {
       const matchesSearch =
-        opp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        opp.accountName.toLowerCase().includes(searchQuery.toLowerCase());
+        (opp.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (opp.accountName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
       const matchesReason =
         lostReasonFilter === 'all' || opp.lostReason === lostReasonFilter;
       return matchesSearch && matchesReason;
@@ -399,7 +399,7 @@ export default function LostOpportunitiesPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2 mb-3">
-                  {opp.products.map((product) => (
+                  {(opp.products ?? []).map((product) => (
                     <span
                       key={product}
                       className="px-2 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded"

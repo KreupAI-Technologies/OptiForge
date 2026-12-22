@@ -19,7 +19,8 @@ type Row = { id: string; isActive?: boolean } & Record<string, any>;
 export interface SubColumn {
   key: string;
   label: string;
-  type?: 'text' | 'number' | 'select';
+  /** product: a catalog product, stored by id. */
+  type?: 'text' | 'number' | 'select' | 'product';
   options?: { value: string; label: string }[];
 }
 
@@ -178,10 +179,12 @@ function missing(draft: Record<string, any>, fields: FieldDef[]): string | null 
 
 function SubRow({
   columns,
+  products,
   value,
   onChange,
 }: {
   columns: SubColumn[];
+  products: CPQProduct[];
   value: Record<string, any>;
   onChange: (v: Record<string, any>) => void;
 }) {
@@ -189,7 +192,7 @@ function SubRow({
     <>
       {columns.map((c) => (
         <td key={c.key} className="px-1 py-1">
-          {c.type === 'select' ? (
+          {c.type === 'select' || c.type === 'product' ? (
             <select
               aria-label={c.label}
               value={value?.[c.key] ?? ''}
@@ -197,7 +200,10 @@ function SubRow({
               className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
             >
               <option value="">—</option>
-              {c.options?.map((o) => (
+              {(c.type === 'product'
+                ? products.map((p) => ({ value: p.id, label: `${p.sku} - ${p.name}` }))
+                : (c.options ?? [])
+              ).map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
                 </option>
@@ -256,7 +262,7 @@ function EditDialog({
           ),
         )
         .catch((err) => setError(errorText(err, 'Could not load customers')));
-    if (needs('product'))
+    if (needs('product') || fields.some((f) => 'columns' in f && f.columns.some((c) => c.type === 'product')))
       cpqProductService
         .findAllProducts()
         .then((p) => setProducts(Array.isArray(p) ? p : []))
@@ -291,7 +297,7 @@ function EditDialog({
           <Field key={f.key} label={label}>
             <select className={inputCls} value={draft[f.key] ?? ''} onChange={(e) => set({ [f.key]: e.target.value })}>
               {!f.required && <option value="">—</option>}
-              {f.options.map((o) => (
+              {(f.options ?? []).map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
                 </option>
@@ -389,7 +395,7 @@ function EditDialog({
             <table className="w-full text-xs">
               <thead>
                 <tr className="text-left text-gray-500">
-                  {f.columns.map((c) => (
+                  {(f.columns ?? []).map((c) => (
                     <th key={c.key} className="px-1 font-medium">
                       {c.label}
                     </th>
@@ -400,7 +406,7 @@ function EditDialog({
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={i}>
-                    <SubRow columns={f.columns} value={r} onChange={(v) => update(rows.map((x, j) => (j === i ? v : x)))} />
+                    <SubRow products={products} columns={f.columns} value={r} onChange={(v) => update(rows.map((x, j) => (j === i ? v : x)))} />
                     <td className="px-1">
                       <button
                         type="button"
@@ -415,7 +421,7 @@ function EditDialog({
                 ))}
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={f.columns.length + 1} className="px-1 py-2 text-gray-400">
+                    <td colSpan={(f.columns ?? []).length + 1} className="px-1 py-2 text-gray-400">
                       No rows yet.
                     </td>
                   </tr>
@@ -433,7 +439,7 @@ function EditDialog({
             <table className="w-full text-xs">
               <thead>
                 <tr className="text-left text-gray-500">
-                  {f.columns.map((c) => (
+                  {(f.columns ?? []).map((c) => (
                     <th key={c.key} className="px-1 font-medium">
                       {c.label}
                     </th>
@@ -442,7 +448,7 @@ function EditDialog({
               </thead>
               <tbody>
                 <tr>
-                  <SubRow columns={f.columns} value={draft[f.key] ?? {}} onChange={(v) => set({ [f.key]: v })} />
+                  <SubRow products={products} columns={f.columns} value={draft[f.key] ?? {}} onChange={(v) => set({ [f.key]: v })} />
                 </tr>
               </tbody>
             </table>

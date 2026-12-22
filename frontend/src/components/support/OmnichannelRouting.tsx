@@ -148,7 +148,7 @@ export default function OmnichannelRouting() {
                     <div className="p-4 grid grid-cols-3 gap-2">
                       <div><div className="text-sm text-gray-600 mb-1">Open</div><div className="text-2xl font-bold text-gray-900">{c.open}</div></div>
                       <div><div className="text-sm text-gray-600 mb-1">Avg First Response</div><div className="text-xl font-bold text-blue-600">{c.avgFirstResponse != null ? fmtWait(c.avgFirstResponse) : '—'}</div></div>
-                      <div><div className="text-sm text-gray-600 mb-1">CSAT</div><div className="text-xl font-bold text-yellow-600">{c.csat != null ? `${c.csat.toFixed(1)} ★` : '—'}</div></div>
+                      <div><div className="text-sm text-gray-600 mb-1">CSAT</div><div className="text-xl font-bold text-yellow-600">{c.csat != null ? `${Number(c.csat ?? 0).toFixed(1)} ★` : '—'}</div></div>
                     </div>
                   </div>
                 )

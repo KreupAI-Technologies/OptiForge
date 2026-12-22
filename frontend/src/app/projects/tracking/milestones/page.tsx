@@ -81,7 +81,7 @@ export default function MilestonesPage() {
     try {
       await projectManagementService.createMilestone({
         projectId: form.projectId,
-        name: form.name.trim(),
+        name: (form.name ?? '').trim(),
         description: form.description || undefined,
         dueDate: form.dueDate || undefined,
         status: 'pending',
@@ -465,7 +465,7 @@ export default function MilestonesPage() {
                   </td>
                   <td className="px-4 py-3 text-sm">
                     <span className={`px-2 py-1 text-xs rounded-full border ${getStatusColor(m.status)}`}>
-                      {m.status.replace('_', ' ')}
+                      {(m.status ?? '').replace('_', ' ')}
                     </span>
                   </td>
                   <td className="px-4 py-3">
@@ -480,9 +480,9 @@ export default function MilestonesPage() {
                     </div>
                   </td>
                   <td className="px-4 py-3">
-                    {m.dependencies.length > 0 ? (
+                    {(m.dependencies ?? []).length > 0 ? (
                       <div className="flex flex-wrap gap-1">
-                        {m.dependencies.map(d => (
+                        {(m.dependencies ?? []).map(d => (
                           <span key={d} className="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-gray-300 text-xs text-gray-700">
                             <Link2 className="h-3 w-3" />
                             {d}

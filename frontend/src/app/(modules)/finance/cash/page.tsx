@@ -463,7 +463,7 @@ export default function CashManagementDashboard() {
                             <p className="font-medium text-gray-900">{txn.description}</p>
                             <div className="flex items-center gap-2 mt-1">
                               <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getTypeColor(txn.type)}`}>
-                                {txn.type.toUpperCase()}
+                                {(txn.type ?? '').toUpperCase()}
                               </span>
                               <span className="text-xs text-gray-500">{txn.account}</span>
                             </div>

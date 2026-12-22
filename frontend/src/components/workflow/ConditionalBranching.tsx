@@ -121,10 +121,10 @@ export default function ConditionalBranching() {
   const renderConditionGroup = (group: ConditionGroup, key: number) => (
     <div key={key} className="p-3 bg-purple-50 border border-purple-200 rounded">
       <div className="space-y-2">
-        {group.conditions.map((condition, idx) => (
+        {(group.conditions ?? []).map((condition, idx) => (
           <div key={idx}>
             {renderCondition(condition, idx)}
-            {idx < group.conditions.length - 1 && (
+            {idx < (group.conditions ?? []).length - 1 && (
               <div className="flex items-center justify-center my-1">
                 <span className="px-2 py-1 bg-purple-600 text-white text-xs font-bold rounded">{group.logicOperator}</span>
               </div>
@@ -143,10 +143,10 @@ export default function ConditionalBranching() {
         <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs font-medium rounded">Priority {branch.priority}</span>
       </div>
       <div className="space-y-2">
-        {branch.conditionGroups.map((group, idx) => (
+        {(branch.conditionGroups ?? []).map((group, idx) => (
           <div key={idx}>
             {renderConditionGroup(group, idx)}
-            {idx < branch.conditionGroups.length - 1 && (
+            {idx < (branch.conditionGroups ?? []).length - 1 && (
               <div className="flex items-center justify-center my-2">
                 <span className="px-3 py-1 bg-orange-600 text-white text-sm font-bold rounded">{branch.groupLogicOperator}</span>
               </div>
@@ -160,17 +160,17 @@ export default function ConditionalBranching() {
             <Check className="h-4 w-4 text-green-600" />
             <span className="text-xs font-medium text-green-700 uppercase">Then Actions</span>
           </div>
-          {branch.thenActions.map((action, idx) => (
+          {(branch.thenActions ?? []).map((action, idx) => (
             <div key={idx} className="text-sm text-gray-700 bg-green-50 px-2 py-1 rounded mb-1">• {pretty(action)}</div>
           ))}
         </div>
-        {branch.elseActions && branch.elseActions.length > 0 && (
+        {branch.elseActions && (branch.elseActions ?? []).length > 0 && (
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
               <X className="h-4 w-4 text-red-600" />
               <span className="text-xs font-medium text-red-700 uppercase">Else Actions</span>
             </div>
-            {branch.elseActions.map((action, idx) => (
+            {(branch.elseActions ?? []).map((action, idx) => (
               <div key={idx} className="text-sm text-gray-700 bg-red-50 px-2 py-1 rounded mb-1">• {pretty(action)}</div>
             ))}
           </div>
@@ -241,7 +241,7 @@ export default function ConditionalBranching() {
 
           <div className="p-4 bg-white border-t border-gray-200 flex justify-between items-center">
             <div className="text-sm text-gray-600">
-              {rule.branches.length} branches • {rule.branches.reduce((sum, b) => sum + b.conditionGroups.reduce((s, g) => s + g.conditions.length, 0), 0)} conditions
+              {(rule.branches ?? []).length} branches • {(rule.branches ?? []).reduce((sum, b) => sum + (b.conditionGroups ?? []).reduce((s, g) => s + (g.conditions ?? []).length, 0), 0)} conditions
             </div>
             <div className="flex gap-2">
               <button
@@ -292,13 +292,13 @@ export default function ConditionalBranching() {
           {result && (
             <div className="space-y-2 text-sm">
               <p className="font-semibold">
-                Outcome: {result.matchedBranch ?? 'Default action'} → {result.actions.map(pretty).join(', ') || 'no action'}
+                Outcome: {result.matchedBranch ?? 'Default action'} → {(result.actions ?? []).map(pretty).join(', ') || 'no action'}
               </p>
-              {result.missingFields.length > 0 && (
-                <p className="text-yellow-700">Not in the sample: {result.missingFields.join(', ')}</p>
+              {(result.missingFields ?? []).length > 0 && (
+                <p className="text-yellow-700">Not in the sample: {(result.missingFields ?? []).join(', ')}</p>
               )}
               <div className="max-h-48 overflow-y-auto border rounded">
-                {result.trace.map((t, i) => (
+                {(result.trace ?? []).map((t, i) => (
                   <div key={i} className={`flex justify-between px-2 py-1 text-xs border-b ${t.result ? 'bg-green-50' : 'bg-red-50'}`}>
                     <span>{t.branch}: {t.field} {OP_LABEL[t.operator as ConditionOperator] ?? t.operator} {JSON.stringify(t.expected)}</span>
                     <span>actual {t.missing ? '(missing)' : JSON.stringify(t.actual)} → {t.result ? 'true' : 'false'}</span>

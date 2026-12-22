@@ -100,7 +100,7 @@ export default function StatusReportsPage() {
     try {
       await apiClient.post('/project-management/reports', {
         ...form,
-        reportName: form.reportName.trim(),
+        reportName: (form.reportName ?? '').trim(),
         status: 'draft',
         lastGenerated: new Date().toISOString().slice(0, 10),
       });
@@ -356,7 +356,7 @@ export default function StatusReportsPage() {
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-xs text-gray-500">{r.reportNumber}</span>
                         <span className="px-2 py-0.5 bg-gray-100 text-gray-700 text-xs rounded">
-                          {r.reportType.replace('-', ' ')}
+                          {(r.reportType ?? '').replace('-', ' ')}
                         </span>
                       </div>
                     </div>
@@ -400,7 +400,7 @@ export default function StatusReportsPage() {
                   </td>
                   <td className="px-4 py-3 text-sm">
                     <span className={`px-2 py-1 text-xs rounded-full ${getStatusColor(r.status)}`}>
-                      {r.status.replace('-', ' ')}
+                      {(r.status ?? '').replace('-', ' ')}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right">

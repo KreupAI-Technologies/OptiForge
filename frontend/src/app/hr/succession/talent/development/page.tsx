@@ -127,9 +127,9 @@ export default function Page() {
             <div className="mt-3 grid gap-4 md:grid-cols-2">
               <div>
                 <h4 className="text-xs font-semibold uppercase text-gray-500">Objectives</h4>
-                {p.objectives.length ? (
+                {(p.objectives ?? []).length ? (
                   <ul className="mt-1 list-disc pl-5 text-sm text-gray-800">
-                    {p.objectives.map((o) => (
+                    {(p.objectives ?? []).map((o) => (
                       <li key={o}>{o}</li>
                     ))}
                   </ul>
@@ -139,10 +139,10 @@ export default function Page() {
               </div>
               <div>
                 <h4 className="text-xs font-semibold uppercase text-gray-500">Skill gaps</h4>
-                {p.skillGaps.length ? (
+                {(p.skillGaps ?? []).length ? (
                   <table className="mt-1 w-full text-sm">
                     <tbody>
-                      {p.skillGaps.map((g) => (
+                      {(p.skillGaps ?? []).map((g) => (
                         <tr key={g.skill}>
                           <td className="py-0.5 text-gray-800">{g.skill}</td>
                           <td className="py-0.5 text-right text-gray-600">
@@ -161,9 +161,9 @@ export default function Page() {
 
             <div className="mt-3">
               <h4 className="text-xs font-semibold uppercase text-gray-500">Activities</h4>
-              {p.activities.length === 0 && <p className="mt-1 text-sm text-gray-500">No activities yet.</p>}
+              {(p.activities ?? []).length === 0 && <p className="mt-1 text-sm text-gray-500">No activities yet.</p>}
               <ul className="mt-1 divide-y divide-gray-100">
-                {p.activities.map((a) => (
+                {(p.activities ?? []).map((a) => (
                   <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm">
                     <span className="text-gray-800">
                       <span className="font-medium">{a.title}</span> <span className="text-gray-500">· {ACTIVITY_TYPE_LABEL[a.type]}{a.host ? ` · ${a.host}` : ''}</span>

@@ -134,9 +134,9 @@ export default function ReplenishmentRulesPage() {
   };
 
   const filteredRules = rules.filter(rule => {
-    const matchesSearch = rule.ruleName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         rule.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         rule.category.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (rule.ruleName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (rule.description ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (rule.category ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = filterCategory === 'all' || rule.category === filterCategory;
     const matchesStatus = filterStatus === 'all' ||
                          (filterStatus === 'active' && rule.isActive) ||

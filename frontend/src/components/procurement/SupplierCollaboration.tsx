@@ -182,10 +182,10 @@ const SupplierCollaboration: React.FC = () => {
     title: string; supplierId: string; description?: string; team?: string[]; targetSavings?: number;
   }) => {
     const payload = input ?? {
-      title: projectForm.title.trim(),
+      title: (projectForm.title ?? '').trim(),
       supplierId: projectForm.supplierId,
-      description: projectForm.description.trim() || undefined,
-      team: projectForm.team.split(',').map((t) => t.trim()).filter(Boolean),
+      description: (projectForm.description ?? '').trim() || undefined,
+      team: (projectForm.team ?? '').split(',').map((t) => t.trim()).filter(Boolean),
       targetSavings: projectForm.targetSavings ? Number(projectForm.targetSavings) : undefined,
     };
     if (!payload.title || !payload.supplierId) {
@@ -265,9 +265,9 @@ const SupplierCollaboration: React.FC = () => {
       await procurementPagesService.createSupplierPortalDocument({
         supplierId: supplier.id,
         supplierName: supplier.name,
-        documentType: docForm.documentType.trim(),
-        fileName: docForm.fileName.trim(),
-        fileUrl: docForm.fileUrl.trim() || undefined,
+        documentType: (docForm.documentType ?? '').trim(),
+        fileName: (docForm.fileName ?? '').trim(),
+        fileUrl: (docForm.fileUrl ?? '').trim() || undefined,
         expiryDate: docForm.expiryDate || undefined,
       });
       setDocForm((f) => ({ ...f, open: false }));
@@ -303,7 +303,7 @@ const SupplierCollaboration: React.FC = () => {
   const visibleSuppliers = suppliers.filter(
     (s) =>
       (supplierStatus === 'all' || s.status === supplierStatus) &&
-      (!supplierSearch.trim() || s.name.toLowerCase().includes(supplierSearch.trim().toLowerCase())),
+      (!supplierSearch.trim() || (s.name ?? '').toLowerCase().includes(supplierSearch.trim().toLowerCase())),
   );
 
   const perSupplier = useMemo(() => {
@@ -347,7 +347,7 @@ const SupplierCollaboration: React.FC = () => {
           project.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
           'bg-green-100 text-green-800'
         }`}>
-          {project.priority.toUpperCase()}
+          {(project.priority ?? '').toUpperCase()}
         </span>
       </div>
       {project.description && <p className="text-sm text-gray-600 mb-3">{project.description}</p>}
@@ -364,7 +364,7 @@ const SupplierCollaboration: React.FC = () => {
         <div><span className="text-gray-600">Start:</span> <span className="ml-1">{project.startDate ?? '—'}</span></div>
         <div><span className="text-gray-600">End:</span> <span className="ml-1">{project.endDate ?? '—'}</span></div>
         <div><span className="text-gray-600">Target savings:</span> <span className="ml-1 font-semibold">{money(project.targetSavings)}</span></div>
-        <div><span className="text-gray-600">Team:</span> <span className="ml-1">{project.team.length} members</span></div>
+        <div><span className="text-gray-600">Team:</span> <span className="ml-1">{(project.team ?? []).length} members</span></div>
       </div>
       <div className="flex gap-2">
         <button onClick={() => showProject(project)} className="flex-1 bg-blue-500 text-white py-2 rounded hover:bg-blue-600 text-sm">
@@ -522,7 +522,7 @@ const SupplierCollaboration: React.FC = () => {
         <div className="bg-white rounded-lg shadow p-3">
           <h3 className="text-lg font-semibold mb-2">Collaboration by Supplier</h3>
           <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={suppliers.slice(0, 12).map((s) => ({ name: s.name.split(' ')[0], ...(perSupplier.get(s.id) ?? { messages: 0, documents: 0, projects: 0 }) }))}>
+            <BarChart data={suppliers.slice(0, 12).map((s) => ({ name: (s.name ?? '').split(' ')[0], ...(perSupplier.get(s.id) ?? { messages: 0, documents: 0, projects: 0 }) }))}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="name" />
               <YAxis allowDecimals={false} />
@@ -768,7 +768,7 @@ const SupplierCollaboration: React.FC = () => {
               <div><span className="text-gray-500">Supplier:</span> {openProject.supplierName}</div>
               <div><span className="text-gray-500">Status:</span> {STATUS_LABEL[openProject.status]}</div>
               <div><span className="text-gray-500">Dates:</span> {openProject.startDate ?? '—'} → {openProject.endDate ?? '—'}</div>
-              <div><span className="text-gray-500">Team:</span> {openProject.team.join(', ') || '—'}</div>
+              <div><span className="text-gray-500">Team:</span> {(openProject.team ?? []).join(', ') || '—'}</div>
               <div><span className="text-gray-500">Target savings:</span> {money(openProject.targetSavings)}</div>
               <div><span className="text-gray-500">Realised savings:</span> {openProject.realisedSavings != null ? money(openProject.realisedSavings) : '—'}</div>
               {openProject.description && <div className="col-span-2">{openProject.description}</div>}
@@ -795,7 +795,7 @@ const SupplierCollaboration: React.FC = () => {
             )}
             {openProject.history?.length > 0 && (
               <ul className="text-sm text-gray-700 space-y-1 border-t pt-2">
-                {openProject.history.map((h, i) => (
+                {(openProject.history ?? []).map((h, i) => (
                   <li key={i}>{String(h.at).slice(0, 16).replace('T', ' ')} — {STATUS_LABEL[h.to as CollabProjectStatus] ?? h.to}{h.by ? ` by ${h.by}` : ''}{h.notes ? `: ${h.notes}` : ''}</li>
                 ))}
               </ul>

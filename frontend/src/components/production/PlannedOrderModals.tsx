@@ -458,7 +458,7 @@ export function ViewPlannedOrderModal({ isOpen, onClose, order }: ViewPlannedOrd
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Quantity</p>
-                  <p className="font-semibold text-gray-900">{order.quantity.toLocaleString()} {order.uom}</p>
+                  <p className="font-semibold text-gray-900">{(order.quantity ?? 0).toLocaleString()} {order.uom}</p>
                 </div>
               </div>
             </div>
@@ -501,7 +501,7 @@ export function ViewPlannedOrderModal({ isOpen, onClose, order }: ViewPlannedOrd
                 <div>
                   <p className="text-sm text-gray-600">Source Requirements</p>
                   <div className="flex flex-wrap gap-2 mt-1">
-                    {order.sourceRequirements.map((req, idx) => (
+                    {(order.sourceRequirements ?? []).map((req, idx) => (
                       <span key={idx} className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium">
                         {req}
                       </span>
@@ -528,7 +528,7 @@ export function ViewPlannedOrderModal({ isOpen, onClose, order }: ViewPlannedOrd
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-sm text-blue-600 mb-1">Total Estimated Cost</p>
                 <p className="text-xl font-bold text-blue-900">
-                  {order.estimatedCost > 0 ? `₹${order.estimatedCost.toLocaleString()}` : '-'}
+                  {order.estimatedCost > 0 ? `₹${(order.estimatedCost ?? 0).toLocaleString()}` : '-'}
                 </p>
               </div>
               <div className="bg-purple-50 rounded-lg p-3">
@@ -646,12 +646,12 @@ export function ApproveOrderModal({ isOpen, onClose, order, onApprove }: Approve
                 </div>
                 <div>
                   <p className="text-sm text-blue-600">Quantity</p>
-                  <p className="font-semibold text-blue-900">{order.quantity.toLocaleString()} {order.uom}</p>
+                  <p className="font-semibold text-blue-900">{(order.quantity ?? 0).toLocaleString()} {order.uom}</p>
                 </div>
                 <div>
                   <p className="text-sm text-blue-600">Estimated Cost</p>
                   <p className="font-semibold text-blue-900">
-                    {order.estimatedCost > 0 ? `₹${order.estimatedCost.toLocaleString()}` : '-'}
+                    {order.estimatedCost > 0 ? `₹${(order.estimatedCost ?? 0).toLocaleString()}` : '-'}
                   </p>
                 </div>
                 <div>

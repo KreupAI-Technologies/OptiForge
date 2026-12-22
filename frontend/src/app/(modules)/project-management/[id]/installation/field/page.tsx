@@ -160,27 +160,27 @@ export default function FieldAgentInstallerUI() {
 
     // --- Log snag: a site issue, noted on the task when one is chosen ---
     const saveSnag = async () => {
-        if (snag.title.trim().length < 3) { setDialogError('Describe the snag in a few words.'); return; }
+        if ((snag.title ?? '').trim().length < 3) { setDialogError('Describe the snag in a few words.'); return; }
         setDialogBusy(true);
         setDialogError(null);
         try {
             const task = tasks.find((t) => t.id === snag.taskId);
             const issue = await projectManagementService.createSiteIssue({
                 projectId,
-                issueTitle: snag.title.trim(),
+                issueTitle: (snag.title ?? '').trim(),
                 issueType: 'Installation Snag',
                 severity: snag.severity,
-                description: snag.description.trim() || undefined,
+                description: (snag.description ?? '').trim() || undefined,
                 location: task?.name,
                 reportedDate: new Date().toISOString().slice(0, 10),
                 status: 'Open',
             });
             if (!issue) throw new Error('The site issue could not be saved.');
             if (task) {
-                const notes = [task.snagNotes, `${snag.severity}: ${snag.title.trim()}`].filter(Boolean).join('\n');
+                const notes = [task.snagNotes, `${snag.severity}: ${(snag.title ?? '').trim()}`].filter(Boolean).join('\n');
                 replaceTask(await projectManagementService.updateInstallationTask(task.id, { snagNotes: notes }));
             }
-            toast({ title: 'Snag logged', description: `${snag.title.trim()} recorded as a site issue.` });
+            toast({ title: 'Snag logged', description: `${(snag.title ?? '').trim()} recorded as a site issue.` });
             setSnagOpen(false);
             setSnag({ taskId: '', title: '', severity: 'Medium', description: '' });
         } catch (e) {
@@ -280,9 +280,9 @@ export default function FieldAgentInstallerUI() {
                                             </div>
                                             <span className="text-[8px] font-black text-slate-400 italic">{task.progress}%</span>
                                             <span className="text-[8px] font-black text-slate-500 uppercase">{STATUS_LABEL[task.status] ?? task.status}</span>
-                                            {task.photos.length > 0 && (
+                                            {(task.photos ?? []).length > 0 && (
                                                 <span className="text-[8px] font-black text-indigo-500 uppercase flex items-center gap-0.5">
-                                                    <Camera className="w-2.5 h-2.5" /> {task.photos.length}
+                                                    <Camera className="w-2.5 h-2.5" /> {(task.photos ?? []).length}
                                                 </span>
                                             )}
                                         </div>

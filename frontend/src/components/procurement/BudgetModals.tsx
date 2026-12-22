@@ -766,7 +766,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
             <div className="grid grid-cols-2 gap-2">
               <div className="bg-blue-50 rounded-lg p-3">
                 <span className="text-xs text-blue-700">Projected Total Spend</span>
-                <p className="text-2xl font-bold text-blue-900">${forecastData.projectedTotal.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-blue-900">${(forecastData.projectedTotal ?? 0).toLocaleString()}</p>
                 <div className="mt-2 flex items-center gap-2">
                   <div className="flex-1 bg-blue-200 rounded-full h-2">
                     <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(forecastData.projectedTotal / (budget?.budgetAmount || 1)) * 100}%` }}></div>
@@ -779,7 +779,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
 
               <div className="bg-green-50 rounded-lg p-3">
                 <span className="text-xs text-green-700">Budget Remaining</span>
-                <p className="text-2xl font-bold text-green-900">${forecastData.budgetRemaining.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-green-900">${(forecastData.budgetRemaining ?? 0).toLocaleString()}</p>
                 <p className="text-xs text-green-700 mt-2">
                   Confidence: {forecastData.confidence}%
                 </p>

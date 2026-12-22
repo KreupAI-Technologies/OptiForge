@@ -421,7 +421,7 @@ export default function TaskInbox() {
                                                 <div className="text-right flex-shrink-0">
                                                     {task.amount && (
                                                         <p className="text-lg font-black text-gray-900 italic tracking-tighter">
-                                                            ${task.amount.toLocaleString()}
+                                                            ${(task.amount ?? 0).toLocaleString()}
                                                         </p>
                                                     )}
                                                     <div className="flex items-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">

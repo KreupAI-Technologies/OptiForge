@@ -67,7 +67,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
     setFormData(prev => ({
       ...prev,
       daysApplicable: prev.daysApplicable.includes(day)
-        ? prev.daysApplicable.filter(d => d !== day)
+        ? (prev.daysApplicable ?? []).filter(d => d !== day)
         : [...prev.daysApplicable, day]
     }));
   };
@@ -75,7 +75,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
   const selectAllDays = () => {
     setFormData(prev => ({
       ...prev,
-      daysApplicable: prev.daysApplicable.length === 7 ? [] : [...weekDays]
+      daysApplicable: (prev.daysApplicable ?? []).length === 7 ? [] : [...weekDays]
     }));
   };
 
@@ -88,8 +88,8 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
 
   const calculateWorkingHours = () => {
     if (formData.startTime && formData.endTime && formData.breakDuration) {
-      const [startHour, startMin] = formData.startTime.split(':').map(Number);
-      const [endHour, endMin] = formData.endTime.split(':').map(Number);
+      const [startHour, startMin] = (formData.startTime ?? '').split(':').map(Number);
+      const [endHour, endMin] = (formData.endTime ?? '').split(':').map(Number);
 
       let totalMinutes = (endHour * 60 + endMin) - (startHour * 60 + startMin);
 
@@ -328,7 +328,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                 onClick={selectAllDays}
                 className="text-sm px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors"
               >
-                {formData.daysApplicable.length === 7 ? 'Deselect All' : 'Select All'}
+                {(formData.daysApplicable ?? []).length === 7 ? 'Deselect All' : 'Select All'}
               </button>
               <button
                 type="button"
@@ -361,7 +361,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                 </label>
               ))}
             </div>
-            {formData.daysApplicable.length === 0 && (
+            {(formData.daysApplicable ?? []).length === 0 && (
               <p className="text-sm text-red-600 mt-2">Please select at least one day</p>
             )}
           </div>
@@ -406,7 +406,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
           </div>
 
           {/* Summary */}
-          {formData.name && formData.startTime && formData.endTime && formData.daysApplicable.length > 0 && (
+          {formData.name && formData.startTime && formData.endTime && (formData.daysApplicable ?? []).length > 0 && (
             <div className="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-3 mb-3">
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
@@ -417,7 +417,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                     <span className="capitalize">{formData.type}</span> shift •{' '}
                     {formData.startTime} - {formData.endTime} •{' '}
                     {formData.workingHours || '0'}h working •{' '}
-                    {formData.daysApplicable.length} days/week
+                    {(formData.daysApplicable ?? []).length} days/week
                     {formData.overtimeEligible && ' • OT Eligible'}
                     {formData.nightShiftAllowance && ' • Night Allowance'}
                   </p>
@@ -437,7 +437,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
             </button>
             <button
               type="submit"
-              disabled={!formData.name || !formData.code || !formData.startTime || !formData.endTime || formData.daysApplicable.length === 0}
+              disabled={!formData.name || !formData.code || !formData.startTime || !formData.endTime || (formData.daysApplicable ?? []).length === 0}
               className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2"
             >
               <CheckCircle className="w-4 h-4" />

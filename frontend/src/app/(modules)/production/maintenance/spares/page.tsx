@@ -91,10 +91,10 @@ export default function SparePartsPage() {
 
   const filteredParts = spareParts.filter(part => {
     const matchesSearch =
-      part.partNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      part.partName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      part.supplier.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      part.equipmentCompatibility.some(eq => eq.toLowerCase().includes(searchTerm.toLowerCase()));
+      (part.partNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (part.partName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (part.supplier ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (part.equipmentCompatibility ?? []).some(eq => eq.toLowerCase().includes(searchTerm.toLowerCase()));
 
     const matchesCategory = filterCategory === 'all' || part.category === filterCategory;
     const matchesStatus = filterStatus === 'all' || part.status === filterStatus;
@@ -432,7 +432,7 @@ export default function SparePartsPage() {
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">₹{part.unitCost.toLocaleString()}</span>
+                    <span className="text-sm text-gray-900">₹{(part.unitCost ?? 0).toLocaleString()}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className="text-sm font-semibold text-gray-900">
@@ -535,7 +535,7 @@ export default function SparePartsPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Unit Cost</label>
-                  <p className="text-gray-900 font-semibold">₹{selectedPart.unitCost.toLocaleString()}</p>
+                  <p className="text-gray-900 font-semibold">₹{(selectedPart.unitCost ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Total Value</label>
@@ -565,7 +565,7 @@ export default function SparePartsPage() {
               <div>
                 <label className="text-sm font-medium text-gray-700">Compatible Equipment</label>
                 <div className="mt-1 flex flex-wrap gap-2">
-                  {selectedPart.equipmentCompatibility.map((eq, idx) => (
+                  {(selectedPart.equipmentCompatibility ?? []).map((eq, idx) => (
                     <span key={idx} className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">
                       {eq}
                     </span>

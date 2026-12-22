@@ -169,9 +169,9 @@ export default function ApplyLeavePage() {
         </div>
       )}
 
-      {leave && leave.balances.length > 0 && (
+      {leave && (leave.balances ?? []).length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {leave.balances.map((b) => (
+          {(leave.balances ?? []).map((b) => (
             <button
               key={b.leaveTypeId}
               type="button"

@@ -63,7 +63,7 @@ export default function CPQQuotesComparisonPage() {
             {money(value(v), v.currency)}
             {c && c.d !== 0 && (
               <span className={`ml-1 text-xs ${c.d > 0 ? 'text-green-700' : 'text-red-700'}`}>
-                ({c.d > 0 ? '+' : ''}{money(c.d, v.currency)}, {c.pct.toFixed(1)}%)
+                ({c.d > 0 ? '+' : ''}{money(c.d, v.currency)}, {Number(c.pct ?? 0).toFixed(1)}%)
               </span>
             )}
           </span>

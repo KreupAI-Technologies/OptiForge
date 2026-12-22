@@ -100,9 +100,9 @@ export default function ArticlesPage() {
     const term = searchTerm.toLowerCase();
     const filtered = articles.filter((a) => {
       const matchesSearch =
-        a.title.toLowerCase().includes(term) ||
+        (a.title ?? '').toLowerCase().includes(term) ||
         (a.summary ?? '').toLowerCase().includes(term) ||
-        a.content.toLowerCase().includes(term);
+        (a.content ?? '').toLowerCase().includes(term);
       const matchesCategory = selectedCategory === 'all' || a.category === selectedCategory;
       return matchesSearch && matchesCategory && a.status === selectedStatus;
     });
@@ -200,7 +200,7 @@ export default function ArticlesPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.title.trim().length < 3) {
+    if ((form.title ?? '').trim().length < 3) {
       setFormError('The title needs at least 3 characters.');
       return;
     }
@@ -211,15 +211,15 @@ export default function ArticlesPage() {
     setSaving(true);
     setFormError(null);
     const body = {
-      title: form.title.trim(),
-      summary: form.summary.trim() || undefined,
+      title: (form.title ?? '').trim(),
+      summary: (form.summary ?? '').trim() || undefined,
       content: form.content,
       category: form.category,
       tags: form.tags
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean),
-      productModel: form.productModel.trim() || undefined,
+      productModel: (form.productModel ?? '').trim() || undefined,
       featured: form.featured,
     };
     try {

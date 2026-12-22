@@ -385,8 +385,8 @@ export default function OpportunitiesPipelinePage() {
         <DragDropContext onDragEnd={handleDragEnd}>
           <div className="flex space-x-4 overflow-x-auto pb-4">
             {pipelineData.map((stage) => {
-              const stageValue = stage.opportunities.reduce((sum, opp) => sum + opp.value, 0);
-              const stageCount = stage.opportunities.length;
+              const stageValue = (stage.opportunities ?? []).reduce((sum, opp) => sum + opp.value, 0);
+              const stageCount = (stage.opportunities ?? []).length;
 
               return (
                 <Droppable key={stage.id} droppableId={stage.id}>
@@ -416,7 +416,7 @@ export default function OpportunitiesPipelinePage() {
 
                       {/* Opportunity Cards */}
                       <div className="space-y-3 min-h-[200px]">
-                        {stage.opportunities.map((opportunity, index) => (
+                        {(stage.opportunities ?? []).map((opportunity, index) => (
                           <Draggable key={opportunity.id} draggableId={opportunity.id} index={index}>
                             {(provided: any, snapshot: any) => (
                               <div

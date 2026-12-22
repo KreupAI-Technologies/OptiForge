@@ -276,12 +276,12 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
                         </div>
                         <div className="bg-gray-50 rounded p-2">
                           <p className="text-xs text-gray-600">Risk Score</p>
-                          <p className="text-sm font-bold text-red-600">{risk.riskScore.toFixed(0)}</p>
+                          <p className="text-sm font-bold text-red-600">{Number(risk.riskScore ?? 0).toFixed(0)}</p>
                         </div>
                         {risk.costImpact && (
                           <div className="bg-gray-50 rounded p-2">
                             <p className="text-xs text-gray-600">Cost Impact</p>
-                            <p className="text-sm font-bold text-orange-600">${risk.costImpact.toLocaleString()}</p>
+                            <p className="text-sm font-bold text-orange-600">${(risk.costImpact ?? 0).toLocaleString()}</p>
                           </div>
                         )}
                       </div>

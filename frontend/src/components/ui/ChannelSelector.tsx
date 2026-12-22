@@ -89,7 +89,7 @@ export const ChannelSelector: React.FC<ChannelSelectorProps> = ({
               ${sizeClasses[size]}
               flex items-center gap-2 rounded-lg font-medium transition-all
               ${isActive
-                ? `${channel.bgColor} ${channel.color} ring-2 ring-offset-1 ring-${channel.color.split('-')[1]}-500`
+                ? `${channel.bgColor} ${channel.color} ring-2 ring-offset-1 ring-${(channel.color ?? '').split('-')[1]}-500`
                 : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
               }
               ${variant === 'horizontal' ? 'whitespace-nowrap' : 'w-full'}

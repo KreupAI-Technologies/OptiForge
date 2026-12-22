@@ -1726,7 +1726,24 @@ export class CommonMastersService {
     effectiveDate: Date;
     companyId: string;
   }) {
-    return this.prisma.exchangeRate.create({ data });
+    const [fromCurrencyId, toCurrencyId] = await Promise.all([
+      this.currencyId(data.fromCurrencyId),
+      this.currencyId(data.toCurrencyId),
+    ]);
+    if (fromCurrencyId === toCurrencyId) {
+      throw new BadRequestException('Choose two different currencies');
+    }
+    return this.prisma.exchangeRate.create({ data: { ...data, fromCurrencyId, toCurrencyId } });
+  }
+
+  /** A currency's id, given its id or its ISO code. */
+  private async currencyId(idOrCode: string): Promise<string> {
+    const value = (idOrCode ?? '').trim();
+    const currency = await this.prisma.currency.findFirst({
+      where: { OR: [{ id: value }, { code: value.toUpperCase() }] },
+    });
+    if (!currency) throw new BadRequestException(`Unknown currency ${value || '(none)'}`);
+    return currency.id;
   }
 
   async updateExchangeRate(

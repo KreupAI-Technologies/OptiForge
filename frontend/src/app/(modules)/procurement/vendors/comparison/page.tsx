@@ -38,7 +38,7 @@ export default function VendorComparisonPage() {
               deliveryReliability: Math.round(rating * 20),
               financialStability: rating >= 4 ? 'A' : rating >= 3 ? 'B' : rating >= 2 ? 'C' : 'D',
               certifications: Array.isArray(v.certifications)
-                ? v.certifications.map((c: any) => (typeof c === 'string' ? c : c?.name)).filter(Boolean)
+                ? (v.certifications ?? []).map((c: any) => (typeof c === 'string' ? c : c?.name)).filter(Boolean)
                 : [],
               paymentTerms: typeof v.paymentTerms === 'string' ? v.paymentTerms : v.paymentTerms?.terms || 'Net 30',
               minimumOrder: 0,

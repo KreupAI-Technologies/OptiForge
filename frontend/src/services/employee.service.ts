@@ -243,6 +243,7 @@ export class EmployeeService {
     activeEmployees: number;
     onLeaveEmployees: number;
     newHiresThisMonth: number;
+    attritionRate: number;
     employeesByDepartment: Record<string, number>;
     employeesByStatus: Record<string, number>;
   }> {
@@ -252,6 +253,7 @@ export class EmployeeService {
       activeEmployees: number;
       onLeaveEmployees: number;
       newHiresThisMonth: number;
+      attritionRate: number;
       employeesByDepartment: Record<string, number>;
       employeesByStatus: Record<string, number>;
     }>('/hr/employees/statistics');

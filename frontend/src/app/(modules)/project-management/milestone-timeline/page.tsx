@@ -145,7 +145,7 @@ export default function MilestoneTimelinePage() {
         <span
          className={`mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[selectedMilestone.status] ?? STATUS_BADGE.upcoming}`}
         >
-         {selectedMilestone.status.replace('-', ' ')}
+         {(selectedMilestone.status ?? '').replace('-', ' ')}
         </span>
        </div>
        <button

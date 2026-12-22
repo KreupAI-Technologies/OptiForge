@@ -69,7 +69,7 @@ export default function MRPRequirementsPage() {
         const mapped: MaterialRequirement[] = (Array.isArray(raw) ? raw : []).map((r: any, i: number) => {
           const net = Number(r?.netRequirement ?? 0);
           const wos: string[] = Array.isArray(r?.pegging)
-            ? r.pegging.map((p: any) => p?.workOrderNumber ?? p?.workOrderId ?? p?.sourceDocumentNumber ?? String(p)).filter(Boolean)
+            ? (r.pegging ?? []).map((p: any) => p?.workOrderNumber ?? p?.workOrderId ?? p?.sourceDocumentNumber ?? String(p)).filter(Boolean)
             : (r?.sourceDocumentNumber ? [r.sourceDocumentNumber] : []);
           return {
             id: String(r?.id ?? i),
@@ -182,7 +182,7 @@ export default function MRPRequirementsPage() {
             onClick={() =>
               exportToCsv(
                 'material-requirements',
-                filteredRequirements.map((r) => ({ ...r, relatedWorkOrders: r.relatedWorkOrders.join(' ') })),
+                filteredRequirements.map((r) => ({ ...r, relatedWorkOrders: (r.relatedWorkOrders ?? []).join(' ') })),
               )
             }
             className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
@@ -302,25 +302,25 @@ export default function MRPRequirementsPage() {
                     <span className="text-sm text-gray-700">{req.category}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm font-medium text-gray-900">{req.grossRequirement.toLocaleString()}</span>
+                    <span className="text-sm font-medium text-gray-900">{(req.grossRequirement ?? 0).toLocaleString()}</span>
                     <span className="text-xs text-gray-500 ml-1">{req.uom}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm text-gray-700">{req.scheduledReceipts.toLocaleString()}</span>
+                    <span className="text-sm text-gray-700">{(req.scheduledReceipts ?? 0).toLocaleString()}</span>
                     <span className="text-xs text-gray-500 ml-1">{req.uom}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm text-gray-700">{req.onHandInventory.toLocaleString()}</span>
+                    <span className="text-sm text-gray-700">{(req.onHandInventory ?? 0).toLocaleString()}</span>
                     <span className="text-xs text-gray-500 ml-1">{req.uom}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <span className={`text-sm font-medium ${req.netRequirement > 0 ? 'text-orange-600' : 'text-green-600'}`}>
-                      {req.netRequirement.toLocaleString()}
+                      {(req.netRequirement ?? 0).toLocaleString()}
                     </span>
                     <span className="text-xs text-gray-500 ml-1">{req.uom}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm font-medium text-blue-600">{req.plannedOrderQuantity.toLocaleString()}</span>
+                    <span className="text-sm font-medium text-blue-600">{(req.plannedOrderQuantity ?? 0).toLocaleString()}</span>
                     <span className="text-xs text-gray-500 ml-1">{req.uom}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">

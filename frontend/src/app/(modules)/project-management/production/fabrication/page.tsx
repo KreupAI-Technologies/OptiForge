@@ -235,7 +235,7 @@ export default function FabricationPage() {
                   <div className="space-y-2">
                     <h4 className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Components</h4>
                     <ul className="list-disc list-inside text-sm font-medium text-gray-700">
-                      {job.components.map((comp, i) => (
+                      {(job.components ?? []).map((comp, i) => (
                         <li key={i}>{comp}</li>
                       ))}
                     </ul>

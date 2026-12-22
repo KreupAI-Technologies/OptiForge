@@ -99,7 +99,7 @@ function mapCampaign(c: any): Campaign {
       engagement: Number(c?.metrics?.engagement ?? 0),
     },
     goals: Array.isArray(c?.goals)
-      ? c.goals.map((g: any) => ({
+      ? (c.goals ?? []).map((g: any) => ({
           type: g?.type ?? '',
           target: Number(g?.target ?? 0),
           current: Number(g?.current ?? 0),
@@ -173,8 +173,8 @@ export default function MarketingCampaignsPage() {
   };
 
   const filteredCampaigns = campaigns.filter(campaign => {
-    const matchesSearch = campaign.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         campaign.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (campaign.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (campaign.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = filterType === 'all' || campaign.type === filterType;
     const matchesStatus = filterStatus === 'all' || campaign.status === filterStatus;
     return matchesSearch && matchesType && matchesStatus;
@@ -355,7 +355,7 @@ export default function MarketingCampaignsPage() {
           <div className="flex items-center justify-between mb-2">
             <TrendingUp className="w-8 h-8 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{stats.avgEngagement.toFixed(1)}%</div>
+          <div className="text-3xl font-bold mb-1">{Number(stats.avgEngagement ?? 0).toFixed(1)}%</div>
           <div className="text-orange-100 text-sm">Engagement</div>
         </div>
 
@@ -469,12 +469,12 @@ export default function MarketingCampaignsPage() {
                       </div>
                       <div className="flex items-center gap-1">
                         <Users className="w-3 h-3" />
-                        {campaign.targetAudience.totalContacts.toLocaleString()} contacts
+                        {(campaign.targetAudience.totalContacts ?? 0).toLocaleString()} contacts
                       </div>
                       <div>Owner: {campaign.owner}</div>
                     </div>
                     <div className="flex items-center gap-2 mt-2">
-                      {campaign.tags.map(tag => (
+                      {(campaign.tags ?? []).map(tag => (
                         <span key={tag} className="px-2 py-1 rounded text-xs bg-gray-100 text-gray-600">
                           {tag}
                         </span>
@@ -538,11 +538,11 @@ export default function MarketingCampaignsPage() {
                       Campaign Stages
                     </h4>
                     <span className="text-xs text-gray-500">
-                      {campaign.stages.filter(s => s.status === 'completed').length} of {campaign.stages.length} completed
+                      {(campaign.stages ?? []).filter(s => s.status === 'completed').length} of {(campaign.stages ?? []).length} completed
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    {campaign.stages.map((stage, index) => (
+                    {(campaign.stages ?? []).map((stage, index) => (
                       <div key={stage.id} className="flex-1">
                         <div className="flex items-center gap-1 mb-1">
                           {getStageStatusIcon(stage.status)}
@@ -550,7 +550,7 @@ export default function MarketingCampaignsPage() {
                             {stage.name}
                           </span>
                         </div>
-                        {index < campaign.stages.length - 1 && (
+                        {index < (campaign.stages ?? []).length - 1 && (
                           <div className={`h-1 rounded ${stage.status === 'completed' ? 'bg-green-600' : 'bg-gray-200'}`} />
                         )}
                       </div>
@@ -565,7 +565,7 @@ export default function MarketingCampaignsPage() {
                       <Users className="w-3 h-3" />
                       <span className="text-xs">Reach</span>
                     </div>
-                    <div className="text-lg font-bold text-blue-900">{campaign.metrics.reach.toLocaleString()}</div>
+                    <div className="text-lg font-bold text-blue-900">{(campaign.metrics.reach ?? 0).toLocaleString()}</div>
                   </div>
 
                   <div className="bg-green-50 rounded-lg p-3">
@@ -615,7 +615,7 @@ export default function MarketingCampaignsPage() {
                 <div className="mb-2">
                   <h4 className="text-sm font-semibold text-gray-900 mb-3">Campaign Goals</h4>
                   <div className="space-y-2">
-                    {campaign.goals.map((goal, index) => {
+                    {(campaign.goals ?? []).map((goal, index) => {
                       const progress = (goal.current / goal.target) * 100;
                       return (
                         <div key={index}>
@@ -623,11 +623,11 @@ export default function MarketingCampaignsPage() {
                             <span className="text-gray-600">{goal.type}</span>
                             <span className="font-medium text-gray-900">
                               {goal.type.includes('Rate') || goal.type.includes('Engagement')
-                                ? `${goal.current.toFixed(1)}%`
-                                : goal.current.toLocaleString()
+                                ? `${Number(goal.current ?? 0).toFixed(1)}%`
+                                : (goal.current ?? 0).toLocaleString()
                               } / {goal.type.includes('Rate') || goal.type.includes('Engagement')
                                 ? `${goal.target}%`
-                                : goal.target.toLocaleString()
+                                : (goal.target ?? 0).toLocaleString()
                               }
                             </span>
                           </div>
@@ -702,8 +702,8 @@ export default function MarketingCampaignsPage() {
                       <div><div className="text-gray-500">Qualified</div><div className="text-xl font-bold">{performance.qualified}</div></div>
                       <div><div className="text-gray-500">Won</div><div className="text-xl font-bold">{performance.won}</div></div>
                       <div><div className="text-gray-500">Conversion</div><div className="text-xl font-bold">{performance.conversionRate}%</div></div>
-                      <div><div className="text-gray-500">Open pipeline</div><div className="text-xl font-bold">{performance.pipelineValue.toLocaleString()}</div></div>
-                      <div><div className="text-gray-500">Won value</div><div className="text-xl font-bold">{performance.wonValue.toLocaleString()}</div></div>
+                      <div><div className="text-gray-500">Open pipeline</div><div className="text-xl font-bold">{(performance.pipelineValue ?? 0).toLocaleString()}</div></div>
+                      <div><div className="text-gray-500">Won value</div><div className="text-xl font-bold">{(performance.wonValue ?? 0).toLocaleString()}</div></div>
                       <div><div className="text-gray-500">Cost per lead</div><div className="text-xl font-bold">{performance.costPerLead ?? '—'}</div></div>
                       <div><div className="text-gray-500">ROI</div><div className="text-xl font-bold">{performance.roi != null ? `${performance.roi}%` : '—'}</div></div>
                     </div>
@@ -717,7 +717,7 @@ export default function MarketingCampaignsPage() {
                       <div>
                         <h4 className="text-sm font-medium text-gray-700 mb-2">Segments</h4>
                         <ul className="space-y-1">
-                          {selectedCampaign.targetAudience.segments.map((segment, index) => (
+                          {(selectedCampaign.targetAudience.segments ?? []).map((segment, index) => (
                             <li key={index} className="text-sm text-gray-600 flex items-center gap-2">
                               <CheckCircle className="w-4 h-4 text-green-600" />
                               {segment}
@@ -728,7 +728,7 @@ export default function MarketingCampaignsPage() {
                       <div>
                         <h4 className="text-sm font-medium text-gray-700 mb-2">Lists</h4>
                         <ul className="space-y-1">
-                          {selectedCampaign.targetAudience.lists.map((list, index) => (
+                          {(selectedCampaign.targetAudience.lists ?? []).map((list, index) => (
                             <li key={index} className="text-sm text-gray-600 flex items-center gap-2">
                               <List className="w-4 h-4 text-blue-600" />
                               {list}
@@ -741,7 +741,7 @@ export default function MarketingCampaignsPage() {
                       <div className="flex items-center gap-2 text-sm">
                         <Users className="w-4 h-4 text-gray-600" />
                         <span className="font-medium text-gray-900">
-                          {selectedCampaign.targetAudience.totalContacts.toLocaleString()} total contacts
+                          {(selectedCampaign.targetAudience.totalContacts ?? 0).toLocaleString()} total contacts
                         </span>
                       </div>
                     </div>

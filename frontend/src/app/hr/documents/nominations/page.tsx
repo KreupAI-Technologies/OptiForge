@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Users, Plus, Edit, CheckCircle, Clock, AlertCircle, Eye } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { DocumentManagementService, ComplianceDocument } from '@/services/document-management.service';
+import { lookup } from '@/lib/lookup';
 
 interface Nomination {
   id: string;
@@ -279,7 +280,7 @@ export default function NominationsPage() {
 
       <div className="grid grid-cols-1 gap-2">
         {filteredNominations.map(nom => {
-          const StatusIcon = statusIcons[nom.status];
+          const StatusIcon = lookup(statusIcons, nom.status);
           const age = calculateAge(nom.dateOfBirth);
 
           return (
@@ -290,7 +291,7 @@ export default function NominationsPage() {
                     <h3 className="text-lg font-bold text-gray-900">{nom.nominationType}</h3>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full flex items-center gap-1 ${statusColors[nom.status]}`}>
                       <StatusIcon className="h-3 w-3" />
-                      {nom.status.charAt(0).toUpperCase() + nom.status.slice(1)}
+                      {(nom.status ?? '').charAt(0).toUpperCase() + nom.status.slice(1)}
                     </span>
                   </div>
                   <p className="text-md font-semibold text-gray-800">{nom.nomineeName}</p>

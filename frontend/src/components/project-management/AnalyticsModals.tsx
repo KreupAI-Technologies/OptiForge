@@ -1489,7 +1489,7 @@ export function SavedViewsModal({ isOpen, onClose, onLoad }: SavedViewsModalProp
     setError(null);
     try {
       const res = await projectAnalyticsService.runNow(id);
-      setInfo(res.failed.length ? `Could not email ${res.failed.join(', ')}` : `Sent to ${res.sent.join(', ')}`);
+      setInfo((res.failed ?? []).length ? `Could not email ${(res.failed ?? []).join(', ')}` : `Sent to ${(res.sent ?? []).join(', ')}`);
       await load();
     } catch (e) {
       setError((e as Error).message);

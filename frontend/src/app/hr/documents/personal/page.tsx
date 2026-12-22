@@ -5,6 +5,7 @@ import { FileText, Upload, Download, Eye, CheckCircle, XCircle, Clock, AlertCirc
 import { HrComplianceDocsService, HrDocument } from '@/services/hr-compliance-docs.service';
 import { DocumentManagementService } from '@/services/document-management.service';
 import { openUrl } from '@/lib/safe-url';
+import { lookup } from '@/lib/lookup';
 
 interface PersonalDocument {
   id: string;
@@ -255,7 +256,7 @@ export default function PersonalDocumentsPage() {
 
       <div className="grid grid-cols-1 gap-2">
         {filteredDocuments.map(doc => {
-          const StatusIcon = statusIcons[doc.status];
+          const StatusIcon = lookup(statusIcons, doc.status);
           const expiringSoon = isExpiringSoon(doc.expiryDate);
 
           return (
@@ -266,7 +267,7 @@ export default function PersonalDocumentsPage() {
                     <h3 className="text-lg font-bold text-gray-900">{doc.documentType}</h3>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full flex items-center gap-1 ${statusColors[doc.status]}`}>
                       <StatusIcon className="h-3 w-3" />
-                      {doc.status.charAt(0).toUpperCase() + doc.status.slice(1)}
+                      {(doc.status ?? '').charAt(0).toUpperCase() + doc.status.slice(1)}
                     </span>
                     {expiringSoon && (
                       <span className="px-3 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-700 flex items-center gap-1">

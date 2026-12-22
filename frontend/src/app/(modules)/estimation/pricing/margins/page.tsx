@@ -92,7 +92,7 @@ export default function PricingMarginsPage() {
                   Cost: r.cost,
                   'Price before tax': r.price,
                   Margin: r.margin,
-                  'Margin %': r.marginPercent.toFixed(2),
+                  'Margin %': Number(r.marginPercent ?? 0).toFixed(2),
                   'Target %': r.targetPercent ?? '',
                 })),
               )

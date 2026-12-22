@@ -244,11 +244,11 @@ export default function CampaignViewPage() {
                 {campaign.status === 'active' && <CheckCircle className="w-4 h-4" />}
                 {campaign.status === 'paused' && <Pause className="w-4 h-4" />}
                 {campaign.status === 'scheduled' && <Clock className="w-4 h-4" />}
-                {campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
+                {(campaign.status ?? '').charAt(0).toUpperCase() + campaign.status.slice(1)}
               </span>
               <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm ${getTypeColor(campaign.type)}`}>
                 {getTypeIcon(campaign.type)}
-                {campaign.type.charAt(0).toUpperCase() + campaign.type.slice(1)}
+                {(campaign.type ?? '').charAt(0).toUpperCase() + campaign.type.slice(1)}
               </span>
             </div>
             <p className="text-gray-600">{campaign.description}</p>
@@ -302,7 +302,7 @@ export default function CampaignViewPage() {
             <p className="text-sm font-medium text-blue-900">Total Revenue</p>
             <DollarSign className="w-5 h-5 text-blue-600" />
           </div>
-          <p className="text-2xl font-bold text-blue-900">${campaign.revenue.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-blue-900">${(campaign.revenue ?? 0).toLocaleString()}</p>
           <p className="text-sm text-blue-700 mt-1">ROI: {roi.toFixed(1)}%</p>
         </div>
 
@@ -320,8 +320,8 @@ export default function CampaignViewPage() {
             <p className="text-sm font-medium text-purple-900">Audience Reached</p>
             <Users className="w-5 h-5 text-purple-600" />
           </div>
-          <p className="text-2xl font-bold text-purple-900">{campaign.audience.toLocaleString()}</p>
-          <p className="text-sm text-purple-700 mt-1">Delivered: {campaign.delivered.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-purple-900">{(campaign.audience ?? 0).toLocaleString()}</p>
+          <p className="text-sm text-purple-700 mt-1">Delivered: {(campaign.delivered ?? 0).toLocaleString()}</p>
         </div>
 
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
@@ -329,8 +329,8 @@ export default function CampaignViewPage() {
             <p className="text-sm font-medium text-orange-900">Budget Used</p>
             <BarChart3 className="w-5 h-5 text-orange-600" />
           </div>
-          <p className="text-2xl font-bold text-orange-900">${campaign.spent.toLocaleString()}</p>
-          <p className="text-sm text-orange-700 mt-1">of ${campaign.budget.toLocaleString()} ({budgetUsed.toFixed(0)}%)</p>
+          <p className="text-2xl font-bold text-orange-900">${(campaign.spent ?? 0).toLocaleString()}</p>
+          <p className="text-sm text-orange-700 mt-1">of ${(campaign.budget ?? 0).toLocaleString()} ({budgetUsed.toFixed(0)}%)</p>
         </div>
       </div>
 
@@ -346,7 +346,7 @@ export default function CampaignViewPage() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-gray-700">Sent</span>
-                  <span className="text-sm font-semibold text-gray-900">{campaign.sent.toLocaleString()}</span>
+                  <span className="text-sm font-semibold text-gray-900">{(campaign.sent ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div className="bg-blue-500 h-2 rounded-full" style={{ width: '100%' }}></div>
@@ -358,7 +358,7 @@ export default function CampaignViewPage() {
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-gray-700">Delivered</span>
                   <span className="text-sm font-semibold text-gray-900">
-                    {campaign.delivered.toLocaleString()} ({deliveryRate.toFixed(1)}%)
+                    {(campaign.delivered ?? 0).toLocaleString()} ({deliveryRate.toFixed(1)}%)
                   </span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
@@ -371,7 +371,7 @@ export default function CampaignViewPage() {
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-gray-700">Opened</span>
                   <span className="text-sm font-semibold text-gray-900">
-                    {campaign.opened.toLocaleString()} ({openRate.toFixed(1)}%)
+                    {(campaign.opened ?? 0).toLocaleString()} ({openRate.toFixed(1)}%)
                   </span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
@@ -384,7 +384,7 @@ export default function CampaignViewPage() {
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-gray-700">Clicked</span>
                   <span className="text-sm font-semibold text-gray-900">
-                    {campaign.clicked.toLocaleString()} ({clickRate.toFixed(1)}%)
+                    {(campaign.clicked ?? 0).toLocaleString()} ({clickRate.toFixed(1)}%)
                   </span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
@@ -408,11 +408,11 @@ export default function CampaignViewPage() {
           </div>
 
           {/* Campaign Goals */}
-          {campaign.goals && campaign.goals.length > 0 && (
+          {campaign.goals && (campaign.goals ?? []).length > 0 && (
             <div className="bg-white rounded-xl border border-gray-200 p-3">
               <h2 className="text-lg font-semibold text-gray-900 mb-2">Campaign Goals</h2>
               <ul className="space-y-3">
-                {campaign.goals.map((goal, index) => (
+                {(campaign.goals ?? []).map((goal, index) => (
                   <li key={index} className="flex items-start gap-3">
                     <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                     <span className="text-gray-700">{goal}</span>
@@ -423,11 +423,11 @@ export default function CampaignViewPage() {
           )}
 
           {/* Marketing Channels */}
-          {campaign.channels && campaign.channels.length > 0 && (
+          {campaign.channels && (campaign.channels ?? []).length > 0 && (
             <div className="bg-white rounded-xl border border-gray-200 p-3">
               <h2 className="text-lg font-semibold text-gray-900 mb-2">Marketing Channels</h2>
               <div className="flex flex-wrap gap-2">
-                {campaign.channels.map((channel, index) => (
+                {(campaign.channels ?? []).map((channel, index) => (
                   <span
                     key={index}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-sm border border-gray-200"
@@ -457,14 +457,14 @@ export default function CampaignViewPage() {
                 <p className="text-sm text-gray-500 mb-1">Campaign Type</p>
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-sm ${getTypeColor(campaign.type)}`}>
                   {getTypeIcon(campaign.type)}
-                  {campaign.type.charAt(0).toUpperCase() + campaign.type.slice(1)}
+                  {(campaign.type ?? '').charAt(0).toUpperCase() + campaign.type.slice(1)}
                 </span>
               </div>
 
               <div>
                 <p className="text-sm text-gray-500 mb-1">Status</p>
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm border ${getStatusColor(campaign.status)}`}>
-                  {campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
+                  {(campaign.status ?? '').charAt(0).toUpperCase() + campaign.status.slice(1)}
                 </span>
               </div>
 
@@ -494,12 +494,12 @@ export default function CampaignViewPage() {
             <div className="space-y-2">
               <div>
                 <p className="text-sm text-gray-500 mb-1">Total Budget</p>
-                <p className="text-xl font-bold text-gray-900">${campaign.budget.toLocaleString()}</p>
+                <p className="text-xl font-bold text-gray-900">${(campaign.budget ?? 0).toLocaleString()}</p>
               </div>
 
               <div>
                 <p className="text-sm text-gray-500 mb-1">Amount Spent</p>
-                <p className="text-xl font-bold text-blue-600">${campaign.spent.toLocaleString()}</p>
+                <p className="text-xl font-bold text-blue-600">${(campaign.spent ?? 0).toLocaleString()}</p>
               </div>
 
               <div>

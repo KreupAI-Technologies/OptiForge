@@ -398,7 +398,7 @@ export default function AdvancedFeaturesPage() {
                     <CardContent>
                         {feature.stats && (
                             <div className="grid grid-cols-2 gap-3 mb-4">
-                                {feature.stats.map((stat, idx) => (
+                                {(feature.stats ?? []).map((stat, idx) => (
                                     <div key={idx} className="text-center p-2 bg-gray-50 rounded-lg">
                                         <p className="text-lg font-bold text-gray-900">{stat.value}</p>
                                         <p className="text-xs text-gray-500">{stat.label}</p>

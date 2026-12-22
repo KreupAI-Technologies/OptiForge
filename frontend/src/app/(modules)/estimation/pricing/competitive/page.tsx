@@ -119,9 +119,9 @@ export default function CompetitivePricingPage() {
     if (!q) return competitivePrices
     return competitivePrices.filter(
       (p) =>
-        p.productName.toLowerCase().includes(q) ||
-        p.productCode.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q),
+        (p.productName ?? '').toLowerCase().includes(q) ||
+        (p.productCode ?? '').toLowerCase().includes(q) ||
+        (p.category ?? '').toLowerCase().includes(q),
     )
   }, [competitivePrices, searchTerm])
 
@@ -142,9 +142,9 @@ export default function CompetitivePricingPage() {
       p.productName,
       p.category,
       p.ourPrice,
-      p.ourMargin.toFixed(1),
+      Number(p.ourMargin ?? 0).toFixed(1),
       p.marketAvg,
-      p.priceIndex.toFixed(1),
+      Number(p.priceIndex ?? 0).toFixed(1),
       p.recommendation,
       p.status,
     ])
@@ -317,7 +317,7 @@ export default function CompetitivePricingPage() {
                     <p className="text-xs text-gray-600 mt-1">{comp.productsTracked} products tracked</p>
                   </div>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getPositioningColor(comp.positioning)}`}>
-                    {comp.positioning.toUpperCase()}
+                    {(comp.positioning ?? '').toUpperCase()}
                   </span>
                 </div>
                 <div className="space-y-2">
@@ -392,14 +392,14 @@ export default function CompetitivePricingPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm font-bold text-blue-600">₹{product.ourPrice.toLocaleString()}</p>
-                    <p className="text-xs text-gray-600">{product.ourMargin.toFixed(1)}% margin</p>
+                    <p className="text-sm font-bold text-blue-600">₹{(product.ourPrice ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-600">{Number(product.ourMargin ?? 0).toFixed(1)}% margin</p>
                   </td>
                   <td className="px-3 py-2">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 text-xs">
                         <span className="text-gray-600">{product.competitor1}:</span>
-                        <span className="font-medium">₹{product.competitor1Price.toLocaleString()}</span>
+                        <span className="font-medium">₹{(product.competitor1Price ?? 0).toLocaleString()}</span>
                         {product.competitor1Position === 'higher' ? (
                           <TrendingUp className="h-3 w-3 text-red-500" />
                         ) : (
@@ -408,7 +408,7 @@ export default function CompetitivePricingPage() {
                       </div>
                       <div className="flex items-center gap-2 text-xs">
                         <span className="text-gray-600">{product.competitor2}:</span>
-                        <span className="font-medium">₹{product.competitor2Price.toLocaleString()}</span>
+                        <span className="font-medium">₹{(product.competitor2Price ?? 0).toLocaleString()}</span>
                         {product.competitor2Position === 'higher' ? (
                           <TrendingUp className="h-3 w-3 text-red-500" />
                         ) : (
@@ -418,7 +418,7 @@ export default function CompetitivePricingPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{product.marketAvg.toLocaleString()}</p>
+                    <p className="text-sm font-medium text-gray-900">₹{(product.marketAvg ?? 0).toLocaleString()}</p>
                   </td>
                   <td className="px-3 py-2">
                     <p className={`text-sm font-bold ${
@@ -426,7 +426,7 @@ export default function CompetitivePricingPage() {
                       product.priceIndex > 105 ? 'text-red-600' :
                       'text-green-600'
                     }`}>
-                      {product.priceIndex.toFixed(1)}
+                      {Number(product.priceIndex ?? 0).toFixed(1)}
                     </p>
                   </td>
                   <td className="px-3 py-2">
@@ -439,18 +439,18 @@ export default function CompetitivePricingPage() {
                       <span className={`text-sm font-semibold ${
                         product.priceDifferential > 0 ? 'text-red-600' : 'text-green-600'
                       }`}>
-                        {product.priceDifferential > 0 ? '+' : ''}₹{product.priceDifferential.toLocaleString()}
+                        {product.priceDifferential > 0 ? '+' : ''}₹{(product.priceDifferential ?? 0).toLocaleString()}
                       </span>
                     </div>
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getRecommendationColor(product.recommendation)}`}>
-                      {product.recommendation.toUpperCase()}
+                      {(product.recommendation ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(product.status)}`}>
-                      {product.status.toUpperCase()}
+                      {(product.status ?? '').toUpperCase()}
                     </span>
                   </td>
                 </tr>

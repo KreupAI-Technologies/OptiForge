@@ -80,5 +80,5 @@ export function deadlines(contracts: ContractLike[], today = new Date()) {
     add(c.renewalDate, 'Renewal decision')
     add(c.endDate, 'Contract ends')
   }
-  return out.sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+  return out.sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? ''))
 }

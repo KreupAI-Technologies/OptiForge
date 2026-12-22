@@ -303,7 +303,7 @@ export class GuidedSellingService {
     }[] = [];
     let recommendedBundles: { bundleId: string; bundleName: string }[] = [];
 
-    if (questionnaire.outcomeMapping && data.responses) {
+    if (Array.isArray(questionnaire.outcomeMapping) && data.responses) {
       for (const mapping of questionnaire.outcomeMapping) {
         const matches = mapping.conditions.every((cond) => {
           const response = data.responses?.find((r) => r.questionId === cond.questionId);

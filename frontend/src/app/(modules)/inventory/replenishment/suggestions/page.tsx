@@ -143,9 +143,9 @@ const ReplenishmentSuggestionsPage = () => {
 
     const filteredSuggestions = suggestions.filter(item => {
         const matchesSearch =
-            item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            item.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            item.supplier.toLowerCase().includes(searchQuery.toLowerCase());
+            (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (item.supplier ?? '').toLowerCase().includes(searchQuery.toLowerCase());
 
         const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
 
@@ -310,7 +310,7 @@ const ReplenishmentSuggestionsPage = () => {
                                     <td className="px-3 py-2">
                                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(item.status)}`}>
                                             {item.status === 'critical' && <AlertTriangle className="w-3 h-3 mr-1" />}
-                                            {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
+                                            {(item.status ?? '').charAt(0).toUpperCase() + item.status.slice(1)}
                                         </span>
                                     </td>
                                     <td className="px-3 py-2 text-right">

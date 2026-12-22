@@ -42,7 +42,7 @@ export default function UsersPage() {
       // Transform service users to page format
       const transformedUsers: User[] = fetchedUsers.map((user: ServiceUser) => ({
         id: user.id,
-        displayName: user.displayName,
+        displayName: user.displayName || [(user as any).firstName, (user as any).lastName].filter(Boolean).join(' ') || (user as any).username || user.email,
         email: user.email,
         roleName: user.roleName,
         department: user.department,
@@ -68,9 +68,9 @@ export default function UsersPage() {
 
   const filteredUsers = users.filter(user => {
     const matchesSearch =
-      user.displayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.id.toLowerCase().includes(searchTerm.toLowerCase());
+      (user.displayName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (user.email ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (user.id ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || user.status === statusFilter;
     const matchesRole = roleFilter === 'all' || user.roleName === roleFilter;
@@ -364,7 +364,7 @@ export default function UsersPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getStatusBadgeClass(user.status)}`}>
-                      {user.status.toUpperCase()}
+                      {(user.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">

@@ -150,7 +150,7 @@ export default function CashFlowForecastPage() {
     f &&
     exportToCsv(
       `cash-forecast-${localDay()}`,
-      f.periods.map((p) => ({
+      (f.periods ?? []).map((p) => ({
         Period: p.label,
         From: p.start,
         To: p.end,
@@ -251,7 +251,7 @@ export default function CashFlowForecastPage() {
                 </tr>
               </thead>
               <tbody>
-                {f.periods.map((p) => (
+                {(f.periods ?? []).map((p) => (
                   <tr key={p.start} className="border-t border-gray-100">
                     <td className="px-3 py-1.5">
                       {p.label}

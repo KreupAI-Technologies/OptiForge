@@ -57,7 +57,7 @@ export default function LiveTelematicsTracking() {
                 <td className="px-3 py-2">
                   {v.latitude != null && v.longitude != null ? (
                     <a href={osmUrl(v.latitude, v.longitude)} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
-                      {v.latitude.toFixed(4)}, {v.longitude.toFixed(4)}
+                      {Number(v.latitude ?? 0).toFixed(4)}, {Number(v.longitude ?? 0).toFixed(4)}
                     </a>
                   ) : '—'}
                 </td>

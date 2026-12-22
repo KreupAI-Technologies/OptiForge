@@ -148,7 +148,7 @@ export default function MaterialRateHistoryPage() {
               </div>
               <div>
                 <p className="text-sm text-gray-500 mb-1">Current Rate</p>
-                <p className="text-base font-bold text-blue-600">₹{materialInfo.currentRate.toFixed(2)}</p>
+                <p className="text-base font-bold text-blue-600">₹{Number(materialInfo.currentRate ?? 0).toFixed(2)}</p>
               </div>
             </div>
           </div>
@@ -159,7 +159,7 @@ export default function MaterialRateHistoryPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-blue-600">Current Rate</p>
-                  <p className="text-2xl font-bold text-blue-900 mt-1">₹{materialInfo.currentRate.toFixed(2)}</p>
+                  <p className="text-2xl font-bold text-blue-900 mt-1">₹{Number(materialInfo.currentRate ?? 0).toFixed(2)}</p>
                   <p className="text-xs text-blue-700 mt-1">per {materialInfo.unit}</p>
                 </div>
                 <DollarSign className="h-10 w-10 text-blue-600" />
@@ -228,10 +228,10 @@ export default function MaterialRateHistoryPage() {
                       </div>
                       <div>
                         <div className="flex items-center gap-3">
-                          <p className="text-2xl font-bold text-gray-900">₹{record.rate.toFixed(2)}</p>
+                          <p className="text-2xl font-bold text-gray-900">₹{Number(record.rate ?? 0).toFixed(2)}</p>
                           {record.changePercentage !== null && (
                             <span className={`px-2 py-1 rounded text-sm font-semibold ${getTrendColor(record.changePercentage)}`}>
-                              {record.changePercentage > 0 ? '+' : ''}{record.changePercentage.toFixed(2)}%
+                              {record.changePercentage > 0 ? '+' : ''}{Number(record.changePercentage ?? 0).toFixed(2)}%
                             </span>
                           )}
                           {index === 0 && (

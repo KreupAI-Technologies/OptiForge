@@ -180,7 +180,7 @@ export default function MobileFieldViewPage() {
       await projectManagementService.uploadSitePhoto(
         projectId,
         photoFile,
-        location ? `Site photo @ ${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}` : 'Site photo',
+        location ? `Site photo @ ${Number(location.lat ?? 0).toFixed(5)}, ${Number(location.lng ?? 0).toFixed(5)}` : 'Site photo',
       );
       toast({ title: "Photo Uploaded", description: "Site photo uploaded successfully." });
       setPhotoPreview(null);
@@ -222,7 +222,7 @@ export default function MobileFieldViewPage() {
               <p className="text-sm text-muted-foreground">Current Location</p>
               {location ? (
                 <p className="font-mono text-sm">
-                  {location.lat.toFixed(6)}, {location.lng.toFixed(6)}
+                  {Number(location.lat ?? 0).toFixed(6)}, {Number(location.lng ?? 0).toFixed(6)}
                 </p>
               ) : (
                 <p className="text-sm text-gray-500">Not tracking</p>

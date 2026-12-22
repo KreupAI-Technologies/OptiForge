@@ -102,7 +102,7 @@ export default function BOMManagementPage() {
         const ok = await act(() => pmBom.create({
             projectId: id,
             parentId: form.parentId,
-            name: form.name.trim(),
+            name: (form.name ?? '').trim(),
             sku: form.sku || null,
             quantity: Number(form.quantity) || 1,
             uom: form.uom || 'NOS',
@@ -115,7 +115,7 @@ export default function BOMManagementPage() {
     };
 
     const removeLine = (item: BOMItem) => {
-        const extra = item.children?.length ? ` and its ${item.children.length} sub-component(s)` : '';
+        const extra = item.children?.length ? ` and its ${(item.children ?? []).length} sub-component(s)` : '';
         if (!window.confirm(`Remove ${item.name}${extra}?`)) return;
         act(() => pmBom.remove(item.id));
     };

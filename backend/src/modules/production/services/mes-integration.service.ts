@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { probeTcp, resolveOutboundHost } from '../../../common/net/outbound-host';
 import {
   MESIntegration,
@@ -21,6 +22,7 @@ export class MESIntegrationService {
   ) {}
 
   async create(createDto: Partial<MESIntegration>): Promise<MESIntegration> {
+    requireFields(createDto, 'integrationCode');
     const existing = await this.mesIntegrationRepository.findOne({
       where: { integrationCode: createDto.integrationCode },
     });

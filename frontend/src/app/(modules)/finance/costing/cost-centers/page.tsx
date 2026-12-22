@@ -22,6 +22,7 @@ import {
   CheckCircle
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { lookup } from '@/lib/lookup';
 
 interface CostCenter {
   id: string;
@@ -132,9 +133,9 @@ export default function CostCentersPage() {
 
   const filteredCostCenters = costCenters.filter(cc => {
     const matchesSearch =
-      cc.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      cc.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      cc.manager.toLowerCase().includes(searchTerm.toLowerCase());
+      (cc.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (cc.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (cc.manager ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesType = typeFilter === 'all' || cc.type === typeFilter;
     const matchesStatus = statusFilter === 'all' || cc.status === statusFilter;
@@ -191,7 +192,7 @@ export default function CostCentersPage() {
       Active: CheckCircle,
       Inactive: AlertCircle
     };
-    const Icon = icons[status as keyof typeof icons];
+    const Icon = lookup(icons, status);
 
     return (
       <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${styles[status as keyof typeof styles]}`}>
@@ -247,13 +248,13 @@ export default function CostCentersPage() {
     setFormError(null);
     try {
       const payload: any = {
-        code: form.code.trim(),
-        costCenterCode: form.code.trim(),
-        name: form.name.trim(),
-        costCenterName: form.name.trim(),
-        department: form.department.trim(),
-        manager: form.manager.trim(),
-        managerName: form.manager.trim(),
+        code: (form.code ?? '').trim(),
+        costCenterCode: (form.code ?? '').trim(),
+        name: (form.name ?? '').trim(),
+        costCenterName: (form.name ?? '').trim(),
+        department: (form.department ?? '').trim(),
+        manager: (form.manager ?? '').trim(),
+        managerName: (form.manager ?? '').trim(),
         type: form.type,
         status: form.status,
         isActive: form.status === 'Active',
@@ -262,7 +263,7 @@ export default function CostCentersPage() {
         actualCost: form.actualCost === '' ? 0 : Number(form.actualCost),
         employeeCount: form.employeeCount === '' ? 0 : Number(form.employeeCount),
         openingDate: form.openingDate || undefined,
-        description: form.description.trim(),
+        description: (form.description ?? '').trim(),
       };
       if (editingId) {
         await FinanceService.updateCostCenter(editingId, payload);
@@ -328,7 +329,7 @@ export default function CostCentersPage() {
           cc.budgetAllocated.toString(),
           cc.actualCost.toString(),
           cc.variance.toString(),
-          cc.variancePercent.toFixed(2),
+          Number(cc.variancePercent ?? 0).toFixed(2),
           utilizationPercent.toFixed(2),
           cc.employeeCount.toString(),
           cc.openingDate,
@@ -936,7 +937,7 @@ export default function CostCentersPage() {
                   ['Employees', String(detailCenter.employeeCount)],
                   ['Budget Allocated', formatCurrency(detailCenter.budgetAllocated)],
                   ['Actual Cost', formatCurrency(detailCenter.actualCost)],
-                  ['Variance', `${detailCenter.variance >= 0 ? '+' : ''}${formatCurrency(detailCenter.variance)} (${detailCenter.variancePercent.toFixed(1)}%)`],
+                  ['Variance', `${detailCenter.variance >= 0 ? '+' : ''}${formatCurrency(detailCenter.variance)} (${Number(detailCenter.variancePercent ?? 0).toFixed(1)}%)`],
                   ['Utilization', `${utilization.toFixed(1)}%`],
                   ['Budget Allocation', `${allocation.toFixed(1)}% of total`],
                 ].map(([label, value]) => (

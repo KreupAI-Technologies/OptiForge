@@ -155,7 +155,7 @@ export default function PaymentTermsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-orange-100">Total Usage</p>
-              <p className="text-3xl font-bold mt-1">{stats.totalUsage.toLocaleString('en-IN')}</p>
+              <p className="text-3xl font-bold mt-1">{(stats.totalUsage ?? 0).toLocaleString('en-IN')}</p>
               <p className="text-xs text-orange-100 mt-1">Orders using these terms</p>
             </div>
             <DollarSign className="h-10 w-10 text-orange-200" />
@@ -251,7 +251,7 @@ export default function PaymentTermsPage() {
                   </div>
                   <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
                     <p className="text-xs text-orange-700 mb-1">Balance</p>
-                    <p className="font-semibold text-orange-900">{term.balancePercent}%{term.balanceCondition ? ` ${term.balanceCondition.toLowerCase()}` : ''}</p>
+                    <p className="font-semibold text-orange-900">{term.balancePercent}%{term.balanceCondition ? ` ${(term.balanceCondition ?? '').toLowerCase()}` : ''}</p>
                   </div>
                 </div>
               )}
@@ -260,7 +260,7 @@ export default function PaymentTermsPage() {
               <div className="mb-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-blue-700 font-medium">Usage Count</p>
-                  <p className="font-semibold text-blue-900">{term.usageCount.toLocaleString('en-IN')} orders</p>
+                  <p className="font-semibold text-blue-900">{(term.usageCount ?? 0).toLocaleString('en-IN')} orders</p>
                 </div>
               </div>
 

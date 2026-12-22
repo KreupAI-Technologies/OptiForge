@@ -115,9 +115,9 @@ const SystemChangesAuditPage = () => {
     const matchesType = filterType === 'all' || change.changeType === filterType;
     const matchesImpact = filterImpact === 'all' || change.impact === filterImpact;
     const matchesApproval = filterApproval === 'all' || change.approvalStatus === filterApproval;
-    const matchesSearch = change.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         change.targetEntity.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         change.changeId.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (change.userName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (change.targetEntity ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (change.changeId ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesType && matchesImpact && matchesApproval && matchesSearch;
   });
 

@@ -277,7 +277,7 @@ export default function PeriodClosePage() {
                                             <div className="flex flex-col sm:flex-row items-end sm:items-center gap-3">
                                                 <span className="text-sm text-gray-500">Due: {new Date(task.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
                                                 <span className={`px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide ${getStatusColor(task.status)}`}>
-                                                    {task.status.replace('_', ' ')}
+                                                    {(task.status ?? '').replace('_', ' ')}
                                                 </span>
                                                 <button
                                                     onClick={() => toggleTask(task)}

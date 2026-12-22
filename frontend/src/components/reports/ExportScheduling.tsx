@@ -36,7 +36,7 @@ export default function ExportScheduling() {
   const stats = useMemo(() => {
     const scheduledCount = schedules.length
     const emailRecipients = schedules.reduce(
-      (sum, s) => sum + (Array.isArray(s.recipients) ? s.recipients.length : 0),
+      (sum, s) => sum + (Array.isArray(s.recipients) ? (s.recipients ?? []).length : 0),
       0,
     )
     // Most common frequency across active schedules.

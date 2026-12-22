@@ -197,7 +197,7 @@ export default function SupplierPortal() {
             id: r.rfqNumber ?? r.id ?? '',
             title: r.title ?? r.subject ?? r.description ?? '',
             deadline: (r.submissionDeadline ?? r.dueDate ?? r.closingDate ?? '').toString().split('T')[0] || '',
-            items: Number(r.lineItemCount ?? r.itemCount ?? (Array.isArray(r.items) ? r.items.length : 0)) || 0,
+            items: Number(r.lineItemCount ?? r.itemCount ?? (Array.isArray(r.items) ? (r.items ?? []).length : 0)) || 0,
             status: r.status ?? '',
           })),
         )
@@ -237,8 +237,8 @@ export default function SupplierPortal() {
   )
   const perf = performance.data
   const metrics = {
-    activePos: purchaseOrders.filter((po) => OPEN_PO.includes(po.status.toLowerCase())).length,
-    pendingInvoices: invoices.filter((i) => !['paid', 'cancelled', 'rejected', 'draft'].includes(i.status.toLowerCase())).length,
+    activePos: purchaseOrders.filter((po) => OPEN_PO.includes((po.status ?? '').toLowerCase())).length,
+    pendingInvoices: invoices.filter((i) => !['paid', 'cancelled', 'rejected', 'draft'].includes((i.status ?? '').toLowerCase())).length,
   }
 
   // Documents and messages exchanged with the selected supplier.
@@ -281,7 +281,7 @@ export default function SupplierPortal() {
   const visiblePos = purchaseOrders.filter(
     (po) =>
       (poStatusFilter === 'all' || po.status === poStatusFilter) &&
-      (!poSearch.trim() || po.id.toLowerCase().includes(poSearch.trim().toLowerCase())),
+      (!poSearch.trim() || (po.id ?? '').toLowerCase().includes(poSearch.trim().toLowerCase())),
   )
   const exportPos = (rows: SupplierPurchaseOrder[], name: string) =>
     exportToCsv(
@@ -322,11 +322,11 @@ export default function SupplierPortal() {
     setActionError(null)
     try {
       await procurementPagesService.updateVendor(supplier.id, {
-        legalName: profileForm.name.trim(),
-        categories: profileForm.category.trim() ? [profileForm.category.trim()] : [],
+        legalName: (profileForm.name ?? '').trim(),
+        categories: (profileForm.category ?? '').trim() ? [(profileForm.category ?? '').trim()] : [],
       })
       setSuppliers((prev) =>
-        prev.map((x) => (x.id === supplier.id ? { ...x, name: profileForm.name.trim(), category: profileForm.category.trim() } : x)),
+        prev.map((x) => (x.id === supplier.id ? { ...x, name: (profileForm.name ?? '').trim(), category: (profileForm.category ?? '').trim() } : x)),
       )
       setShowProfileEdit(false)
       setActionNotice('Profile saved to the vendor record.')
@@ -356,9 +356,9 @@ export default function SupplierPortal() {
       await procurementPagesService.createSupplierPortalDocument({
         supplierId: supplier.id,
         supplierName: supplier.name,
-        documentType: docForm.documentType.trim(),
-        fileName: docForm.fileName.trim(),
-        fileUrl: docForm.fileUrl.trim() || undefined,
+        documentType: (docForm.documentType ?? '').trim(),
+        fileName: (docForm.fileName ?? '').trim(),
+        fileUrl: (docForm.fileUrl ?? '').trim() || undefined,
         expiryDate: docForm.expiryDate || undefined,
       })
       setShowDocModal(false)
@@ -383,8 +383,8 @@ export default function SupplierPortal() {
         supplierId: supplier.id,
         supplierName: supplier.name,
         type: messageForm.type,
-        subject: messageForm.subject.trim(),
-        message: messageForm.message.trim(),
+        subject: (messageForm.subject ?? '').trim(),
+        message: (messageForm.message ?? '').trim(),
       })
       setShowMessageModal(false)
       setMessageForm({ subject: '', message: '', type: 'support' })
@@ -519,7 +519,7 @@ export default function SupplierPortal() {
     setInvoiceSubmitting(true)
     try {
       await procurementPagesService.createPurchaseInvoice({
-        vendorInvoiceNumber: invoiceForm.vendorInvoiceNumber.trim(),
+        vendorInvoiceNumber: (invoiceForm.vendorInvoiceNumber ?? '').trim(),
         invoiceDate: invoiceForm.invoiceDate,
         dueDate: invoiceForm.dueDate,
         invoiceType: 'Standard',
@@ -822,7 +822,7 @@ export default function SupplierPortal() {
                   </td>
                   <td className="py-3 px-4 text-gray-600">{po.date}</td>
                   <td className="py-3 px-4 text-gray-600">{po.items}</td>
-                  <td className="py-3 px-4 text-right font-medium">${po.value.toLocaleString()}</td>
+                  <td className="py-3 px-4 text-right font-medium">${(po.value ?? 0).toLocaleString()}</td>
                   <td className="py-3 px-4">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${po.status === 'Delivered' ? 'bg-green-100 text-green-700' :
                       po.status === 'In Progress' ? 'bg-blue-100 text-blue-700' :
@@ -943,7 +943,7 @@ export default function SupplierPortal() {
                     <td className="py-3 px-4 font-medium text-gray-900">{invoice.id}</td>
                     <td className="py-3 px-4 text-gray-600">{invoice.poNumber}</td>
                     <td className="py-3 px-4 text-gray-600">{invoice.date}</td>
-                    <td className="py-3 px-4 text-right font-medium">${invoice.amount.toLocaleString()}</td>
+                    <td className="py-3 px-4 text-right font-medium">${(invoice.amount ?? 0).toLocaleString()}</td>
                     <td className="py-3 px-4 text-gray-600">{invoice.dueDate}</td>
                     <td className="py-3 px-4">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${invoice.status === 'Paid' ? 'bg-green-100 text-green-700' :
@@ -1598,7 +1598,7 @@ export default function SupplierPortal() {
                   <div>PO: <span className="font-medium">{viewInvoice.poNumber || '—'}</span></div>
                   <div>Date: <span className="font-medium">{viewInvoice.date}</span></div>
                   <div>Due: <span className="font-medium">{viewInvoice.dueDate}</span></div>
-                  <div>Amount: <span className="font-medium">{viewInvoice.amount.toLocaleString()}</span></div>
+                  <div>Amount: <span className="font-medium">{(viewInvoice.amount ?? 0).toLocaleString()}</span></div>
                   <div>Status: <span className="font-medium">{viewInvoice.status}</span></div>
                 </div>
                 <div className="flex justify-end">

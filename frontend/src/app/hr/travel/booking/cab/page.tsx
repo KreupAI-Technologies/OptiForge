@@ -131,14 +131,14 @@ export default function CabBookingPage() {
 
     if (searchQuery) {
       filtered = filtered.filter(b =>
-        b.employeeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        b.bookingReference.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        b.bookingNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        b.pickupLocation.toLowerCase().includes(searchQuery.toLowerCase())
+        (b.employeeName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (b.bookingReference ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (b.bookingNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (b.pickupLocation ?? '').toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
 
-    return filtered.sort((a, b) => b.bookingDate.localeCompare(a.bookingDate));
+    return filtered.sort((a, b) => (b.bookingDate ?? '').localeCompare(a.bookingDate ?? ''));
   }, [bookings, filterStatus, searchQuery]);
 
   const stats = useMemo(() => ({
@@ -303,14 +303,14 @@ export default function CabBookingPage() {
                   <p className="text-sm text-gray-600 capitalize">{booking.provider} • {booking.bookingNumber}</p>
                 </div>
                 <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(booking.bookingStatus)}`}>
-                  {booking.bookingStatus.charAt(0).toUpperCase() + booking.bookingStatus.slice(1)}
+                  {(booking.bookingStatus ?? '').charAt(0).toUpperCase() + booking.bookingStatus.slice(1)}
                 </span>
                 <span className={`px-3 py-1 text-xs font-medium rounded ${getCabTypeColor(booking.cabType)}`}>
-                  {booking.cabType.toUpperCase()}
+                  {(booking.cabType ?? '').toUpperCase()}
                 </span>
               </div>
               <div className="text-right">
-                <div className="text-2xl font-bold text-blue-900">₹{booking.totalAmount.toLocaleString('en-IN')}</div>
+                <div className="text-2xl font-bold text-blue-900">₹{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
                 <div className="text-xs text-gray-600">{booking.distance}km • {booking.duration}</div>
               </div>
             </div>
@@ -354,7 +354,7 @@ export default function CabBookingPage() {
                     <span className="text-xs text-gray-500 uppercase font-medium">Trip Details</span>
                   </div>
                   <p className="text-sm text-gray-900">{booking.pickupDate} • {booking.pickupTime}</p>
-                  <p className="text-xs text-gray-600 capitalize">{booking.tripType.replace('-', ' ')}</p>
+                  <p className="text-xs text-gray-600 capitalize">{(booking.tripType ?? '').replace('-', ' ')}</p>
                   {booking.vehicleModel && <p className="text-xs text-gray-500 mt-1">{booking.vehicleModel}</p>}
                 </div>
               </div>
@@ -383,7 +383,7 @@ export default function CabBookingPage() {
                 <div className="text-xs text-gray-500">
                   Travel Request: <span className="text-blue-600 font-medium">{booking.travelRequestId}</span>
                   {' • '}
-                  Payment: <span className="text-gray-900 capitalize">{booking.paymentMethod.replace('-', ' ')}</span>
+                  Payment: <span className="text-gray-900 capitalize">{(booking.paymentMethod ?? '').replace('-', ' ')}</span>
                 </div>
                 <div className="flex gap-2">
                   {(booking.bookingStatus === 'confirmed' || booking.bookingStatus === 'completed') && (

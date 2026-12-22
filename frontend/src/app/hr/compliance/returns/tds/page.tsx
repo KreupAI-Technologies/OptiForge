@@ -307,7 +307,7 @@ export default function Page() {
                       </h3>
                       <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[tdsReturn.status]}`}>
                         <StatusIcon className="h-3 w-3" />
-                        {tdsReturn.status.replace('_', ' ').toUpperCase()}
+                        {(tdsReturn.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
                     <p className="text-sm text-gray-700 font-medium">{tdsReturn.establishment}</p>
@@ -363,7 +363,7 @@ export default function Page() {
                     Challan Details
                   </h4>
                   <div className="space-y-2">
-                    {tdsReturn.challanDetails.map((challan, idx) => (
+                    {(tdsReturn.challanDetails ?? []).map((challan, idx) => (
                       <div key={idx} className="flex items-center justify-between bg-white rounded-lg p-3 border border-gray-200">
                         <div>
                           <p className="text-sm font-semibold text-gray-900">{challan.challanNumber}</p>
@@ -431,20 +431,20 @@ export default function Page() {
               <div><span className="text-gray-500">Due Date:</span> <span className="font-medium text-gray-900">{detailReturn.dueDate}</span></div>
               {detailReturn.filingDate && <div><span className="text-gray-500">Filing Date:</span> <span className="font-medium text-gray-900">{detailReturn.filingDate}</span></div>}
               <div><span className="text-gray-500">Total Deductees:</span> <span className="font-medium text-gray-900">{detailReturn.totalDeductees}</span></div>
-              <div><span className="text-gray-500">Gross Salary:</span> <span className="font-medium text-gray-900">₹{detailReturn.grossSalary.toLocaleString()}</span></div>
-              <div><span className="text-gray-500">TDS Deducted:</span> <span className="font-medium text-gray-900">₹{detailReturn.totalTDSDeducted.toLocaleString()}</span></div>
-              <div><span className="text-gray-500">TDS Deposited:</span> <span className="font-medium text-gray-900">₹{detailReturn.totalTDSDeposited.toLocaleString()}</span></div>
+              <div><span className="text-gray-500">Gross Salary:</span> <span className="font-medium text-gray-900">₹{(detailReturn.grossSalary ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-gray-500">TDS Deducted:</span> <span className="font-medium text-gray-900">₹{(detailReturn.totalTDSDeducted ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-gray-500">TDS Deposited:</span> <span className="font-medium text-gray-900">₹{(detailReturn.totalTDSDeposited ?? 0).toLocaleString()}</span></div>
               {detailReturn.acknowledgmentNumber && <div><span className="text-gray-500">Acknowledgment:</span> <span className="font-medium text-gray-900">{detailReturn.acknowledgmentNumber}</span></div>}
             </div>
-            {detailReturn.challanDetails && detailReturn.challanDetails.length > 0 && (
+            {detailReturn.challanDetails && (detailReturn.challanDetails ?? []).length > 0 && (
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 mb-3">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-2">Challan Details</p>
                 <div className="space-y-2">
-                  {detailReturn.challanDetails.map((c, i) => (
+                  {(detailReturn.challanDetails ?? []).map((c, i) => (
                     <div key={i} className="flex items-center justify-between text-sm">
                       <span className="font-medium text-gray-900">{c.challanNumber}</span>
                       <span className="text-gray-600">{c.date}</span>
-                      <span className="font-medium text-indigo-700">₹{c.amount.toLocaleString()}</span>
+                      <span className="font-medium text-indigo-700">₹{(c.amount ?? 0).toLocaleString()}</span>
                     </div>
                   ))}
                 </div>

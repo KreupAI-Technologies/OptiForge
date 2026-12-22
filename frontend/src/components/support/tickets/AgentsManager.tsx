@@ -43,7 +43,7 @@ function AgentDialog({ agent, onClose, onSaved }: { agent: AgentStats | null; on
     const opt = (v: string) => v.trim() || null;
     try {
       await supportDesk.saveAgent(agent?.id ?? null, {
-        name: f.name.trim(),
+        name: (f.name ?? '').trim(),
         email: opt(f.email),
         phone: opt(f.phone),
         role: opt(f.role),

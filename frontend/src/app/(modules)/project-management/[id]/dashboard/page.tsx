@@ -191,7 +191,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
             name: t.name,
             assignee: t.assignedTo?.[0] || 'Unassigned',
             dueDate: t.endDate || '',
-            status: t.status.toLowerCase().replace(' ', '_'),
+            status: (t.status ?? '').toLowerCase().replace(' ', '_'),
             priority: t.priority === 'High' ? 'critical' : 'high',
           })),
       )

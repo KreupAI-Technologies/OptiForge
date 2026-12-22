@@ -70,7 +70,7 @@ export default function PreventiveMaintenancePage() {
         ...d,
         id: String(d?.id ?? i),
         // Older rows were saved as in_progress; the page uses in-progress.
-        status: typeof d?.status === 'string' ? d.status.replace(/_/g, '-') : d?.status,
+        status: typeof d?.status === 'string' ? (d.status ?? '').replace(/_/g, '-') : d?.status,
       })) as unknown as PreventiveMaintenance[];
       setMaintenanceTasks(mapped);
     } catch (err: any) {
@@ -84,9 +84,9 @@ export default function PreventiveMaintenancePage() {
 
   const filteredTasks = maintenanceTasks.filter(task => {
     const matchesSearch =
-      task.equipmentCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      task.equipmentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      task.id.toLowerCase().includes(searchTerm.toLowerCase());
+      (task.equipmentCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (task.equipmentName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (task.id ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = filterStatus === 'all' || task.status === filterStatus;
     const matchesFrequency = filterFrequency === 'all' || task.frequency === filterFrequency;

@@ -92,7 +92,7 @@ export default function JobCostingPage() {
     actual: j.actualCost.total,
     variance: j.variance.total,
     billing: j.billingAmount,
-    margin: j.profitMargin.toFixed(2),
+    margin: Number(j.profitMargin ?? 0).toFixed(2),
   })
 
   const openUpdateCosts = (job: JobCost) => {
@@ -195,9 +195,9 @@ export default function JobCostingPage() {
 
   const filteredJobs = jobs.filter(job => {
     const matchesSearch =
-      job.jobName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.jobNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.customer.toLowerCase().includes(searchQuery.toLowerCase())
+      (job.jobName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (job.jobNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (job.customer ?? '').toLowerCase().includes(searchQuery.toLowerCase())
     const matchesStatus = statusFilter === 'all' || job.status === statusFilter
     return matchesSearch && matchesStatus
   })
@@ -355,7 +355,7 @@ export default function JobCostingPage() {
                       <div className="flex items-center gap-2 mt-2">
                         <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(job.status)}`}>
                           {job.status === 'completed' && <CheckCircle className="h-3 w-3" />}
-                          {job.status.replace('_', ' ').toUpperCase()}
+                          {(job.status ?? '').replace('_', ' ').toUpperCase()}
                         </span>
                         <span className="text-xs text-gray-500">
                           {new Date(job.startDate).toLocaleDateString('en-IN')} - {new Date(job.endDate).toLocaleDateString('en-IN')}
@@ -366,7 +366,7 @@ export default function JobCostingPage() {
                   <div className="text-right">
                     <p className="text-sm text-gray-600">Profit Margin</p>
                     <p className={`text-2xl font-bold ${job.profitMargin >= 25 ? 'text-green-600' : job.profitMargin >= 15 ? 'text-yellow-600' : 'text-red-600'}`}>
-                      {job.profitMargin.toFixed(1)}%
+                      {Number(job.profitMargin ?? 0).toFixed(1)}%
                     </p>
                   </div>
                 </div>

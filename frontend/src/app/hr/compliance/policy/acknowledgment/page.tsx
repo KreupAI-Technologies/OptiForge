@@ -7,6 +7,7 @@ import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { HRComplianceService, PolicyAcknowledgmentRecord } from '@/services/hr-compliance.service';
 import { openUrl } from '@/lib/safe-url';
 import { escapeHtml as esc } from '@/lib/html';
+import { lookup } from '@/lib/lookup';
 
 const POLICY_CATEGORIES = ['code_of_conduct', 'compliance', 'safety', 'hr', 'it_security', 'other'] as const;
 const ACK_VIAS = ['digital_signature', 'email', 'in_person'] as const;
@@ -94,12 +95,12 @@ export default function Page() {
 <tr><td><strong>Employee</strong></td><td>${esc(ack.employeeName)} (${esc(ack.employeeId)})</td></tr>
 <tr><td><strong>Department</strong></td><td>${esc(ack.department)}</td></tr>
 <tr><td><strong>Designation</strong></td><td>${esc(ack.designation)}</td></tr>
-<tr><td><strong>Policy Category</strong></td><td>${esc(ack.policyCategory.replace('_', ' ').toUpperCase())}</td></tr>
+<tr><td><strong>Policy Category</strong></td><td>${esc((ack.policyCategory ?? '').replace('_', ' ').toUpperCase())}</td></tr>
 <tr><td><strong>Assigned Date</strong></td><td>${esc(ack.assignedDate)}</td></tr>
 <tr><td><strong>Due Date</strong></td><td>${esc(ack.dueDate)}</td></tr>
-<tr><td><strong>Status</strong></td><td>${esc(ack.status.toUpperCase())}</td></tr>
+<tr><td><strong>Status</strong></td><td>${esc((ack.status ?? '').toUpperCase())}</td></tr>
 ${ack.acknowledgmentDate ? `<tr><td><strong>Acknowledged On</strong></td><td>${esc(ack.acknowledgmentDate)}</td></tr>` : ''}
-${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc(ack.acknowledgedVia.replace('_', ' ').toUpperCase())}</td></tr>` : ''}
+${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc((ack.acknowledgedVia ?? '').replace('_', ' ').toUpperCase())}</td></tr>` : ''}
 </table></body></html>`;
     const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
     const blobUrl = URL.createObjectURL(blob);
@@ -166,9 +167,9 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc(ack.acknowle
 
   const filteredAcknowledgments = useMemo(() => {
     return acknowledgments.filter(ack => {
-      const matchesSearch = ack.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           ack.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           ack.policyName.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (ack.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (ack.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (ack.policyName ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = selectedStatus === 'all' || ack.status === selectedStatus;
       const matchesCategory = selectedCategory === 'all' || ack.policyCategory === selectedCategory;
       const matchesDepartment = selectedDepartment === 'all' || ack.department === selectedDepartment;
@@ -341,7 +342,7 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc(ack.acknowle
       <div className="space-y-2">
         {filteredAcknowledgments.length > 0 ? (
           filteredAcknowledgments.map((ack) => {
-            const StatusIcon = statusIcons[ack.status];
+            const StatusIcon = lookup(statusIcons, ack.status);
             const daysOverdue = getDaysOverdue(ack.dueDate);
 
             return (
@@ -352,10 +353,10 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc(ack.acknowle
                       <h3 className="text-lg font-bold text-gray-900">{ack.policyName}</h3>
                       <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[ack.status]}`}>
                         <StatusIcon className="h-3 w-3" />
-                        {ack.status.toUpperCase()}
+                        {(ack.status ?? '').toUpperCase()}
                       </span>
                       <span className={`px-2 py-1 text-xs font-medium rounded ${categoryColors[ack.policyCategory]}`}>
-                        {ack.policyCategory.replace('_', ' ').toUpperCase()}
+                        {(ack.policyCategory ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                       <span className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded">
                         {ack.policyVersion}
@@ -405,7 +406,7 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc(ack.acknowle
                 {ack.acknowledgedVia && (
                   <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mb-2">
                     <p className="text-xs text-blue-600 uppercase font-medium mb-1">Acknowledged Via</p>
-                    <p className="text-sm text-blue-900">{ack.acknowledgedVia.replace('_', ' ').toUpperCase()}</p>
+                    <p className="text-sm text-blue-900">{(ack.acknowledgedVia ?? '').replace('_', ' ').toUpperCase()}</p>
                   </div>
                 )}
 

@@ -118,7 +118,7 @@ export default function Troubleshooting() {
   const stats = {
     totalArticles: articles.length,
     critical: articles.filter(a => a.severity === 'critical').length,
-    avgSteps: articles.length ? Math.round(articles.reduce((s, a) => s + a.steps.length, 0) / articles.length) : 0,
+    avgSteps: articles.length ? Math.round(articles.reduce((s, a) => s + (a.steps ?? []).length, 0) / articles.length) : 0,
     avgHelpful: withVotes.length
       ? Math.round(withVotes.reduce((s, a) => s + (a.helpful / (a.helpful + a.notHelpful)) * 100, 0) / withVotes.length)
       : 0,
@@ -131,9 +131,9 @@ export default function Troubleshooting() {
 
   const q = searchQuery.toLowerCase()
   const filteredArticles = articles.filter(article => {
-    const matchesSearch = article.title.toLowerCase().includes(q) ||
-      article.problem.toLowerCase().includes(q) ||
-      article.tags.some(tag => tag.toLowerCase().includes(q))
+    const matchesSearch = (article.title ?? '').toLowerCase().includes(q) ||
+      (article.problem ?? '').toLowerCase().includes(q) ||
+      (article.tags ?? []).some(tag => tag.toLowerCase().includes(q))
     const matchesCategory = categoryFilter === 'all' || article.category === categoryFilter
     const matchesSeverity = severityFilter === 'all' || article.severity === severityFilter
     return matchesSearch && matchesCategory && matchesSeverity
@@ -206,9 +206,9 @@ export default function Troubleshooting() {
     setActionError(null)
     setForm({
       id: a.id, title: a.title, problem: a.problem, solution: a.solution, category: a.category || 'Errors',
-      severity: a.severity, steps: a.steps.join('\n'), causes: a.causes.join('\n'),
-      prevention: a.prevention.join('\n'), tags: a.tags.join(', '), author: a.author,
-      relatedArticles: a.relatedArticles.join(', '),
+      severity: a.severity, steps: (a.steps ?? []).join('\n'), causes: (a.causes ?? []).join('\n'),
+      prevention: (a.prevention ?? []).join('\n'), tags: (a.tags ?? []).join(', '), author: a.author,
+      relatedArticles: (a.relatedArticles ?? []).join(', '),
     })
   }
 
@@ -221,7 +221,7 @@ export default function Troubleshooting() {
     setSaving(true)
     setActionError(null)
     const payload: Partial<SupportTroubleshootingArticleRecord> = {
-      title: form.title.trim(),
+      title: (form.title ?? '').trim(),
       problem: form.problem,
       solution: form.solution,
       category: form.category,
@@ -229,8 +229,8 @@ export default function Troubleshooting() {
       steps: lines(form.steps),
       causes: lines(form.causes),
       prevention: lines(form.prevention),
-      tags: form.tags.split(',').map(t => t.trim()).filter(Boolean),
-      relatedArticles: form.relatedArticles.split(',').map(t => t.trim()).filter(Boolean),
+      tags: (form.tags ?? '').split(',').map(t => t.trim()).filter(Boolean),
+      relatedArticles: (form.relatedArticles ?? '').split(',').map(t => t.trim()).filter(Boolean),
       author: form.author,
       lastUpdated: new Date().toISOString().slice(0, 10),
     }
@@ -238,7 +238,7 @@ export default function Troubleshooting() {
       if (form.id) {
         await SupportTroubleshootingService.updateArticle(form.id, payload)
       } else {
-        const next = articles.reduce((m, a) => Math.max(m, parseInt(a.articleId.replace(/\D/g, ''), 10) || 0), 0) + 1
+        const next = articles.reduce((m, a) => Math.max(m, parseInt((a.articleId ?? '').replace(/\D/g, ''), 10) || 0), 0) + 1
         await SupportTroubleshootingService.createArticle({ ...payload, articleId: `TS-${String(next).padStart(3, '0')}` })
       }
       setForm(null)
@@ -364,7 +364,7 @@ export default function Troubleshooting() {
                       <code className="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded">{article.articleId}</code>
                     )}
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getSeverityColor(article.severity)}`}>
-                      {article.severity.toUpperCase()}
+                      {(article.severity ?? '').toUpperCase()}
                     </span>
                     {article.category && (
                       <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full border border-blue-200">{article.category}</span>
@@ -395,14 +395,14 @@ export default function Troubleshooting() {
 
             {expandedArticle === article.id && (
               <div className="border-t border-gray-200 bg-gray-50 p-3 space-y-3">
-                {article.steps.length > 0 && (
+                {(article.steps ?? []).length > 0 && (
                   <div>
                     <div className="flex items-center gap-2 mb-3">
                       <CheckCircle className="h-5 w-5 text-green-600" />
                       <h4 className="font-semibold text-gray-900">Step-by-Step Solution</h4>
                     </div>
                     <ol className="space-y-2">
-                      {article.steps.map((step, idx) => (
+                      {(article.steps ?? []).map((step, idx) => (
                         <li key={idx} className="flex items-start gap-3 bg-white rounded-lg p-3 border border-green-200">
                           <span className="flex-shrink-0 w-6 h-6 bg-green-100 text-green-800 rounded-full flex items-center justify-center text-sm font-semibold">{idx + 1}</span>
                           <p className="text-sm text-gray-700 pt-0.5">{step}</p>
@@ -412,14 +412,14 @@ export default function Troubleshooting() {
                   </div>
                 )}
 
-                {article.causes.length > 0 && (
+                {(article.causes ?? []).length > 0 && (
                   <div>
                     <div className="flex items-center gap-2 mb-3">
                       <AlertTriangle className="h-5 w-5 text-orange-600" />
                       <h4 className="font-semibold text-gray-900">Common Causes</h4>
                     </div>
                     <ul className="space-y-2">
-                      {article.causes.map((cause, idx) => (
+                      {(article.causes ?? []).map((cause, idx) => (
                         <li key={idx} className="flex items-start gap-2 bg-white rounded-lg p-3 border border-orange-200">
                           <span className="text-orange-600 mt-0.5">•</span>
                           <p className="text-sm text-gray-700">{cause}</p>
@@ -429,14 +429,14 @@ export default function Troubleshooting() {
                   </div>
                 )}
 
-                {article.prevention.length > 0 && (
+                {(article.prevention ?? []).length > 0 && (
                   <div>
                     <div className="flex items-center gap-2 mb-3">
                       <Shield className="h-5 w-5 text-blue-600" />
                       <h4 className="font-semibold text-gray-900">Prevention Tips</h4>
                     </div>
                     <ul className="space-y-2">
-                      {article.prevention.map((tip, idx) => (
+                      {(article.prevention ?? []).map((tip, idx) => (
                         <li key={idx} className="flex items-start gap-2 bg-white rounded-lg p-3 border border-blue-200">
                           <CheckCircle className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                           <p className="text-sm text-gray-700">{tip}</p>
@@ -450,8 +450,8 @@ export default function Troubleshooting() {
                   <div>
                     <h4 className="text-sm font-semibold text-gray-900 mb-2">Tags</h4>
                     <div className="flex flex-wrap gap-2">
-                      {article.tags.length === 0 && <span className="text-xs text-gray-500">None</span>}
-                      {article.tags.map((tag, idx) => (
+                      {(article.tags ?? []).length === 0 && <span className="text-xs text-gray-500">None</span>}
+                      {(article.tags ?? []).map((tag, idx) => (
                         <span key={idx} className="px-3 py-1 bg-purple-100 text-purple-800 text-xs rounded-full border border-purple-200">{tag}</span>
                       ))}
                     </div>
@@ -459,8 +459,8 @@ export default function Troubleshooting() {
                   <div>
                     <h4 className="text-sm font-semibold text-gray-900 mb-2">Related Articles</h4>
                     <div className="flex flex-wrap gap-2">
-                      {article.relatedArticles.length === 0 && <span className="text-xs text-gray-500">None</span>}
-                      {article.relatedArticles.map((relId, idx) => (
+                      {(article.relatedArticles ?? []).length === 0 && <span className="text-xs text-gray-500">None</span>}
+                      {(article.relatedArticles ?? []).map((relId, idx) => (
                         <button
                           key={idx}
                           onClick={() => openRelated(relId)}

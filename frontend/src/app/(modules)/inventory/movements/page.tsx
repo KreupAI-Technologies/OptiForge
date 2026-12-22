@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useMemo } from 'react'
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService } from '@/services/InventoryService'
 import { groupByWarehouse } from '@/components/inventory/StockPickers'
 import {
@@ -147,7 +148,7 @@ const InventoryMovementsPage = () => {
     return [
       {
         title: 'Total Movements',
-        value: movements.length.toLocaleString(),
+        value: (movements.length ?? 0).toLocaleString(),
         change: '',
         trend: 'up',
         gradient: 'from-blue-500 to-blue-600'
@@ -212,14 +213,14 @@ const InventoryMovementsPage = () => {
 
   const filteredMovements = movements.filter(movement => {
     const matchesSearch =
-      movement.movementId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      movement.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      movement.itemName.toLowerCase().includes(searchQuery.toLowerCase())
+      (movement.movementId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (movement.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (movement.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase())
 
     const matchesType = movementTypeFilter === 'all' || movement.movementType === movementTypeFilter
     const matchesLocation = locationFilter === 'all' ||
-      movement.fromLocation.toLowerCase().includes(locationFilter.toLowerCase()) ||
-      movement.toLocation.toLowerCase().includes(locationFilter.toLowerCase())
+      (movement.fromLocation ?? '').toLowerCase().includes(locationFilter.toLowerCase()) ||
+      (movement.toLocation ?? '').toLowerCase().includes(locationFilter.toLowerCase())
 
     return matchesSearch && matchesType && matchesLocation
   })
@@ -254,7 +255,7 @@ const InventoryMovementsPage = () => {
           supplierName: data.supplier || undefined,
           referenceNumber: data.deliveryNoteNumber || data.poReference || undefined,
           remarks: [data.notes, data.poReference ? `PO ${data.poReference}` : ''].filter(Boolean).join(' · ') || undefined,
-          lines: group.lines.map((l: any, i: number) => ({
+          lines: (group.lines ?? []).map((l: any, i: number) => ({
             lineNumber: i + 1,
             itemId: l.itemId,
             itemCode: l.itemCode,
@@ -293,7 +294,7 @@ const InventoryMovementsPage = () => {
           fromWarehouseId: group.warehouseId,
           referenceNumber: data.departmentWorkOrder || undefined,
           remarks: [`Issued to ${data.issuedTo}`, data.notes].filter(Boolean).join(' · '),
-          lines: group.lines.map((l: any, i: number) => ({
+          lines: (group.lines ?? []).map((l: any, i: number) => ({
             lineNumber: i + 1,
             itemId: l.itemId,
             itemCode: l.itemCode,
@@ -335,7 +336,7 @@ const InventoryMovementsPage = () => {
           referenceType: 'Material Return',
           referenceNumber: data.originalIssueRef || undefined,
           remarks: [`Returned by ${data.returnedBy}`, data.returnReason, data.notes].filter(Boolean).join(' · '),
-          lines: group.lines.map((l: any, i: number) => ({
+          lines: (group.lines ?? []).map((l: any, i: number) => ({
             lineNumber: i + 1,
             itemId: l.itemId,
             itemCode: l.itemCode,
@@ -573,10 +574,7 @@ const InventoryMovementsPage = () => {
                 className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">All Locations</option>
-                <option value="main warehouse">Main Warehouse</option>
-                <option value="factory store">Factory Store</option>
-                <option value="regional hub">Regional Hub</option>
-                <option value="distribution center">Distribution Center</option>
+                <WarehouseOptions valueKey="name" />
               </select>
             </div>
           </div>
@@ -642,7 +640,7 @@ const InventoryMovementsPage = () => {
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${getMovementTypeColor(movement.movementType)}`}>
                         {getMovementTypeIcon(movement.movementType)}
-                        {movement.movementType.charAt(0).toUpperCase() + movement.movementType.slice(1)}
+                        {(movement.movementType ?? '').charAt(0).toUpperCase() + movement.movementType.slice(1)}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
@@ -664,7 +662,7 @@ const InventoryMovementsPage = () => {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(movement.status)}`}>
-                        {movement.status.charAt(0).toUpperCase() + movement.status.slice(1)}
+                        {(movement.status ?? '').charAt(0).toUpperCase() + movement.status.slice(1)}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">

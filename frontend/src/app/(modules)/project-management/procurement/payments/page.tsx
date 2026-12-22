@@ -78,7 +78,7 @@ export default function PaymentProcessingPage() {
 
   /** Payments are recorded in Finance, against the supplier invoice. */
   const payInFinance = (row: VendorPayableRow) => {
-    const open = row.invoices.find((i) => i.amount - i.paid > 0.005 && !['Submitted', 'Under Verification', 'Matched', 'Mismatch'].includes(i.status));
+    const open = (row.invoices ?? []).find((i) => i.amount - i.paid > 0.005 && !['Submitted', 'Under Verification', 'Matched', 'Mismatch'].includes(i.status));
     const q = new URLSearchParams({ type: 'made', vendorName: row.vendorName });
     if (row.vendorId) q.set('vendorId', row.vendorId);
     if (open) q.set('invoiceId', open.id);
@@ -230,7 +230,7 @@ export default function PaymentProcessingPage() {
                       <TableCell className="font-bold text-gray-900">{row.poNumber}</TableCell>
                       <TableCell className="font-medium">{row.vendorName || '—'}</TableCell>
                       <TableCell className="text-xs">
-                        {row.invoices.length === 0 ? '—' : row.invoices.map((i) => i.vendorNumber || i.number).join(', ')}
+                        {(row.invoices ?? []).length === 0 ? '—' : (row.invoices ?? []).map((i) => i.vendorNumber || i.number).join(', ')}
                       </TableCell>
                       <TableCell className="text-right">{inr(row.poAmount)}</TableCell>
                       <TableCell className="text-right">{inr(row.invoiced)}</TableCell>

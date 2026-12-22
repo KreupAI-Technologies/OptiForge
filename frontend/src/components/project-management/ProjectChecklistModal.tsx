@@ -74,7 +74,7 @@ export function ProjectChecklistModal({
     };
 
     const expandAll = () => {
-        setExpandedPhases(new Set(checklist.phases.map(p => p.id)));
+        setExpandedPhases(new Set((checklist.phases ?? []).map(p => p.id)));
     };
 
     const collapseAll = () => {
@@ -148,7 +148,7 @@ export function ProjectChecklistModal({
 
                     {/* Phases List */}
                     <div className="flex-1 overflow-y-auto p-4 space-y-2">
-                        {checklist.phases.map((phase) => (
+                        {(checklist.phases ?? []).map((phase) => (
                             <PhaseCard
                                 key={phase.id}
                                 phase={phase}
@@ -201,8 +201,8 @@ interface PhaseCardProps {
 }
 
 function PhaseCard({ phase, isExpanded, onToggle, onStatusChange, readOnly }: PhaseCardProps) {
-    const completedCount = phase.steps.filter(s => s.status === 'completed').length;
-    const applicableCount = phase.steps.filter(s => s.status !== 'not_applicable').length;
+    const completedCount = (phase.steps ?? []).filter(s => s.status === 'completed').length;
+    const applicableCount = (phase.steps ?? []).filter(s => s.status !== 'not_applicable').length;
     const progress = applicableCount > 0 ? Math.round((completedCount / applicableCount) * 100) : 0;
 
     return (
@@ -245,7 +245,7 @@ function PhaseCard({ phase, isExpanded, onToggle, onStatusChange, readOnly }: Ph
             {/* Phase Steps */}
             {isExpanded && (
                 <div className="border-t border-gray-200 bg-gray-50 divide-y divide-gray-100">
-                    {phase.steps.map((step) => (
+                    {(phase.steps ?? []).map((step) => (
                         <StepRow
                             key={step.id}
                             step={step}
@@ -346,7 +346,7 @@ export function ChecklistConfirmation({ checklist, onOpenModal }: ChecklistConfi
             <div className="px-4 py-3 bg-white border-t border-gray-200">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {checklist.phases.slice(0, 4).map((phase) => {
-                        const phaseSteps = phase.steps.filter(s => s.status !== 'not_applicable').length;
+                        const phaseSteps = (phase.steps ?? []).filter(s => s.status !== 'not_applicable').length;
                         return (
                             <div key={phase.id} className="flex items-center gap-2 text-sm">
                                 <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">
@@ -358,9 +358,9 @@ export function ChecklistConfirmation({ checklist, onOpenModal }: ChecklistConfi
                         );
                     })}
                 </div>
-                {checklist.phases.length > 4 && (
+                {(checklist.phases ?? []).length > 4 && (
                     <p className="mt-2 text-xs text-gray-500">
-                        + {checklist.phases.length - 4} more phases
+                        + {(checklist.phases ?? []).length - 4} more phases
                     </p>
                 )}
             </div>

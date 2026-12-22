@@ -9,6 +9,7 @@ import {
   BarChart2, Settings, Wrench, DollarSign, Building2
 } from 'lucide-react';
 import { commonMastersService, Plant as ApiPlant } from '@/services/common-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface Plant {
   id: string;
@@ -322,7 +323,7 @@ export default function PlantMaster() {
       'Maintenance': { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: Wrench },
       'Expansion': { bg: 'bg-blue-100', text: 'text-blue-800', icon: TrendingUp }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -340,7 +341,7 @@ export default function PlantMaster() {
       'Packaging': { bg: 'bg-orange-100', text: 'text-orange-800' },
       'Distribution': { bg: 'bg-indigo-100', text: 'text-indigo-800' }
     };
-    const config = typeConfig[type as keyof typeof typeConfig];
+    const config = lookup(typeConfig, type);
     return (
       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
         {type}
@@ -372,9 +373,9 @@ export default function PlantMaster() {
 
   const filteredPlants = useMemo(() => {
     return plants.filter(plant => {
-      const matchesSearch = plant.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           plant.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           plant.address.city.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (plant.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (plant.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (plant.address.city ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = filterType === 'All' || plant.type === filterType;
       const matchesStatus = filterStatus === 'All' || plant.status === filterStatus;
       return matchesSearch && matchesType && matchesStatus;

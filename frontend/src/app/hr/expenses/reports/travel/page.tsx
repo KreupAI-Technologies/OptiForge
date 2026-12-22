@@ -356,7 +356,7 @@ export default function TravelAnalyticsPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-700">{trip.days}</td>
-                  <td className="px-3 py-2 text-sm font-semibold text-gray-900">₹{trip.totalCost.toLocaleString('en-IN')}</td>
+                  <td className="px-3 py-2 text-sm font-semibold text-gray-900">₹{(trip.totalCost ?? 0).toLocaleString('en-IN')}</td>
                 </tr>
               ))}
             </tbody>

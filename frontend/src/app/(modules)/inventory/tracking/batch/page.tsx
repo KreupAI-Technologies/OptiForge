@@ -78,9 +78,9 @@ export default function BatchTrackingPage() {
   }, []);
 
   const filteredItems = batchItems.filter(item => {
-    const matchesSearch = item.batchNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.itemCode.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (item.batchNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = filterStatus === 'all' || item.status === filterStatus;
     return matchesSearch && matchesStatus;
   });

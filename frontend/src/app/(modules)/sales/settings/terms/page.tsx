@@ -230,14 +230,14 @@ export default function TermsSettingsPage() {
                   <p className="text-sm text-gray-600">{template.category}</p>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(template.status)}`}>
-                  {template.status.toUpperCase()}
+                  {(template.status ?? '').toUpperCase()}
                 </span>
               </div>
 
               {/* Type Badge */}
               <div className="mb-2">
                 <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium border ${getTypeColor(template.type)}`}>
-                  {template.type.toUpperCase()}
+                  {(template.type ?? '').toUpperCase()}
                 </span>
               </div>
 
@@ -250,7 +250,7 @@ export default function TermsSettingsPage() {
               <div className="mb-2">
                 <p className="text-xs text-gray-600 mb-2 font-medium">Applicable To:</p>
                 <div className="flex flex-wrap gap-2">
-                  {template.applicableTo.map((item, index) => (
+                  {(template.applicableTo ?? []).map((item, index) => (
                     <span key={index} className="px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs">
                       {item}
                     </span>
@@ -273,7 +273,7 @@ export default function TermsSettingsPage() {
               {/* Usage Count */}
               <div className="mb-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
                 <p className="text-xs text-blue-700 mb-1">Usage Count</p>
-                <p className="font-semibold text-blue-900">{template.usageCount.toLocaleString('en-IN')} times</p>
+                <p className="font-semibold text-blue-900">{(template.usageCount ?? 0).toLocaleString('en-IN')} times</p>
               </div>
 
               {/* Actions */}

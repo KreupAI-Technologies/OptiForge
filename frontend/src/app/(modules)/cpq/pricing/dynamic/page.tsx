@@ -43,7 +43,7 @@ const columns: ColumnDef[] = [
   {
     label: 'Steps',
     render: (r) =>
-      (r.rules ?? [])
+      (Array.isArray(r.rules) ? r.rules : [])
         .map((s: any) => `${s.condition} ${s.operator} ${s.value} → ${s.adjustment}${s.adjustmentType === 'percentage' ? '%' : ''}`)
         .join('; '),
   },

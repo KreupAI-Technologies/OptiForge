@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import {
   Package,
   Search,
@@ -139,8 +140,8 @@ export default function StockLevelsPage() {
   const overstockItems = stockItems.filter(item => item.status === 'overstock').length;
 
   const filteredItems = stockItems.filter(item => {
-    const matchesSearch = item.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.itemCode.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesWarehouse = selectedWarehouse === 'all' || item.warehouse === selectedWarehouse;
     const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
     const matchesStatus = selectedStatus === 'all' || item.status === selectedStatus;
@@ -243,9 +244,7 @@ export default function StockLevelsPage() {
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">All Warehouses</option>
-            <option value="Main Warehouse">Main Warehouse</option>
-            <option value="Assembly Plant">Assembly Plant</option>
-            <option value="FG Store">FG Store</option>
+            <WarehouseOptions valueKey="name" />
           </select>
 
           <select
@@ -305,12 +304,12 @@ export default function StockLevelsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="text-sm font-semibold text-gray-900">{item.currentStock} {item.uom}</div>
-                    <div className="text-xs text-gray-500">Updated: {item.lastUpdated.split(' ')[1]}</div>
+                    <div className="text-xs text-gray-500">Updated: {(item.lastUpdated ?? '').split(' ')[1]}</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">{item.reorderLevel} {item.uom}</td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">{item.maxLevel} {item.uom}</td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-semibold text-gray-900">
-                    ₹{item.totalValue.toLocaleString()}
+                    ₹{(item.totalValue ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(item.status)}`}>

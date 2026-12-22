@@ -357,7 +357,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                         change.changePercent < 0 ? 'bg-green-100 text-green-700' :
                         'bg-gray-100 text-gray-700'
                       }`}>
-                        {change.changePercent > 0 ? '+' : ''}{change.changePercent.toFixed(1)}%
+                        {change.changePercent > 0 ? '+' : ''}{Number(change.changePercent ?? 0).toFixed(1)}%
                       </div>
                     </div>
 
@@ -463,7 +463,7 @@ export const ViewVersionModal: React.FC<ViewVersionModalProps> = ({ isOpen, onCl
             </div>
             <div className="bg-gray-50 rounded-lg p-3">
               <p className="text-xs text-gray-500 mb-1">Change Type</p>
-              <p className="text-lg font-bold text-gray-900">{version.changeType.replace('_', ' ')}</p>
+              <p className="text-lg font-bold text-gray-900">{(version.changeType ?? '').replace('_', ' ')}</p>
             </div>
             <div className="bg-gray-50 rounded-lg p-3">
               <p className="text-xs text-gray-500 mb-1">Created By</p>
@@ -486,7 +486,7 @@ export const ViewVersionModal: React.FC<ViewVersionModalProps> = ({ isOpen, onCl
                   version.avgPriceChange < 0 ? 'text-green-600' :
                   'text-gray-900'
                 }`}>
-                  {version.avgPriceChange > 0 ? '+' : ''}{version.avgPriceChange.toFixed(1)}%
+                  {version.avgPriceChange > 0 ? '+' : ''}{Number(version.avgPriceChange ?? 0).toFixed(1)}%
                 </p>
               </div>
               <div>
@@ -513,16 +513,16 @@ export const ViewVersionModal: React.FC<ViewVersionModalProps> = ({ isOpen, onCl
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {version.changes.map((change, index) => (
+                  {(version.changes ?? []).map((change, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="px-4 py-3 text-sm text-gray-900 font-mono">{change.productId}</td>
                       <td className="px-4 py-3 text-sm text-gray-900">{change.productName}</td>
-                      <td className="px-4 py-3 text-sm text-gray-600 text-right">₹{change.oldPrice.toLocaleString()}</td>
+                      <td className="px-4 py-3 text-sm text-gray-600 text-right">₹{(change.oldPrice ?? 0).toLocaleString()}</td>
                       <td className="px-4 py-3 text-center">
                         <ArrowRight className="h-4 w-4 text-gray-400" />
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-900 font-semibold text-right">
-                        ₹{change.newPrice.toLocaleString()}
+                        ₹{(change.newPrice ?? 0).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <span className={`px-2 py-1 rounded-full text-xs font-bold ${
@@ -530,7 +530,7 @@ export const ViewVersionModal: React.FC<ViewVersionModalProps> = ({ isOpen, onCl
                           change.changePercent < 0 ? 'bg-green-100 text-green-700' :
                           'bg-gray-100 text-gray-700'
                         }`}>
-                          {change.changePercent > 0 ? '+' : ''}{change.changePercent.toFixed(1)}%
+                          {change.changePercent > 0 ? '+' : ''}{Number(change.changePercent ?? 0).toFixed(1)}%
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-600">{change.reason || '-'}</td>
@@ -589,11 +589,11 @@ export const CompareVersionsModal: React.FC<CompareVersionsModalProps> = ({ isOp
   // Find common products and differences
   const allProducts = new Map<string, { v1?: PriceChange; v2?: PriceChange }>()
 
-  version1.changes.forEach(change => {
+  ;(version1.changes ?? []).forEach(change => {
     allProducts.set(change.productId, { v1: change })
   })
 
-  version2.changes.forEach(change => {
+  ;(version2.changes ?? []).forEach(change => {
     const existing = allProducts.get(change.productId)
     if (existing) {
       existing.v2 = change
@@ -627,7 +627,7 @@ export const CompareVersionsModal: React.FC<CompareVersionsModalProps> = ({ isOp
               <div className="space-y-1 text-xs text-blue-600">
                 <p>Status: <span className="font-semibold">{version1.status}</span></p>
                 <p>Total Changes: <span className="font-semibold">{version1.totalItems}</span></p>
-                <p>Avg Change: <span className="font-semibold">{version1.avgPriceChange.toFixed(1)}%</span></p>
+                <p>Avg Change: <span className="font-semibold">{Number(version1.avgPriceChange ?? 0).toFixed(1)}%</span></p>
               </div>
             </div>
 
@@ -637,7 +637,7 @@ export const CompareVersionsModal: React.FC<CompareVersionsModalProps> = ({ isOp
               <div className="space-y-1 text-xs text-green-600">
                 <p>Status: <span className="font-semibold">{version2.status}</span></p>
                 <p>Total Changes: <span className="font-semibold">{version2.totalItems}</span></p>
-                <p>Avg Change: <span className="font-semibold">{version2.avgPriceChange.toFixed(1)}%</span></p>
+                <p>Avg Change: <span className="font-semibold">{Number(version2.avgPriceChange ?? 0).toFixed(1)}%</span></p>
               </div>
             </div>
           </div>
@@ -679,16 +679,16 @@ export const CompareVersionsModal: React.FC<CompareVersionsModalProps> = ({ isOp
                           <div className="text-xs text-gray-500 font-mono">{productId}</div>
                         </td>
                         <td className="px-4 py-3 text-sm text-right text-gray-600">
-                          {v1 ? `₹${v1.oldPrice.toLocaleString()}` : '-'}
+                          {v1 ? `₹${(v1.oldPrice ?? 0).toLocaleString()}` : '-'}
                         </td>
                         <td className="px-4 py-3 text-sm text-right font-semibold text-blue-900">
-                          {v1 ? `₹${v1.newPrice.toLocaleString()}` : '-'}
+                          {v1 ? `₹${(v1.newPrice ?? 0).toLocaleString()}` : '-'}
                         </td>
                         <td className="px-4 py-3 text-sm text-right text-gray-600">
-                          {v2 ? `₹${v2.oldPrice.toLocaleString()}` : '-'}
+                          {v2 ? `₹${(v2.oldPrice ?? 0).toLocaleString()}` : '-'}
                         </td>
                         <td className="px-4 py-3 text-sm text-right font-semibold text-green-900">
-                          {v2 ? `₹${v2.newPrice.toLocaleString()}` : '-'}
+                          {v2 ? `₹${(v2.newPrice ?? 0).toLocaleString()}` : '-'}
                         </td>
                         <td className="px-4 py-3 text-center">
                           {priceDiff !== 0 && (

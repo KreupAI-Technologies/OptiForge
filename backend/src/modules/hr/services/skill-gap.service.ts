@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { SkillGap, SkillGapStatus, SkillGapPriority } from '../entities/skill-gap.entity';
 import { CreateSkillGapDto, UpdateSkillGapDto, SkillGapResponseDto } from '../dto';
 
@@ -12,6 +13,7 @@ export class SkillGapService {
   ) {}
 
   async create(createDto: CreateSkillGapDto): Promise<SkillGapResponseDto> {
+    requireFields(createDto, 'code');
     const existing = await this.repository.findOne({
       where: { code: createDto.code },
     });

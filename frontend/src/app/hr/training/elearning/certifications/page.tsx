@@ -148,7 +148,7 @@ export default function CertificationsPage() {
                   <Award className="w-6 h-6 text-white" />
                 </div>
                 <div className="px-2 py-1 bg-white/20 backdrop-blur-md rounded text-xs font-medium text-white">
-                  {cert.expiryDate === 'Permanent' ? 'Permanent' : `Valid until ${cert.expiryDate.split(' ')[2]}`}
+                  {cert.expiryDate === 'Permanent' ? 'Permanent' : `Valid until ${(cert.expiryDate ?? '').split(' ')[2]}`}
                 </div>
               </div>
               <div className="absolute -bottom-6 right-6 w-12 h-12 bg-white rounded-full flex items-center justify-center border-4 border-white shadow-sm">
@@ -173,7 +173,7 @@ export default function CertificationsPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2 mb-3">
-                  {cert.skills.map((skill, index) => (
+                  {(cert.skills ?? []).map((skill, index) => (
                     <span key={index} className="px-2 py-1 bg-gray-50 text-gray-600 text-xs rounded-md border border-gray-100">
                       {skill}
                     </span>

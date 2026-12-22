@@ -1,4 +1,5 @@
 import { ExecutionContext, Injectable } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { ThrottlerGuard, ThrottlerModuleOptions } from '@nestjs/throttler';
 
 /**
@@ -25,6 +26,24 @@ export const rateLimitConfig: ThrottlerModuleOptions = {
   ],
 };
 
+const jwt = new JwtService({});
+
+/**
+ * User id of a request that carries a valid access token, else null. The
+ * signature is checked: an invented token must not buy a fresh allowance.
+ */
+function signedInUser(req: Record<string, any>): string | null {
+  const secret = process.env.JWT_SECRET;
+  const token = req.cookies?.access_token ?? /^Bearer (.+)$/i.exec(req.headers?.authorization)?.[1];
+  if (!secret || typeof token !== 'string') return null;
+  try {
+    const payload = jwt.verify<{ sub?: string; type?: string }>(token, { secret });
+    return payload.type ? null : (payload.sub ?? null);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Custom Throttler Guard
  * Extends default guard with custom logic
@@ -32,14 +51,19 @@ export const rateLimitConfig: ThrottlerModuleOptions = {
 @Injectable()
 export class CustomThrottlerGuard extends ThrottlerGuard {
   /**
-   * Client IP for rate limiting.
+   * Who a request counts against: the signed-in user, else the client IP.
    *
-   * Uses `req.ip`, which Express derives from X-Forwarded-For only through
+   * People behind one office connection or one frontend proxy share an IP, so
+   * counting signed-in traffic by IP makes them use up each other's limit.
+   *
+   * The IP is `req.ip`, which Express derives from X-Forwarded-For only through
    * proxies listed in TRUST_PROXY (see trust-proxy.ts). Reading the header
    * directly let any client send a fresh value per request and dodge every
    * limit, including the login limit.
    */
   protected async getTracker(req: Record<string, any>): Promise<string> {
+    const user = signedInUser(req);
+    if (user) return `user:${user}`;
     return req.ip || req.socket?.remoteAddress || 'unknown';
   }
 

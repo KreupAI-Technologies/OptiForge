@@ -275,7 +275,7 @@ export default function TechnicalDrawingsPage() {
                   </TableRow>
                 ) : (
                   drawings.map((drawing) => {
-                    const ext = (drawing.fileName.split('.').pop() || 'FILE').toUpperCase();
+                    const ext = ((drawing.fileName ?? '').split('.').pop() || 'FILE').toUpperCase();
                     const isCad = /dwg|dxf|step|stp|iges|igs/i.test(ext);
                     return (
                     <TableRow key={drawing.id} className="group hover:bg-blue-50/30 transition-colors">

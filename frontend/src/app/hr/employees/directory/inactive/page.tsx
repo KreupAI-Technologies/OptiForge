@@ -106,9 +106,9 @@ export default function InactiveEmployeesPage() {
 
   const filteredData = useMemo(() => {
     return employees.filter(emp => {
-      const matchesSearch = emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           emp.employeeCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           emp.email.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (emp.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (emp.employeeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (emp.email ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDept = filterDepartment === 'All Departments' || emp.department === filterDepartment;
       const matchesType = filterSeparationType === 'all' || emp.separationType === filterSeparationType;
       return matchesSearch && matchesDept && matchesType;
@@ -301,7 +301,7 @@ export default function InactiveEmployeesPage() {
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Service</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.avgServiceYears.toFixed(1)}y</div>
+          <div className="text-2xl font-bold text-purple-600">{Number(stats.avgServiceYears ?? 0).toFixed(1)}y</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Rehire Eligible</div>

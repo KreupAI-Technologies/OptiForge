@@ -272,7 +272,7 @@ export default function DeliveryAnalyticsPage() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium border ${RATING_STYLE[lane.rating]}`}>
-                        {lane.rating.toUpperCase()}
+                        {(lane.rating ?? '').toUpperCase()}
                       </span>
                     </td>
                   </tr>

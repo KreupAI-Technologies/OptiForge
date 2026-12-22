@@ -77,7 +77,7 @@ export default function BOQManagementPage() {
         if (!selectedBOQ || !lineForm) return;
         if (!lineForm.description.trim()) { setError('Description is required.'); return; }
         const payload = {
-            description: lineForm.description.trim(),
+            description: (lineForm.description ?? '').trim(),
             quantity: Number(lineForm.quantity) || 0,
             unit: lineForm.unit || 'PCS',
             rate: Number(lineForm.rate) || 0,
@@ -223,7 +223,7 @@ export default function BOQManagementPage() {
                                         </div>
                                     </div>
                                     <div className="text-[10px] text-gray-500 mt-1">{new Date(boq.createdAt).toLocaleDateString()}</div>
-                                    <div className="text-xs font-black text-blue-600 mt-2">₹{boq.totalAmount.toLocaleString()}</div>
+                                    <div className="text-xs font-black text-blue-600 mt-2">₹{(boq.totalAmount ?? 0).toLocaleString()}</div>
                                 </div>
                             ))}
                             {boqs.length === 0 && <p className="text-xs text-gray-400 py-4 text-center">No BOQs found</p>}
@@ -294,7 +294,7 @@ export default function BOQManagementPage() {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-100">
-                                        {activeTab === 'items' && selectedBOQ.items.map((item) => (
+                                        {activeTab === 'items' && (selectedBOQ.items ?? []).map((item) => (
                                             <tr key={item.id} className="hover:bg-gray-50 group transition-all">
                                                 <td className="px-4 py-3">
                                                     <div className="text-sm font-bold text-gray-900">{item.description}</div>
@@ -309,10 +309,10 @@ export default function BOQManagementPage() {
                                                     {item.quantity} {item.unit}
                                                 </td>
                                                 <td className="px-4 py-3 text-right text-xs font-bold">
-                                                    ₹{item.rate.toLocaleString()}
+                                                    ₹{(item.rate ?? 0).toLocaleString()}
                                                 </td>
                                                 <td className="px-4 py-3 text-right text-xs font-black text-gray-900 border-r border-gray-50">
-                                                    ₹{item.amount.toLocaleString()}
+                                                    ₹{(item.amount ?? 0).toLocaleString()}
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     <div className="flex justify-center">
@@ -340,10 +340,10 @@ export default function BOQManagementPage() {
                                         {activeTab === 'history' && boqs.map((b) => (
                                             <tr key={b.id} className="text-xs">
                                                 <td className="px-4 py-3 font-bold">{b.name}</td>
-                                                <td className="px-4 py-3 uppercase">{b.status.replace('_', ' ')}</td>
-                                                <td className="px-4 py-3 text-right">{b.items.length} lines</td>
+                                                <td className="px-4 py-3 uppercase">{(b.status ?? '').replace('_', ' ')}</td>
+                                                <td className="px-4 py-3 text-right">{(b.items ?? []).length} lines</td>
                                                 <td className="px-4 py-3 text-right">{new Date(b.createdAt).toLocaleDateString()}</td>
-                                                <td className="px-4 py-3 text-right font-black">₹{b.totalAmount.toLocaleString()}</td>
+                                                <td className="px-4 py-3 text-right font-black">₹{(b.totalAmount ?? 0).toLocaleString()}</td>
                                                 <td colSpan={2} className="px-4 py-3 text-gray-500">{(b as any).approvedBy ? `Approved by ${(b as any).approvedBy}` : ''}</td>
                                             </tr>
                                         ))}
@@ -351,7 +351,7 @@ export default function BOQManagementPage() {
                                     <tfoot className="bg-gray-50">
                                         <tr>
                                             <td colSpan={4} className="px-4 py-3 text-right text-xs font-black text-gray-500 uppercase">Subtotal</td>
-                                            <td className="px-4 py-3 text-right text-sm font-black text-blue-700">₹{selectedBOQ.totalAmount.toLocaleString()}</td>
+                                            <td className="px-4 py-3 text-right text-sm font-black text-blue-700">₹{(selectedBOQ.totalAmount ?? 0).toLocaleString()}</td>
                                             <td colSpan={2}></td>
                                         </tr>
                                     </tfoot>

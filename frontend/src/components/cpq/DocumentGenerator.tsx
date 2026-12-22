@@ -176,7 +176,7 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
   };
 
   const filteredTemplates = templates.filter((template) => {
-    const matchesSearch = template.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (template.name ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = typeFilter === 'all' || template.type === typeFilter;
     const matchesStatus = statusFilter === 'all' || template.status === statusFilter;
     return matchesSearch && matchesType && matchesStatus;
@@ -184,8 +184,8 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
 
   const filteredDocuments = documents.filter((doc) => {
     const matchesSearch =
-      doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.customer.name.toLowerCase().includes(searchQuery.toLowerCase());
+      (doc.title ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (doc.customer.name ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = typeFilter === 'all' || doc.documentType === typeFilter;
     const matchesStatus = statusFilter === 'all' || doc.status === statusFilter;
     return matchesSearch && matchesType && matchesStatus;
@@ -396,7 +396,7 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
                       <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
                         <span className="flex items-center">
                           <Package className="h-3 w-3 mr-1" />
-                          {template.fields.length} fields
+                          {(template.fields ?? []).length} fields
                         </span>
                         <span className="flex items-center">
                           <Star className="h-3 w-3 mr-1" />

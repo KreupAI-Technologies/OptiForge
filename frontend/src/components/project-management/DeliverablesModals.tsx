@@ -317,7 +317,7 @@ export function VersionHistoryModal({ isOpen, onClose, deliverable }: any) {
     setFiles(null)
     setError(null)
     AttachmentsService.list(DELIVERABLE_ENTITY, String(deliverable.id))
-      .then((rows) => setFiles([...rows].sort((a, b) => b.createdAt.localeCompare(a.createdAt))))
+      .then((rows) => setFiles([...rows].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))))
       .catch((err) => setError(err instanceof Error ? err.message : 'Could not load documents'))
   }, [isOpen, deliverable?.id])
 

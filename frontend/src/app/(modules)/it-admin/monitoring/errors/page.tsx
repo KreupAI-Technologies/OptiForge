@@ -291,7 +291,7 @@ function ErrorRow({
           {detail?.sampleStack && (
             <pre className="text-xs bg-gray-900 text-gray-100 rounded p-3 overflow-x-auto max-h-64">{detail.sampleStack}</pre>
           )}
-          {detail && detail.recent.length > 0 && (
+          {detail && (detail.recent ?? []).length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
@@ -305,7 +305,7 @@ function ErrorRow({
                   </tr>
                 </thead>
                 <tbody>
-                  {detail.recent.map((o) => (
+                  {(detail.recent ?? []).map((o) => (
                     <tr key={o.id} className="border-b border-gray-100">
                       <td className="py-1 pr-3">{when(o.at)}</td>
                       <td className="py-1 pr-3 font-mono">

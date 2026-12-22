@@ -96,8 +96,8 @@ export default function PartsReturnsPage() {
 
   // Filter returns
   const filteredReturns = mockReturns.filter(ret => {
-    const matchesSearch = ret.returnId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      ret.returnedBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const matchesSearch = (ret.returnId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (ret.returnedBy ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       ret.customerName?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || ret.status === statusFilter;
     const matchesReason = reasonFilter === 'all' || ret.returnReason === reasonFilter;
@@ -355,13 +355,13 @@ export default function PartsReturnsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${getReasonColor(ret.returnReason)}`}>
-                      {ret.returnReason.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase())}
+                      {(ret.returnReason ?? '').replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase())}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       {getReturnTypeIcon(ret.returnType)}
-                      {ret.returnType.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase())}
+                      {(ret.returnType ?? '').replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase())}
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -384,7 +384,7 @@ export default function PartsReturnsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusColor(ret.status)}`}>
-                      {ret.status.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase())}
+                      {(ret.status ?? '').replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase())}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -510,7 +510,7 @@ export default function PartsReturnsPage() {
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
-                      {selectedReturn.items.map((item) => (
+                      {(selectedReturn.items ?? []).map((item) => (
                         <tr key={item.id}>
                           <td className="px-4 py-3">
                             <div>
@@ -530,7 +530,7 @@ export default function PartsReturnsPage() {
                               item.condition === 'poor' ? 'bg-orange-100 text-orange-700' :
                               'bg-red-100 text-red-700'
                             }`}>
-                              {item.condition.replace('_', ' ').toUpperCase()}
+                              {(item.condition ?? '').replace('_', ' ').toUpperCase()}
                             </span>
                           </td>
                           <td className="px-4 py-3">
@@ -541,7 +541,7 @@ export default function PartsReturnsPage() {
                               item.action === 'vendor_return' ? 'bg-purple-100 text-purple-700' :
                               'bg-gray-100 text-gray-700'
                             }`}>
-                              {item.action.replace('_', ' ').toUpperCase()}
+                              {(item.action ?? '').replace('_', ' ').toUpperCase()}
                             </span>
                           </td>
                           <td className="px-4 py-3 text-sm text-right font-medium">{formatCurrency(item.totalCost)}</td>

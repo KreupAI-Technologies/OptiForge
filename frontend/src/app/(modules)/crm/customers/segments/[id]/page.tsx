@@ -112,7 +112,7 @@ export default function SegmentDetailPage() {
           status: data.status === 'inactive' ? 'inactive' : 'active',
         });
         setCustomers(
-          members.customers.map((m) => ({
+          (members.customers ?? []).map((m) => ({
             id: m.id,
             name: m.contactPerson || m.customerName,
             company: m.customerName,
@@ -138,9 +138,9 @@ export default function SegmentDetailPage() {
   const filteredCustomers = customers.filter(customer => {
     const q = searchTerm.toLowerCase();
     const matchesSearch =
-      customer.name.toLowerCase().includes(q) ||
-      customer.company.toLowerCase().includes(q) ||
-      customer.email.toLowerCase().includes(q);
+      (customer.name ?? '').toLowerCase().includes(q) ||
+      (customer.company ?? '').toLowerCase().includes(q) ||
+      (customer.email ?? '').toLowerCase().includes(q);
     const matchesStatus = filterStatus === 'all' || customer.status === filterStatus;
     return matchesSearch && matchesStatus;
   });
@@ -235,7 +235,7 @@ export default function SegmentDetailPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Total Customers</p>
               <p className="text-3xl font-bold text-gray-900 mt-2">
-                {segment.customerCount === null ? '—' : segment.customerCount.toLocaleString()}
+                {segment.customerCount === null ? '—' : (segment.customerCount ?? 0).toLocaleString()}
               </p>
             </div>
             <Users className="h-10 w-10 text-blue-600" />
@@ -283,7 +283,7 @@ export default function SegmentDetailPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-8">
         <h2 className="text-lg font-semibold text-gray-900 mb-2">Segment Criteria</h2>
         <div className="flex flex-wrap gap-2">
-          {segment.criteria.map((criterion, index) => (
+          {(segment.criteria ?? []).map((criterion, index) => (
             <span
               key={index}
               className="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full text-sm font-medium"
@@ -291,11 +291,11 @@ export default function SegmentDetailPage() {
               {criterion}
             </span>
           ))}
-          {segment.criteria.length === 0 && <span className="text-sm text-gray-500">No rules: every customer is a member.</span>}
+          {(segment.criteria ?? []).length === 0 && <span className="text-sm text-gray-500">No rules: every customer is a member.</span>}
         </div>
-        {segment.unmeasurable.length > 0 && (
+        {(segment.unmeasurable ?? []).length > 0 && (
           <p className="mt-2 text-sm text-amber-700">
-            Can&apos;t evaluate {segment.unmeasurable.join(', ')}. Edit the segment and rebuild these as rules.
+            Can&apos;t evaluate {(segment.unmeasurable ?? []).join(', ')}. Edit the segment and rebuild these as rules.
           </p>
         )}
       </div>
@@ -368,7 +368,7 @@ export default function SegmentDetailPage() {
                     <div className="flex items-center">
                       <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
                         <span className="text-blue-600 font-medium">
-                          {customer.name.split(' ').map(n => n[0]).join('')}
+                          {(customer.name ?? '').split(' ').map(n => n[0]).join('')}
                         </span>
                       </div>
                       <div className="ml-3">
@@ -402,7 +402,7 @@ export default function SegmentDetailPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className="font-semibold text-gray-900">
-                      {customer.totalSpent.toLocaleString()}
+                      {(customer.totalSpent ?? 0).toLocaleString()}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-600">

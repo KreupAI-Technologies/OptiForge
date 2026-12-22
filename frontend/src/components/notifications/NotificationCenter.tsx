@@ -177,9 +177,9 @@ function NotificationItem({ notification, onMarkAsRead, onArchive, onDelete, onC
           )}
 
           {/* Actions */}
-          {notification.actions && notification.actions.length > 0 && (
+          {notification.actions && (notification.actions ?? []).length > 0 && (
             <div className="flex gap-2 mt-3">
-              {notification.actions.map(action => (
+              {(notification.actions ?? []).map(action => (
                 action.href ? (
                   <Link
                     key={action.id}

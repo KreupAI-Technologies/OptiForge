@@ -117,25 +117,25 @@ export default function InventoryAdvancedFeaturesPage() {
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <Package className="w-4 h-4" /> Stocked SKUs
                 </div>
-                <div className="mt-1 text-xl font-bold text-gray-900">{invStats.skus.toLocaleString()}</div>
+                <div className="mt-1 text-xl font-bold text-gray-900">{(invStats.skus ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 bg-white p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <DollarSign className="w-4 h-4" /> Stock Value
                 </div>
-                <div className="mt-1 text-xl font-bold text-gray-900">₹{invStats.totalValue.toLocaleString()}</div>
+                <div className="mt-1 text-xl font-bold text-gray-900">₹{(invStats.totalValue ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 bg-white p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <AlertTriangle className="w-4 h-4" /> Below Reorder
                 </div>
-                <div className="mt-1 text-xl font-bold text-gray-900">{invStats.belowReorder.toLocaleString()}</div>
+                <div className="mt-1 text-xl font-bold text-gray-900">{(invStats.belowReorder ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 bg-white p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <TrendingUp className="w-4 h-4" /> Available Units
                 </div>
-                <div className="mt-1 text-xl font-bold text-gray-900">{invStats.availableUnits.toLocaleString()}</div>
+                <div className="mt-1 text-xl font-bold text-gray-900">{(invStats.availableUnits ?? 0).toLocaleString()}</div>
               </div>
             </div>
           )}

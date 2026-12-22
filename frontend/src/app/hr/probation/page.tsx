@@ -489,7 +489,7 @@ export default function Page() {
                       selectedEmployee.overallRating >= 3.5 ? 'text-yellow-600' :
                       'text-red-600'
                     }`}>
-                      {selectedEmployee.overallRating.toFixed(1)} / 5.0
+                      {Number(selectedEmployee.overallRating ?? 0).toFixed(1)} / 5.0
                     </p>
                   </div>
                   <div>

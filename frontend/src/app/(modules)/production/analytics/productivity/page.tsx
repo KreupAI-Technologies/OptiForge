@@ -358,23 +358,23 @@ export default function ProductivityAnalytics() {
                   <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="py-4 px-4 text-sm text-gray-900 font-medium">{month.month}</td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right font-semibold">
-                      {month.totalOutput.toLocaleString()}
+                      {(month.totalOutput ?? 0).toLocaleString()}
                     </td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right">
-                      {month.laborHours.toLocaleString()}
+                      {(month.laborHours ?? 0).toLocaleString()}
                     </td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right">
-                      {month.machineHours.toLocaleString()}
+                      {(month.machineHours ?? 0).toLocaleString()}
                     </td>
                     <td className="py-4 px-4 text-sm text-right">
                       <span className="font-semibold text-blue-600">{month.productivity}</span>
                       <span className="text-xs text-gray-600"> units/hr</span>
                     </td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right">
-                      ₹{month.revenue.toLocaleString()}
+                      ₹{(month.revenue ?? 0).toLocaleString()}
                     </td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right">
-                      ₹{month.costPerUnit.toLocaleString()}
+                      ₹{(month.costPerUnit ?? 0).toLocaleString()}
                     </td>
                   </tr>
                 ))}
@@ -398,7 +398,7 @@ export default function ProductivityAnalytics() {
                   <div className="flex-1">
                     <h3 className="font-semibold text-gray-900">{line.productLine}</h3>
                     <p className="text-xs text-gray-600 mt-1">
-                      {line.unitsProduced.toLocaleString()} units | {line.laborHours} labor hrs | {line.machineHours} machine hrs
+                      {(line.unitsProduced ?? 0).toLocaleString()} units | {line.laborHours} labor hrs | {line.machineHours} machine hrs
                     </p>
                   </div>
                   <div className="text-right">
@@ -412,7 +412,7 @@ export default function ProductivityAnalytics() {
                   <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
                     <span>vs Target: {line.targetUnitsPerHour} units/hr</span>
                     <span className={`font-semibold ${getVarianceColor(line.variance)}`}>
-                      {line.variance >= 0 ? '+' : ''}{line.variance.toFixed(1)}%
+                      {line.variance >= 0 ? '+' : ''}{Number(line.variance ?? 0).toFixed(1)}%
                     </span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
@@ -433,11 +433,11 @@ export default function ProductivityAnalytics() {
                 <div className="grid grid-cols-3 gap-2 text-sm">
                   <div>
                     <p className="text-xs text-gray-600">Material Cost</p>
-                    <p className="font-semibold text-gray-900">₹{line.revenue.toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">₹{(line.revenue ?? 0).toLocaleString()}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-600">Labour Cost</p>
-                    <p className="font-semibold text-gray-900">₹{line.costOfProduction.toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">₹{(line.costOfProduction ?? 0).toLocaleString()}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-gray-600">Utilization</p>
@@ -479,7 +479,7 @@ export default function ProductivityAnalytics() {
                     <td className="py-4 px-4 text-sm text-gray-600 text-center">{worker.shift}</td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right">{worker.hoursWorked}</td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right font-medium">
-                      {worker.unitsProduced.toLocaleString()}
+                      {(worker.unitsProduced ?? 0).toLocaleString()}
                     </td>
                     <td className="py-4 px-4 text-right">
                       <span className={`font-semibold ${worker.productivityRate >= worker.targetRate ? 'text-green-600' : 'text-orange-600'
@@ -491,7 +491,7 @@ export default function ProductivityAnalytics() {
                     <td className="py-4 px-4 text-sm text-gray-900 text-right">{worker.qualityScore}%</td>
                     <td className="py-4 px-4 text-center">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getPerformanceColor(worker.performanceRating)}`}>
-                        {worker.performanceRating.toUpperCase()}
+                        {(worker.performanceRating ?? '').toUpperCase()}
                       </span>
                     </td>
                   </tr>

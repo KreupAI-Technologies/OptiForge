@@ -246,8 +246,8 @@ export default function TasksListPage() {
   const filteredTasks = useMemo(() => {
     return tasks.filter(task => {
       const matchesProject = selectedProjectId === 'all' || task.projectId === selectedProjectId;
-      const matchesSearch = task.taskName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        task.taskNumber.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (task.taskName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (task.taskNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = statusFilter === 'All' || task.status === statusFilter;
       const matchesPriority = priorityFilter === 'All' || task.priority === priorityFilter;
 
@@ -389,7 +389,7 @@ export default function TasksListPage() {
                   <div className="w-6 h-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-[10px] font-bold border border-blue-100">
                     {task.avatar}
                   </div>
-                  <span className="text-xs text-gray-600 truncate max-w-[80px]">{task.assignedTo.split(' ')[0]}</span>
+                  <span className="text-xs text-gray-600 truncate max-w-[80px]">{(task.assignedTo ?? '').split(' ')[0]}</span>
                 </div>
                 <div className="flex items-center gap-1 text-xs text-gray-500">
                   <Calendar className="w-3 h-3" />

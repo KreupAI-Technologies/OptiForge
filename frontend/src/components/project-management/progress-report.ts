@@ -44,7 +44,7 @@ export function progressReport(rows: ProgressReportEntry[], today: Date = new Da
   }
   const packages = [...latest.entries()]
     .map(([name, r]) => ({ name, percent: Math.max(0, Math.min(100, num(r.completionPercent))), lastDate: day(r.date) }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
   const overallProgress = packages.length
     ? Math.round(packages.reduce((s, p) => s + p.percent, 0) / packages.length)
     : null;
@@ -125,5 +125,5 @@ export function progressComparison(
         actual >= 100 ? 'Complete' : target != null && actual >= target ? 'On Target' : gain > 0 ? 'Moving' : 'Stalled';
       return { name, actual, weekAgo: prior, gain, status };
     })
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
 }

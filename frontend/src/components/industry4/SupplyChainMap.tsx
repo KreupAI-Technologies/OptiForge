@@ -41,11 +41,11 @@ export function SupplyChainMap({ flow, loading = false, currency = 'INR', onSupp
             <p className="text-sm font-medium text-gray-700 dark:text-gray-200 mb-2 flex items-center gap-1.5">
               <Package className="w-4 h-4" /> Inbound from suppliers
             </p>
-            {flow.inbound.length === 0 && (
+            {(flow.inbound ?? []).length === 0 && (
               <p className="text-sm text-gray-500">{loading ? 'Loading purchase orders…' : 'No open purchase orders.'}</p>
             )}
             <div className="space-y-1.5">
-              {flow.inbound.map((s) => (
+              {(flow.inbound ?? []).map((s) => (
                 <button
                   key={s.vendor}
                   type="button"
@@ -83,20 +83,20 @@ export function SupplyChainMap({ flow, loading = false, currency = 'INR', onSupp
             <p className="text-sm font-medium text-gray-700 dark:text-gray-200 mb-2 flex items-center gap-1.5">
               <Truck className="w-4 h-4" /> Outbound to customers
             </p>
-            {flow.outboundByStatus.length > 0 && (
+            {(flow.outboundByStatus ?? []).length > 0 && (
               <div className="flex flex-wrap gap-1.5 mb-2">
-                {flow.outboundByStatus.map((s) => (
+                {(flow.outboundByStatus ?? []).map((s) => (
                   <span key={s.status} className="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-xs">
                     {s.status}: {s.count}
                   </span>
                 ))}
               </div>
             )}
-            {flow.outbound.length === 0 && (
+            {(flow.outbound ?? []).length === 0 && (
               <p className="text-sm text-gray-500">{loading ? 'Loading shipments…' : 'No open shipments.'}</p>
             )}
             <div className="space-y-1.5">
-              {flow.outbound.map((s) => (
+              {(flow.outbound ?? []).map((s) => (
                 <button
                   key={s.id}
                   type="button"

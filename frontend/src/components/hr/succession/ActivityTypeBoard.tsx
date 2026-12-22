@@ -115,13 +115,13 @@ export function ActivityTypeBoard({
 
       <div className="space-y-3">
         {groups
-          .filter((g) => g.rows.length)
+          .filter((g) => (g.rows ?? []).length)
           .map((g) => (
             <div key={g.key || 'all'} className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
               {groupBy && (
                 <div className="border-b bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-800">
                   {groupLabel ? `${groupLabel}: ` : ''}
-                  {g.key} <span className="font-normal text-gray-500">· {g.rows.length}</span>
+                  {g.key} <span className="font-normal text-gray-500">· {(g.rows ?? []).length}</span>
                 </div>
               )}
               <table className="w-full text-sm">
@@ -136,7 +136,7 @@ export function ActivityTypeBoard({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {g.rows.map((r) => (
+                  {(g.rows ?? []).map((r) => (
                     <tr key={`${r.planId}:${r.activity.id}`}>
                       <td className="px-4 py-2">
                         <div className="font-medium text-gray-900">{r.employeeName}</div>

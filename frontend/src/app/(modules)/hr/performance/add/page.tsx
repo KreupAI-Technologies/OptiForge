@@ -130,9 +130,9 @@ export default function AddPerformancePage() {
 
   const filteredEmployees = allEmployees.filter(
     (emp) =>
-      emp.name.toLowerCase().includes(employeeSearchQuery.toLowerCase()) ||
-      emp.employeeId.toLowerCase().includes(employeeSearchQuery.toLowerCase()) ||
-      emp.department.toLowerCase().includes(employeeSearchQuery.toLowerCase())
+      (emp.name ?? '').toLowerCase().includes(employeeSearchQuery.toLowerCase()) ||
+      (emp.employeeId ?? '').toLowerCase().includes(employeeSearchQuery.toLowerCase()) ||
+      (emp.department ?? '').toLowerCase().includes(employeeSearchQuery.toLowerCase())
   );
 
   const handleSelectEmployee = (employee: Employee) => {
@@ -271,15 +271,15 @@ export default function AddPerformancePage() {
       newErrors.ratings = 'At least one performance rating is required';
     }
 
-    if (!formData.strengths || formData.strengths.trim().length < 20) {
+    if (!formData.strengths || (formData.strengths ?? '').trim().length < 20) {
       newErrors.strengths = 'Strengths must be at least 20 characters';
     }
 
-    if (!formData.areasForImprovement || formData.areasForImprovement.trim().length < 20) {
+    if (!formData.areasForImprovement || (formData.areasForImprovement ?? '').trim().length < 20) {
       newErrors.areasForImprovement = 'Areas for improvement must be at least 20 characters';
     }
 
-    if (!formData.comments || formData.comments.trim().length < 20) {
+    if (!formData.comments || (formData.comments ?? '').trim().length < 20) {
       newErrors.comments = 'Comments must be at least 20 characters';
     }
 

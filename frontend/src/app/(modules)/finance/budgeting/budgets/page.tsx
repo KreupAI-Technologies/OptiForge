@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { lookup } from '@/lib/lookup';
 
 interface Budget {
   id: string;
@@ -169,11 +170,11 @@ export default function BudgetsPage() {
       return;
     }
     const payload: any = {
-      budgetName: form.budgetName.trim(),
-      budgetCode: form.budgetCode.trim() || undefined,
-      fiscalYear: form.fiscalYear.trim() || undefined,
-      department: form.department.trim() || undefined,
-      costCenter: form.costCenter.trim() || undefined,
+      budgetName: (form.budgetName ?? '').trim(),
+      budgetCode: (form.budgetCode ?? '').trim() || undefined,
+      fiscalYear: (form.fiscalYear ?? '').trim() || undefined,
+      department: (form.department ?? '').trim() || undefined,
+      costCenter: (form.costCenter ?? '').trim() || undefined,
       budgetType: `${form.budgetType} Budget`,
       totalBudgetedAmount: Number(form.totalBudget),
       startDate: form.startDate || undefined,
@@ -281,7 +282,7 @@ export default function BudgetsPage() {
   const handleEditBudget = (budget: Budget) => {
     if (budget.status === 'Locked' || budget.status === 'Closed') {
       setActionError(
-        `Budget "${budget.budgetName}" is ${budget.status.toLowerCase()} and cannot be edited. Unlock it first.`,
+        `Budget "${budget.budgetName}" is ${(budget.status ?? '').toLowerCase()} and cannot be edited. Unlock it first.`,
       );
       return;
     }
@@ -364,9 +365,9 @@ export default function BudgetsPage() {
 
   const filteredBudgets = budgets.filter(budget => {
     const matchesSearch =
-      budget.budgetName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      budget.budgetCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      budget.department.toLowerCase().includes(searchTerm.toLowerCase());
+      (budget.budgetName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (budget.budgetCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (budget.department ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesType = (typeFilter === 'all' || budget.budgetType === typeFilter) && (!yearFilter || budget.fiscalYear === yearFilter);
     const matchesStatus = statusFilter === 'all' || budget.status === statusFilter;
@@ -414,7 +415,7 @@ export default function BudgetsPage() {
       Locked: Lock,
       Closed: XCircle
     };
-    const Icon = icons[status as keyof typeof icons];
+    const Icon = lookup(icons, status);
 
     return (
       <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${styles[status as keyof typeof styles]}`}>

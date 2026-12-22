@@ -48,8 +48,8 @@ export function InvoiceForm({ existing }: { existing?: ServiceInvoice }) {
     e.preventDefault();
     setError(null);
     const items = rows
-      .filter((r) => r.description.trim())
-      .map((r) => ({ description: r.description.trim(), kind: r.kind, partNumber: r.partNumber.trim() || undefined, quantity: Number(r.quantity) || 1, unitPrice: Number(r.unitPrice) || 0 }));
+      .filter((r) => (r.description ?? '').trim())
+      .map((r) => ({ description: (r.description ?? '').trim(), kind: r.kind, partNumber: (r.partNumber ?? '').trim() || undefined, quantity: Number(r.quantity) || 1, unitPrice: Number(r.unitPrice) || 0 }));
     if (!items.length && !contract) return setError('Add at least one line');
     const pricing = {
       taxRate: Number(taxRate) || 0,

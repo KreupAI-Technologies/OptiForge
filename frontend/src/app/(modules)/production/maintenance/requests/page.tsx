@@ -86,10 +86,10 @@ export default function MaintenanceRequestsPage() {
 
   const filteredRequests = maintenanceRequests.filter(request => {
     const matchesSearch =
-      request.requestNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.equipmentCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.equipmentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.requestedBy.toLowerCase().includes(searchTerm.toLowerCase());
+      (request.requestNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (request.equipmentCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (request.equipmentName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (request.requestedBy ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = filterStatus === 'all' || request.status === filterStatus;
     const matchesPriority = filterPriority === 'all' || request.priority === filterPriority;
@@ -457,12 +457,12 @@ export default function MaintenanceRequestsPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Estimated Cost</label>
-                  <p className="text-gray-900">₹{selectedRequest.estimatedCost.toLocaleString()}</p>
+                  <p className="text-gray-900">₹{(selectedRequest.estimatedCost ?? 0).toLocaleString()}</p>
                 </div>
                 {selectedRequest.actualCost && (
                   <div>
                     <label className="text-sm font-medium text-gray-700">Actual Cost</label>
-                    <p className="text-gray-900">₹{selectedRequest.actualCost.toLocaleString()}</p>
+                    <p className="text-gray-900">₹{(selectedRequest.actualCost ?? 0).toLocaleString()}</p>
                   </div>
                 )}
                 <div>

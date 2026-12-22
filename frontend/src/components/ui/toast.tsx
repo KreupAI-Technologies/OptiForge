@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react'
 import { CheckCircle2, XCircle, AlertTriangle, Info, X } from 'lucide-react'
+import { lookup } from '@/lib/lookup';
 
 export interface Toast {
   id: string
@@ -129,7 +130,7 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onRemove }) => {
     }
   }
 
-  const config = variantConfig[toast.variant]
+  const config = lookup(variantConfig, toast.variant)
   const Icon = config.icon
 
   return (

@@ -106,10 +106,10 @@ export default function YardManagementPage() {
 
   const filteredVehicles = yardVehicles.filter(vehicle => {
     const matchesSearch =
-      vehicle.vehicleNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vehicle.carrierName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vehicle.driverName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vehicle.parkingSpot.toLowerCase().includes(searchTerm.toLowerCase());
+      (vehicle.vehicleNo ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (vehicle.carrierName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (vehicle.driverName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (vehicle.parkingSpot ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || vehicle.status === statusFilter;
 
@@ -269,7 +269,7 @@ export default function YardManagementPage() {
               <div className="bg-green-50 rounded-lg p-3">
                 <p className="text-xs text-green-600 font-medium mb-1">Parking Spot</p>
                 <p className="text-lg font-bold text-green-900">{vehicle.parkingSpot}</p>
-                <p className="text-xs text-green-700 mt-0.5">Checked in: {vehicle.checkInTime.split(' ')[1]}</p>
+                <p className="text-xs text-green-700 mt-0.5">Checked in: {(vehicle.checkInTime ?? '').split(' ')[1]}</p>
               </div>
             </div>
 
@@ -285,7 +285,7 @@ export default function YardManagementPage() {
                 </div>
                 <div>
                   <p className="text-gray-500">Est. Departure</p>
-                  <p className="font-medium text-gray-900">{vehicle.estimatedDeparture.split(' ')[1]}</p>
+                  <p className="font-medium text-gray-900">{(vehicle.estimatedDeparture ?? '').split(' ')[1]}</p>
                 </div>
                 <div>
                   <p className="text-gray-500">Wait Time</p>
@@ -353,7 +353,7 @@ export default function YardManagementPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3">
           <div className="w-full max-w-md rounded-xl bg-white p-4">
             <h2 className="text-lg font-bold mb-3">Assign a dock to {assigning.vehicle.vehicleNo}</h2>
-            {assigning.doors.length === 0 ? (
+            {(assigning.doors ?? []).length === 0 ? (
               <p className="text-sm text-gray-600">No dock door is available right now.</p>
             ) : (
               <select
@@ -362,7 +362,7 @@ export default function YardManagementPage() {
                 className="w-full rounded-lg border border-gray-300 px-3 py-2"
                 aria-label="Dock door"
               >
-                {assigning.doors.map((d) => (
+                {(assigning.doors ?? []).map((d) => (
                   <option key={d.doorNo} value={d.doorNo}>
                     {d.doorNo} {d.doorName ? `- ${d.doorName}` : ''} ({d.type})
                   </option>

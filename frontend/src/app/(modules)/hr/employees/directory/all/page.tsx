@@ -96,9 +96,9 @@ export default function EmployeeDirectoryPage() {
     }, []);
 
     const filteredEmployees = employees.filter(emp => {
-        const matchesSearch = emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            emp.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            emp.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = (emp.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (emp.email ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (emp.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesDept = departmentFilter === 'all' || emp.department === departmentFilter;
         const matchesStatus = statusFilter === 'all' || emp.status === statusFilter;
         return matchesSearch && matchesDept && matchesStatus;
@@ -199,7 +199,7 @@ export default function EmployeeDirectoryPage() {
                                 <div className="flex justify-between items-start mb-2">
                                     <div className="flex items-center gap-2">
                                         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
-                                            {employee.name.charAt(0)}
+                                            {(employee.name ?? '').charAt(0)}
                                         </div>
                                         <div>
                                             <h3 className="text-lg font-semibold text-white group-hover:text-blue-400 transition-colors">{employee.name}</h3>

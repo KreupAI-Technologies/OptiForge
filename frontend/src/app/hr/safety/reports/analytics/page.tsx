@@ -165,7 +165,7 @@ export default function IncidentAnalyticsPage() {
         if (!cancelled) {
           setAllIncidents(rows);
           setMonthlyTrends(
-            trends.monthlyTrends.map((m) => ({
+            (trends.monthlyTrends ?? []).map((m) => ({
               month: m.month,
               incidents: m.incidents,
               nearMisses: m.nearMisses,

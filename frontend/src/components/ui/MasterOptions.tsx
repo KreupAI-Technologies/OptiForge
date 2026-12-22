@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { inventoryService } from '@/services/InventoryService'
 import { projectManagementService } from '@/services/ProjectManagementService'
+import { commonMastersService } from '@/services/common-masters.service'
 import { procurementPagesService } from '@/services/procurement-pages.service'
 
 /**
@@ -12,7 +13,7 @@ import { procurementPagesService } from '@/services/procurement-pages.service'
  */
 
 type Row = { value: string; label: string }
-type Kind = 'warehouses' | 'projects' | 'purchaseOrders'
+type Kind = 'warehouses' | 'projects' | 'purchaseOrders' | 'people' | 'itemCategories'
 type ValueKey = 'id' | 'code' | 'name'
 
 const cache = new Map<Kind, Promise<any[]>>()
@@ -24,6 +25,10 @@ function loadList(kind: Kind): Promise<any[]> {
       ? inventoryService.getWarehouses()
       : kind === 'projects'
         ? projectManagementService.getProjects()
+        : kind === 'people'
+        ? projectManagementService.getResourcePeople()
+        : kind === 'itemCategories'
+        ? commonMastersService.getAllItemCategories()
         : procurementPagesService.getPurchaseOrders()
     ).catch((e) => {
       cache.delete(kind)
@@ -98,4 +103,19 @@ export function PurchaseOrderOptions({ valueKey = 'code' }: { valueKey?: ValueKe
     return number ? { value, label: vendor ? `${number} - ${vendor}` : number } : null
   })
   return <Options rows={rows} failed={failed} what="purchase orders" />
+}
+
+/** Active users who can be put on a project (value = user id). */
+export function PeopleOptions() {
+  const { rows, failed } = useOptions('people', (p) => ({
+    value: p.id,
+    label: p.designation ? `${p.name} - ${p.designation}` : p.name,
+  }))
+  return <Options rows={rows} failed={failed} what="people" />
+}
+
+/** Item categories of the item master (value = id). */
+export function ItemCategoryOptions() {
+  const { rows, failed } = useOptions('itemCategories', (c) => ({ value: c.id, label: c.name }))
+  return <Options rows={rows} failed={failed} what="item categories" />
 }

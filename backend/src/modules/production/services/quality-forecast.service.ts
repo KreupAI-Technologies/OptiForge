@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { QualityForecast, ForecastType, ForecastStatus } from '../entities/quality-forecast.entity';
 
 @Injectable()
@@ -11,6 +12,7 @@ export class QualityForecastService {
   ) {}
 
   async create(createDto: Partial<QualityForecast>): Promise<QualityForecast> {
+    requireFields(createDto, 'forecastNumber');
     const existing = await this.qualityForecastRepository.findOne({
       where: { forecastNumber: createDto.forecastNumber },
     });

@@ -396,7 +396,7 @@ export default function CarrierContractsPage() {
                                         </div>
                                     </td>
                                     <td className="px-3 py-2 text-center">
-                                        <span className="font-bold text-gray-900">₹{contract.value.toLocaleString()}</span>
+                                        <span className="font-bold text-gray-900">₹{(contract.value ?? 0).toLocaleString()}</span>
                                     </td>
                                     <td className="px-3 py-2 text-center">
                                         <span className="text-[10px] font-black text-blue-600">{contract.sla}</span>

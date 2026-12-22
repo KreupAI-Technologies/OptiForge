@@ -289,7 +289,7 @@ export default function VendorAddPage() {
   const updateContactPerson = (id: string, field: keyof ContactPerson, value: any) => {
     setFormData((prev) => ({
       ...prev,
-      contactPersons: prev.contactPersons.map((contact) =>
+      contactPersons: (prev.contactPersons ?? []).map((contact) =>
         contact.id === id ? { ...contact, [field]: value } : contact
       ),
     }));
@@ -298,14 +298,14 @@ export default function VendorAddPage() {
   const removeContactPerson = (id: string) => {
     setFormData((prev) => ({
       ...prev,
-      contactPersons: prev.contactPersons.filter((contact) => contact.id !== id),
+      contactPersons: (prev.contactPersons ?? []).filter((contact) => contact.id !== id),
     }));
   };
 
   const setPrimaryContact = (id: string) => {
     setFormData((prev) => ({
       ...prev,
-      contactPersons: prev.contactPersons.map((contact) => ({
+      contactPersons: (prev.contactPersons ?? []).map((contact) => ({
         ...contact,
         isPrimary: contact.id === id,
       })),
@@ -332,7 +332,7 @@ export default function VendorAddPage() {
   const updateAddress = (id: string, field: keyof Address, value: any) => {
     setFormData((prev) => ({
       ...prev,
-      addresses: prev.addresses.map((address) =>
+      addresses: (prev.addresses ?? []).map((address) =>
         address.id === id ? { ...address, [field]: value } : address
       ),
     }));
@@ -341,7 +341,7 @@ export default function VendorAddPage() {
   const removeAddress = (id: string) => {
     setFormData((prev) => ({
       ...prev,
-      addresses: prev.addresses.filter((address) => address.id !== id),
+      addresses: (prev.addresses ?? []).filter((address) => address.id !== id),
     }));
   };
 
@@ -358,7 +358,7 @@ export default function VendorAddPage() {
   const removeOtherCertification = (cert: string) => {
     setFormData((prev) => ({
       ...prev,
-      otherCertifications: prev.otherCertifications.filter((c) => c !== cert),
+      otherCertifications: (prev.otherCertifications ?? []).filter((c) => c !== cert),
     }));
   };
 
@@ -385,7 +385,7 @@ export default function VendorAddPage() {
   const removeDocument = (id: string) => {
     setFormData((prev) => ({
       ...prev,
-      documents: prev.documents.filter((doc) => doc.id !== id),
+      documents: (prev.documents ?? []).filter((doc) => doc.id !== id),
     }));
   };
 
@@ -393,7 +393,7 @@ export default function VendorAddPage() {
     setFormData((prev) => ({
       ...prev,
       categories: prev.categories.includes(category)
-        ? prev.categories.filter((c) => c !== category)
+        ? (prev.categories ?? []).filter((c) => c !== category)
         : [...prev.categories, category],
     }));
   };
@@ -402,7 +402,7 @@ export default function VendorAddPage() {
     setFormData((prev) => ({
       ...prev,
       specificMaterials: prev.specificMaterials.includes(material)
-        ? prev.specificMaterials.filter((m) => m !== material)
+        ? (prev.specificMaterials ?? []).filter((m) => m !== material)
         : [...prev.specificMaterials, material],
     }));
   };
@@ -422,10 +422,10 @@ export default function VendorAddPage() {
     }
 
     if (step === 2) {
-      if (formData.contactPersons.length === 0) {
+      if ((formData.contactPersons ?? []).length === 0) {
         newErrors.contactPersons = 'At least one contact person is required';
       } else {
-        formData.contactPersons.forEach((contact, index) => {
+        (formData.contactPersons ?? []).forEach((contact, index) => {
           if (!contact.name.trim()) newErrors[`contact_${index}_name`] = 'Name is required';
           if (contact.email && !validateEmail(contact.email)) {
             newErrors[`contact_${index}_email`] = 'Invalid email';
@@ -436,10 +436,10 @@ export default function VendorAddPage() {
         });
       }
 
-      if (formData.addresses.length === 0) {
+      if ((formData.addresses ?? []).length === 0) {
         newErrors.addresses = 'At least one address is required';
       } else {
-        formData.addresses.forEach((addr, index) => {
+        (formData.addresses ?? []).forEach((addr, index) => {
           if (!addr.addressLine1.trim()) newErrors[`address_${index}_line1`] = 'Address is required';
           if (!addr.city.trim()) newErrors[`address_${index}_city`] = 'City is required';
           if (!addr.state) newErrors[`address_${index}_state`] = 'State is required';
@@ -457,7 +457,7 @@ export default function VendorAddPage() {
     }
 
     if (step === 4) {
-      if (formData.categories.length === 0) {
+      if ((formData.categories ?? []).length === 0) {
         newErrors.categories = 'Select at least one category';
       }
     }
@@ -477,8 +477,8 @@ export default function VendorAddPage() {
   };
 
   const buildVendorDto = (): CreateVendorDto => {
-    const primaryContact = formData.contactPersons.find((c) => c.isPrimary) ?? formData.contactPersons[0];
-    const primaryAddress = formData.addresses.find((a) => a.type === 'registered') ?? formData.addresses[0];
+    const primaryContact = (formData.contactPersons ?? []).find((c) => c.isPrimary) ?? formData.contactPersons[0];
+    const primaryAddress = (formData.addresses ?? []).find((a) => a.type === 'registered') ?? formData.addresses[0];
     const addressStr = primaryAddress
       ? [primaryAddress.addressLine1, primaryAddress.addressLine2, primaryAddress.city, primaryAddress.state, primaryAddress.pinCode, primaryAddress.country]
           .filter(Boolean)
@@ -787,7 +787,7 @@ export default function VendorAddPage() {
                 </div>
               )}
               <div className="space-y-2">
-                {formData.contactPersons.map((contact, index) => (
+                {(formData.contactPersons ?? []).map((contact, index) => (
                   <div key={contact.id} className="p-4 border border-gray-200 rounded-lg">
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center space-x-2">
@@ -810,7 +810,7 @@ export default function VendorAddPage() {
                         <button
                           onClick={() => removeContactPerson(contact.id)}
                           className="text-red-600 hover:text-red-800"
-                          disabled={formData.contactPersons.length === 1}
+                          disabled={(formData.contactPersons ?? []).length === 1}
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -907,7 +907,7 @@ export default function VendorAddPage() {
                 </div>
               )}
               <div className="space-y-2">
-                {formData.addresses.map((address, index) => (
+                {(formData.addresses ?? []).map((address, index) => (
                   <div key={address.id} className="p-4 border border-gray-200 rounded-lg">
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center space-x-2">
@@ -926,7 +926,7 @@ export default function VendorAddPage() {
                       <button
                         onClick={() => removeAddress(address.id)}
                         className="text-red-600 hover:text-red-800"
-                        disabled={formData.addresses.length === 1}
+                        disabled={(formData.addresses ?? []).length === 1}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -1263,7 +1263,7 @@ export default function VendorAddPage() {
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
-                {formData.otherCertifications.map((cert, index) => (
+                {(formData.otherCertifications ?? []).map((cert, index) => (
                   <span
                     key={index}
                     className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium flex items-center space-x-2"
@@ -1295,9 +1295,9 @@ export default function VendorAddPage() {
                   <p className="text-xs text-gray-400 mt-1">GST Certificate, PAN Card, Bank Details, Certificates</p>
                 </label>
               </div>
-              {formData.documents.length > 0 && (
+              {(formData.documents ?? []).length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {formData.documents.map((doc) => (
+                  {(formData.documents ?? []).map((doc) => (
                     <div key={doc.id} className="p-3 border border-gray-200 rounded-lg">
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex items-center space-x-2">
@@ -1376,19 +1376,19 @@ export default function VendorAddPage() {
                 </div>
                 <div>
                   <p className="text-gray-500">Contact Persons</p>
-                  <p className="font-medium text-gray-900">{formData.contactPersons.length}</p>
+                  <p className="font-medium text-gray-900">{(formData.contactPersons ?? []).length}</p>
                 </div>
                 <div>
                   <p className="text-gray-500">Addresses</p>
-                  <p className="font-medium text-gray-900">{formData.addresses.length}</p>
+                  <p className="font-medium text-gray-900">{(formData.addresses ?? []).length}</p>
                 </div>
                 <div>
                   <p className="text-gray-500">Categories</p>
-                  <p className="font-medium text-gray-900">{formData.categories.length}</p>
+                  <p className="font-medium text-gray-900">{(formData.categories ?? []).length}</p>
                 </div>
                 <div>
                   <p className="text-gray-500">Documents</p>
-                  <p className="font-medium text-gray-900">{formData.documents.length}</p>
+                  <p className="font-medium text-gray-900">{(formData.documents ?? []).length}</p>
                 </div>
                 <div>
                   <p className="text-gray-500">Payment Terms</p>

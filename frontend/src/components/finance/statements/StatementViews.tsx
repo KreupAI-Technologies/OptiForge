@@ -34,7 +34,7 @@ export function ProfitLossSectionView(props: {
     [range.from, range.to],
   );
   const cur = pl?.currency ?? 'INR';
-  const chosen = pl ? props.sections.map((k) => pl.sections[k]) : [];
+  const chosen = pl ? (props.sections ?? []).map((k) => pl.sections[k]) : [];
   const total = chosen.reduce((s, x) => s + x.total, 0);
   const previous = chosen.reduce((s, x) => s + x.previousTotal, 0);
   const revenue = pl?.sections.revenue.total ?? 0;
@@ -89,7 +89,7 @@ export function BalanceSheetSectionView(props: {
     [asOf],
   );
   const cur = bs?.currency ?? 'INR';
-  const chosen = bs ? props.sections.map((k) => bs.sections[k]) : [];
+  const chosen = bs ? (props.sections ?? []).map((k) => bs.sections[k]) : [];
   const total = chosen.reduce((s, x) => s + x.total, 0);
   const previous = chosen.reduce((s, x) => s + x.previousTotal, 0);
   return (
@@ -113,7 +113,7 @@ export function BalanceSheetSectionView(props: {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <Figure label={`Total at ${bs.asOfDate}`} value={formatAmount(total, cur)} />
             <Figure label={`Total at ${bs.compareAsOfDate}`} value={formatAmount(previous, cur)} />
-            <Figure label="Accounts" value={chosen.reduce((s, x) => s + x.items.length, 0)} />
+            <Figure label="Accounts" value={chosen.reduce((s, x) => s + (x.items ?? []).length, 0)} />
           </div>
           <StatementTable heads={[bs.asOfDate, bs.compareAsOfDate]} compare>
             {chosen.map((s) => (
@@ -146,8 +146,8 @@ export function ActivityTable({ activity, currency }: { activity: CashFlowActivi
           </tr>
         </thead>
         <tbody>
-          {activity.items.length ? (
-            activity.items.map((i) => (
+          {(activity.items ?? []).length ? (
+            (activity.items ?? []).map((i) => (
               <tr key={i.accountId ?? 'none'} className="border-t border-gray-100 text-sm">
                 <td className="px-4 py-1.5">
                   {i.accountCode && <span className="mr-2 font-mono text-xs text-gray-400">{i.accountCode}</span>}
@@ -166,7 +166,7 @@ export function ActivityTable({ activity, currency }: { activity: CashFlowActivi
             </tr>
           )}
           <tr className="border-t border-gray-200 bg-gray-50 text-sm font-semibold">
-            <td className="px-4 py-2">Net cash from {activity.name.toLowerCase()}</td>
+            <td className="px-4 py-2">Net cash from {(activity.name ?? '').toLowerCase()}</td>
             <td className="px-4 py-2 text-right tabular-nums">{formatAmount(activity.inflow, currency)}</td>
             <td className="px-4 py-2 text-right tabular-nums">{formatAmount(activity.outflow, currency)}</td>
             <td className={`px-4 py-2 text-right tabular-nums ${activity.net < 0 ? 'text-red-600' : 'text-green-700'}`}>
@@ -252,7 +252,7 @@ export function LedgerView({
     [waiting, accountId, costCenter, range.from, range.to],
   );
   const cur = gl?.currency ?? 'INR';
-  const one = accountId && gl ? gl.accounts.find((a) => a.accountId === accountId) : null;
+  const one = accountId && gl ? (gl.accounts ?? []).find((a) => a.accountId === accountId) : null;
   const signed = (n: number) => `${formatAmount(Math.abs(n), cur)} ${n < 0 ? 'Cr' : 'Dr'}`;
   return (
     <StatementFrame
@@ -280,7 +280,7 @@ export function LedgerView({
               gl &&
               exportToCsv(
                 `ledger-${gl.periodStart}-${gl.periodEnd}`,
-                gl.entries.map((e) => ({
+                (gl.entries ?? []).map((e) => ({
                   Date: e.date,
                   Account: `${e.accountCode} ${e.accountName}`,
                   Reference: e.referenceNumber ?? e.transactionNumber,
@@ -312,14 +312,14 @@ export function LedgerView({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              <Figure label="Accounts with postings" value={gl.accounts.length} />
-              <Figure label="Debits" value={formatAmount(gl.entries.reduce((s, e) => s + e.debit, 0), cur)} />
-              <Figure label="Credits" value={formatAmount(gl.entries.reduce((s, e) => s + e.credit, 0), cur)} />
+              <Figure label="Accounts with postings" value={(gl.accounts ?? []).length} />
+              <Figure label="Debits" value={formatAmount((gl.entries ?? []).reduce((s, e) => s + e.debit, 0), cur)} />
+              <Figure label="Credits" value={formatAmount((gl.entries ?? []).reduce((s, e) => s + e.credit, 0), cur)} />
             </div>
           )}
           {gl.truncated && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-              Only the first {gl.entries.length} lines are shown. Pick one account or a shorter period.
+              Only the first {(gl.entries ?? []).length} lines are shown. Pick one account or a shorter period.
             </div>
           )}
           <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
@@ -336,7 +336,7 @@ export function LedgerView({
                 </tr>
               </thead>
               <tbody>
-                {gl.entries.map((e) => (
+                {(gl.entries ?? []).map((e) => (
                   <tr key={e.id} className="border-t border-gray-100">
                     <td className="whitespace-nowrap px-3 py-1.5">{e.date}</td>
                     {!one && (

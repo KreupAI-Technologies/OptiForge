@@ -207,27 +207,27 @@ export default function CarryingCostPage() {
                     {item.category}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
-                    ₹{item.avgInventoryValue.toLocaleString()}
+                    ₹{(item.avgInventoryValue ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-700">
-                    ₹{item.storageCost.toLocaleString()}
+                    ₹{(item.storageCost ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-700">
-                    ₹{item.capitalCost.toLocaleString()}
+                    ₹{(item.capitalCost ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-700">
-                    ₹{item.insuranceCost.toLocaleString()}
+                    ₹{(item.insuranceCost ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-700">
-                    ₹{item.obsolescenceCost.toLocaleString()}
+                    ₹{(item.obsolescenceCost ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-red-600">
-                    ₹{item.totalCarryingCost.toLocaleString()}
+                    ₹{(item.totalCarryingCost ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex items-center space-x-1">
                       <Percent className="w-4 h-4 text-purple-500" />
-                      <span className="font-bold text-purple-600">{item.carryingCostRate.toFixed(1)}%</span>
+                      <span className="font-bold text-purple-600">{Number(item.carryingCostRate ?? 0).toFixed(1)}%</span>
                     </div>
                   </td>
                 </tr>

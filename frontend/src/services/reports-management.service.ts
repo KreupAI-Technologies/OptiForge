@@ -328,7 +328,7 @@ export interface ReportsSettings {
 // ============================================
 
 class ReportsManagementService {
-  private baseUrl = '/api/reports';
+  private baseUrl = '/reports';
 
   // ============================================
   // REPORT TEMPLATES

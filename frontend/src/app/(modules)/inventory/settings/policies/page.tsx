@@ -167,10 +167,10 @@ export default function InventoryPoliciesPage() {
         field.kind === 'number' ? Number(raw) : field.kind === 'boolean' ? raw === 'true' : raw;
     }
     const payload = {
-      policyName: form.policyName.trim(),
+      policyName: (form.policyName ?? '').trim(),
       policyType: form.policyType,
-      category: form.category.trim() || null,
-      description: form.description.trim() || null,
+      category: (form.category ?? '').trim() || null,
+      description: (form.description ?? '').trim() || null,
       status: form.status,
       parameters,
     };
@@ -231,9 +231,9 @@ export default function InventoryPoliciesPage() {
   const defaultValuation = valuationPolicies.length > 0 ? valuationPolicies[0].parameters.valuationMethod : 'FIFO';
 
   const filteredPolicies = policies.filter(policy => {
-    const matchesSearch = policy.policyCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         policy.policyName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         policy.category.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (policy.policyCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (policy.policyName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (policy.category ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = selectedType === 'all' || policy.policyType === selectedType;
     const matchesStatus = selectedStatus === 'all' || policy.status === selectedStatus;
     return matchesSearch && matchesType && matchesStatus;
@@ -395,7 +395,7 @@ export default function InventoryPoliciesPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(policy.policyType)}`}>
-                      {policy.policyType.replace('-', ' ').toUpperCase()}
+                      {(policy.policyType ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
@@ -421,7 +421,7 @@ export default function InventoryPoliciesPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(policy.status)}`}>
-                      {policy.status.toUpperCase()}
+                      {(policy.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

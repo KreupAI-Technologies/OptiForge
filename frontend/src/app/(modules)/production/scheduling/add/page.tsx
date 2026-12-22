@@ -229,9 +229,9 @@ const ProductionSchedulingAddPage = () => {
           new Date(wo.dueDate) > new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
       const matchesSearch =
         searchQuery === "" ||
-        wo.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        wo.product.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        wo.productCode.toLowerCase().includes(searchQuery.toLowerCase());
+        (wo.id ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (wo.product ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (wo.productCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
 
       return matchesStatus && matchesPriority && matchesDueDate && matchesSearch;
     });
@@ -269,7 +269,7 @@ const ProductionSchedulingAddPage = () => {
       let dayOffset = 0;
       const scheduledWOs = wos
         // priority-based sequencing (P1 first), then earliest due date
-        .sort((a, b) => a.priority - b.priority || a.dueDate.localeCompare(b.dueDate))
+        .sort((a, b) => a.priority - b.priority || (a.dueDate ?? '').localeCompare(b.dueDate ?? ''))
         .map((wo) => {
           if (cursor + wo.estimatedHours > 24) {
             dayOffset += 1;
@@ -881,7 +881,7 @@ const ProductionSchedulingAddPage = () => {
                       </span>
                     </div>
                     <div className="space-y-1">
-                      {preview.workOrders.map((wo) => (
+                      {(preview.workOrders ?? []).map((wo) => (
                         <div key={wo.id} className="flex items-center gap-2">
                           <span className="text-xs text-gray-600 w-32">
                             {wo.id}

@@ -41,7 +41,7 @@ export default function CreatePIPPage() {
   const handleRemoveActionItem = (id: string) => {
     setFormData(prev => ({
       ...prev,
-      actionItems: prev.actionItems.filter(item => item.id !== id)
+      actionItems: (prev.actionItems ?? []).filter(item => item.id !== id)
     }));
   };
 
@@ -57,7 +57,7 @@ export default function CreatePIPPage() {
         endDate: formData.endDate,
         status: 'active',
         // Normalise the local action items into the PIP checklist shape.
-        actionItems: formData.actionItems.map((it) => ({
+        actionItems: (formData.actionItems ?? []).map((it) => ({
           id: it.id,
           text: it.description,
           dueDate: it.dueDate,
@@ -189,9 +189,9 @@ export default function CreatePIPPage() {
                 </button>
               </div>
 
-              {formData.actionItems.length > 0 && (
+              {(formData.actionItems ?? []).length > 0 && (
                 <div className="mt-4 space-y-2">
-                  {formData.actionItems.map(item => (
+                  {(formData.actionItems ?? []).map(item => (
                     <div key={item.id} className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200">
                       <div className="flex-1">
                         <p className="text-sm font-medium text-gray-900">{item.description}</p>

@@ -176,7 +176,7 @@ export default function Page() {
 
   const filteredCategories = selectedCategory === 'all'
     ? eeoCategories
-    : eeoCategories.filter(c => c.category.toLowerCase().includes(selectedCategory.toLowerCase()));
+    : eeoCategories.filter(c => (c.category ?? '').toLowerCase().includes(selectedCategory.toLowerCase()));
 
   const totalEmployees = eeoCategories.reduce((sum, cat) => sum + cat.total, 0);
   const totalMale = eeoCategories.reduce((sum, cat) => sum + cat.male, 0);
@@ -452,7 +452,7 @@ export default function Page() {
           <div className="space-y-2">
             <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
               <p className="text-xs text-blue-600 uppercase font-medium mb-1">Completed Training Hours</p>
-              <p className="text-3xl font-bold text-blue-900">{trainingData.totalTrainingHours.toLocaleString()}</p>
+              <p className="text-3xl font-bold text-blue-900">{(trainingData.totalTrainingHours ?? 0).toLocaleString()}</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">

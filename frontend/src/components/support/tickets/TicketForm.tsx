@@ -47,8 +47,8 @@ export function TicketForm({ existing, presetCustomerId }: { existing?: Ticket; 
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (f.subject.trim().length < 3) return setError('Enter a short subject');
-    if (f.description.trim().length < 3) return setError('Describe the problem');
+    if ((f.subject ?? '').trim().length < 3) return setError('Enter a short subject');
+    if ((f.description ?? '').trim().length < 3) return setError('Describe the problem');
     if (!existing && !f.customerId && !f.customerName.trim()) return setError('Pick the customer or type their name');
     setBusy(true);
     setError(null);
@@ -59,8 +59,8 @@ export function TicketForm({ existing, presetCustomerId }: { existing?: Ticket; 
       .filter(Boolean);
     try {
       const common = {
-        subject: f.subject.trim(),
-        description: f.description.trim(),
+        subject: (f.subject ?? '').trim(),
+        description: (f.description ?? '').trim(),
         priority: f.priority || undefined,
         channel: f.channel,
         ticketType: f.ticketType,
@@ -72,7 +72,7 @@ export function TicketForm({ existing, presetCustomerId }: { existing?: Ticket; 
         : await supportDesk.create({
             ...common,
             customerId: f.customerId || undefined,
-            customerName: f.customerId ? undefined : f.customerName.trim(),
+            customerName: f.customerId ? undefined : (f.customerName ?? '').trim(),
             customerEmail: opt(f.customerEmail),
             customerPhone: opt(f.customerPhone),
             companyName: opt(f.companyName),
@@ -205,7 +205,7 @@ export function TicketEdit({ id }: { id: string }) {
   }, [id]);
   if (!t) return <p className="text-sm text-gray-500">{error ?? 'Loading…'}</p>;
   if (!['new', 'assigned', 'in_progress', 'pending'].includes(t.status)) {
-    return <p className="text-sm text-gray-600">{t.ticketNumber} is {t.status.replace('_', ' ')} and can no longer be edited.</p>;
+    return <p className="text-sm text-gray-600">{t.ticketNumber} is {(t.status ?? '').replace('_', ' ')} and can no longer be edited.</p>;
   }
   return <TicketForm existing={t} />;
 }

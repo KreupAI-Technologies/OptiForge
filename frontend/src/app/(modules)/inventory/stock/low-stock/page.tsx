@@ -173,8 +173,8 @@ export default function LowStockPage() {
   const orderedCount = lowStockItems.filter(item => item.status === 'ordered').length;
 
   const filteredItems = lowStockItems.filter(item => {
-    const matchesSearch = item.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.itemCode.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesPriority = selectedPriority === 'all' || item.priority === selectedPriority;
     const matchesStatus = selectedStatus === 'all' || item.status === selectedStatus;
     
@@ -324,8 +324,8 @@ export default function LowStockPage() {
       const res = await inventoryService.emailLowStock(recipients);
       setEmailOpen(false);
       setActionSuccess(
-        `Low-stock list (${res.items} items) emailed to ${res.sent.join(', ')}` +
-          (res.failed.length ? `; could not send to ${res.failed.join(', ')}` : '') + '.',
+        `Low-stock list (${res.items} items) emailed to ${(res.sent ?? []).join(', ')}` +
+          ((res.failed ?? []).length ? `; could not send to ${(res.failed ?? []).join(', ')}` : '') + '.',
       );
     } catch (err: any) {
       const msg = err?.response?.data?.message ?? err?.message ?? 'Could not send the email.';

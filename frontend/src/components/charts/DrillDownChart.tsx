@@ -92,7 +92,7 @@ export function DrillDownChart({
   const handlePointClick = useCallback((point: DrillDownDataPoint) => {
     onDataPointClick?.(point, drillPath);
 
-    if (canDrillDown && point.children && point.children.length > 0) {
+    if (canDrillDown && point.children && (point.children ?? []).length > 0) {
       const newPath = [
         ...drillPath,
         {
@@ -233,7 +233,7 @@ export function DrillDownChart({
                   {selectedPoint.label}
                 </h3>
                 <p className="text-sm text-gray-500">
-                  Value: {selectedPoint.value.toLocaleString()}
+                  Value: {(selectedPoint.value ?? 0).toLocaleString()}
                 </p>
               </div>
               <button
@@ -297,14 +297,14 @@ function DataTable({ data, onRowClick, canDrill }: DataTableProps) {
                 </div>
               </td>
               <td className="py-3 px-4 text-right text-gray-700 dark:text-gray-300">
-                {point.value.toLocaleString()}
+                {(point.value ?? 0).toLocaleString()}
               </td>
               <td className="py-3 px-4 text-right text-gray-500">
                 {total > 0 ? ((point.value / total) * 100).toFixed(1) : 0}%
               </td>
               {canDrill && (
                 <td className="py-3 px-4 text-center">
-                  {point.children && point.children.length > 0 && (
+                  {point.children && (point.children ?? []).length > 0 && (
                     <ChevronRight className="w-4 h-4 text-gray-400 inline" />
                   )}
                 </td>

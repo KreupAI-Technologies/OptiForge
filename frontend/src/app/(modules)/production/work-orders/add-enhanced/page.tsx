@@ -227,8 +227,8 @@ export default function AddWorkOrderEnhancedPage() {
     if (formData.workCenter) filled++;
     if (formData.supervisor) filled++;
     if (formData.bomRef) filled++;
-    if (formData.materialRequirements.length > 0) filled++;
-    if (formData.operations.length > 0) filled++;
+    if ((formData.materialRequirements ?? []).length > 0) filled++;
+    if ((formData.operations ?? []).length > 0) filled++;
     if (currentStep === 4) filled++;
     return Math.round((filled / total) * 100);
   }, [formData, currentStep]);
@@ -499,8 +499,8 @@ export default function AddWorkOrderEnhancedPage() {
                 )}
                 {!productsLoading && !productsError && productSearch && (() => {
                   const matches = products.filter(p =>
-                    p.code.toLowerCase().includes(productSearch.toLowerCase()) ||
-                    p.name.toLowerCase().includes(productSearch.toLowerCase()),
+                    (p.code ?? '').toLowerCase().includes(productSearch.toLowerCase()) ||
+                    (p.name ?? '').toLowerCase().includes(productSearch.toLowerCase()),
                   );
                   if (matches.length === 0) {
                     return <p className="text-sm text-gray-500 mt-2">No products found.</p>;
@@ -753,7 +753,7 @@ export default function AddWorkOrderEnhancedPage() {
               </div>
 
               <h4 className="font-semibold text-gray-900 mb-2">Material Requirements</h4>
-              {formData.materialRequirements.length === 0 ? (
+              {(formData.materialRequirements ?? []).length === 0 ? (
                 <div className="text-center py-8 bg-gray-50 rounded-lg">
                   <Package className="h-10 w-10 text-gray-400 mb-2" />
                   <p className="text-gray-500">Select a product to load materials</p>
@@ -771,7 +771,7 @@ export default function AddWorkOrderEnhancedPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y">
-                      {formData.materialRequirements.map((mat) => (
+                      {(formData.materialRequirements ?? []).map((mat) => (
                         <tr key={mat.id}>
                           <td className="px-3 py-2 font-mono text-xs">{mat.itemCode}</td>
                           <td className="px-3 py-2">{mat.description}</td>
@@ -796,14 +796,14 @@ export default function AddWorkOrderEnhancedPage() {
 
             <div>
               <h4 className="font-semibold text-gray-900 mb-2">Operations / Routing</h4>
-              {formData.operations.length === 0 ? (
+              {(formData.operations ?? []).length === 0 ? (
                 <div className="text-center py-8 bg-gray-50 rounded-lg">
                   <Settings className="h-10 w-10 text-gray-400 mb-2" />
                   <p className="text-gray-500">Select a product to load operations</p>
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {formData.operations.map((op) => (
+                  {(formData.operations ?? []).map((op) => (
                     <div key={op.id} className="flex items-center gap-2 p-3 border border-gray-200 rounded-lg">
                       <div className="flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-700 rounded-full font-semibold">
                         {op.sequence}
@@ -865,8 +865,8 @@ export default function AddWorkOrderEnhancedPage() {
               <div className="bg-gray-50 rounded-lg p-3">
                 <h4 className="font-semibold text-gray-900 mb-2">Summary</h4>
                 <div className="space-y-1 text-sm">
-                  <p><span className="text-gray-500">Materials:</span> {formData.materialRequirements.length} items</p>
-                  <p><span className="text-gray-500">Operations:</span> {formData.operations.length} steps</p>
+                  <p><span className="text-gray-500">Materials:</span> {(formData.materialRequirements ?? []).length} items</p>
+                  <p><span className="text-gray-500">Operations:</span> {(formData.operations ?? []).length} steps</p>
                   <p><span className="text-gray-500">BOM:</span> {formData.bomRef}</p>
                 </div>
               </div>

@@ -109,9 +109,9 @@ export default function RolesPage() {
 
   const filteredRoles = roles.filter(role => {
     const matchesSearch =
-      role.roleName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      role.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      role.description.toLowerCase().includes(searchTerm.toLowerCase());
+      (role.roleName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (role.id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (role.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesRoleType = roleTypeFilter === 'all' || role.roleType === roleTypeFilter;
     const matchesStatus = statusFilter === 'all' || role.status === statusFilter;
@@ -357,7 +357,7 @@ export default function RolesPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getRoleTypeBadgeClass(role.roleType)}`}>
-                      {role.roleType.toUpperCase()}
+                      {(role.roleType ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
@@ -374,7 +374,7 @@ export default function RolesPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getStatusBadgeClass(role.status)}`}>
-                      {role.status.toUpperCase()}
+                      {(role.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">

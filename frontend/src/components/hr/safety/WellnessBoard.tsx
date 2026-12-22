@@ -330,7 +330,7 @@ function CheckupDialog(p: P<Parameters<typeof SafetyWellnessService.scheduleChec
       busy={p.busy}
       error={p.error}
       submitLabel="Schedule"
-      onSubmit={() => p.onSave({ employeeName: f.employeeName.trim(), employeeId: f.employeeId.trim() || undefined, department: f.department.trim() || undefined, category: f.category, scheduledDate: f.scheduledDate, provider: f.provider.trim() })}
+      onSubmit={() => p.onSave({ employeeName: (f.employeeName ?? '').trim(), employeeId: (f.employeeId ?? '').trim() || undefined, department: (f.department ?? '').trim() || undefined, category: f.category, scheduledDate: f.scheduledDate, provider: (f.provider ?? '').trim() })}
     >
       <div className="grid grid-cols-2 gap-2">
         <Field label="Employee">
@@ -371,7 +371,7 @@ function CheckupResultDialog({ row, ...p }: { row: WellnessRecord } & P<{ comple
       busy={p.busy}
       error={p.error}
       submitLabel="Record result"
-      onSubmit={() => p.onSave({ completedDate: f.completedDate, result: f.result, restrictions: f.restrictions.trim() || undefined, nextDueMonths: Number(f.nextDueMonths) || 12 })}
+      onSubmit={() => p.onSave({ completedDate: f.completedDate, result: f.result, restrictions: (f.restrictions ?? '').trim() || undefined, nextDueMonths: Number(f.nextDueMonths) || 12 })}
     >
       <div className="grid grid-cols-3 gap-2">
         <Field label="Checked on">
@@ -407,13 +407,13 @@ function ProgramDialog(p: P<Parameters<typeof SafetyWellnessService.createProgra
       submitLabel="Create"
       onSubmit={() =>
         p.onSave({
-          title: f.title.trim(),
+          title: (f.title ?? '').trim(),
           category: f.category,
           scheduledDate: f.scheduledDate,
           endDate: f.endDate,
-          provider: f.provider.trim() || undefined,
+          provider: (f.provider ?? '').trim() || undefined,
           capacity: f.capacity ? Number(f.capacity) : undefined,
-          description: f.description.trim() || undefined,
+          description: (f.description ?? '').trim() || undefined,
         })
       }
     >
@@ -462,13 +462,13 @@ function ExposureDialog(p: P<Parameters<typeof SafetyWellnessService.recordExpos
       onSubmit={() =>
         p.onSave({
           exposureType: f.exposureType,
-          title: f.title.trim(),
-          department: f.department.trim() || undefined,
+          title: (f.title ?? '').trim(),
+          department: (f.department ?? '').trim() || undefined,
           value: Number(f.value),
           limit: Number(f.limit),
-          unit: f.unit.trim(),
+          unit: (f.unit ?? '').trim(),
           measuredOn: f.measuredOn,
-          provider: f.provider.trim() || undefined,
+          provider: (f.provider ?? '').trim() || undefined,
         })
       }
     >
@@ -518,7 +518,7 @@ function ErgoDialog(p: P<Parameters<typeof SafetyWellnessService.scheduleErgo>[0
       busy={p.busy}
       error={p.error}
       submitLabel="Schedule"
-      onSubmit={() => p.onSave({ employeeName: f.employeeName.trim(), department: f.department.trim() || undefined, title: f.title.trim(), scheduledDate: f.scheduledDate, provider: f.provider.trim() })}
+      onSubmit={() => p.onSave({ employeeName: (f.employeeName ?? '').trim(), department: (f.department ?? '').trim() || undefined, title: (f.title ?? '').trim(), scheduledDate: f.scheduledDate, provider: (f.provider ?? '').trim() })}
     >
       <div className="grid grid-cols-2 gap-2">
         <Field label="Employee">

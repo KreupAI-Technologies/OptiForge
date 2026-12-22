@@ -50,7 +50,7 @@ export const ThresholdModal: React.FC<ThresholdModalProps> = ({ isOpen, onClose,
   const setApprover = (i: number, patch: Partial<{ role: string; count: number }>) =>
     setForm((f) => ({
       ...f,
-      requiredApprovers: f.requiredApprovers.map((a, j) => (j === i ? { ...a, ...patch } : a)),
+      requiredApprovers: (f.requiredApprovers ?? []).map((a, j) => (j === i ? { ...a, ...patch } : a)),
     }));
 
   const submit = async () => {
@@ -119,7 +119,7 @@ export const ThresholdModal: React.FC<ThresholdModalProps> = ({ isOpen, onClose,
               <p className="mb-2 text-xs text-amber-700">No roles found. Create roles under IT admin first.</p>
             )}
             <div className="space-y-2">
-              {form.requiredApprovers.map((a, i) => (
+              {(form.requiredApprovers ?? []).map((a, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <input type="number" min={1} className="w-20 rounded-lg border border-gray-300 px-3 py-2 text-sm" value={a.count}
                     aria-label="How many people" onChange={(e) => setApprover(i, { count: Number(e.target.value) })} />
@@ -130,8 +130,8 @@ export const ThresholdModal: React.FC<ThresholdModalProps> = ({ isOpen, onClose,
                     {roles.map((r) => <option key={r.code} value={r.code}>{r.name} ({r.code})</option>)}
                   </select>
                   <button type="button" className="rounded p-2 text-red-600 hover:bg-red-50" aria-label="Remove approver"
-                    disabled={form.requiredApprovers.length === 1}
-                    onClick={() => setForm((f) => ({ ...f, requiredApprovers: f.requiredApprovers.filter((_, j) => j !== i) }))}>
+                    disabled={(form.requiredApprovers ?? []).length === 1}
+                    onClick={() => setForm((f) => ({ ...f, requiredApprovers: (f.requiredApprovers ?? []).filter((_, j) => j !== i) }))}>
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>

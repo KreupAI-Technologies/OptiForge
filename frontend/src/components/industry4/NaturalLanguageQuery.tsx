@@ -123,7 +123,7 @@ function ResultCard({
       case 'metric':
         return (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-            {Array.isArray(result.data) && result.data.map((item, index) => (
+            {Array.isArray(result.data) && (result.data ?? []).map((item, index) => (
               <div key={index} className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg text-center">
                 <p className="text-2xl font-bold text-indigo-600">{Object.values(item)[1]}</p>
                 <p className="text-sm text-gray-500">{Object.values(item)[0]}</p>
@@ -136,7 +136,7 @@ function ResultCard({
         // Simplified bar chart visualization
         return (
           <div className="h-48 flex items-end gap-2 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-            {Array.isArray(result.data) && result.data.map((item, index) => {
+            {Array.isArray(result.data) && (result.data ?? []).map((item, index) => {
               const value = Number(Object.values(item)[1]);
               const dataArray = result.data as Record<string, number | string>[];
               const maxValue = Math.max(...dataArray.map((d: Record<string, number | string>) => Number(Object.values(d)[1])));
@@ -170,7 +170,7 @@ function ResultCard({
                 </tr>
               </thead>
               <tbody>
-                {Array.isArray(result.data) && result.data.map((row, rowIndex) => (
+                {Array.isArray(result.data) && (result.data ?? []).map((row, rowIndex) => (
                   <tr key={rowIndex} className="border-b border-gray-100 dark:border-gray-700/50">
                     {Object.values(row).map((value, colIndex) => (
                       <td key={colIndex} className="px-4 py-2 text-gray-900 dark:text-white">
@@ -187,7 +187,7 @@ function ResultCard({
       case 'list':
         return (
           <ul className="space-y-2">
-            {Array.isArray(result.data) && result.data.map((item, index) => (
+            {Array.isArray(result.data) && (result.data ?? []).map((item, index) => (
               <li key={index} className="flex items-center gap-2 text-sm">
                 <CheckCircle className="w-4 h-4 text-green-500" />
                 <span className="text-gray-700 dark:text-gray-300">{Object.values(item).join(': ')}</span>
@@ -233,14 +233,14 @@ function ResultCard({
         )}
 
         {/* Insights */}
-        {result.insights && result.insights.length > 0 && (
+        {result.insights && (result.insights ?? []).length > 0 && (
           <div className="mb-2 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
             <h4 className="text-sm font-medium text-amber-700 mb-2 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4" />
               Key Insights
             </h4>
             <ul className="space-y-1">
-              {result.insights.map((insight, index) => (
+              {(result.insights ?? []).map((insight, index) => (
                 <li key={index} className="text-sm text-gray-700 dark:text-gray-300 flex items-start gap-2">
                   <ChevronRight className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
                   {insight}
@@ -251,13 +251,13 @@ function ResultCard({
         )}
 
         {/* Related Queries */}
-        {result.relatedQueries && result.relatedQueries.length > 0 && (
+        {result.relatedQueries && (result.relatedQueries ?? []).length > 0 && (
           <div className="mb-2">
             <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">
               Related Questions
             </h4>
             <div className="flex flex-wrap gap-2">
-              {result.relatedQueries.map((query, index) => (
+              {(result.relatedQueries ?? []).map((query, index) => (
                 <button
                   key={index}
                   onClick={() => onRelatedQuery?.(query)}
@@ -274,7 +274,7 @@ function ResultCard({
       {/* Actions */}
       <div className="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between">
         <span className="text-xs text-gray-500">
-          {result.timestamp.toLocaleString()}
+          {(result.timestamp ?? 0).toLocaleString()}
         </span>
         <div className="flex items-center gap-2">
           <button

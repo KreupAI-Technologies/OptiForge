@@ -81,7 +81,7 @@ const toView = (inv: any): InvoiceView => {
   const grns: any[] = Array.isArray(inv?.goodsReceipts) ? inv.goodsReceipts : []
   const details: any[] = Array.isArray(inv?.matchingDetails) ? inv.matchingDetails : []
   const items: InvoiceLineView[] = Array.isArray(inv?.items)
-    ? inv.items.map((it: any) => {
+    ? (inv.items ?? []).map((it: any) => {
         const d = details.find((x) => x?.itemCode && x.itemCode === it?.itemCode)
         return {
           name: it?.itemName || it?.itemCode || it?.description || 'Item',
@@ -96,7 +96,7 @@ const toView = (inv: any): InvoiceView => {
       })
     : []
   const discrepancies = Array.isArray(inv?.matchingExceptions)
-    ? inv.matchingExceptions.map((e: any) => e?.description).filter(Boolean)
+    ? (inv.matchingExceptions ?? []).map((e: any) => e?.description).filter(Boolean)
     : []
   return {
     uuid: inv?.id || '',
@@ -504,7 +504,7 @@ export default function InvoiceManagement() {
     }
   }
 
-  const canRematch = (inv: InvoiceView) => inv.rawStatus.toLowerCase() === 'draft' || inv.rawStatus.toLowerCase() === 'rejected' || AWAITING.includes(inv.rawStatus.toLowerCase())
+  const canRematch = (inv: InvoiceView) => (inv.rawStatus ?? '').toLowerCase() === 'draft' || (inv.rawStatus ?? '').toLowerCase() === 'rejected' || AWAITING.includes((inv.rawStatus ?? '').toLowerCase())
 
   const renderMatchingModal = (inv: InvoiceView) => (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -576,7 +576,7 @@ export default function InvoiceManagement() {
                   </tr>
                 </thead>
                 <tbody>
-                  {inv.items.map((item, idx) => (
+                  {(inv.items ?? []).map((item, idx) => (
                     <tr key={idx} className="border-b hover:bg-gray-50">
                       <td className="py-3 px-4 font-medium">{item.name}</td>
                       <td className="text-center py-3 px-4">{item.poQty}</td>
@@ -598,7 +598,7 @@ export default function InvoiceManagement() {
             </div>
           </div>
 
-          {inv.discrepancies.length > 0 && (
+          {(inv.discrepancies ?? []).length > 0 && (
             <div className="mb-3">
               <h3 className="font-semibold mb-2 flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-amber-600" />
@@ -606,7 +606,7 @@ export default function InvoiceManagement() {
               </h3>
               <div className="bg-amber-50 rounded-lg p-3">
                 <ul className="space-y-2">
-                  {inv.discrepancies.map((disc, idx) => (
+                  {(inv.discrepancies ?? []).map((disc, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5" />
                       <span className="text-sm">{disc}</span>
@@ -833,7 +833,7 @@ export default function InvoiceManagement() {
                       <div>
                         <h4 className="font-medium text-gray-900 mb-3">Invoice Items</h4>
                         <div className="space-y-2">
-                          {invoice.items.map((item, idx) => (
+                          {(invoice.items ?? []).map((item, idx) => (
                             <div key={idx} className="flex justify-between text-sm">
                               <span className="text-gray-600">{item.name}</span>
                               <span className="text-gray-900">
@@ -848,9 +848,9 @@ export default function InvoiceManagement() {
                         {invoice.rejectionReason && invoice.status === 'rejected' && (
                           <div className="mb-2 text-sm text-red-700">Rejected: {invoice.rejectionReason}</div>
                         )}
-                        {invoice.discrepancies.length > 0 ? (
+                        {(invoice.discrepancies ?? []).length > 0 ? (
                           <div className="space-y-2">
-                            {invoice.discrepancies.map((disc, idx) => (
+                            {(invoice.discrepancies ?? []).map((disc, idx) => (
                               <div key={idx} className="flex items-start gap-2 text-sm">
                                 <AlertCircle className="h-4 w-4 text-amber-600 mt-0.5" />
                                 <span className="text-gray-600">{disc}</span>

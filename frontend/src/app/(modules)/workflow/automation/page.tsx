@@ -9,6 +9,7 @@ import {
   ChevronLeft, ChevronRight, Settings, RefreshCw, Calendar,
   Activity, Filter, BarChart3, Target, Bot, Users, GitBranch
 } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 interface AutomationRule {
   id: string;
@@ -121,9 +122,9 @@ export default function WorkflowAutomationPage() {
 
   const filteredAutomations = automations.filter((automation) => {
     const matchesSearch =
-      automation.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      automation.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      automation.action.toLowerCase().includes(searchQuery.toLowerCase());
+      (automation.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (automation.description ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (automation.action ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || automation.status === statusFilter;
     const matchesCategory = categoryFilter === 'all' || automation.category === categoryFilter;
     const matchesPriority = priorityFilter === 'all' || automation.priority === priorityFilter;
@@ -233,7 +234,7 @@ export default function WorkflowAutomationPage() {
   };
 
   const getTriggerIcon = (trigger: AutomationRule['trigger']) => {
-    const Icon = triggerIcons[trigger];
+    const Icon = lookup(triggerIcons, trigger);
     return <Icon className="h-4 w-4" />;
   };
 
@@ -354,7 +355,7 @@ export default function WorkflowAutomationPage() {
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-[10px] font-black text-purple-600 uppercase tracking-widest">Executions</p>
-                <p className="text-2xl font-black text-purple-600 mt-1 italic tracking-tighter">{stats.totalExecutions.toLocaleString()}</p>
+                <p className="text-2xl font-black text-purple-600 mt-1 italic tracking-tighter">{(stats.totalExecutions ?? 0).toLocaleString()}</p>
               </div>
               <div className="p-2 bg-purple-50 rounded-lg">
                 <Activity className="w-5 h-5 text-purple-600" />

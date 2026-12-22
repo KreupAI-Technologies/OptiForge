@@ -20,6 +20,7 @@ import { exportToCsv } from '@/lib/export';
 import {
   ExportChartModal
 } from '@/components/finance/accounting/ChartOfAccountsModals2';
+import { lookup } from '@/lib/lookup';
 
 // TypeScript Interfaces
 interface Account {
@@ -264,8 +265,8 @@ export default function ChartOfAccountsPage() {
   // Filter accounts
   const filteredAccounts = accounts.filter((account) => {
     const matchesSearch =
-      account.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      account.name.toLowerCase().includes(searchQuery.toLowerCase());
+      (account.code ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (account.name ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = typeFilter === 'all' || account.type === typeFilter;
     const matchesStatus = statusFilter === 'all' || (statusFilter === 'active' ? account.isActive : !account.isActive);
     return matchesSearch && matchesType && matchesStatus;
@@ -301,7 +302,7 @@ export default function ChartOfAccountsPage() {
 
   const renderAccount = (account: Account) => {
     const isExpanded = expandedNodes.has(account.code);
-    const TypeIcon = typeConfig[account.type].icon;
+    const TypeIcon = lookup(typeConfig, account.type).icon;
     const indentLevel = account.level * 2;
 
     return (
@@ -327,7 +328,7 @@ export default function ChartOfAccountsPage() {
               <div className="w-6" />
             )}
 
-            <TypeIcon className={`h-5 w-5 ${typeConfig[account.type].color.split(' ')[1]}`} />
+            <TypeIcon className={`h-5 w-5 ${lookup(typeConfig, account.type).color.split(' ')[1]}`} />
 
             <div className="flex-1">
               <div className="flex items-center space-x-2">
@@ -341,19 +342,19 @@ export default function ChartOfAccountsPage() {
               </div>
             </div>
 
-            <span className={`px-2 py-1 text-xs font-semibold rounded border ${typeConfig[account.type].color}`}>
+            <span className={`px-2 py-1 text-xs font-semibold rounded border ${lookup(typeConfig, account.type).color}`}>
               {account.type}
             </span>
 
             <div className="text-right min-w-[150px]">
-              <div className="font-bold text-gray-900">₹{account.balance.toLocaleString()}</div>
+              <div className="font-bold text-gray-900">₹{(account.balance ?? 0).toLocaleString()}</div>
               {account.level > 0 && (
                 <div className="text-xs text-gray-500 flex items-center justify-end space-x-2">
                   {account.debitBalance > 0 && (
-                    <span className="text-orange-600">Dr: ₹{account.debitBalance.toLocaleString()}</span>
+                    <span className="text-orange-600">Dr: ₹{(account.debitBalance ?? 0).toLocaleString()}</span>
                   )}
                   {account.creditBalance > 0 && (
-                    <span className="text-green-600">Cr: ₹{account.creditBalance.toLocaleString()}</span>
+                    <span className="text-green-600">Cr: ₹{(account.creditBalance ?? 0).toLocaleString()}</span>
                   )}
                 </div>
               )}
@@ -420,9 +421,9 @@ export default function ChartOfAccountsPage() {
           </div>
         </div>
 
-        {isExpanded && account.children && account.children.length > 0 && (
+        {isExpanded && account.children && (account.children ?? []).length > 0 && (
           <div>
-            {account.children.map((child) => renderAccount(child))}
+            {(account.children ?? []).map((child) => renderAccount(child))}
           </div>
         )}
       </div>

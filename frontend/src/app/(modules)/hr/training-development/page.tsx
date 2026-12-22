@@ -626,7 +626,7 @@ function ReportsSection({
                       <td className="px-4 py-3 text-white">{emp}</td>
                       <td className="px-4 py-3 text-gray-300">{v.trainings}</td>
                       <td className="px-4 py-3 text-gray-300">{v.completed}</td>
-                      <td className="px-4 py-3 text-gray-300">{v.hours.toFixed(0)}h</td>
+                      <td className="px-4 py-3 text-gray-300">{Number(v.hours ?? 0).toFixed(0)}h</td>
                     </tr>
                   ))}
                 </tbody>

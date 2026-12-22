@@ -7,6 +7,7 @@ import {
   GraduationCap, Wrench, Target, BarChart3, Loader2
 } from 'lucide-react';
 import { manufacturingMastersService, Skill as BackendSkill } from '../../services/manufacturing-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface Skill {
   id: string;
@@ -175,7 +176,7 @@ export default function SkillMaster() {
       'Inactive': { bg: 'bg-gray-100', text: 'text-gray-800', icon: XCircle },
       'Under Development': { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: Wrench }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -192,7 +193,7 @@ export default function SkillMaster() {
       'Advanced': { bg: 'bg-orange-100', text: 'text-orange-800', stars: 3 },
       'Expert': { bg: 'bg-red-100', text: 'text-red-800', stars: 4 }
     };
-    const config = levelConfig[level as keyof typeof levelConfig];
+    const config = lookup(levelConfig, level);
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
         {Array.from({ length: config.stars }).map((_, i) => (
@@ -217,8 +218,8 @@ export default function SkillMaster() {
 
   const filteredSkills = useMemo(() => {
     return skills.filter(skill => {
-      const matchesSearch = skill.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        skill.code.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (skill.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (skill.code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = filterCategory === 'All' || skill.category === filterCategory;
       const matchesLevel = filterLevel === 'All' || skill.level === filterLevel;
       return matchesSearch && matchesCategory && matchesLevel;
@@ -389,8 +390,8 @@ export default function SkillMaster() {
                         {skill.applicableRoles.slice(0, 2).map((role, i) => (
                           <div key={i} className="mb-0.5">{role}</div>
                         ))}
-                        {skill.applicableRoles.length > 2 && (
-                          <div className="text-blue-600">+{skill.applicableRoles.length - 2} more</div>
+                        {(skill.applicableRoles ?? []).length > 2 && (
+                          <div className="text-blue-600">+{(skill.applicableRoles ?? []).length - 2} more</div>
                         )}
                       </div>
                     </td>

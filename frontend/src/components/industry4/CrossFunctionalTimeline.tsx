@@ -131,7 +131,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
     );
   }
 
-  const filteredMilestones = project.milestones.filter(m =>
+  const filteredMilestones = (project.milestones ?? []).filter(m =>
     filterType === 'all' || m.type === filterType
   );
 
@@ -203,7 +203,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
                         className="px-2 py-0.5 rounded text-xs font-medium text-white"
                         style={{ backgroundColor: getStatusColor(milestone.status) }}
                       >
-                        {milestone.status.replace('_', ' ').toUpperCase()}
+                        {(milestone.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
                     <p className="text-sm text-gray-600 mt-1">{milestone.description}</p>
@@ -318,7 +318,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
                   className="px-2 py-1 rounded text-xs font-medium text-white"
                   style={{ backgroundColor: getStatusColor(milestone.status) }}
                 >
-                  {milestone.status.replace('_', ' ')}
+                  {(milestone.status ?? '').replace('_', ' ')}
                 </span>
               </td>
               <td className="p-3">
@@ -475,7 +475,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
               project.status === 'at_risk' ? 'bg-amber-100 text-amber-700' :
               'bg-red-100 text-red-700'
             }`}>
-              {project.status.replace('_', ' ').toUpperCase()}
+              {(project.status ?? '').replace('_', ' ').toUpperCase()}
             </span>
           </div>
         </div>
@@ -573,7 +573,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
                   className="px-2 py-0.5 rounded text-xs font-medium text-white"
                   style={{ backgroundColor: getStatusColor(selectedMilestone.status) }}
                 >
-                  {selectedMilestone.status.replace('_', ' ')}
+                  {(selectedMilestone.status ?? '').replace('_', ' ')}
                 </span>
               </div>
             </div>

@@ -125,14 +125,14 @@ export default function DockManagementPage() {
     setCreateError(null);
     try {
       await LogisticsService.createDockDoor({
-        doorNo: draft.doorNo.trim(),
-        doorName: draft.doorName.trim() || undefined,
+        doorNo: (draft.doorNo ?? '').trim(),
+        doorName: (draft.doorName ?? '').trim() || undefined,
         type: draft.type,
         status: draft.status,
-        carrier: draft.carrier.trim() || undefined,
-        assignedTo: draft.assignedTo.trim() || undefined,
-        location: draft.location.trim() || undefined,
-        notes: draft.notes.trim() || undefined,
+        carrier: (draft.carrier ?? '').trim() || undefined,
+        assignedTo: (draft.assignedTo ?? '').trim() || undefined,
+        location: (draft.location ?? '').trim() || undefined,
+        notes: (draft.notes ?? '').trim() || undefined,
       });
       setCreating(false);
       setDraft(emptyDraft);
@@ -158,10 +158,10 @@ export default function DockManagementPage() {
 
   const filteredDocks = dockDoors.filter(dock => {
     const matchesSearch =
-      dock.dockNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      dock.vehicleNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      dock.carrierName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      dock.appointmentNo.toLowerCase().includes(searchTerm.toLowerCase());
+      (dock.dockNo ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (dock.vehicleNo ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (dock.carrierName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (dock.appointmentNo ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || dock.status === statusFilter;
     const matchesType = typeFilter === 'all' || dock.type === typeFilter;
@@ -351,7 +351,7 @@ export default function DockManagementPage() {
                 </div>
                 {dock.priority && dock.status !== 'available' && (
                   <p className={`text-sm font-medium ${getPriorityColor(dock.priority)}`}>
-                    {dock.priority.toUpperCase()} PRIORITY
+                    {(dock.priority ?? '').toUpperCase()} PRIORITY
                   </p>
                 )}
               </div>

@@ -311,14 +311,14 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
   const removeTeamMember = (id: string) => {
     setFormData(prev => ({
       ...prev,
-      teamMembers: prev.teamMembers.filter(m => m.id !== id),
+      teamMembers: (prev.teamMembers ?? []).filter(m => m.id !== id),
     }));
   };
 
   const updateTeamMember = (id: string, field: keyof TeamMember, value: any) => {
     setFormData(prev => ({
       ...prev,
-      teamMembers: prev.teamMembers.map(m =>
+      teamMembers: (prev.teamMembers ?? []).map(m =>
         m.id === id ? { ...m, [field]: value } : m
       ),
     }));
@@ -338,14 +338,14 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
   const removeDeliverable = (id: string) => {
     setFormData(prev => ({
       ...prev,
-      deliverables: prev.deliverables.filter(d => d.id !== id),
+      deliverables: (prev.deliverables ?? []).filter(d => d.id !== id),
     }));
   };
 
   const updateDeliverable = (id: string, field: keyof Deliverable, value: any) => {
     setFormData(prev => ({
       ...prev,
-      deliverables: prev.deliverables.map(d =>
+      deliverables: (prev.deliverables ?? []).map(d =>
         d.id === id ? { ...d, [field]: value } : d
       ),
     }));
@@ -806,7 +806,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
                   <div className="col-span-2">
                     <span className="text-gray-500">Team Members:</span>
                     <p className="font-medium text-gray-900">
-                      {formData.teamMembers.filter(m => m.name).map(m => employeeName(m.name)).join(', ') || 'No members assigned'}
+                      {(formData.teamMembers ?? []).filter(m => m.name).map(m => employeeName(m.name)).join(', ') || 'No members assigned'}
                     </p>
                   </div>
                 </div>
@@ -815,9 +815,9 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
               {/* Deliverables Summary */}
               <div className="border-t pt-4">
                 <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Deliverables</h3>
-                {formData.deliverables.filter(d => d.name).length > 0 ? (
+                {(formData.deliverables ?? []).filter(d => d.name).length > 0 ? (
                   <ul className="space-y-2">
-                    {formData.deliverables.filter(d => d.name).map((d) => (
+                    {(formData.deliverables ?? []).filter(d => d.name).map((d) => (
                       <li key={d.id} className="p-3 bg-white border border-gray-200 rounded-lg">
                         <div className="flex items-center gap-2 mb-1">
                           <CheckCircle className="w-4 h-4 text-green-500" />
@@ -841,9 +841,9 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
               {/* Attachments Summary */}
               <div className="border-t pt-4">
                 <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Attachments</h3>
-                {formData.attachments.length > 0 ? (
+                {(formData.attachments ?? []).length > 0 ? (
                   <div className="flex flex-wrap gap-3">
-                    {formData.attachments.map((file) => (
+                    {(formData.attachments ?? []).map((file) => (
                       <div key={file.id} className="flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-sm">
                         <Paperclip className="w-4 h-4 text-gray-400" />
                         <span className="text-gray-900">{file.name}</span>

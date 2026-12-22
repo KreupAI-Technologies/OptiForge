@@ -82,7 +82,7 @@ export default function WorkflowTemplatesPage() {
           category: categoryMap[rawCategory] ?? 'custom',
           status: statusMap[rawStatus] ?? 'draft',
           version: String(t.version ?? '1'),
-          steps: Array.isArray(t.steps) ? t.steps.length : Number(t.steps ?? 0),
+          steps: Array.isArray(t.steps) ? (t.steps ?? []).length : Number(t.steps ?? 0),
           usageCount: Number(t.instanceCount ?? t.usageCount ?? 0),
           avgDuration: t.avgDuration ?? 'N/A',
           successRate: Number(t.successRate ?? 0),
@@ -118,9 +118,9 @@ export default function WorkflowTemplatesPage() {
 
   const filteredTemplates = templates.filter((template) => {
     const matchesSearch =
-      template.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      template.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      template.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+      (template.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (template.description ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (template.tags ?? []).some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesCategory = categoryFilter === 'all' || template.category === categoryFilter;
     const matchesStatus = statusFilter === 'all' || template.status === statusFilter;
     return matchesSearch && matchesCategory && matchesStatus;
@@ -432,7 +432,7 @@ export default function WorkflowTemplatesPage() {
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-[10px] font-black text-purple-600 uppercase tracking-widest">Total Usage</p>
-                <p className="text-2xl font-black text-purple-600 mt-1 italic tracking-tighter">{stats.totalUsage.toLocaleString()}</p>
+                <p className="text-2xl font-black text-purple-600 mt-1 italic tracking-tighter">{(stats.totalUsage ?? 0).toLocaleString()}</p>
               </div>
               <div className="p-2 bg-purple-50 rounded-lg">
                 <Activity className="w-5 h-5 text-purple-600" />
@@ -570,7 +570,7 @@ export default function WorkflowTemplatesPage() {
                       <span className="text-xs text-gray-500">ID: {template.id}</span>
                     </div>
                     <div className="flex flex-wrap gap-1">
-                      {template.tags.map((tag, index) => (
+                      {(template.tags ?? []).map((tag, index) => (
                         <span key={index} className="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-full">
                           #{tag}
                         </span>

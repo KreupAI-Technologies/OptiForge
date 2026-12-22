@@ -134,10 +134,10 @@ export default function SiteSurveyPage() {
 
  const filteredSurveys = mockSurveys.filter((survey) => {
   const matchesSearch =
-   survey.surveyNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   survey.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   survey.siteName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   survey.city.toLowerCase().includes(searchQuery.toLowerCase());
+   (survey.surveyNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (survey.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (survey.siteName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (survey.city ?? '').toLowerCase().includes(searchQuery.toLowerCase());
   const matchesStatus = filterStatus === 'all' || survey.status === filterStatus;
   return matchesSearch && matchesStatus;
  });
@@ -199,7 +199,7 @@ export default function SiteSurveyPage() {
  };
 
  const handleUploadPhotos = (data: any) => {
-  const count = Array.isArray(data?.files) ? data.files.length : Number(data?.count ?? 1);
+  const count = Array.isArray(data?.files) ? (data.files ?? []).length : Number(data?.count ?? 1);
   updateSelectedSurvey(
    { photosCount: (selectedSurvey?.photosCount ?? 0) + (count || 1) },
    'Photos uploaded',
@@ -208,7 +208,7 @@ export default function SiteSurveyPage() {
  };
 
  const handleAddDrawings = (data: any) => {
-  const count = Array.isArray(data?.files) ? data.files.length : Number(data?.count ?? 1);
+  const count = Array.isArray(data?.files) ? (data.files ?? []).length : Number(data?.count ?? 1);
   updateSelectedSurvey(
    { drawingsCount: (selectedSurvey?.drawingsCount ?? 0) + (count || 1) },
    'Drawings added',
@@ -473,7 +473,7 @@ export default function SiteSurveyPage() {
       <div className="grid grid-cols-4 gap-2 mb-2 bg-gray-50 p-3 rounded-lg">
        <div>
         <p className="text-xs text-gray-500">Length</p>
-        <p className="text-sm font-semibold text-gray-900">{survey.measurements.length}m</p>
+        <p className="text-sm font-semibold text-gray-900">{(survey.measurements ?? []).length}m</p>
        </div>
        <div>
         <p className="text-xs text-gray-500">Width</p>
@@ -520,18 +520,18 @@ export default function SiteSurveyPage() {
       </div>
 
       {/* Issues */}
-      {survey.issues.length > 0 && (
+      {(survey.issues ?? []).length > 0 && (
        <div className="mb-2">
         <div className="flex items-center space-x-2 mb-2">
          <AlertTriangle className="h-4 w-4 text-yellow-600" />
-         <span className="text-sm font-medium text-gray-700">{survey.issues.length} Issues Identified</span>
+         <span className="text-sm font-medium text-gray-700">{(survey.issues ?? []).length} Issues Identified</span>
         </div>
         <ul className="space-y-1">
          {survey.issues.slice(0, 2).map((issue, index) => (
           <li key={index} className="text-xs text-gray-600 ml-6">• {issue}</li>
          ))}
-         {survey.issues.length > 2 && (
-          <li className="text-xs text-blue-600 ml-6">+ {survey.issues.length - 2} more...</li>
+         {(survey.issues ?? []).length > 2 && (
+          <li className="text-xs text-blue-600 ml-6">+ {(survey.issues ?? []).length - 2} more...</li>
          )}
         </ul>
        </div>

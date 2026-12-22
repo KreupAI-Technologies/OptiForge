@@ -86,7 +86,7 @@ export default function FleetUtilizationReport() {
                 />
                 <ClickableKPICard
                     title="Total Mileage"
-                    value={data.totalMileage.toLocaleString()}
+                    value={(data.totalMileage ?? 0).toLocaleString()}
                     color="blue"
                 />
                 <ClickableKPICard
@@ -111,7 +111,7 @@ export default function FleetUtilizationReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.vehicles.map((vehicle) => (
+                            {(data.vehicles ?? []).map((vehicle) => (
                                 <ClickableTableRow
                                     key={vehicle.id}
                                     onClick={() => router.push(`/logistics/vehicle-master`)}
@@ -126,7 +126,7 @@ export default function FleetUtilizationReport() {
                                             <span className="text-sm font-semibold">{vehicle.utilization}%</span>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-3 text-sm text-right">{vehicle.mileage.toLocaleString()}</td>
+                                    <td className="px-4 py-3 text-sm text-right">{(vehicle.mileage ?? 0).toLocaleString()}</td>
                                     <td className="px-4 py-3 text-sm text-right font-semibold">${vehicle.fuel}</td>
                                 </ClickableTableRow>
                             ))}

@@ -231,7 +231,7 @@ export default function SpendAnalysis() {
     if (!data) return
     exportToCsv(
       `spend-analysis-${data.range.start}-${data.range.end}.csv`,
-      data.categories.map((c) => ({
+      (data.categories ?? []).map((c) => ({
         category: c.category,
         spend: c.current,
         previousSpend: c.previous,
@@ -368,7 +368,7 @@ export default function SpendAnalysis() {
           <Kpi
             icon={<CreditCard className="w-5 h-5 text-rose-600" />}
             label="Purchase orders"
-            value={totals ? totals.purchaseOrders.toLocaleString() : '—'}
+            value={totals ? (totals.purchaseOrders ?? 0).toLocaleString() : '—'}
             sub={totals ? `Average ${money(totals.avgOrderValue)}` : null}
           />
         </div>
@@ -430,7 +430,7 @@ export default function SpendAnalysis() {
                         outerRadius={100}
                         dataKey="current"
                       >
-                        {data.categories.map((c, i) => (
+                        {(data.categories ?? []).map((c, i) => (
                           <Cell key={c.category} fill={COLORS[i % COLORS.length]} />
                         ))}
                       </Pie>
@@ -447,7 +447,7 @@ export default function SpendAnalysis() {
                       <YAxis stroke="#6B7280" tickFormatter={(v) => money(v)} />
                       <Tooltip formatter={(v: number) => money(v)} />
                       <Bar dataKey="spend" name="Spend">
-                        {data.departments.map((d, i) => (
+                        {(data.departments ?? []).map((d, i) => (
                           <Cell key={d.department} fill={COLORS[i % COLORS.length]} />
                         ))}
                       </Bar>
@@ -483,7 +483,7 @@ export default function SpendAnalysis() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {data.categories.map((c) => (
+                    {(data.categories ?? []).map((c) => (
                       <tr key={c.category} className="hover:bg-gray-50">
                         <td className="px-4 py-3 font-medium text-gray-900">{c.category}</td>
                         <td className="px-4 py-3 font-medium text-gray-900">{money(c.current)}</td>
@@ -505,7 +505,7 @@ export default function SpendAnalysis() {
                           )}
                         </td>
                         <td className="px-4 py-3 text-gray-700">{c.suppliers}</td>
-                        <td className="px-4 py-3 text-gray-700">{c.transactions.toLocaleString()}</td>
+                        <td className="px-4 py-3 text-gray-700">{(c.transactions ?? 0).toLocaleString()}</td>
                         <td className="px-4 py-3">
                           <button
                             onClick={() => {
@@ -532,7 +532,7 @@ export default function SpendAnalysis() {
                     <YAxis stroke="#6B7280" tickFormatter={(v) => money(v)} />
                     <Tooltip formatter={(v: number) => money(v)} />
                     <Legend />
-                    {data.topCategories.map((c, i) => (
+                    {(data.topCategories ?? []).map((c, i) => (
                       <Line key={c} type="monotone" dataKey={c} stroke={COLORS[i % COLORS.length]} strokeWidth={2} />
                     ))}
                   </LineChart>
@@ -555,7 +555,7 @@ export default function SpendAnalysis() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {data.suppliers.map((s) => (
+                    {(data.suppliers ?? []).map((s) => (
                       <tr key={s.vendorId} className="hover:bg-gray-50">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
@@ -593,7 +593,7 @@ export default function SpendAnalysis() {
                 <div className="bg-gray-50 p-3 rounded-lg">
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">Supplier Concentration</h3>
                   <div className="space-y-3">
-                    {data.concentration.map((c) => (
+                    {(data.concentration ?? []).map((c) => (
                       <div key={c.top}>
                         <div className="flex items-center justify-between mb-1 text-sm">
                           <span className="text-gray-600">Top {c.top} suppliers</span>
@@ -619,7 +619,7 @@ export default function SpendAnalysis() {
                         outerRadius={80}
                         dataKey="spend"
                       >
-                        {data.paymentTerms.map((t, i) => (
+                        {(data.paymentTerms ?? []).map((t, i) => (
                           <Cell key={t.terms} fill={COLORS[i % COLORS.length]} />
                         ))}
                       </Pie>
@@ -645,7 +645,7 @@ export default function SpendAnalysis() {
                     <div key={o.id} className="bg-white border border-gray-200 rounded-lg p-3">
                       <div className="flex items-start justify-between mb-2">
                         <div>
-                          <h4 className="font-semibold text-gray-900 capitalize">{o.type.replace('_', ' ')}</h4>
+                          <h4 className="font-semibold text-gray-900 capitalize">{(o.type ?? '').replace('_', ' ')}</h4>
                           <div className="text-sm text-gray-600">{o.category}</div>
                         </div>
                         <span className="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-700">{o.difficulty} effort</span>
@@ -701,7 +701,7 @@ export default function SpendAnalysis() {
                   className="px-3 py-1 border border-gray-300 rounded-lg"
                 >
                   <option value="">All</option>
-                  {data.categories.map((c) => (
+                  {(data.categories ?? []).map((c) => (
                     <option key={c.category} value={c.category}>
                       {c.category}
                     </option>

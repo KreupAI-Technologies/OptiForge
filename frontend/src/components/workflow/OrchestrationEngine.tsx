@@ -201,7 +201,7 @@ export default function OrchestrationEngine() {
               <div className="flex items-center gap-3">
                 <span className="text-sm text-gray-600">{workflow.version}</span>
                 <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(workflow.status)}`}>
-                  {workflow.status.toUpperCase()}
+                  {(workflow.status ?? '').toUpperCase()}
                 </span>
               </div>
             </div>
@@ -209,7 +209,7 @@ export default function OrchestrationEngine() {
 
           <div className="p-8 bg-gray-50">
             <div className="space-y-2">
-              {workflow.nodes.map((node, idx) => (
+              {(workflow.nodes ?? []).map((node, idx) => (
                 <div key={node.id} className="flex items-center gap-2">
                   <div className={`p-4 bg-white border-2 rounded-lg shadow-sm ${
                     node.type === 'trigger' ? 'border-yellow-300' :
@@ -230,7 +230,7 @@ export default function OrchestrationEngine() {
                       </div>
                     )}
                   </div>
-                  {node.connections.length > 0 && idx < workflow.nodes.length - 1 && (
+                  {(node.connections ?? []).length > 0 && idx < (workflow.nodes ?? []).length - 1 && (
                     <ArrowRight className="h-6 w-6 text-gray-400" />
                   )}
                 </div>
@@ -240,7 +240,7 @@ export default function OrchestrationEngine() {
 
           <div className="p-4 bg-white border-t border-gray-200 flex justify-between items-center">
             <div className="text-sm text-gray-600">
-              {workflow.nodes.length} nodes • {workflow.nodes.filter(n => n.type === 'condition').length} conditions
+              {(workflow.nodes ?? []).length} nodes • {(workflow.nodes ?? []).filter(n => n.type === 'condition').length} conditions
             </div>
             <div className="flex gap-2">
               <Link href={`/workflow/designer?id=${encodeURIComponent(workflow.id)}`} className="px-3 py-1 text-gray-700 hover:bg-gray-100 rounded flex items-center gap-1">

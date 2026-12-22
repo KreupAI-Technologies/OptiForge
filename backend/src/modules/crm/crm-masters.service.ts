@@ -21,6 +21,17 @@ export function campaignView(c: CrmCampaign) {
   };
 }
 
+/** Fills a missing code from the name: "Trade show" becomes TRADE_SHOW. */
+export function withCode<T extends { code?: string; name?: string }>(data: T): T {
+  if (data.code?.trim() || !data.name) return data;
+  const code = data.name
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  return { ...data, code };
+}
+
 @Injectable()
 export class CrmMastersService {
   constructor(
@@ -1091,7 +1102,7 @@ export class CrmMastersService {
   }
 
   async createPipelineStage(data: any) {
-    return this.prisma.crmPipelineStage.create({ data });
+    return this.prisma.crmPipelineStage.create({ data: withCode(data) });
   }
 
   async updatePipelineStage(id: string, data: any) {
@@ -1119,7 +1130,7 @@ export class CrmMastersService {
   }
 
   async createLeadStatus(data: any) {
-    return this.prisma.crmLeadStatus.create({ data });
+    return this.prisma.crmLeadStatus.create({ data: withCode(data) });
   }
 
   async updateLeadStatus(id: string, data: any) {
@@ -1147,7 +1158,7 @@ export class CrmMastersService {
   }
 
   async createLeadSource(data: any) {
-    return this.prisma.crmLeadSource.create({ data });
+    return this.prisma.crmLeadSource.create({ data: withCode(data) });
   }
 
   async updateLeadSource(id: string, data: any) {

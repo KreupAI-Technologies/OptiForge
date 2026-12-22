@@ -36,6 +36,9 @@ export class WorkCenterResponseDto {
   workingHoursPerDay: number;
 
   @ApiProperty()
+  workingDaysPerWeek: number;
+
+  @ApiProperty()
   availableCapacityHoursPerDay: number;
 
   @ApiProperty()

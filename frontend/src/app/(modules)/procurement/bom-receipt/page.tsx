@@ -231,7 +231,7 @@ export default function BOMReceiptPage() {
                                             </div>
                                             <div>
                                                 <p className="text-xs text-gray-500">Total Value</p>
-                                                <p className="font-medium text-gray-900">₹{receipt.totalValue.toLocaleString()}</p>
+                                                <p className="font-medium text-gray-900">₹{(receipt.totalValue ?? 0).toLocaleString()}</p>
                                             </div>
                                             <div>
                                                 <p className="text-xs text-gray-500">Category Breakdown</p>

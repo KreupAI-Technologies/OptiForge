@@ -335,7 +335,7 @@ export default function FreightQuotesPage() {
                                         {quote.weight}
                                     </td>
                                     <td className="px-3 py-2 text-center">
-                                        <span className="font-black text-gray-900">${quote.amount.toLocaleString()}</span>
+                                        <span className="font-black text-gray-900">${(quote.amount ?? 0).toLocaleString()}</span>
                                         <p className="text-[9px] text-gray-400">{quote.transitTime}</p>
                                     </td>
                                     <td className="px-3 py-2 text-center text-[10px] text-gray-600">

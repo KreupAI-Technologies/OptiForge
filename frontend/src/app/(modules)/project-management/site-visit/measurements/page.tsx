@@ -132,7 +132,7 @@ export default function SiteMeasurementsPage() {
   const handleMeasurementChange = (roomId: string, measurementId: string, field: keyof Measurement, value: string) => {
     setRooms(rooms.map(r => {
       if (r.id === roomId) {
-        const updatedMeasurements = r.measurements.map(m =>
+        const updatedMeasurements = (r.measurements ?? []).map(m =>
           m.id === measurementId ? { ...m, [field]: value } : m
         );
         return { ...r, measurements: updatedMeasurements };
@@ -144,7 +144,7 @@ export default function SiteMeasurementsPage() {
   const handleDeleteMeasurement = (roomId: string, measurementId: string) => {
     setRooms(rooms.map(r => {
       if (r.id === roomId) {
-        return { ...r, measurements: r.measurements.filter(m => m.id !== measurementId) };
+        return { ...r, measurements: (r.measurements ?? []).filter(m => m.id !== measurementId) };
       }
       return r;
     }));
@@ -294,7 +294,7 @@ export default function SiteMeasurementsPage() {
                     {expandedRooms.has(room.id) && (
                       <CardContent className="p-4">
                         <div className="space-y-2">
-                          {room.measurements.map((measurement) => (
+                          {(room.measurements ?? []).map((measurement) => (
                             <div key={measurement.id} className="grid grid-cols-12 gap-3 items-start p-3 rounded-lg border border-gray-100 hover:border-gray-200 hover:bg-gray-50/50 transition-all">
                               <div className="col-span-3">
                                 <label className="text-xs font-medium text-gray-500 mb-1 block">Label</label>

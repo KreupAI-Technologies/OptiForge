@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { CheckSquare, AlertCircle, CheckCircle, Clock, FileText, Calendar, Users, Plus, Eye, X } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceRegister } from '@/services/hr-compliance-docs.service';
+import { lookup } from '@/lib/lookup';
 
 interface ComplianceItem {
   id: string;
@@ -253,7 +254,7 @@ export default function Page() {
 
       <div className="space-y-2">
         {filteredCompliance.map((item) => {
-          const StatusIcon = statusIcons[item.status];
+          const StatusIcon = lookup(statusIcons, item.status);
           return (
             <div key={item.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
               <div className="flex items-start justify-between mb-2">
@@ -262,7 +263,7 @@ export default function Page() {
                     <h3 className="text-lg font-bold text-gray-900">{item.act}</h3>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 ${statusColors[item.status]}`}>
                       <StatusIcon className="h-3 w-3 inline mr-1" />
-                      {item.status.replace('_', ' ').toUpperCase()}
+                      {(item.status ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                   </div>
                   <p className="text-sm text-gray-700 font-medium mb-2">{item.requirement}</p>
@@ -273,7 +274,7 @@ export default function Page() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 uppercase font-medium mb-1">Frequency</p>
-                  <p className="text-sm font-bold text-gray-900">{item.frequency.replace('_', ' ')}</p>
+                  <p className="text-sm font-bold text-gray-900">{(item.frequency ?? '').replace('_', ' ')}</p>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 uppercase font-medium mb-1">Next Due</p>
@@ -288,7 +289,7 @@ export default function Page() {
               <div className="mb-2">
                 <p className="text-xs text-gray-600 uppercase font-medium mb-2">Required Documents</p>
                 <div className="flex flex-wrap gap-2">
-                  {item.documents.map((doc, idx) => (
+                  {(item.documents ?? []).map((doc, idx) => (
                     <span key={idx} className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full border border-blue-200">
                       {doc}
                     </span>
@@ -373,7 +374,7 @@ export default function Page() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <dt className="text-xs font-semibold text-gray-500 uppercase">Frequency</dt>
-                  <dd className="mt-1 text-gray-700 capitalize">{viewItem.frequency.replace('_', ' ')}</dd>
+                  <dd className="mt-1 text-gray-700 capitalize">{(viewItem.frequency ?? '').replace('_', ' ')}</dd>
                 </div>
                 <div>
                   <dt className="text-xs font-semibold text-gray-500 uppercase">Responsibility</dt>
@@ -394,15 +395,15 @@ export default function Page() {
                 <dt className="text-xs font-semibold text-gray-500 uppercase">Status</dt>
                 <dd className="mt-1">
                   <span className={`px-2 py-1 text-xs rounded font-medium ${statusColors[viewItem.status]}`}>
-                    {viewItem.status.replace('_', ' ').toUpperCase()}
+                    {(viewItem.status ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                 </dd>
               </div>
-              {viewItem.documents.length > 0 && (
+              {(viewItem.documents ?? []).length > 0 && (
                 <div>
                   <dt className="text-xs font-semibold text-gray-500 uppercase">Required Documents</dt>
                   <dd className="mt-1 flex flex-wrap gap-1">
-                    {viewItem.documents.map((d, i) => (
+                    {(viewItem.documents ?? []).map((d, i) => (
                       <span key={i} className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded border border-blue-200">{d}</span>
                     ))}
                   </dd>

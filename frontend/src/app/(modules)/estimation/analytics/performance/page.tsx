@@ -161,11 +161,11 @@ export default function EstimationAnalyticsPerformancePage() {
       e.totalEstimates,
       e.won,
       e.pending,
-      e.winRate.toFixed(1),
-      e.avgTurnaround === null ? '' : e.avgTurnaround.toFixed(1),
+      Number(e.winRate ?? 0).toFixed(1),
+      e.avgTurnaround === null ? '' : Number(e.avgTurnaround ?? 0).toFixed(1),
       e.totalValue,
-      e.accuracy === null ? '' : e.accuracy.toFixed(1),
-      e.margin === null ? '' : e.margin.toFixed(1),
+      e.accuracy === null ? '' : Number(e.accuracy ?? 0).toFixed(1),
+      e.margin === null ? '' : Number(e.margin ?? 0).toFixed(1),
     ])
     const csv = [headers, ...rows]
       .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
@@ -338,7 +338,7 @@ export default function EstimationAnalyticsPerformancePage() {
                   <td className="px-4 py-4 whitespace-nowrap text-center">
                     <div className="flex items-center justify-center gap-2">
                       <span className={`text-sm font-bold ${getPerformanceColor(estimator.winRate, 'winRate')}`}>
-                        {estimator.winRate.toFixed(1)}%
+                        {Number(estimator.winRate ?? 0).toFixed(1)}%
                       </span>
                       {estimator.winRate >= 75 && <TrendingUp className="h-4 w-4 text-green-600" />}
                     </div>
@@ -346,7 +346,7 @@ export default function EstimationAnalyticsPerformancePage() {
                   <td className="px-4 py-4 whitespace-nowrap text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Clock className="h-4 w-4 text-gray-500" />
-                      <span className="text-sm text-gray-900">{estimator.avgTurnaround === null ? '—' : `${estimator.avgTurnaround.toFixed(1)} days`}</span>
+                      <span className="text-sm text-gray-900">{estimator.avgTurnaround === null ? '—' : `${Number(estimator.avgTurnaround ?? 0).toFixed(1)} days`}</span>
                     </div>
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-right">
@@ -357,12 +357,12 @@ export default function EstimationAnalyticsPerformancePage() {
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-center">
                     <span className={`text-sm font-bold ${getPerformanceColor(estimator.accuracy, 'accuracy')}`}>
-                      {estimator.accuracy === null ? '—' : `${estimator.accuracy.toFixed(1)}%`}
+                      {estimator.accuracy === null ? '—' : `${Number(estimator.accuracy ?? 0).toFixed(1)}%`}
                     </span>
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-center">
                     <span className="text-sm text-gray-900">
-                      {estimator.margin === null ? '—' : `${estimator.margin.toFixed(1)}%`}
+                      {estimator.margin === null ? '—' : `${Number(estimator.margin ?? 0).toFixed(1)}%`}
                     </span>
                   </td>
                 </ClickableTableRow>
@@ -433,12 +433,12 @@ export default function EstimationAnalyticsPerformancePage() {
                   <td className="px-4 py-4 whitespace-nowrap text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Clock className="h-4 w-4 text-gray-500" />
-                      <span className="text-sm text-gray-900">{category.avgTime.toFixed(1)} days</span>
+                      <span className="text-sm text-gray-900">{Number(category.avgTime ?? 0).toFixed(1)} days</span>
                     </div>
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-center">
                     <span className={`text-sm font-bold ${getPerformanceColor(category.winRate, 'winRate')}`}>
-                      {category.winRate.toFixed(1)}%
+                      {Number(category.winRate ?? 0).toFixed(1)}%
                     </span>
                   </td>
                 </ClickableTableRow>

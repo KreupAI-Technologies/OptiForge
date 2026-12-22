@@ -82,8 +82,8 @@ export default function IncrementArrearsPage() {
   const filteredArrears = useMemo(() => {
     return rows.filter(arr => {
       const matchesSearch =
-        arr.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        arr.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
+        (arr.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (arr.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDepartment = selectedDepartment === 'all' || arr.department === selectedDepartment;
       const matchesStatus = selectedStatus === 'all' || arr.status === selectedStatus;
       return matchesSearch && matchesDepartment && matchesStatus;
@@ -244,7 +244,7 @@ export default function IncrementArrearsPage() {
                     {arr.employeeId}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[arr.status]}`}>
-                    {arr.status.toUpperCase()}
+                    {(arr.status ?? '').toUpperCase()}
                   </span>
                   {arr.arrearMonths > 0 && (
                     <span className="px-3 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-700 flex items-center gap-1">

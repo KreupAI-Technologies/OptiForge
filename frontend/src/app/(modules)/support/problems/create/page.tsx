@@ -48,7 +48,7 @@ export default function CreateProblem() {
   const removeIncident = (index: number) => {
     setFormData(prev => ({
       ...prev,
-      relatedIncidents: prev.relatedIncidents.filter((_, i) => i !== index)
+      relatedIncidents: (prev.relatedIncidents ?? []).filter((_, i) => i !== index)
     }))
   }
 
@@ -346,9 +346,9 @@ export default function CreateProblem() {
               </button>
             </div>
 
-            {formData.relatedIncidents.length > 0 && (
+            {(formData.relatedIncidents ?? []).length > 0 && (
               <div className="space-y-2">
-                {formData.relatedIncidents.map((incident, index) => (
+                {(formData.relatedIncidents ?? []).map((incident, index) => (
                   <div
                     key={index}
                     className="flex items-center justify-between p-3 bg-indigo-50 border border-indigo-200 rounded-lg"

@@ -89,8 +89,8 @@ function ToolDispatchPageContent() {
     const handleChangeProject = () => setSelectedProject(null);
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const handleDispatch = async () => {
@@ -104,14 +104,14 @@ function ToolDispatchPageContent() {
         try {
             await projectManagementService.dispatchInstallTools({
                 projectId: selectedProject.id,
-                vehicleNo: form.vehicleNo.trim(),
-                driverName: form.driverName.trim(),
-                driverPhone: form.driverPhone.trim() || undefined,
+                vehicleNo: (form.vehicleNo ?? '').trim(),
+                driverName: (form.driverName ?? '').trim(),
+                driverPhone: (form.driverPhone ?? '').trim() || undefined,
             });
             setDispatched(true);
             toast({
                 title: 'Tools Dispatched',
-                description: `${siteTools.length} tool(s) dispatched to site in ${form.vehicleNo.trim()}.`,
+                description: `${siteTools.length} tool(s) dispatched to site in ${(form.vehicleNo ?? '').trim()}.`,
             });
             router.push(`/installation/team-assignment?projectId=${selectedProject.id}`);
         } catch (error) {

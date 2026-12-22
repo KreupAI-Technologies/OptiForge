@@ -58,36 +58,36 @@ export interface Designation {
 
 class HrMastersService {
     async getAllEmployees(companyId: string): Promise<Employee[]> {
-        const response = await apiClient.get<Employee[]>(`/api/v1/common-masters/employees?companyId=${companyId}`);
+        const response = await apiClient.get<Employee[]>(`/common-masters/employees?companyId=${companyId}`);
         return response.data || [];
     }
 
     async getAllShifts(companyId: string): Promise<Shift[]> {
-        const response = await apiClient.get<Shift[]>(`/api/v1/common-masters/shifts?companyId=${companyId}`);
+        const response = await apiClient.get<Shift[]>(`/common-masters/shifts?companyId=${companyId}`);
         return response.data || [];
     }
 
     async getAllHolidays(companyId: string): Promise<Holiday[]> {
-        const response = await apiClient.get<Holiday[]>(`/api/v1/common-masters/holidays?companyId=${companyId}`);
+        const response = await apiClient.get<Holiday[]>(`/common-masters/holidays?companyId=${companyId}`);
         return response.data || [];
     }
 
     async createHoliday(data: { name: string; date: string; companyId: string; type?: string; description?: string }): Promise<Holiday> {
-        const response = await apiClient.post<Holiday>('/api/v1/common-masters/holidays', data);
+        const response = await apiClient.post<Holiday>('/common-masters/holidays', data);
         return response.data;
     }
 
     async updateHoliday(id: string, data: { name?: string; date?: string; type?: string; description?: string; isActive?: boolean }): Promise<Holiday> {
-        const response = await apiClient.put<Holiday>(`/api/v1/common-masters/holidays/${id}`, data);
+        const response = await apiClient.put<Holiday>(`/common-masters/holidays/${id}`, data);
         return response.data;
     }
 
     async deleteHoliday(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/holidays/${id}`);
+        await apiClient.delete(`/common-masters/holidays/${id}`);
     }
 
     async getAllDesignations(companyId: string): Promise<Designation[]> {
-        const response = await apiClient.get<Designation[]>(`/api/v1/common-masters/designations?companyId=${companyId}`);
+        const response = await apiClient.get<Designation[]>(`/common-masters/designations?companyId=${companyId}`);
         return response.data || [];
     }
 }

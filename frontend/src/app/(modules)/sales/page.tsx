@@ -122,7 +122,7 @@ export default function SalesDashboard() {
         const mappedOrders: SalesOrder[] = ordersData.data.slice(0, 4).map((order: ServiceSalesOrder) => {
           // Map status from service format to dashboard format
           let dashboardStatus: SalesOrder['status'] = 'draft'
-          const statusLower = order.status.toLowerCase()
+          const statusLower = (order.status ?? '').toLowerCase()
           if (statusLower === 'draft') dashboardStatus = 'draft'
           else if (statusLower === 'confirmed' || statusLower === 'approved') dashboardStatus = 'confirmed'
           else if (statusLower === 'pending' || statusLower === 'in production') dashboardStatus = 'in_production'
@@ -133,7 +133,7 @@ export default function SalesDashboard() {
             id: order.orderNumber,
             customer: order.customerName,
             product: order.items[0]?.productName || 'Multiple Items',
-            quantity: order.items.reduce((sum, item) => sum + item.quantity, 0),
+            quantity: (order.items ?? []).reduce((sum, item) => sum + item.quantity, 0),
             value: order.totalAmount,
             status: dashboardStatus,
             orderDate: order.orderDate,
@@ -289,7 +289,7 @@ export default function SalesDashboard() {
                         <p className="text-sm text-gray-600 mt-1">{order.customer}</p>
                       </div>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(order.status)}`}>
-                        {order.status.replace('_', ' ').toUpperCase()}
+                        {(order.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
                     <div className="mb-2">
@@ -302,7 +302,7 @@ export default function SalesDashboard() {
                       </div>
                       <div className="text-right">
                         <p className={`font-medium ${getPriorityColor(order.priority)}`}>
-                          {order.priority.toUpperCase()}
+                          {(order.priority ?? '').toUpperCase()}
                         </p>
                         <p className="text-gray-600 text-xs mt-1">Delivery: {order.deliveryDate}</p>
                       </div>

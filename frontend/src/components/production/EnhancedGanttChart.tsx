@@ -325,7 +325,7 @@ export function EnhancedGanttChart({
     tasks.forEach(task => {
       if (!task.dependencies) return;
 
-      task.dependencies.forEach(depId => {
+      (task.dependencies ?? []).forEach(depId => {
         const depTask = tasks.find(t => t.id === depId);
         if (!depTask) return;
 

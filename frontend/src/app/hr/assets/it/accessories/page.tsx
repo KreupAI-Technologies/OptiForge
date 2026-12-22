@@ -219,7 +219,7 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[accessory.category]}`}>
-                    {accessory.category.replace('_', ' ').charAt(0).toUpperCase() + accessory.category.replace('_', ' ').slice(1)}
+                    {(accessory.category ?? '').replace('_', ' ').charAt(0).toUpperCase() + (accessory.category ?? '').replace('_', ' ').slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[accessory.status]}`}>
                     {accessory.status === 'in_stock' ? 'In Stock' : accessory.status === 'low_stock' ? 'Low Stock' : 'Out of Stock'}
@@ -228,7 +228,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Unit Cost</p>
-                <p className="text-2xl font-bold text-blue-600">₹{accessory.unitCost.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-blue-600">₹{(accessory.unitCost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 

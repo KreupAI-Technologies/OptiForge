@@ -133,7 +133,7 @@ export default function FAQs() {
       question: faq.question,
       answer: faq.answer,
       category: faq.category || 'General',
-      tags: faq.tags.join(', '),
+      tags: (faq.tags ?? []).join(', '),
       featured: faq.featured,
       author: faq.author,
     })
@@ -153,7 +153,7 @@ export default function FAQs() {
       question: form.question,
       answer: form.answer,
       category: form.category,
-      tags: form.tags.split(',').map(t => t.trim()).filter(Boolean),
+      tags: (form.tags ?? '').split(',').map(t => t.trim()).filter(Boolean),
       featured: form.featured,
       author: form.author || undefined,
     }
@@ -204,9 +204,9 @@ export default function FAQs() {
 
   const filteredFAQs = faqs
     .filter(faq => {
-      const matchesSearch = faq.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                           faq.answer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                           faq.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()))
+      const matchesSearch = (faq.question ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           (faq.answer ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           (faq.tags ?? []).some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()))
       const matchesCategory = categoryFilter === 'all' || faq.category === categoryFilter
       return matchesSearch && matchesCategory
     })
@@ -482,7 +482,7 @@ export default function FAQs() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  {faq.tags.map((tag, idx) => (
+                  {(faq.tags ?? []).map((tag, idx) => (
                     <span
                       key={idx}
                       className="px-3 py-1 bg-purple-100 text-purple-800 text-xs rounded-full border border-purple-200"

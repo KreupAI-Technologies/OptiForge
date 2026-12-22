@@ -44,9 +44,9 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
 
   if (!isOpen) return null;
 
-  const isStep1Valid = formData.name.trim() !== '' && formData.description.trim() !== '';
-  const isStep2Valid = formData.applicableTo.trim() !== '' && formData.effectiveFrom !== '';
-  const isStep3Valid = rules.every(rule => rule.key.trim() !== '' && rule.value.trim() !== '');
+  const isStep1Valid = (formData.name ?? '').trim() !== '' && (formData.description ?? '').trim() !== '';
+  const isStep2Valid = (formData.applicableTo ?? '').trim() !== '' && formData.effectiveFrom !== '';
+  const isStep3Valid = rules.every(rule => (rule.key ?? '').trim() !== '' && (rule.value ?? '').trim() !== '');
 
   const addRule = () => {
     setRules([...rules, { key: '', value: '' }]);
@@ -65,7 +65,7 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
 
     onSubmit({
       ...formData,
-      rules: rules.filter(rule => rule.key.trim() !== '' && rule.value.trim() !== '')
+      rules: rules.filter(rule => (rule.key ?? '').trim() !== '' && (rule.value ?? '').trim() !== '')
     });
 
     // Reset form

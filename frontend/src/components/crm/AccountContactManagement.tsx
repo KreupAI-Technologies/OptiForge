@@ -73,7 +73,7 @@ export default function AccountContactManagement() {
           address: c.address ?? c.billingAddress ?? '',
           website: c.website ?? '',
           contacts: Array.isArray(c.contacts)
-            ? c.contacts.map((ct: any) => ({
+            ? (c.contacts ?? []).map((ct: any) => ({
                 id: String(ct.id ?? ''),
                 name: ct.name ?? `${ct.firstName ?? ''} ${ct.lastName ?? ''}`.trim(),
                 title: ct.title ?? ct.position ?? '',
@@ -247,7 +247,7 @@ export default function AccountContactManagement() {
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Employees</p>
-                <p className="text-sm font-bold text-gray-900">{account.employees.toLocaleString()}</p>
+                <p className="text-sm font-bold text-gray-900">{(account.employees ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Deal Value</p>
@@ -272,7 +272,7 @@ export default function AccountContactManagement() {
 
             {/* Contacts Preview */}
             <div className="border-t border-gray-200 pt-4">
-              <p className="text-xs font-medium text-gray-500 uppercase mb-2">Key Contacts ({account.contacts.length})</p>
+              <p className="text-xs font-medium text-gray-500 uppercase mb-2">Key Contacts ({(account.contacts ?? []).length})</p>
               <div className="space-y-2">
                 {account.contacts.slice(0, 2).map((contact) => (
                   <div key={contact.id} className="flex items-center justify-between text-sm">
@@ -282,12 +282,12 @@ export default function AccountContactManagement() {
                       {contact.isPrimary && <Star className="h-3 w-3 text-yellow-500 fill-yellow-500" />}
                     </div>
                     <span className={`px-2 py-0.5 text-xs font-medium rounded-full border ${roleColors[contact.role]}`}>
-                      {contact.role.replace('-', ' ')}
+                      {(contact.role ?? '').replace('-', ' ')}
                     </span>
                   </div>
                 ))}
-                {account.contacts.length > 2 && (
-                  <p className="text-xs text-gray-500">+{account.contacts.length - 2} more contacts</p>
+                {(account.contacts ?? []).length > 2 && (
+                  <p className="text-xs text-gray-500">+{(account.contacts ?? []).length - 2} more contacts</p>
                 )}
               </div>
             </div>
@@ -303,7 +303,7 @@ export default function AccountContactManagement() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-2xl font-bold text-gray-900">{selectedAccount.name}</h3>
-                  <p className="text-gray-600">{selectedAccount.industry} • {selectedAccount.employees.toLocaleString()} employees</p>
+                  <p className="text-gray-600">{selectedAccount.industry} • {(selectedAccount.employees ?? 0).toLocaleString()} employees</p>
                 </div>
                 <button
                   onClick={() => setSelectedAccount(null)}
@@ -343,7 +343,7 @@ export default function AccountContactManagement() {
                   Buying Committee & Decision-Maker Map
                 </h4>
                 <div className="space-y-2">
-                  {selectedAccount.contacts.map((contact) => (
+                  {(selectedAccount.contacts ?? []).map((contact) => (
                     <div key={contact.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-start space-x-3">
@@ -360,7 +360,7 @@ export default function AccountContactManagement() {
                           </div>
                         </div>
                         <span className={`px-3 py-1 text-xs font-semibold rounded-full border capitalize ${roleColors[contact.role]}`}>
-                          {contact.role.replace('-', ' ')}
+                          {(contact.role ?? '').replace('-', ' ')}
                         </span>
                       </div>
                       <div className="grid grid-cols-2 gap-3 text-sm">

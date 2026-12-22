@@ -56,8 +56,8 @@ export default function DockScheduling() {
           </div>
         </div>
         <div className="rounded-lg bg-white p-4 shadow-sm">
-          <h3 className="mb-3 font-semibold text-gray-900">Waiting for a door ({s.waiting.length})</h3>
-          {s.waiting.length === 0 ? (
+          <h3 className="mb-3 font-semibold text-gray-900">Waiting for a door ({(s.waiting ?? []).length})</h3>
+          {(s.waiting ?? []).length === 0 ? (
             <p className="text-sm text-gray-500">No vehicles waiting.</p>
           ) : (
             <table className="min-w-full text-sm">
@@ -65,7 +65,7 @@ export default function DockScheduling() {
                 <tr><th className="py-1">Vehicle</th><th className="py-1">Carrier</th><th className="py-1">Checked in</th><th className="py-1 text-right">Wait</th></tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {s.waiting.map((v) => (
+                {(s.waiting ?? []).map((v) => (
                   <tr key={v.id}>
                     <td className="py-1.5 font-medium text-gray-900">{v.vehicleNo}{v.appointmentNo ? <span className="text-xs text-gray-500"> · {v.appointmentNo}</span> : null}</td>
                     <td className="py-1.5">{v.carrierName ?? '—'}</td>

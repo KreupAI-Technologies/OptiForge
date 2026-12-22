@@ -232,7 +232,7 @@ export function toWorkload(
     result.push({
       teamId,
       teamName: t.name,
-      members: members.sort((a, b) => a.name.localeCompare(b.name)),
+      members: members.sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '')),
       totalCapacity: members.reduce((x, m) => x + m.capacity, 0),
       totalAllocated: Math.round(members.reduce((x, m) => x + m.allocated, 0) * 10) / 10,
       avgEfficiency: measured.length
@@ -240,7 +240,7 @@ export function toWorkload(
         : 0,
     });
   }
-  result.sort((a, b) => a.teamName.localeCompare(b.teamName));
+  result.sort((a, b) => (a.teamName ?? '').localeCompare(b.teamName ?? ''));
   return { teams: result, tasks, unassignedTasks };
 }
 

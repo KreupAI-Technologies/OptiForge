@@ -92,7 +92,7 @@ export default function SoftwareAssets() {
   const filtered = items.filter(s => {
     const matchesCategory = selectedCategory === 'All' || s.category === selectedCategory
     const matchesCompliance = selectedCompliance === 'All' || complianceOf(s) === selectedCompliance
-    const matchesSearch = s.name.toLowerCase().includes(q) || (s.vendor ?? '').toLowerCase().includes(q)
+    const matchesSearch = (s.name ?? '').toLowerCase().includes(q) || (s.vendor ?? '').toLowerCase().includes(q)
     return matchesCategory && matchesCompliance && matchesSearch
   })
 

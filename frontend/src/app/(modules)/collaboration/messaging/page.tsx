@@ -119,7 +119,7 @@ export default function MessagingPage() {
 
     const activeChat = chats.find((c) => c.id === selectedChat);
     const q = search.trim().toLowerCase();
-    const visibleChats = chats.filter((c) => !q || c.name.toLowerCase().includes(q) || c.lastMessage.toLowerCase().includes(q));
+    const visibleChats = chats.filter((c) => !q || (c.name ?? '').toLowerCase().includes(q) || (c.lastMessage ?? '').toLowerCase().includes(q));
 
     return (
         <div className="flex h-screen bg-white overflow-hidden">
@@ -161,7 +161,7 @@ export default function MessagingPage() {
                             <div className="relative">
                                 <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-semibold ${chat.type === 'channel' ? 'bg-gray-200 text-gray-600' : 'bg-blue-100 text-blue-600'
                                     }`}>
-                                    {chat.type === 'channel' ? '#' : chat.name.split(' ').map(n => n[0]).join('')}
+                                    {chat.type === 'channel' ? '#' : (chat.name ?? '').split(' ').map(n => n[0]).join('')}
                                 </div>
                                 {chat.status === 'online' && (
                                     <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
@@ -210,7 +210,7 @@ export default function MessagingPage() {
                                 <div className={`flex items-end gap-2 ${msg.isMe ? 'flex-row-reverse' : 'flex-row'}`}>
                                     {!msg.isMe && (
                                         <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-xs font-bold text-blue-600 mb-1">
-                                            {msg.sender.split(' ').map(n => n[0]).join('')}
+                                            {(msg.sender ?? '').split(' ').map(n => n[0]).join('')}
                                         </div>
                                     )}
                                     <div className={`p-4 rounded-2xl shadow-sm ${msg.isMe

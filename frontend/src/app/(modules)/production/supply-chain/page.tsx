@@ -170,7 +170,7 @@ export default function SupplyChainPage() {
   const flow = useMemo(() => supplyFlow(purchaseOrders.items, shipments.items), [purchaseOrders.items, shipments.items]);
   const reorder = useMemo(() => toReorderSuggestions(risks), [risks]);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
-  const suggestions = useMemo(() => reorder.suggestions.filter((s) => !hidden.has(s.id)), [reorder.suggestions, hidden]);
+  const suggestions = useMemo(() => (reorder.suggestions ?? []).filter((s) => !hidden.has(s.id)), [reorder.suggestions, hidden]);
   const [detail, setDetail] = useState<{ title: string; text: string } | null>(null);
   const { notice, setNotice, run } = useActionRunner(async () => {
     setRisks(await api.getSupplyChainRisks());
@@ -185,7 +185,7 @@ export default function SupplyChainPage() {
   };
 
   const handleSupplierClick = (supplier: InboundSupplier) => {
-    const pos = purchaseOrders.items.filter((p: any) => supplier.poIds.includes(String(p.id)));
+    const pos = (purchaseOrders.items ?? []).filter((p: any) => supplier.poIds.includes(String(p.id)));
     setDetail({
       title: supplier.vendor,
       text: `${supplier.openOrders} open purchase order(s): ${pos.map((p: any) => `${p.poNumber} due ${String(p.deliveryDate ?? '').slice(0, 10) || 'not set'}`).join('; ')}.`,
@@ -195,7 +195,7 @@ export default function SupplyChainPage() {
   const handleVendorClick = (vendor: Vendor) => {
     setDetail({
       title: vendor.name,
-      text: `Overall risk ${vendor.overallRisk} (${vendor.riskScore}). Open risks: ${vendor.alerts.join('; ') || 'none'}.`,
+      text: `Overall risk ${vendor.overallRisk} (${vendor.riskScore}). Open risks: ${(vendor.alerts ?? []).join('; ') || 'none'}.`,
     });
   };
 
@@ -224,7 +224,7 @@ export default function SupplyChainPage() {
   };
 
   const handleApproveReorder = (suggestionId: string) => {
-    const s = reorder.suggestions.find((x) => x.id === suggestionId);
+    const s = (reorder.suggestions ?? []).find((x) => x.id === suggestionId);
     if (!s) return;
     const riskId = suggestionId.split(':')[0];
     let message = `Purchase requisition raised for ${s.suggestedQuantity} × ${s.itemName}.`;
@@ -253,7 +253,7 @@ export default function SupplyChainPage() {
 
   const handleDismissSuggestion = (suggestionId: string) => {
     const riskId = suggestionId.split(':')[0];
-    const s = reorder.suggestions.find((x) => x.id === suggestionId);
+    const s = (reorder.suggestions ?? []).find((x) => x.id === suggestionId);
     run(
       suggestionId,
       async () => {

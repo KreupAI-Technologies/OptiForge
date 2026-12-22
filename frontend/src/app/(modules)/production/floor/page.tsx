@@ -99,12 +99,12 @@ const ProductionFloorPage = () => {
 
   const filteredActivities = activities.filter(activity => {
     const matchesSearch =
-      activity.activity_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      activity.work_order_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      activity.product_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      activity.product_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      activity.operator_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      activity.operation.toLowerCase().includes(searchTerm.toLowerCase())
+      (activity.activity_id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (activity.work_order_id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (activity.product_name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (activity.product_code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (activity.operator_name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (activity.operation ?? '').toLowerCase().includes(searchTerm.toLowerCase())
 
     const matchesWorkCenter = workCenterFilter === 'all' || activity.work_center === workCenterFilter
     const matchesShift = shiftFilter === 'all' || activity.shift === shiftFilter

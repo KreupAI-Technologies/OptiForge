@@ -145,7 +145,7 @@ export default function ReviewCyclesPage() {
     };
 
     const filteredCycles = cycles.filter(cycle => {
-        const matchesSearch = cycle.name.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = (cycle.name ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesStatus = statusFilter === 'all' || cycle.status === statusFilter;
         return matchesSearch && matchesStatus;
     });

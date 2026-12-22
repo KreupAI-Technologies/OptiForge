@@ -104,11 +104,11 @@ export default function KnownErrors() {
     setSaving(true)
     setFormError(null)
     const body: KnownErrorInput = {
-      title: form.title.trim(),
-      description: form.description.trim() || null,
-      workaround: form.workaround.trim() || null,
+      title: (form.title ?? '').trim(),
+      description: (form.description ?? '').trim() || null,
+      workaround: (form.workaround ?? '').trim() || null,
       status: form.status,
-      category: form.category.trim() || null,
+      category: (form.category ?? '').trim() || null,
       severity: form.severity,
       affectedSystems: list(form.affectedSystems),
       relatedProblems: list(form.relatedProblems),

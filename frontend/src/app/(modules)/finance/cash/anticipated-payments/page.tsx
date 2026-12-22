@@ -250,9 +250,9 @@ export default function AnticipatedPaymentsPage() {
 
   const filteredPayments = payments.filter((payment) => {
     const matchesSearch =
-      payment.paymentNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      payment.vendorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      payment.referenceNumber.toLowerCase().includes(searchQuery.toLowerCase());
+      (payment.paymentNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (payment.vendorName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (payment.referenceNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'All' || payment.status === statusFilter;
     const matchesUrgency = urgencyFilter === 'All' || payment.urgency === urgencyFilter;
     return matchesSearch && matchesStatus && matchesUrgency;

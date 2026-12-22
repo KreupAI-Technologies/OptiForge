@@ -106,7 +106,7 @@ export default function BOQComparisonPage() {
     }
   }
 
-  const hasData = Array.isArray(selectedData.versions) && selectedData.versions.length > 0
+  const hasData = Array.isArray(selectedData.versions) && (selectedData.versions ?? []).length > 0
 
   const getLowestCost = () => {
     if (!selectedData.versions.length) return 0
@@ -145,12 +145,12 @@ export default function BOQComparisonPage() {
     warranty: '-', submittedBy: '-', submittedDate: new Date().toISOString(), notes: '', items: [],
   }
 
-  const lowestCostVersion = selectedData.versions.length
-    ? selectedData.versions.reduce((prev, current) => (prev.totalCost < current.totalCost ? prev : current))
+  const lowestCostVersion = (selectedData.versions ?? []).length
+    ? (selectedData.versions ?? []).reduce((prev, current) => (prev.totalCost < current.totalCost ? prev : current))
     : EMPTY_VERSION
 
-  const bestValueVersion = selectedData.versions.length
-    ? selectedData.versions.reduce((prev, current) => {
+  const bestValueVersion = (selectedData.versions ?? []).length
+    ? (selectedData.versions ?? []).reduce((prev, current) => {
         const prevScore = (100 - getCostDifference(prev.totalCost)) + (prev.profitMargin * 2) + (prev.deliveryDays < 45 ? 10 : 0)
         const currentScore = (100 - getCostDifference(current.totalCost)) + (current.profitMargin * 2) + (current.deliveryDays < 45 ? 10 : 0)
         return currentScore > prevScore ? current : prev
@@ -230,7 +230,7 @@ export default function BOQComparisonPage() {
           <GitCompare className="h-8 w-8" />
           <div>
             <h2 className="text-2xl font-bold">{selectedData.projectName}</h2>
-            <p className="text-sm text-blue-100 mt-1">Comparing {selectedData.versions.length} versions</p>
+            <p className="text-sm text-blue-100 mt-1">Comparing {(selectedData.versions ?? []).length} versions</p>
           </div>
         </div>
       </div>
@@ -275,7 +275,7 @@ export default function BOQComparisonPage() {
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="text-left py-4 px-4 text-sm font-semibold text-gray-700">Parameter</th>
-                {selectedData.versions.map((version) => (
+                {(selectedData.versions ?? []).map((version) => (
                   <th key={version.id} className="text-center py-4 px-4 text-sm font-semibold text-gray-700">
                     <div>
                       <p>{version.versionName}</p>
@@ -289,10 +289,10 @@ export default function BOQComparisonPage() {
               {/* Type */}
               <tr className="border-b border-gray-100">
                 <td className="py-3 px-4 font-medium text-gray-700">Type</td>
-                {selectedData.versions.map((version) => (
+                {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
                     <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(version.type)}`}>
-                      {version.type.replace('_', ' ').toUpperCase()}
+                      {(version.type ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                   </td>
                 ))}
@@ -301,7 +301,7 @@ export default function BOQComparisonPage() {
               {/* Total Cost */}
               <tr className="border-b border-gray-100 bg-blue-50">
                 <td className="py-3 px-4 font-bold text-gray-900">Total Cost</td>
-                {selectedData.versions.map((version) => (
+                {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
                     <p className={`font-bold ${version.totalCost === getLowestCost() ? 'text-green-600' : 'text-gray-900'}`}>
                       ₹{(version.totalCost / 100000).toFixed(2)}L
@@ -318,7 +318,7 @@ export default function BOQComparisonPage() {
               {/* Material Cost */}
               <tr className="border-b border-gray-100">
                 <td className="py-3 px-4 font-medium text-gray-700">Material Cost</td>
-                {selectedData.versions.map((version) => (
+                {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
                     <p className="text-gray-900">₹{(version.materialCost / 100000).toFixed(2)}L</p>
                     <p className="text-xs text-gray-600">{((version.materialCost / version.totalCost) * 100).toFixed(0)}%</p>
@@ -329,7 +329,7 @@ export default function BOQComparisonPage() {
               {/* Labor Cost */}
               <tr className="border-b border-gray-100">
                 <td className="py-3 px-4 font-medium text-gray-700">Labor Cost</td>
-                {selectedData.versions.map((version) => (
+                {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
                     <p className="text-gray-900">₹{(version.laborCost / 100000).toFixed(2)}L</p>
                     <p className="text-xs text-gray-600">{((version.laborCost / version.totalCost) * 100).toFixed(0)}%</p>
@@ -340,7 +340,7 @@ export default function BOQComparisonPage() {
               {/* Overhead */}
               <tr className="border-b border-gray-100">
                 <td className="py-3 px-4 font-medium text-gray-700">Overhead</td>
-                {selectedData.versions.map((version) => (
+                {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center text-gray-900">
                     ₹{(version.overheadCost / 1000).toFixed(0)}K
                   </td>
@@ -350,7 +350,7 @@ export default function BOQComparisonPage() {
               {/* Profit Margin */}
               <tr className="border-b border-gray-100">
                 <td className="py-3 px-4 font-medium text-gray-700">Profit Margin</td>
-                {selectedData.versions.map((version) => (
+                {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
                     <p className="font-semibold text-green-600">{version.profitMargin}%</p>
                   </td>
@@ -360,7 +360,7 @@ export default function BOQComparisonPage() {
               {/* Delivery Days */}
               <tr className="border-b border-gray-100">
                 <td className="py-3 px-4 font-medium text-gray-700">Delivery Timeline</td>
-                {selectedData.versions.map((version) => (
+                {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
                     <p className="text-gray-900">{version.deliveryDays} days</p>
                   </td>
@@ -370,7 +370,7 @@ export default function BOQComparisonPage() {
               {/* Warranty */}
               <tr className="border-b border-gray-100">
                 <td className="py-3 px-4 font-medium text-gray-700">Warranty</td>
-                {selectedData.versions.map((version) => (
+                {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center text-gray-900">
                     {version.warranty}
                   </td>
@@ -380,7 +380,7 @@ export default function BOQComparisonPage() {
               {/* Submitted By */}
               <tr className="border-b border-gray-100">
                 <td className="py-3 px-4 font-medium text-gray-700">Submitted By</td>
-                {selectedData.versions.map((version) => (
+                {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
                     <p className="text-sm text-gray-900">{version.submittedBy}</p>
                     <p className="text-xs text-gray-600">{new Date(version.submittedDate).toLocaleDateString('en-IN')}</p>
@@ -400,9 +400,9 @@ export default function BOQComparisonPage() {
             <div key={index} className="border border-gray-200 rounded-lg p-3">
               <h3 className="font-semibold text-gray-900 mb-3">{item.itemName}</h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                {selectedData.versions.map((version) => {
+                {(selectedData.versions ?? []).map((version) => {
                   const versionItem = version.items[index]
-                  const rates = selectedData.versions.map(v => v.items[index].rate)
+                  const rates = (selectedData.versions ?? []).map(v => v.items[index].rate)
                   const minRate = Math.min(...rates)
                   const isLowest = versionItem.rate === minRate
 
@@ -410,7 +410,7 @@ export default function BOQComparisonPage() {
                     <div key={version.id} className={`p-3 rounded-lg border ${isLowest ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'}`}>
                       <p className="text-xs text-gray-600 mb-1">{version.versionName}</p>
                       <p className={`font-bold ${isLowest ? 'text-green-600' : 'text-gray-900'}`}>
-                        ₹{versionItem.rate.toLocaleString('en-IN')}
+                        ₹{(versionItem.rate ?? 0).toLocaleString('en-IN')}
                       </p>
                       <p className="text-xs text-gray-600 mt-1">
                         {versionItem.quantity} {versionItem.unit}

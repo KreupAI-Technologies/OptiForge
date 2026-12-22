@@ -187,7 +187,7 @@ export default function ReportsPage() {
       format: r.format,
       frequency: r.frequency,
       periodDays: r.periodDays,
-      recipients: r.recipients.join(', '),
+      recipients: (r.recipients ?? []).join(', '),
       isActive: r.isActive,
     });
   };
@@ -243,9 +243,9 @@ export default function ReportsPage() {
       return;
     }
     const body = {
-      name: form.name.trim(),
+      name: (form.name ?? '').trim(),
       template: form.template,
-      description: form.description.trim() || undefined,
+      description: (form.description ?? '').trim() || undefined,
       frequency: form.frequency,
       format: form.format,
       periodDays: form.periodDays,
@@ -283,9 +283,9 @@ export default function ReportsPage() {
         toast({
           title: 'Report generated',
           description:
-            r.recipients.length === 0
+            (r.recipients ?? []).length === 0
               ? `${res.lastRowCount ?? 0} rows. No recipients, so nothing was emailed: use Download.`
-              : `${res.lastRowCount ?? 0} rows, emailed to ${res.emailed} of ${r.recipients.length} recipient(s).`,
+              : `${res.lastRowCount ?? 0} rows, emailed to ${res.emailed} of ${(r.recipients ?? []).length} recipient(s).`,
           variant: res.lastError ? 'destructive' : undefined,
         });
       },
@@ -456,7 +456,7 @@ export default function ReportsPage() {
                     <div>
                       <span className="text-gray-500">Format / period:</span>
                       <span className="ml-2 font-medium text-gray-900">
-                        {report.format.toUpperCase()}, last {report.periodDays} days
+                        {(report.format ?? '').toUpperCase()}, last {report.periodDays} days
                       </span>
                     </div>
                     <div>
@@ -475,11 +475,11 @@ export default function ReportsPage() {
                       </div>
                     )}
                   </div>
-                  {report.recipients.length > 0 && (
+                  {(report.recipients ?? []).length > 0 && (
                     <div className="mt-3 flex items-center gap-2 text-sm">
                       <Mail className="w-4 h-4 text-gray-400" />
                       <span className="text-gray-500">Recipients:</span>
-                      <span className="text-gray-700">{report.recipients.join(', ')}</span>
+                      <span className="text-gray-700">{(report.recipients ?? []).join(', ')}</span>
                     </div>
                   )}
                   {report.lastError && (
@@ -510,7 +510,7 @@ export default function ReportsPage() {
                     <Eye className="w-4 h-4" />
                   </button>
                   <button
-                    title={`Download ${report.format.toUpperCase()}`}
+                    title={`Download ${(report.format ?? '').toUpperCase()}`}
                     aria-label="Download"
                     disabled={busy !== null}
                     onClick={() =>
@@ -567,7 +567,7 @@ export default function ReportsPage() {
               <h3 className="text-lg font-semibold text-gray-900 mb-2">{template.name}</h3>
               <p className="text-sm text-gray-600 mb-2">{template.description}</p>
               <div className="flex flex-wrap gap-1 mb-2">
-                {template.dataPoints.map((point) => (
+                {(template.dataPoints ?? []).map((point) => (
                   <span key={point} className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded">
                     {point}
                   </span>
@@ -710,7 +710,7 @@ export default function ReportsPage() {
               <div className="bg-gray-50 p-3 rounded-md">
                 <div className="text-xs font-medium text-gray-500 mb-2">Includes</div>
                 <div className="grid grid-cols-2 gap-1">
-                  {formTemplate.dataPoints.map((p) => (
+                  {(formTemplate.dataPoints ?? []).map((p) => (
                     <div key={p} className="flex items-center gap-2 text-sm text-gray-700">
                       <div className="w-1.5 h-1.5 rounded-full bg-blue-600" />
                       {p}
@@ -782,14 +782,14 @@ export default function ReportsPage() {
                 ))}
               </div>
             )}
-            {preview.data.rows.length === 0 ? (
+            {(preview.data.rows ?? []).length === 0 ? (
               <p className="text-sm text-gray-500 text-center py-6">No records in this period.</p>
             ) : (
               <div className="overflow-auto max-h-[50vh] border border-gray-200 rounded">
                 <table className="w-full text-xs">
                   <thead className="bg-gray-50 sticky top-0">
                     <tr>
-                      {preview.data.columns.map((c) => (
+                      {(preview.data.columns ?? []).map((c) => (
                         <th key={c.key} className={`px-2 py-2 font-medium text-gray-600 ${c.numeric ? 'text-right' : 'text-left'}`}>
                           {c.header}
                         </th>
@@ -810,8 +810,8 @@ export default function ReportsPage() {
                 </table>
               </div>
             )}
-            {preview.data.rows.length > 200 && (
-              <p className="text-xs text-gray-500">Showing 200 of {preview.data.rows.length} rows. Download for the full report.</p>
+            {(preview.data.rows ?? []).length > 200 && (
+              <p className="text-xs text-gray-500">Showing 200 of {(preview.data.rows ?? []).length} rows. Download for the full report.</p>
             )}
           </div>
         )}

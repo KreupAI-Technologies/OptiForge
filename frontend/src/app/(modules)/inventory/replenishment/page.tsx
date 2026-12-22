@@ -61,9 +61,9 @@ export default function ReplenishmentPage() {
   const q = searchQuery.toLowerCase();
   const filteredRequests = rows.filter((req) => {
     const matchesSearch =
-      req.itemCode.toLowerCase().includes(q) ||
-      req.itemName.toLowerCase().includes(q) ||
-      req.supplier.toLowerCase().includes(q) ||
+      (req.itemCode ?? '').toLowerCase().includes(q) ||
+      (req.itemName ?? '').toLowerCase().includes(q) ||
+      (req.supplier ?? '').toLowerCase().includes(q) ||
       (req.prNumber ?? '').toLowerCase().includes(q);
     const matchesPriority = filterPriority === 'all' || req.priority === filterPriority;
     const matchesStatus = filterStatus === 'all' || req.status === filterStatus;

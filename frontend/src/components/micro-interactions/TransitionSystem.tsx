@@ -95,7 +95,7 @@ export function createTransition(config: TransitionConfig | TransitionConfig[]):
 
   return configs
     .map(c => {
-      const property = Array.isArray(c.property) ? c.property.join(', ') : c.property || 'all';
+      const property = Array.isArray(c.property) ? (c.property ?? []).join(', ') : c.property || 'all';
       const duration = typeof c.duration === 'string'
         ? TRANSITION_DURATIONS[c.duration]
         : c.duration ?? TRANSITION_DURATIONS.normal;

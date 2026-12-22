@@ -135,7 +135,7 @@ export default function CPQQuotesVersionsPage() {
         `"${v.createdBy}"`,
         v.createdDate,
         v.status,
-        `"${v.changes.join('; ')}"`
+        `"${(v.changes ?? []).join('; ')}"`
       ].join(','))
     ].join('\n')
 
@@ -171,10 +171,10 @@ export default function CPQQuotesVersionsPage() {
   const filteredVersions = versions.filter(version => {
     // Search filter
     const matchesSearch = searchQuery === '' ||
-      version.quoteNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      version.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      version.version.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      version.createdBy.toLowerCase().includes(searchQuery.toLowerCase())
+      (version.quoteNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (version.customerName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (version.version ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (version.createdBy ?? '').toLowerCase().includes(searchQuery.toLowerCase())
 
     // Status filter
     const matchesStatus = selectedStatusFilter === null || version.status === selectedStatusFilter
@@ -182,10 +182,10 @@ export default function CPQQuotesVersionsPage() {
     // Advanced filters
     let matchesAdvancedFilters = true
     if (appliedFilters) {
-      if (appliedFilters.statuses.length > 0 && !appliedFilters.statuses.includes(version.status)) {
+      if ((appliedFilters.statuses ?? []).length > 0 && !appliedFilters.statuses.includes(version.status)) {
         matchesAdvancedFilters = false
       }
-      if (appliedFilters.changeTypes.length > 0 && !appliedFilters.changeTypes.includes(version.changeType)) {
+      if ((appliedFilters.changeTypes ?? []).length > 0 && !appliedFilters.changeTypes.includes(version.changeType)) {
         matchesAdvancedFilters = false
       }
       if (appliedFilters.dateRange.start && new Date(version.createdDate) < new Date(appliedFilters.dateRange.start)) {
@@ -483,11 +483,11 @@ export default function CPQQuotesVersionsPage() {
                                 </span>
                                 <span className={`px-2 py-1 inline-flex items-center gap-1 text-xs leading-5 font-semibold rounded-full border ${getChangeTypeColor(version.changeType)}`}>
                                   {getChangeTypeIcon(version.changeType)}
-                                  {version.changeType.replace('-', ' ')}
+                                  {(version.changeType ?? '').replace('-', ' ')}
                                 </span>
                               </div>
                               <ul className="text-sm text-gray-700 space-y-1 mb-2">
-                                {version.changes.map((change, changeIdx) => (
+                                {(version.changes ?? []).map((change, changeIdx) => (
                                   <li key={changeIdx} className="flex items-start gap-2">
                                     <span className="text-blue-600 mt-1">•</span>
                                     <span>{change}</span>

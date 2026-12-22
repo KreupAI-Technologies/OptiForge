@@ -103,9 +103,9 @@ export default function PricingPage() {
 
   const filteredPriceLists = priceLists.filter((pl) => {
     const matchesSearch =
-      pl.priceListName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      pl.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      pl.customerSegment.toLowerCase().includes(searchQuery.toLowerCase());
+      (pl.priceListName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (pl.description ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (pl.customerSegment ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || pl.status === statusFilter;
     const matchesPriceType = priceTypeFilter === 'all' || pl.priceType === priceTypeFilter;
     return matchesSearch && matchesStatus && matchesPriceType;
@@ -182,7 +182,7 @@ export default function PricingPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-yellow-600">Avg Margin</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.averageMargin.toFixed(1)}%</p>
+                <p className="text-2xl font-bold text-yellow-900 mt-1">{Number(stats.averageMargin ?? 0).toFixed(1)}%</p>
               </div>
               <TrendingUp className="h-8 w-8 text-yellow-600" />
             </div>
@@ -316,7 +316,7 @@ export default function PricingPage() {
                       <div className="flex items-center space-x-1">
                         <Percent className={`h-4 w-4 ${getMarginColor(pl.averageMargin)}`} />
                         <span className={`text-lg font-bold ${getMarginColor(pl.averageMargin)}`}>
-                          {pl.averageMargin.toFixed(1)}%
+                          {Number(pl.averageMargin ?? 0).toFixed(1)}%
                         </span>
                       </div>
                     </td>

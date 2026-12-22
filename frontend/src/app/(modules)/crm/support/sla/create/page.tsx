@@ -49,7 +49,8 @@ export default function CreateSLAPolicyPage() {
         priority: formData.priority,
         category: formData.category,
         // Form captures first response in minutes; backend expects hours.
-        responseTimeHours: Number(formData.firstResponseTime) / 60,
+        // Stored in whole hours: 90 minutes becomes 2 h.
+        responseTimeHours: Math.max(1, Math.ceil(Number(formData.firstResponseTime) / 60)),
         resolutionTimeHours: Number(formData.resolutionTime),
         businessHoursOnly: formData.businessHoursOnly,
         isActive: formData.isActive,

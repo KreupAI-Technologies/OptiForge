@@ -247,7 +247,7 @@ const GRNAddPage = () => {
           total_value: Number(po.totalAmount ?? 0),
           currency: po.currency ?? 'INR',
           pending_items: Array.isArray(po.items)
-            ? po.items.filter((it: any) => Number(it.quantity ?? 0) - Number(it.receivedQuantity ?? 0) > 0).length
+            ? (po.items ?? []).filter((it: any) => Number(it.quantity ?? 0) - Number(it.receivedQuantity ?? 0) > 0).length
             : 0,
           delivery_date: po.deliveryDate,
         }));
@@ -271,8 +271,8 @@ const GRNAddPage = () => {
         const owner: Record<string, { id: string; name: string }> = {};
         (warehouses ?? []).forEach((wh) => {
           const ref = { id: wh.id, name: wh.name };
-          if (Array.isArray(wh.locations) && wh.locations.length > 0) {
-            wh.locations.forEach((loc) => {
+          if (Array.isArray(wh.locations) && (wh.locations ?? []).length > 0) {
+            (wh.locations ?? []).forEach((loc) => {
               const key = loc.code || loc.name;
               locations.push(key);
               if (key && !owner[key]) owner[key] = ref;
@@ -405,7 +405,7 @@ const GRNAddPage = () => {
   };
 
   const handleQuickQC = (action: 'pass_all' | 'fail_all') => {
-    const newLineItems = formData.line_items.map(item => ({
+    const newLineItems = (formData.line_items ?? []).map(item => ({
       ...item,
       qc_status: action === 'pass_all' ? 'pass' as const : 'fail' as const,
       accept_reject: action === 'pass_all' ? 'accept' as const : 'reject' as const,
@@ -436,7 +436,7 @@ const GRNAddPage = () => {
   const removeDocument = (docId: string) => {
     setFormData(prev => ({
       ...prev,
-      documents: prev.documents.filter(doc => doc.id !== docId)
+      documents: (prev.documents ?? []).filter(doc => doc.id !== docId)
     }));
   };
 
@@ -450,13 +450,13 @@ const GRNAddPage = () => {
     if (formData.invoice_value <= 0) newErrors.invoice_value = 'Invoice value must be greater than 0';
 
     // Validate at least one item is being received
-    const totalReceiving = formData.line_items.reduce((sum, item) => sum + item.receiving_now, 0);
+    const totalReceiving = (formData.line_items ?? []).reduce((sum, item) => sum + item.receiving_now, 0);
     if (totalReceiving === 0) {
       newErrors.line_items = 'At least one item must have receiving quantity > 0';
     }
 
     // Validate line items
-    formData.line_items.forEach((item, index) => {
+    (formData.line_items ?? []).forEach((item, index) => {
       if (item.receiving_now > item.pending_quantity) {
         newErrors[`line_item_${index}_receiving`] = 'Receiving quantity cannot exceed pending quantity';
       }
@@ -484,7 +484,7 @@ const GRNAddPage = () => {
       setSubmitError('Please fix the highlighted fields before saving.');
       return;
     }
-    const receiving = formData.line_items.filter((li) => Number(li.receiving_now ?? 0) > 0);
+    const receiving = (formData.line_items ?? []).filter((li) => Number(li.receiving_now ?? 0) > 0);
     if (receiving.length === 0) {
       setSubmitError('Enter a quantity received for at least one line.');
       return;
@@ -537,7 +537,7 @@ const GRNAddPage = () => {
   };
 
   const filteredPOs = availablePOs.filter(po => {
-    const matchesVendor = !filterVendor || po.vendor_name.toLowerCase().includes(filterVendor.toLowerCase());
+    const matchesVendor = !filterVendor || (po.vendor_name ?? '').toLowerCase().includes(filterVendor.toLowerCase());
     const matchesStatus = filterStatus === 'all' || po.status === filterStatus;
     return matchesVendor && matchesStatus;
   });
@@ -682,7 +682,7 @@ const GRNAddPage = () => {
                             <span className={`px-2 py-1 text-xs font-medium rounded-full ${po.status === 'open' ? 'bg-green-100 text-green-700' :
                                 'bg-yellow-100 text-yellow-700'
                               }`}>
-                              {po.status.replace('_', ' ').toUpperCase()}
+                              {(po.status ?? '').replace('_', ' ').toUpperCase()}
                             </span>
                           </div>
                           <div className="grid grid-cols-4 gap-2 text-sm">
@@ -701,7 +701,7 @@ const GRNAddPage = () => {
                             <div>
                               <span className="text-gray-500">Value:</span>
                               <p className="font-medium text-gray-900">
-                                {po.currency} {po.total_value.toLocaleString()}
+                                {po.currency} {(po.total_value ?? 0).toLocaleString()}
                               </p>
                             </div>
                           </div>
@@ -754,11 +754,11 @@ const GRNAddPage = () => {
                     </div>
                     <div>
                       <span className="text-gray-600">PO Value:</span>
-                      <p className="font-medium text-gray-900">INR {formData.po_value.toLocaleString()}</p>
+                      <p className="font-medium text-gray-900">INR {(formData.po_value ?? 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <span className="text-gray-600">Pending Items:</span>
-                      <p className="font-medium text-gray-900">{formData.line_items.length}</p>
+                      <p className="font-medium text-gray-900">{(formData.line_items ?? []).length}</p>
                     </div>
                   </div>
                 </div>
@@ -967,7 +967,7 @@ const GRNAddPage = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {formData.line_items.map((item, index) => (
+                    {(formData.line_items ?? []).map((item, index) => (
                       <tr key={item.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                         <td className="p-3 border-b">
                           <div>
@@ -976,9 +976,9 @@ const GRNAddPage = () => {
                           </div>
                         </td>
                         <td className="p-3 border-b text-center text-sm">{item.unit}</td>
-                        <td className="p-3 border-b text-right text-sm">{item.po_quantity.toLocaleString()}</td>
+                        <td className="p-3 border-b text-right text-sm">{(item.po_quantity ?? 0).toLocaleString()}</td>
                         <td className="p-3 border-b text-right text-sm font-medium text-blue-700">
-                          {item.pending_quantity.toLocaleString()}
+                          {(item.pending_quantity ?? 0).toLocaleString()}
                         </td>
                         <td className="p-3 border-b">
                           <input
@@ -1089,11 +1089,11 @@ const GRNAddPage = () => {
                 </div>
               </div>
 
-              {formData.documents.length > 0 && (
+              {(formData.documents ?? []).length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-medium text-gray-700">Uploaded Documents ({formData.documents.length})</h3>
+                  <h3 className="text-sm font-medium text-gray-700">Uploaded Documents ({(formData.documents ?? []).length})</h3>
                   <div className="grid grid-cols-2 gap-2">
-                    {formData.documents.map(doc => (
+                    {(formData.documents ?? []).map(doc => (
                       <div key={doc.id} className="flex items-center justify-between p-2 bg-gray-50 rounded border">
                         <span className="text-sm text-gray-700 truncate">{doc.document_name}</span>
                         <button

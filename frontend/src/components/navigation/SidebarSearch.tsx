@@ -49,7 +49,7 @@ export function SidebarSearch({
 
     const lowerQuery = query.toLowerCase();
     const matches = items.filter(item => {
-      const nameMatch = item.name.toLowerCase().includes(lowerQuery);
+      const nameMatch = (item.name ?? '').toLowerCase().includes(lowerQuery);
       const descMatch = item.description?.toLowerCase().includes(lowerQuery);
       const pathMatch = item.parentPath?.some(p => p.toLowerCase().includes(lowerQuery));
       return nameMatch || descMatch || pathMatch;
@@ -57,8 +57,8 @@ export function SidebarSearch({
 
     // Sort by relevance (exact match first, then starts with, then contains)
     matches.sort((a, b) => {
-      const aLower = a.name.toLowerCase();
-      const bLower = b.name.toLowerCase();
+      const aLower = (a.name ?? '').toLowerCase();
+      const bLower = (b.name ?? '').toLowerCase();
 
       if (aLower === lowerQuery) return -1;
       if (bLower === lowerQuery) return 1;
@@ -194,9 +194,9 @@ export function SidebarSearch({
                   </span>
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-sm truncate">{item.name}</div>
-                    {item.parentPath && item.parentPath.length > 0 && (
+                    {item.parentPath && (item.parentPath ?? []).length > 0 && (
                       <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 truncate">
-                        {item.parentPath.map((p, i) => (
+                        {(item.parentPath ?? []).map((p, i) => (
                           <React.Fragment key={i}>
                             {i > 0 && <ChevronRight className="w-3 h-3" />}
                             <span>{p}</span>

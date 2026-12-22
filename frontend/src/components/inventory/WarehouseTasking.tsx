@@ -369,7 +369,7 @@ export default function WarehouseTasking() {
                     </div>
                     <div className="flex gap-2">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColor[task.status]}`}>
-                        {task.status.replace('_', ' ')}
+                        {(task.status ?? '').replace('_', ' ')}
                       </span>
                       <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                         {task.taskType}

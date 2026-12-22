@@ -110,7 +110,7 @@ function AgingBucketContent() {
                                         </span>
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-medium">
-                                        ₹{bill.amount.toLocaleString()}
+                                        ₹{(bill.amount ?? 0).toLocaleString()}
                                     </td>
                                 </ClickableTableRow>
                             ))}

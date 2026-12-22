@@ -189,9 +189,9 @@ const MinMaxPlanningPage = () => {
     };
 
     const filteredItems = items.filter(item =>
-        item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.category.toLowerCase().includes(searchQuery.toLowerCase())
+        (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (item.category ?? '').toLowerCase().includes(searchQuery.toLowerCase())
     );
 
     return (

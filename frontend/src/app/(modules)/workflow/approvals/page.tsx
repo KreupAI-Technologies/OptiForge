@@ -14,6 +14,7 @@ import {
   type ApprovalComment,
 } from '@/services/ApprovalService';
 import { openUrl } from '@/lib/safe-url';
+import { lookup } from '@/lib/lookup';
 
 interface ApprovalRequest {
   id: string;
@@ -133,7 +134,7 @@ export default function ApprovalsPage() {
             daysRemaining = Math.ceil(diff / dayMs);
           }
           const history = Array.isArray(a.approvalHistory)
-            ? a.approvalHistory.map((h: any) => ({
+            ? (a.approvalHistory ?? []).map((h: any) => ({
                 approver: h.approver ?? '',
                 action:
                   h.action === 'approved' || h.action === 'rejected'
@@ -317,10 +318,10 @@ export default function ApprovalsPage() {
 
   const filteredApprovals = approvals.filter((approval) => {
     const matchesSearch =
-      approval.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      approval.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      approval.referenceId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      approval.requestedBy.toLowerCase().includes(searchQuery.toLowerCase());
+      (approval.title ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (approval.description ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (approval.referenceId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (approval.requestedBy ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || approval.status === statusFilter;
     const matchesType = typeFilter === 'all' || approval.type === typeFilter;
     const matchesPriority = priorityFilter === 'all' || approval.priority === priorityFilter;
@@ -454,7 +455,7 @@ export default function ApprovalsPage() {
   };
 
   const getTypeIcon = (type: ApprovalRequest['type']) => {
-    const Icon = typeIcons[type];
+    const Icon = lookup(typeIcons, type);
     return <Icon className="h-4 w-4" />;
   };
 
@@ -663,7 +664,7 @@ export default function ApprovalsPage() {
                     {approval.status}
                   </span>
                   {/* Show resubmission badge if there's a rejection in history */}
-                  {approval.history.some(h => h.action === 'rejected') && approval.status === 'pending' && (
+                  {(approval.history ?? []).some(h => h.action === 'rejected') && approval.status === 'pending' && (
                     <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-700 border border-amber-300 flex items-center space-x-1">
                       <AlertCircle className="h-3 w-3" />
                       <span>Resubmitted</span>
@@ -674,7 +675,7 @@ export default function ApprovalsPage() {
                 <div className="flex items-center space-x-2 mb-2">
                   <span className={`flex items-center space-x-1 px-2 py-0.5 text-xs font-semibold rounded-full ${typeColors[approval.type]}`}>
                     {getTypeIcon(approval.type)}
-                    <span>{approval.type.replace('_', ' ')}</span>
+                    <span>{(approval.type ?? '').replace('_', ' ')}</span>
                   </span>
                   <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${priorityColors[approval.priority]}`}>
                     {approval.priority}
@@ -746,10 +747,10 @@ export default function ApprovalsPage() {
             <div className="mb-2">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-medium text-gray-500">Approval Progress</p>
-                <span className="text-xs text-gray-500">{approval.history.length} / {approval.totalLevels}</span>
+                <span className="text-xs text-gray-500">{(approval.history ?? []).length} / {approval.totalLevels}</span>
               </div>
               <div className="flex items-center space-x-2">
-                {approval.history.map((item, index) => (
+                {(approval.history ?? []).map((item, index) => (
                   <div key={index} className="flex items-center flex-1">
                     <div
                       className={`flex-1 h-2 rounded-full ${item.action === 'approved'
@@ -761,7 +762,7 @@ export default function ApprovalsPage() {
                     />
                   </div>
                 ))}
-                {Array.from({ length: approval.totalLevels - approval.history.length }).map((_, index) => (
+                {Array.from({ length: approval.totalLevels - (approval.history ?? []).length }).map((_, index) => (
                   <div key={`pending-${index}`} className="flex-1 h-2 bg-gray-200 rounded-full" />
                 ))}
               </div>
@@ -819,7 +820,7 @@ export default function ApprovalsPage() {
             {expandedCard === approval.id && (
               <div className="mt-4 pt-4 border-t border-gray-200 space-y-2">
                 {/* Previous Rejection Alert */}
-                {approval.history.some(h => h.action === 'rejected') && approval.status === 'pending' && (
+                {(approval.history ?? []).some(h => h.action === 'rejected') && approval.status === 'pending' && (
                   <div className="bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r-lg">
                     <div className="flex items-start space-x-3">
                       <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
@@ -829,7 +830,7 @@ export default function ApprovalsPage() {
                           This request was previously rejected and has been resubmitted with modifications.
                           Review the complete history below to see previous feedback and changes made.
                         </p>
-                        {approval.history.filter(h => h.action === 'rejected').map((rejection, idx) => (
+                        {(approval.history ?? []).filter(h => h.action === 'rejected').map((rejection, idx) => (
                           <div key={idx} className="mt-2 p-2 bg-white rounded border border-amber-200">
                             <p className="text-xs text-gray-600 mb-1">
                               <span className="font-medium">Rejected by {rejection.approver}</span> on {rejection.date}
@@ -855,7 +856,7 @@ export default function ApprovalsPage() {
                         <span>Original Document</span>
                       </h4>
                       <p className="text-sm text-blue-700">
-                        {approval.type.replace('_', ' ')} — {approval.referenceId || 'no reference'}
+                        {(approval.type ?? '').replace('_', ' ')} — {approval.referenceId || 'no reference'}
                       </p>
                     </div>
                   </div>
@@ -978,7 +979,7 @@ export default function ApprovalsPage() {
                     <span>Approval History</span>
                   </h4>
                   <div className="space-y-3">
-                    {approval.history.map((event, idx) => (
+                    {(approval.history ?? []).map((event, idx) => (
                       <div key={idx} className="flex items-start space-x-3">
                         <div className="flex-shrink-0 mt-1">
                           {event.action === 'approved' ? (
@@ -1110,7 +1111,7 @@ export default function ApprovalsPage() {
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Amount:</span>
                       <span className="text-sm font-bold text-gray-900">
-                        ₹{selectedApproval.amount.toLocaleString()}
+                        ₹{(selectedApproval.amount ?? 0).toLocaleString()}
                       </span>
                     </div>
                   )}
@@ -1216,7 +1217,7 @@ export default function ApprovalsPage() {
                   <p className="text-sm font-medium text-gray-900">{delegationApproval.title}</p>
                   <p className="text-xs text-gray-600">{delegationApproval.referenceId}</p>
                   {delegationApproval.amount && (
-                    <p className="text-sm font-bold text-gray-900">₹{delegationApproval.amount.toLocaleString()}</p>
+                    <p className="text-sm font-bold text-gray-900">₹{(delegationApproval.amount ?? 0).toLocaleString()}</p>
                   )}
                 </div>
               </div>

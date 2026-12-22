@@ -39,7 +39,7 @@ export default function ChangePasswordPage() {
             });
             if (!res.ok) {
                 const body = await res.json().catch(() => ({}));
-                const message = Array.isArray(body.message) ? body.message.join(' ') : body.message;
+                const message = Array.isArray(body.message) ? (body.message ?? []).join(' ') : body.message;
                 throw new Error(message || 'Could not change the password.');
             }
             // Re-issue the session cookies so the token no longer carries the

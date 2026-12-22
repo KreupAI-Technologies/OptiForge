@@ -39,7 +39,7 @@ function toNode(c: any): AccountNode & { __parentId?: string | null } {
     activeContracts: Number(c?.activeContracts ?? c?.contracts ?? 0),
     relationshipStart: c?.relationshipStart ?? c?.createdAt ?? c?.since ?? '',
     status: mapStatus(c?.status),
-    children: Array.isArray(c?.children) ? c.children.map(toNode) : undefined,
+    children: Array.isArray(c?.children) ? (c.children ?? []).map(toNode) : undefined,
     __parentId:
       c?.parentId ?? c?.parent?.id ?? c?.parentCustomerId ?? (typeof c?.parent === 'string' ? c.parent : null),
   };
@@ -57,7 +57,7 @@ function buildTree(raw: any[]): AccountNode | null {
   const nodes = list.map(toNode);
 
   // If any node already has children, treat input as already-nested: return roots.
-  const hasNested = nodes.some((n) => Array.isArray(n.children) && n.children.length > 0);
+  const hasNested = nodes.some((n) => Array.isArray(n.children) && (n.children ?? []).length > 0);
   if (hasNested) {
     const roots = nodes.filter((n) => !n.__parentId);
     return wrap(roots.length > 0 ? roots : nodes);
@@ -121,7 +121,7 @@ export default function AccountHierarchyPage() {
       (node.children ?? []).forEach(walk);
     };
     if (rootAccount) walk(rootAccount);
-    return out.sort((a, b) => a.name.localeCompare(b.name));
+    return out.sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
   }, [rootAccount]);
 
   const loadHierarchy = async () => {

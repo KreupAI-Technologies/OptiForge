@@ -88,8 +88,8 @@ export default function PlanningOptimizationPage() {
   }, []);
 
   const filteredData = planningData.filter(item => {
-    const matchesSearch = item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.itemName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesAction = filterAction === 'all' || item.recommendedAction === filterAction;
     return matchesSearch && matchesAction;
   });

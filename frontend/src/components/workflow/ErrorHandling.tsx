@@ -73,24 +73,24 @@ export default function ErrorHandling() {
     setForm(p === 'new' ? emptyForm : {
       name: p.name, description: p.description ?? '', errorPattern: p.errorPattern, severity: p.severity,
       maxRetries: p.maxRetries, retryDelayMs: p.retryDelayMs, recoveryActions: p.recoveryActions,
-      fallbackWorkflow: p.fallbackWorkflow ?? '', notificationChannels: p.notificationChannels.join(', '), enabled: p.enabled,
+      fallbackWorkflow: p.fallbackWorkflow ?? '', notificationChannels: (p.notificationChannels ?? []).join(', '), enabled: p.enabled,
     })
   }
 
   const savePolicy = async () => {
     if (!form.name.trim() || !form.errorPattern.trim()) return setFormError('Name and error pattern are required')
-    if (form.recoveryActions.length === 0) return setFormError('Choose at least one recovery action')
+    if ((form.recoveryActions ?? []).length === 0) return setFormError('Choose at least one recovery action')
     setBusy('policy')
     const body = {
-      name: form.name.trim(),
-      description: form.description.trim() || undefined,
-      errorPattern: form.errorPattern.trim(),
+      name: (form.name ?? '').trim(),
+      description: (form.description ?? '').trim() || undefined,
+      errorPattern: (form.errorPattern ?? '').trim(),
       severity: form.severity,
       maxRetries: Number(form.maxRetries),
       retryDelayMs: Number(form.retryDelayMs),
       recoveryActions: form.recoveryActions,
-      fallbackWorkflow: form.fallbackWorkflow.trim() || undefined,
-      notificationChannels: form.notificationChannels.split(',').map((s) => s.trim()).filter(Boolean),
+      fallbackWorkflow: (form.fallbackWorkflow ?? '').trim() || undefined,
+      notificationChannels: (form.notificationChannels ?? '').split(',').map((s) => s.trim()).filter(Boolean),
       enabled: form.enabled,
     }
     try {
@@ -245,11 +245,11 @@ export default function ErrorHandling() {
                 {p.description && <p className="text-sm text-gray-600 mt-1">{p.description}</p>}
                 <p className="text-xs text-gray-500 mt-1 font-mono break-all">/{p.errorPattern}/</p>
                 <p className="text-xs text-gray-500 mt-1">
-                  {p.recoveryActions.join(', ')} · max {p.maxRetries} retries every {p.retryDelayMs / 1000}s
+                  {(p.recoveryActions ?? []).join(', ')} · max {p.maxRetries} retries every {p.retryDelayMs / 1000}s
                   {p.fallbackWorkflow ? ` · fallback ${p.fallbackWorkflow}` : ''}
                 </p>
-                {p.notificationChannels.length > 0 && (
-                  <p className="text-xs text-gray-500 mt-1 flex items-center gap-1"><Bell className="h-3 w-3" />{p.notificationChannels.join(', ')}</p>
+                {(p.notificationChannels ?? []).length > 0 && (
+                  <p className="text-xs text-gray-500 mt-1 flex items-center gap-1"><Bell className="h-3 w-3" />{(p.notificationChannels ?? []).join(', ')}</p>
                 )}
               </div>
               <div className="flex gap-2 shrink-0">
@@ -295,7 +295,7 @@ export default function ErrorHandling() {
                     <input
                       type="checkbox"
                       checked={form.recoveryActions.includes(a)}
-                      onChange={(e) => setForm({ ...form, recoveryActions: e.target.checked ? [...form.recoveryActions, a] : form.recoveryActions.filter((x) => x !== a) })}
+                      onChange={(e) => setForm({ ...form, recoveryActions: e.target.checked ? [...form.recoveryActions, a] : (form.recoveryActions ?? []).filter((x) => x !== a) })}
                     />{a}
                   </label>
                 ))}

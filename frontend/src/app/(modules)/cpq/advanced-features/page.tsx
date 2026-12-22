@@ -398,7 +398,7 @@ export default function CPQAdvancedFeaturesPage() {
       .then((rows) => setApproverRoles(rows.filter((r) => String(r.status).toLowerCase() !== 'inactive').map((r) => ({ code: r.code, name: r.name }))))
       .catch(() => setApproverRoles([]));
   }, []);
-  const roleLabel = (code: string) => approverRoles.find((r) => r.code.toUpperCase() === code.toUpperCase())?.name ?? code;
+  const roleLabel = (code: string) => approverRoles.find((r) => (r.code ?? '').toUpperCase() === code.toUpperCase())?.name ?? code;
 
   // Document Generation State (loaded from /cpq/advanced/documents*)
   const [templates, setTemplates] = useState<DocumentTemplate[]>([]);

@@ -91,12 +91,12 @@ export default function CPQProductsConfiguratorPage() {
     return v !== undefined && v !== '' && v !== false && !(o.selectionType === 'number' && !Number(v))
   })
   const estimate = base + picked.reduce((s, o) => s + adjustment(o), 0)
-  const groupDone = (g: (typeof groups)[number]) => g.list.some((o) => picked.includes(o))
+  const groupDone = (g: (typeof groups)[number]) => (g.list ?? []).some((o) => picked.includes(o))
 
   const pickSingle = (g: (typeof groups)[number], id: string) =>
     setChoice((c) => {
       const next = { ...c }
-      g.list.forEach((o) => delete next[o.id])
+      ;(g.list ?? []).forEach((o) => delete next[o.id])
       if (id) next[id] = true
       return next
     })
@@ -129,7 +129,7 @@ export default function CPQProductsConfiguratorPage() {
       setNotice(
         result.isValid
           ? { kind: 'ok', text: `Configuration ${priced.configurationNumber} is valid at ${money(priced.totalPrice, priced.currency)}` }
-          : { kind: 'error', text: `Configuration ${priced.configurationNumber} has ${result.errors.length} problem(s)` },
+          : { kind: 'error', text: `Configuration ${priced.configurationNumber} has ${(result.errors ?? []).length} problem(s)` },
       )
     } catch (err) {
       setNotice({ kind: 'error', text: errorText(err) })
@@ -151,7 +151,7 @@ export default function CPQProductsConfiguratorPage() {
             productId: product.id,
             sku: product.sku,
             name: product.name,
-            description: config.selectedOptions.map((o) => o.optionName).join('; '),
+            description: (config.selectedOptions ?? []).map((o) => o.optionName).join('; '),
             quantity: Math.max(1, quantity),
             unit: product.unit ?? undefined,
             listPrice: Number(config.totalPrice),
@@ -255,14 +255,14 @@ export default function CPQProductsConfiguratorPage() {
                         <select
                           aria-label={g.name}
                           className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-                          value={g.list.find((o) => choice[o.id])?.id ?? ''}
+                          value={(g.list ?? []).find((o) => choice[o.id])?.id ?? ''}
                           onChange={(e) => {
                             pickSingle(g, e.target.value)
                             changed()
                           }}
                         >
                           <option value="">None</option>
-                          {g.list.map((o) => (
+                          {(g.list ?? []).map((o) => (
                             <option key={o.id} value={o.id}>
                               {o.optionName} ({adjustment(o) >= 0 ? '+' : ''}
                               {money(adjustment({ ...o, selectionType: 'single' }), product.currency)})
@@ -271,7 +271,7 @@ export default function CPQProductsConfiguratorPage() {
                         </select>
                       ) : (
                         <div className="space-y-2">
-                          {g.list.map((o) => (
+                          {(g.list ?? []).map((o) => (
                             <label key={o.id} className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 p-3 text-sm hover:bg-gray-50">
                               <span className="flex items-center gap-2">
                                 {o.selectionType === 'single' && (

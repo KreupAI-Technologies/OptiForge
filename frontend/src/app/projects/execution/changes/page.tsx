@@ -114,9 +114,9 @@ export default function ChangeRequestsPage() {
   const filteredChanges = useMemo(() => {
     return rows.filter(change => {
       const matchesSearch = searchTerm === '' ||
-        change.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        change.changeNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        change.description.toLowerCase().includes(searchTerm.toLowerCase());
+        (change.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (change.changeNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (change.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesProject = projectFilter === 'all' || change.projectName === projectFilter;
       const matchesStatus = statusFilter === 'all' || change.status === statusFilter;
@@ -331,10 +331,10 @@ export default function ChangeRequestsPage() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-semibold text-gray-900">{change.title}</h3>
                   <span className={`px-2 py-1 text-xs font-medium rounded border ${getStatusColor(change.status)}`}>
-                    {change.status.replace('-', ' ').toUpperCase()}
+                    {(change.status ?? '').replace('-', ' ').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-medium rounded border ${getPriorityColor(change.priority)}`}>
-                    {change.priority.toUpperCase()}
+                    {(change.priority ?? '').toUpperCase()}
                   </span>
                   <span className="px-2 py-1 text-xs font-medium rounded border bg-gray-100 text-gray-700 border-gray-300 capitalize">
                     {change.category}
@@ -361,7 +361,7 @@ export default function ChangeRequestsPage() {
                   Cost Impact
                 </p>
                 <p className={`text-lg font-semibold ${change.impactCost >= 0 ? 'text-red-700' : 'text-green-700'}`}>
-                  {change.impactCost >= 0 ? '+' : ''}₹{change.impactCost.toLocaleString('en-IN')}
+                  {change.impactCost >= 0 ? '+' : ''}₹{(change.impactCost ?? 0).toLocaleString('en-IN')}
                 </p>
               </div>
 

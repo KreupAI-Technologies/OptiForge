@@ -323,7 +323,7 @@ export function LiveOEEDashboard({
                   <span className="text-xs font-medium">Cycle Time</span>
                 </div>
                 <p className="text-lg font-bold text-gray-900 dark:text-white">
-                  {oeeData.avgCycleTime == null ? '—' : `${oeeData.avgCycleTime.toFixed(1)}s`}
+                  {oeeData.avgCycleTime == null ? '—' : `${Number(oeeData.avgCycleTime ?? 0).toFixed(1)}s`}
                 </p>
               </div>
 
@@ -333,7 +333,7 @@ export function LiveOEEDashboard({
                   <span className="text-xs font-medium">Good Parts</span>
                 </div>
                 <p className="text-lg font-bold text-gray-900 dark:text-white">
-                  {oeeData.goodCount.toLocaleString()} / {oeeData.totalCount.toLocaleString()}
+                  {(oeeData.goodCount ?? 0).toLocaleString()} / {(oeeData.totalCount ?? 0).toLocaleString()}
                 </p>
               </div>
 
@@ -343,7 +343,7 @@ export function LiveOEEDashboard({
                   <span className="text-xs font-medium">Last recorded</span>
                 </div>
                 <p className="text-lg font-bold text-gray-900 dark:text-white">
-                  {oeeData.lastUpdated.toLocaleString()}
+                  {(oeeData.lastUpdated ?? 0).toLocaleString()}
                 </p>
               </div>
             </div>

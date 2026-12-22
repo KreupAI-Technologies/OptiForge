@@ -266,7 +266,7 @@ export default function DowntimeRCAPage() {
       problemStatement: rca.problemStatement,
       immediateActions: rca.immediateActions,
       // Convert root causes to match modal format
-      rootCauses: rca.rootCauses.map((rc: any) => ({
+      rootCauses: (rca.rootCauses ?? []).map((rc: any) => ({
         id: rc.id,
         whyLevels: Array(rc.whyLevel || 5).fill('').map((_, i) =>
           i === (rc.whyLevel || 5) - 1 ? rc.cause : `Why ${i + 1}?`
@@ -276,7 +276,7 @@ export default function DowntimeRCAPage() {
         contribution: rc.contribution
       })),
       // Add missing fields to corrective actions
-      correctiveActions: rca.correctiveActions.map((ca: any) => ({
+      correctiveActions: (rca.correctiveActions ?? []).map((ca: any) => ({
         ...ca,
         priority: 'high',
         actualCost: null,
@@ -285,7 +285,7 @@ export default function DowntimeRCAPage() {
         completionNotes: ''
       })),
       // Add missing fields to preventive actions
-      preventiveActions: rca.preventiveActions.map((pa: any) => ({
+      preventiveActions: (rca.preventiveActions ?? []).map((pa: any) => ({
         ...pa,
         recurrenceType: 'one-time' as const,
         frequency: '',
@@ -582,7 +582,7 @@ export default function DowntimeRCAPage() {
               </div>
               <div className="p-3 bg-blue-50 rounded-lg">
                 <p className="text-xs text-blue-600">Team Size</p>
-                <p className="text-sm font-semibold text-blue-900">{rca.teamMembers.length} members</p>
+                <p className="text-sm font-semibold text-blue-900">{(rca.teamMembers ?? []).length} members</p>
               </div>
               <div className="p-3 bg-orange-50 rounded-lg">
                 <p className="text-xs text-orange-600">Est. Cost</p>
@@ -601,7 +601,7 @@ export default function DowntimeRCAPage() {
                 <div>
                   <h4 className="text-md font-bold text-gray-900 mb-3">Root Causes (5 Whys Analysis)</h4>
                   <div className="space-y-2">
-                    {rca.rootCauses.map((cause) => (
+                    {(rca.rootCauses ?? []).map((cause) => (
                       <div key={cause.id} className="p-3 bg-gray-50 rounded-lg">
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
@@ -627,7 +627,7 @@ export default function DowntimeRCAPage() {
                 <div>
                   <h4 className="text-md font-bold text-gray-900 mb-3">Corrective Actions</h4>
                   <div className="space-y-2">
-                    {rca.correctiveActions.map((action) => (
+                    {(rca.correctiveActions ?? []).map((action) => (
                       <div key={action.id} className="p-3 bg-blue-50 rounded-lg">
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
@@ -651,7 +651,7 @@ export default function DowntimeRCAPage() {
                 <div>
                   <h4 className="text-md font-bold text-gray-900 mb-3">Preventive Actions</h4>
                   <div className="space-y-2">
-                    {rca.preventiveActions.map((action) => (
+                    {(rca.preventiveActions ?? []).map((action) => (
                       <div key={action.id} className="p-3 bg-green-50 rounded-lg">
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
@@ -682,7 +682,7 @@ export default function DowntimeRCAPage() {
                     </div>
                     {rca.actualCost && (
                       <p className="text-sm text-green-700 mt-1">
-                        Actual Cost: ₹{rca.actualCost.toLocaleString()} (vs Estimated: ₹{rca.estimatedCost.toLocaleString()})
+                        Actual Cost: ₹{(rca.actualCost ?? 0).toLocaleString()} (vs Estimated: ₹{(rca.estimatedCost ?? 0).toLocaleString()})
                       </p>
                     )}
                   </div>

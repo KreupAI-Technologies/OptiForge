@@ -127,14 +127,14 @@ export default function CreateSalesOrderPage() {
 
   useEffect(() => {
     if (paymentTerms || !masters.paymentTerms.length) return;
-    setPaymentTerms((masters.paymentTerms.find((t) => t.isDefault) ?? masters.paymentTerms[0]).name);
+    setPaymentTerms(((masters.paymentTerms ?? []).find((t) => t.isDefault) ?? masters.paymentTerms[0]).name);
   }, [masters.paymentTerms, paymentTerms]);
 
   // Opened from a customer record with ?customerId=…
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('customerId');
     if (!id || customer) return;
-    const c = masters.customers.find((x) => x.id === id);
+    const c = (masters.customers ?? []).find((x) => x.id === id);
     if (c) pickCustomer(c);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [masters.customers]);
@@ -147,7 +147,7 @@ export default function CreateSalesOrderPage() {
   };
 
   const totals = documentTotals(lines);
-  const filled = lines.filter((l) => l.productName.trim() || l.productCode.trim());
+  const filled = lines.filter((l) => (l.productName ?? '').trim() || (l.productCode ?? '').trim());
 
   const validate = (mode: 'draft' | 'confirm'): string[] => {
     const e: string[] = [];
@@ -187,8 +187,8 @@ export default function CreateSalesOrderPage() {
         items: filled.map((l) => ({
           id: '', // new line: the order assigns its own id
           itemId: l.productId ?? '',
-          itemCode: l.productCode.trim(),
-          itemName: l.productName.trim(),
+          itemCode: (l.productCode ?? '').trim(),
+          itemName: (l.productName ?? '').trim(),
           description: l.description,
           quantity: Number(l.quantity),
           unit: l.unit || 'Nos',
@@ -249,7 +249,7 @@ export default function CreateSalesOrderPage() {
   const importCsv = async (file: File) => {
     try {
       const imported = parseLinesCsv(await file.text(), 18);
-      setLines((cur) => [...cur.filter((l) => l.productName.trim() || l.productCode.trim()), ...imported]);
+      setLines((cur) => [...cur.filter((l) => (l.productName ?? '').trim() || (l.productCode ?? '').trim()), ...imported]);
       setErrors([]);
     } catch (err) {
       setErrors([`Import: ${err instanceof Error ? err.message : 'could not read the file'}`]);
@@ -285,7 +285,7 @@ export default function CreateSalesOrderPage() {
         </button>
       </div>
 
-      {(errors.length > 0 || masters.errors.length > 0) && (
+      {(errors.length > 0 || (masters.errors ?? []).length > 0) && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex justify-between gap-2">
           <ul className="list-disc pl-4">
             {[...errors, ...masters.errors].map((e) => (
@@ -325,7 +325,7 @@ export default function CreateSalesOrderPage() {
                 <span className="text-xs text-gray-600">Payment terms</span>
                 <select className={input} value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)}>
                   {paymentTerms && !masters.paymentTerms.some((t) => t.name === paymentTerms) && <option>{paymentTerms}</option>}
-                  {masters.paymentTerms.map((t) => (
+                  {(masters.paymentTerms ?? []).map((t) => (
                     <option key={t.id} value={t.name}>
                       {t.name}
                       {t.isDefault ? ' (default)' : ''}

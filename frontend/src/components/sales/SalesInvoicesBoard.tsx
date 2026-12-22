@@ -104,7 +104,7 @@ export default function SalesInvoicesBoard({
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = q
-      ? rows.filter((i) => i.invoiceNumber.toLowerCase().includes(q) || i.partyName.toLowerCase().includes(q))
+      ? rows.filter((i) => (i.invoiceNumber ?? '').toLowerCase().includes(q) || (i.partyName ?? '').toLowerCase().includes(q))
       : rows;
     return [...list].sort((a, b) =>
       bucket === 'paid'
@@ -151,7 +151,7 @@ export default function SalesInvoicesBoard({
       setNotice(`${inv.invoiceNumber}: ${r.statusLabel || r.status}`);
       await load();
     } catch (e) {
-      setError(errText(e, `Could not ${s.label.toLowerCase()} ${inv.invoiceNumber}`));
+      setError(errText(e, `Could not ${(s.label ?? '').toLowerCase()} ${inv.invoiceNumber}`));
     } finally {
       setBusyId(null);
     }

@@ -507,7 +507,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
   const visibleSuppliers = supplierStores.filter(
     (s: MarketplaceSupplier) =>
       (supplierCategory === 'all' || s.categories.includes(supplierCategory)) &&
-      (!supplierSearch.trim() || s.name.toLowerCase().includes(supplierSearch.trim().toLowerCase())),
+      (!supplierSearch.trim() || (s.name ?? '').toLowerCase().includes(supplierSearch.trim().toLowerCase())),
   );
   const PIE = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#9CA3AF'];
   const noData = (text: string) => <p className="text-sm text-gray-500 py-10 text-center">{text}</p>;
@@ -583,7 +583,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                   </div>
                   <div>
                     <p className="text-gray-600">Categories</p>
-                    <p>{store.categories.join(', ') || '—'}</p>
+                    <p>{(store.categories ?? []).join(', ') || '—'}</p>
                   </div>
                 </div>
 
@@ -633,7 +633,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
             <ResponsiveContainer width="100%" height={250}>
               <RePieChart>
                 <Pie data={insights.ratingDistribution} cx="50%" cy="50%" labelLine={false} label={({ name, value }) => `${name}: ${value}`} outerRadius={80} dataKey="value">
-                  {insights.ratingDistribution.map((d, i) => (
+                  {(insights.ratingDistribution ?? []).map((d, i) => (
                     <Cell key={d.name} fill={PIE[i % PIE.length]} />
                   ))}
                 </Pie>
@@ -648,7 +648,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
           {!insights?.supplierPerformance.evaluatedSuppliers ? noData('No catalogue supplier has a vendor evaluation yet.') : (
             <>
               <ResponsiveContainer width="100%" height={230}>
-                <RadarChart data={insights.supplierPerformance.criteria.map((c) => ({ ...c, value: c.value ?? 0 }))}>
+                <RadarChart data={(insights.supplierPerformance.criteria ?? []).map((c) => ({ ...c, value: c.value ?? 0 }))}>
                   <PolarGrid />
                   <PolarAngleAxis dataKey="metric" />
                   <PolarRadiusAxis angle={90} domain={[0, 100]} />
@@ -703,7 +703,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {insights.recentOrders.map((order) => (
+                  {(insights.recentOrders ?? []).map((order) => (
                     <tr key={order.prId} className="border-b hover:bg-gray-50">
                       <td className="py-2">{order.id}</td>
                       <td className="py-2">{order.date}</td>
@@ -714,7 +714,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                         <span className="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800">{order.status}</span>
                       </td>
                       <td className="py-2 text-sm">
-                        {order.purchaseOrders.length === 0 ? '—' : order.purchaseOrders.map((p) => (
+                        {(order.purchaseOrders ?? []).length === 0 ? '—' : (order.purchaseOrders ?? []).map((p) => (
                           <button key={p.poId} onClick={() => router.push(`/procurement/purchase-orders/view/${p.poId}`)} className="text-blue-600 hover:underline mr-2">
                             {p.poNumber}
                           </button>
@@ -761,7 +761,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 <ResponsiveContainer width="100%" height={220}>
                   <RePieChart>
                     <Pie data={insights.categoryDistribution} cx="50%" cy="50%" innerRadius={55} outerRadius={80} dataKey="value">
-                      {insights.categoryDistribution.map((d, i) => (
+                      {(insights.categoryDistribution ?? []).map((d, i) => (
                         <Cell key={d.name} fill={PIE[i % PIE.length]} />
                       ))}
                     </Pie>
@@ -769,7 +769,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                   </RePieChart>
                 </ResponsiveContainer>
                 <div className="grid grid-cols-2 gap-2 mt-2">
-                  {insights.categoryDistribution.map((d, i) => (
+                  {(insights.categoryDistribution ?? []).map((d, i) => (
                     <div key={d.name} className="flex items-center gap-2 text-sm">
                       <div className="w-3 h-3 rounded" style={{ backgroundColor: PIE[i % PIE.length] }} />
                       {d.name}: {money(d.value)}
@@ -790,7 +790,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
         <h3 className="text-lg font-semibold mb-2">Most Ordered Items (last 90 days)</h3>
         {!insights?.trendingProducts.length ? noData('Nothing ordered from the cart in the last 90 days.') : (
           <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-            {insights.trendingProducts.map((p) => (
+            {(insights.trendingProducts ?? []).map((p) => (
               <div key={p.id} className="text-center border rounded-lg p-3">
                 <Package className="h-8 w-8 text-gray-400 mx-auto mb-2" />
                 <p className="font-medium text-sm">{p.name}</p>
@@ -817,7 +817,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
               </tr>
             </thead>
             <tbody>
-              {insights.priceCheck.map((p) => (
+              {(insights.priceCheck ?? []).map((p) => (
                 <tr key={`${p.sku}-${p.supplier}`} className="border-b">
                   <td className="py-2">{p.sku}</td>
                   <td className="py-2">{p.name}</td>
@@ -853,7 +853,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 </tr>
               </thead>
               <tbody>
-                {insights.savings.alternatives.map((a, i) => (
+                {(insights.savings.alternatives ?? []).map((a, i) => (
                   <tr key={i} className="border-b">
                     <td className="py-2">{a.sku}</td>
                     <td className="py-2">{a.name}</td>

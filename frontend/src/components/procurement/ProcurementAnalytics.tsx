@@ -199,7 +199,7 @@ const ProcurementAnalytics: React.FC = () => {
         <Kpi
           icon={<ShoppingCart className="h-8 w-8 text-green-500" />}
           label="Purchase orders"
-          value={t ? t.purchaseOrders.toLocaleString() : '—'}
+          value={t ? (t.purchaseOrders ?? 0).toLocaleString() : '—'}
           sub={t ? `Average ${money(t.avgOrderValue)}` : null}
         />
         <Kpi
@@ -491,7 +491,7 @@ const ProcurementAnalytics: React.FC = () => {
             <div className="space-y-2 text-sm">
               {savings!.savingsByType.map((s) => (
                 <div key={s.type} className="flex justify-between">
-                  <span className="capitalize">{s.type.replace(/-/g, ' ')}</span>
+                  <span className="capitalize">{(s.type ?? '').replace(/-/g, ' ')}</span>
                   <span>
                     {money(s.savings)} · {s.initiatives} initiatives
                   </span>

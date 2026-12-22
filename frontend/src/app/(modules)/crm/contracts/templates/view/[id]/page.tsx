@@ -157,10 +157,10 @@ export default function ViewTemplatePage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`px-3 py-1 text-sm font-medium rounded ${getCategoryColor(template.category)}`}>
-                    {template.category.toUpperCase()}
+                    {(template.category ?? '').toUpperCase()}
                   </span>
                   <span className={`px-3 py-1 text-sm font-medium rounded capitalize ${getBillingCycleColor(template.billingCycle)}`}>
-                    {template.billingCycle.replace('-', ' ')}
+                    {(template.billingCycle ?? '').replace('-', ' ')}
                   </span>
                 </div>
               </div>
@@ -235,13 +235,13 @@ export default function ViewTemplatePage() {
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Default Value</p>
                   <p className="text-lg font-semibold text-gray-900">
-                    ${template.defaultValue.toLocaleString()}
+                    ${(template.defaultValue ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Billing Cycle</p>
                   <span className={`inline-flex px-3 py-1 text-sm font-medium rounded capitalize ${getBillingCycleColor(template.billingCycle)}`}>
-                    {template.billingCycle.replace('-', ' ')}
+                    {(template.billingCycle ?? '').replace('-', ' ')}
                   </span>
                 </div>
                 <div>
@@ -275,10 +275,10 @@ export default function ViewTemplatePage() {
             {/* Included Clauses */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <h2 className="text-xl font-bold text-gray-900 mb-2">
-                Included Clauses ({template.clauses.length})
+                Included Clauses ({(template.clauses ?? []).length})
               </h2>
               <div className="grid grid-cols-2 gap-3">
-                {template.clauses.map((clause, index) => (
+                {(template.clauses ?? []).map((clause, index) => (
                   <div key={index} className="flex items-center gap-2 text-sm">
                     <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0" />
                     <span className="text-gray-700">{clause}</span>
@@ -386,7 +386,7 @@ export default function ViewTemplatePage() {
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <h2 className="text-xl font-bold text-gray-900 mb-2">Tags</h2>
               <div className="flex flex-wrap gap-2">
-                {template.tags.map((tag, index) => (
+                {(template.tags ?? []).map((tag, index) => (
                   <span
                     key={index}
                     className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-medium"

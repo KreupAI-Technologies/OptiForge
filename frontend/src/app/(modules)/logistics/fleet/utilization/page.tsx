@@ -161,9 +161,9 @@ export default function FleetUtilizationPage() {
   const avgProfitMargin = (totalProfitability / totalRevenue) * 100;
 
   const filteredData = utilizationData.filter(vehicle => {
-    const matchesSearch = vehicle.vehicleNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         vehicle.vehicleId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         vehicle.driverName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (vehicle.vehicleNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (vehicle.vehicleId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (vehicle.driverName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === 'all' || vehicle.currentStatus === selectedStatus;
     const matchesType = selectedType === 'all' || vehicle.vehicleType === selectedType;
     const matchesPerformance = selectedPerformance === 'all' || vehicle.performanceRating === selectedPerformance;
@@ -323,7 +323,7 @@ export default function FleetUtilizationPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className={`text-2xl font-bold ${getUtilizationColor(vehicle.utilizationPercentage)}`}>
-                      {vehicle.utilizationPercentage.toFixed(1)}%
+                      {Number(vehicle.utilizationPercentage ?? 0).toFixed(1)}%
                     </div>
                     <div className="flex-1 bg-gray-200 rounded-full h-2 w-24 mt-2">
                       <div
@@ -345,32 +345,32 @@ export default function FleetUtilizationPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900">{vehicle.totalTrips} trips</div>
-                    <div className="text-sm text-gray-600">{vehicle.totalDistance.toLocaleString()} km</div>
+                    <div className="text-sm text-gray-600">{(vehicle.totalDistance ?? 0).toLocaleString()} km</div>
                     <div className="text-xs text-gray-500 mt-1">Avg: {vehicle.avgTripDistance} km/trip</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-bold text-gray-900">₹{vehicle.totalRevenue.toLocaleString()}</div>
+                    <div className="text-sm font-bold text-gray-900">₹{(vehicle.totalRevenue ?? 0).toLocaleString()}</div>
                     <div className="text-xs text-gray-600">₹{vehicle.revenuePerKm}/km</div>
                     <div className="text-xs text-gray-600">₹{vehicle.revenuePerDay}/day</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">₹{vehicle.operatingCost.toLocaleString()}</div>
-                    <div className="text-xs text-gray-600">Fuel: ₹{vehicle.fuelCost.toLocaleString()}</div>
-                    <div className="text-xs text-gray-600">Maint: ₹{vehicle.maintenanceCost.toLocaleString()}</div>
+                    <div className="text-sm text-gray-900">₹{(vehicle.operatingCost ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-gray-600">Fuel: ₹{(vehicle.fuelCost ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-gray-600">Maint: ₹{(vehicle.maintenanceCost ?? 0).toLocaleString()}</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-bold text-green-600">₹{vehicle.profitability.toLocaleString()}</div>
+                    <div className="text-sm font-bold text-green-600">₹{(vehicle.profitability ?? 0).toLocaleString()}</div>
                     <div className={`text-sm font-medium ${getProfitMarginColor(vehicle.profitMargin)}`}>
-                      {vehicle.profitMargin.toFixed(1)}% margin
+                      {Number(vehicle.profitMargin ?? 0).toFixed(1)}% margin
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getPerformanceColor(vehicle.performanceRating)}`}>
-                      {vehicle.performanceRating.toUpperCase()}
+                      {(vehicle.performanceRating ?? '').toUpperCase()}
                     </span>
                     <div className="mt-2">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(vehicle.currentStatus)}`}>
-                        {vehicle.currentStatus.toUpperCase()}
+                        {(vehicle.currentStatus ?? '').toUpperCase()}
                       </span>
                     </div>
                   </td>

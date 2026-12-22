@@ -572,7 +572,7 @@ export default function BOMEditPage() {
 
   const renderComponentRow = (component: BOMComponent, parentId?: string): JSX.Element[] => {
     const isExpanded = expandedComponents.has(component.id);
-    const hasChildren = component.children && component.children.length > 0;
+    const hasChildren = component.children && (component.children ?? []).length > 0;
     const isSearching = showItemSearch === component.id;
 
     const rows: JSX.Element[] = [
@@ -639,8 +639,8 @@ export default function BOMEditPage() {
                   {items
                     .filter(
                       (item) =>
-                        item.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                        item.name.toLowerCase().includes(searchQuery.toLowerCase())
+                        (item.code ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                        (item.name ?? '').toLowerCase().includes(searchQuery.toLowerCase())
                     )
                     .map((item) => (
                       <button
@@ -698,13 +698,13 @@ export default function BOMEditPage() {
         <td className="px-3 py-2">
           <div className="flex items-center justify-end text-gray-900 text-sm">
             <IndianRupee className="h-3.5 w-3.5" />
-            <span>{component.costPerUnit.toFixed(2)}</span>
+            <span>{Number(component.costPerUnit ?? 0).toFixed(2)}</span>
           </div>
         </td>
         <td className="px-3 py-2">
           <div className="flex items-center justify-end text-blue-900 font-semibold text-sm">
             <IndianRupee className="h-4 w-4" />
-            <span>{component.extendedCost.toFixed(2)}</span>
+            <span>{Number(component.extendedCost ?? 0).toFixed(2)}</span>
           </div>
         </td>
         <td className="px-3 py-2">
@@ -834,7 +834,7 @@ export default function BOMEditPage() {
     ];
 
     if (isExpanded && hasChildren && component.children) {
-      component.children.forEach((child) => {
+      (component.children ?? []).forEach((child) => {
         rows.push(...renderComponentRow(child, component.id));
       });
     }

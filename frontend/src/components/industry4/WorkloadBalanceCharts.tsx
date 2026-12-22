@@ -161,7 +161,7 @@ export function WorkloadBalanceCharts({
                     </span>
                     <div>
                       <p className="text-white font-medium">{team.teamName}</p>
-                      <p className="text-sm text-gray-400">{team.members.length} members</p>
+                      <p className="text-sm text-gray-400">{(team.members ?? []).length} members</p>
                     </div>
                   </div>
                   <div className="text-right">
@@ -210,7 +210,7 @@ export function WorkloadBalanceCharts({
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-yellow-600 rounded-full flex items-center justify-center text-white font-bold">
-                        {member.name.split(' ').map(n => n[0]).join('')}
+                        {(member.name ?? '').split(' ').map(n => n[0]).join('')}
                       </div>
                       <div>
                         <p className="text-white font-medium">{member.name}</p>
@@ -256,7 +256,7 @@ export function WorkloadBalanceCharts({
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-xl font-bold text-white">{currentTeam.teamName}</h3>
-            <p className="text-gray-400">{currentTeam.members.length} team members</p>
+            <p className="text-gray-400">{(currentTeam.members ?? []).length} team members</p>
           </div>
           <div className="flex items-center gap-2">
             <div className="text-right">
@@ -276,7 +276,7 @@ export function WorkloadBalanceCharts({
         <div className="bg-gray-800 rounded-lg p-3">
           <h4 className="text-lg font-semibold text-white mb-2">Individual Workload</h4>
           <div className="space-y-2">
-            {currentTeam.members.map(member => {
+            {(currentTeam.members ?? []).map(member => {
               const status = getWorkloadStatus(member);
               const colors = getStatusColor(status);
               const utilization = Math.round((member.allocated / member.capacity) * 100);
@@ -290,7 +290,7 @@ export function WorkloadBalanceCharts({
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <div className={`w-10 h-10 ${colors.bg} rounded-full flex items-center justify-center text-white font-bold`}>
-                        {member.name.split(' ').map(n => n[0]).join('')}
+                        {(member.name ?? '').split(' ').map(n => n[0]).join('')}
                       </div>
                       <div>
                         <p className="text-white font-medium">{member.name}</p>
@@ -347,7 +347,7 @@ export function WorkloadBalanceCharts({
             const scale = Math.max(1, ...currentTeam.members.map(m => Math.max(m.allocated, m.capacity))) * 1.1;
             return (
               <div className="flex items-end justify-around h-48 px-4">
-                {currentTeam.members.map(member => {
+                {(currentTeam.members ?? []).map(member => {
                   const colors = getStatusColor(getWorkloadStatus(member));
                   return (
                     <div key={member.id} className="flex-1 flex flex-col items-center gap-2 max-w-16 h-full justify-end">
@@ -363,7 +363,7 @@ export function WorkloadBalanceCharts({
                         />
                       </div>
                       <span className="text-xs text-gray-400 truncate w-full text-center" title={member.name}>
-                        {member.name.split(' ')[0]}
+                        {(member.name ?? '').split(' ')[0]}
                       </span>
                     </div>
                   );
@@ -414,7 +414,7 @@ export function WorkloadBalanceCharts({
                       {assignee && (
                         <div className="flex items-center gap-2">
                           <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                            {assignee.name.split(' ').map(n => n[0]).join('')}
+                            {(assignee.name ?? '').split(' ').map(n => n[0]).join('')}
                           </div>
                           <span className="text-white">{assignee.name}</span>
                         </div>
@@ -437,7 +437,7 @@ export function WorkloadBalanceCharts({
                             task.priority === 'medium' ? 'bg-yellow-600 text-white' :
                               'bg-gray-600 text-white'
                         }`}>
-                        {task.priority.toUpperCase()}
+                        {(task.priority ?? '').toUpperCase()}
                       </span>
                     </td>
                     <td className="p-3 text-center text-white">
@@ -448,7 +448,7 @@ export function WorkloadBalanceCharts({
                           task.status === 'in_progress' ? 'bg-blue-600 text-white' :
                             'bg-gray-600 text-white'
                         }`}>
-                        {task.status.replace('_', ' ').toUpperCase()}
+                        {(task.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </td>
                   </tr>
@@ -550,7 +550,7 @@ export function WorkloadBalanceCharts({
               <label className="text-gray-400 text-sm">Transfer from</label>
               <div className="flex items-center gap-3 p-3 bg-gray-700 rounded-lg mt-1">
                 <div className="w-10 h-10 bg-yellow-600 rounded-full flex items-center justify-center text-white font-bold">
-                  {showRebalanceModal.from.name.split(' ').map(n => n[0]).join('')}
+                  {(showRebalanceModal.from.name ?? '').split(' ').map(n => n[0]).join('')}
                 </div>
                 <div>
                   <p className="text-white font-medium">{showRebalanceModal.from.name}</p>
@@ -598,7 +598,7 @@ export function WorkloadBalanceCharts({
                         }`}
                     >
                       <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
-                        {member.name.split(' ').map(n => n[0]).join('')}
+                        {(member.name ?? '').split(' ').map(n => n[0]).join('')}
                       </div>
                       <div className="text-left">
                         <p className="text-white font-medium">{member.name}</p>

@@ -153,7 +153,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
         );
     }
 
-    const COLORS = financials.expensesByCategory.map((item: any) => item.color);
+    const COLORS = (financials.expensesByCategory ?? []).map((item: any) => item.color);
 
     return (
         <div className="space-y-3 animate-in fade-in duration-500">
@@ -250,7 +250,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-gray-900">₹{financials.budget.toLocaleString()}</div>
+                        <div className="text-2xl font-bold text-gray-900">₹{(financials.budget ?? 0).toLocaleString()}</div>
                         <p className="text-xs text-blue-600 mt-1 flex items-center">
                             <TrendingUp className="w-3 h-3 mr-1" /> +2.5% from initial
                         </p>
@@ -263,7 +263,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-gray-900">₹{financials.totalExpenditure.toLocaleString()}</div>
+                        <div className="text-2xl font-bold text-gray-900">₹{(financials.totalExpenditure ?? 0).toLocaleString()}</div>
                         <div className="w-full bg-red-100 h-1.5 mt-2 rounded-full overflow-hidden">
                             <div
                                 className="bg-red-500 h-full rounded-full"
@@ -282,7 +282,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-gray-900">₹{financials.totalIncome.toLocaleString()}</div>
+                        <div className="text-2xl font-bold text-gray-900">₹{(financials.totalIncome ?? 0).toLocaleString()}</div>
                         <p className="text-xs text-green-600 mt-1 flex items-center">
                             <TrendingUp className="w-3 h-3 mr-1" /> On track
                         </p>
@@ -296,7 +296,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                     </CardHeader>
                     <CardContent>
                         <div className={`text-2xl font-bold ${financials.margin >= 0 ? 'text-gray-900' : 'text-red-600'}`}>
-                            ₹{financials.margin.toLocaleString()}
+                            ₹{(financials.margin ?? 0).toLocaleString()}
                         </div>
                         <p className="text-xs text-purple-600 mt-1">
                             {((financials.margin / financials.totalIncome) * 100).toFixed(1)}% Profit Margin
@@ -376,7 +376,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                     paddingAngle={5}
                                     dataKey="value"
                                 >
-                                    {financials.expensesByCategory.map((entry: any, index: number) => (
+                                    {(financials.expensesByCategory ?? []).map((entry: any, index: number) => (
                                         <Cell key={`cell-${index}`} fill={entry.color} />
                                     ))}
                                 </Pie>
@@ -415,7 +415,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {financials.recentTransactions.map((tx: any) => (
+                                    {(financials.recentTransactions ?? []).map((tx: any) => (
                                         <tr key={tx.id} className="border-b hover:bg-gray-50 transition-colors">
                                             <td className="px-4 py-3 font-medium text-gray-900">{tx.date}</td>
                                             <td className="px-4 py-3">{tx.description}</td>

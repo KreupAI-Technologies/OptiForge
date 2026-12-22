@@ -307,13 +307,13 @@ export default function EquipmentRatesPage() {
                     )}
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{equipment.dailyRate.toLocaleString()}</p>
+                    <p className="text-sm font-medium text-gray-900">₹{(equipment.dailyRate ?? 0).toLocaleString()}</p>
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{equipment.weeklyRate.toLocaleString()}</p>
+                    <p className="text-sm font-medium text-gray-900">₹{(equipment.weeklyRate ?? 0).toLocaleString()}</p>
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{equipment.monthlyRate.toLocaleString()}</p>
+                    <p className="text-sm font-medium text-gray-900">₹{(equipment.monthlyRate ?? 0).toLocaleString()}</p>
                   </td>
                   <td className="px-3 py-2">
                     <div className="space-y-1">
@@ -330,7 +330,7 @@ export default function EquipmentRatesPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(equipment.status)}`}>
-                      {equipment.status.toUpperCase()}
+                      {(equipment.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2">

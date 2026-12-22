@@ -104,9 +104,9 @@ export function PriceCalculator() {
         <div className="mt-2 text-sm text-gray-800">
           List {money(result.listPrice, product?.currency)} → unit {money(result.unitPrice, product?.currency)}, extended{' '}
           <strong>{money(result.extendedPrice, product?.currency)}</strong>
-          {result.discounts.length > 0 && (
+          {(result.discounts ?? []).length > 0 && (
             <ul className="mt-1 list-disc pl-5 text-xs text-gray-600">
-              {result.discounts.map((d, i) => (
+              {(result.discounts ?? []).map((d, i) => (
                 <li key={i}>
                   {d.description}: −{money(d.amount, product?.currency)}
                 </li>

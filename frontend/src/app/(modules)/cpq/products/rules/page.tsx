@@ -186,10 +186,10 @@ export default function CPQProductsRulesPage() {
   const filteredRules = rules.filter(rule => {
     // Search filter
     const matchesSearch = searchQuery === '' ||
-      rule.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      rule.condition.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      rule.action.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      rule.id.toLowerCase().includes(searchQuery.toLowerCase())
+      (rule.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (rule.condition ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (rule.action ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (rule.id ?? '').toLowerCase().includes(searchQuery.toLowerCase())
 
     // Type filter (quick filter buttons)
     const matchesTypeFilter = !selectedTypeFilter || rule.type === selectedTypeFilter
@@ -198,17 +198,17 @@ export default function CPQProductsRulesPage() {
     let matchesFilters = true
     if (appliedFilters) {
       // Types filter
-      if (appliedFilters.types.length > 0 && !appliedFilters.types.includes(rule.type)) {
+      if ((appliedFilters.types ?? []).length > 0 && !appliedFilters.types.includes(rule.type)) {
         matchesFilters = false
       }
 
       // Priorities filter
-      if (appliedFilters.priorities.length > 0 && !appliedFilters.priorities.includes(rule.priority)) {
+      if ((appliedFilters.priorities ?? []).length > 0 && !appliedFilters.priorities.includes(rule.priority)) {
         matchesFilters = false
       }
 
       // Status filter
-      if (appliedFilters.status.length > 0 && !appliedFilters.status.includes(rule.status)) {
+      if ((appliedFilters.status ?? []).length > 0 && !appliedFilters.status.includes(rule.status)) {
         matchesFilters = false
       }
 

@@ -137,8 +137,8 @@ export function HardwareAssetModal({
         return
       }
       const body: Partial<SupportHardwareAssetRecord> = {
-        assetTag: f.assetTag.trim() || undefined,
-        name: f.name.trim(),
+        assetTag: (f.assetTag ?? '').trim() || undefined,
+        name: (f.name ?? '').trim(),
         category: f.category,
         manufacturer: f.manufacturer,
         model: f.model,
@@ -146,7 +146,7 @@ export function HardwareAssetModal({
         status: f.status,
         condition: f.condition,
         location: { building: f.building, floor: f.floor, room: f.room },
-        assignedTo: f.assignee.trim() ? { name: f.assignee.trim(), department: f.department, email: f.email } : null,
+        assignedTo: (f.assignee ?? '').trim() ? { name: (f.assignee ?? '').trim(), department: f.department, email: f.email } : null,
         purchase: { date: f.purchaseDate, cost, vendor: f.vendor, warrantyExpiry: f.warrantyExpiry },
         specifications: Object.fromEntries(
           Object.entries({ processor: f.processor, ram: f.ram, storage: f.storage, os: f.os }).filter(([, v]) => v),
@@ -330,7 +330,7 @@ export function CompleteMaintenanceModal({
       })))} />}>
       <ErrorLine error={error} />
       {record.frequency !== 'One-time' && (
-        <p className="text-sm text-gray-600">This job repeats {record.frequency.toLowerCase()}; the next one is scheduled automatically.</p>
+        <p className="text-sm text-gray-600">This job repeats {(record.frequency ?? '').toLowerCase()}; the next one is scheduled automatically.</p>
       )}
       <div className="grid grid-cols-2 gap-2">
         <div><label className={label}>Actual cost</label><input className={input} type="number" min="0" value={actualCost} onChange={e => setActualCost(e.target.value)} /></div>
@@ -480,7 +480,7 @@ export function SoftwareModal({
       }
       const perLicense = Number(f.perLicense || 0)
       const body: Partial<SupportSoftwareAssetRecord> = {
-        name: f.name.trim(),
+        name: (f.name ?? '').trim(),
         vendor: f.vendor,
         category: f.category,
         version: f.version,

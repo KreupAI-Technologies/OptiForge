@@ -1,3 +1,4 @@
+import { isUUID } from 'class-validator';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -100,7 +101,7 @@ export class ProjectResourcesService {
       throw new BadRequestException('The window can be at most two years');
     }
     const rows = await this.resourceRepository.find({ relations: { project: true } });
-    const userIds = [...new Set(rows.map((r) => r.userId))];
+    const userIds = [...new Set(rows.map((r) => r.userId))].filter((id) => isUUID(id));
     const manager = this.resourceRepository.manager;
     const [users, skills] = await Promise.all([
       userIds.length

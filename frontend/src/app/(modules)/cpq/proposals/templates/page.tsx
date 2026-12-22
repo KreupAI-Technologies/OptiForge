@@ -151,7 +151,7 @@ function TemplateDialog({ template, onClose, onSaved }: { template: Partial<Prop
         setBusy(true)
         setError(null)
         const body: Partial<ProposalTemplate> = {
-          name: form.name.trim(), description: form.description, category: form.category?.trim() || undefined,
+          name: (form.name ?? '').trim(), description: form.description, category: form.category?.trim() || undefined,
           isActive: form.isActive ?? true, isDefault: form.isDefault ?? false, sections,
           defaultCoverLetter: form.defaultCoverLetter, defaultFooter: form.defaultFooter,
         }

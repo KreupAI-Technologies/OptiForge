@@ -32,7 +32,7 @@ export function charterStakeholders(charters: any[]): StakeholderRow[] {
 export default function StakeholderCommunication() {
   const { data, loading, error, retry } = useLoader<any[]>(() => projectManagementService.listCharter())
   const rows = charterStakeholders(data ?? [])
-  const people = new Set(rows.map((r) => r.name.toLowerCase()))
+  const people = new Set(rows.map((r) => (r.name ?? '').toLowerCase()))
   const projects = new Set(rows.map((r) => r.project))
 
   return (

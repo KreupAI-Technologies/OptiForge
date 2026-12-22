@@ -114,7 +114,7 @@ export default function EditTemplatePage() {
   const removeClause = (index: number) => {
     setFormData(prev => ({
       ...prev,
-      clauses: prev.clauses.filter((_, i) => i !== index)
+      clauses: (prev.clauses ?? []).filter((_, i) => i !== index)
     }));
   };
 
@@ -131,7 +131,7 @@ export default function EditTemplatePage() {
   const removeTag = (index: number) => {
     setFormData(prev => ({
       ...prev,
-      tags: prev.tags.filter((_, i) => i !== index)
+      tags: (prev.tags ?? []).filter((_, i) => i !== index)
     }));
   };
 
@@ -378,7 +378,7 @@ export default function EditTemplatePage() {
             <div className="pt-6 border-t border-gray-200">
               <h2 className="text-xl font-bold text-gray-900 mb-2">Contract Clauses</h2>
               <div className="space-y-3">
-                {formData.clauses.map((clause, index) => (
+                {(formData.clauses ?? []).map((clause, index) => (
                   <div key={index} className="flex items-center gap-2">
                     <input
                       type="text"
@@ -472,7 +472,7 @@ export default function EditTemplatePage() {
               <h2 className="text-xl font-bold text-gray-900 mb-2">Tags</h2>
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-2">
-                  {formData.tags.map((tag, index) => (
+                  {(formData.tags ?? []).map((tag, index) => (
                     <div
                       key={index}
                       className="flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 rounded-full"

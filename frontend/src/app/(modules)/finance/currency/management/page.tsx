@@ -145,9 +145,9 @@ export default function CurrencyManagementPage() {
   }
 
   const handleSubmitForm = async () => {
-    const code = form.code.trim().toUpperCase()
-    const name = form.name.trim()
-    const symbol = form.symbol.trim()
+    const code = (form.code ?? '').trim().toUpperCase()
+    const name = (form.name ?? '').trim()
+    const symbol = (form.symbol ?? '').trim()
     const decimalPlaces = Number(form.decimalPlaces)
     if (!code || !name || !symbol) {
       setFormError('Code, name and symbol are required.')
@@ -215,7 +215,7 @@ export default function CurrencyManagementPage() {
       Code: c.code,
       Name: c.name,
       Symbol: c.symbol,
-      'Exchange Rate': c.currentRate.toFixed(6),
+      'Exchange Rate': Number(c.currentRate ?? 0).toFixed(6),
       'Decimal Places': c.decimalPlaces,
       'Base Currency': c.isBaseCurrency ? 'Yes' : 'No',
       Status: c.isActive ? 'Active' : 'Inactive',
@@ -240,8 +240,8 @@ export default function CurrencyManagementPage() {
 
   const filteredCurrencies = currencies.filter(currency => {
     const matchesSearch =
-      currency.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      currency.name.toLowerCase().includes(searchQuery.toLowerCase())
+      (currency.code ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (currency.name ?? '').toLowerCase().includes(searchQuery.toLowerCase())
     const matchesStatus = statusFilter === 'all' ||
       (statusFilter === 'active' ? currency.isActive : !currency.isActive)
     return matchesSearch && matchesStatus
@@ -410,10 +410,10 @@ export default function CurrencyManagementPage() {
                     <td className="px-3 py-2 text-right">
                       <div>
                         <p className="font-semibold text-gray-900">
-                          {currency.currentRate.toFixed(currency.isBaseCurrency ? 4 : 6)}
+                          {Number(currency.currentRate ?? 0).toFixed(currency.isBaseCurrency ? 4 : 6)}
                         </p>
                         <p className="text-xs text-gray-500">
-                          1 {baseCurrency?.code || 'BASE'} = {currency.currentRate.toFixed(6)} {currency.code}
+                          1 {baseCurrency?.code || 'BASE'} = {Number(currency.currentRate ?? 0).toFixed(6)} {currency.code}
                         </p>
                       </div>
                     </td>
@@ -584,7 +584,7 @@ export default function CurrencyManagementPage() {
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-gray-500">Exchange Rate</dt>
-                <dd className="font-medium text-gray-900">{viewCurrency.currentRate.toFixed(6)}</dd>
+                <dd className="font-medium text-gray-900">{Number(viewCurrency.currentRate ?? 0).toFixed(6)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-gray-500">Decimal Places</dt>

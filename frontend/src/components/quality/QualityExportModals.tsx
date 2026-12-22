@@ -142,7 +142,7 @@ export const ExportInspectionReportModal: React.FC<ExportInspectionReportModalPr
                       if (e.target.checked) {
                         setFormData({ ...formData, status: [...formData.status, status] });
                       } else {
-                        setFormData({ ...formData, status: formData.status.filter(s => s !== status) });
+                        setFormData({ ...formData, status: (formData.status ?? []).filter(s => s !== status) });
                       }
                     }}
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
@@ -166,7 +166,7 @@ export const ExportInspectionReportModal: React.FC<ExportInspectionReportModalPr
                       if (e.target.checked) {
                         setFormData({ ...formData, inspectionTypes: [...formData.inspectionTypes, type] });
                       } else {
-                        setFormData({ ...formData, inspectionTypes: formData.inspectionTypes.filter(t => t !== type) });
+                        setFormData({ ...formData, inspectionTypes: (formData.inspectionTypes ?? []).filter(t => t !== type) });
                       }
                     }}
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
@@ -380,7 +380,7 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
                       if (e.target.checked) {
                         setFormData({ ...formData, severity: [...formData.severity, severity] });
                       } else {
-                        setFormData({ ...formData, severity: formData.severity.filter(s => s !== severity) });
+                        setFormData({ ...formData, severity: (formData.severity ?? []).filter(s => s !== severity) });
                       }
                     }}
                     className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
@@ -404,7 +404,7 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
                       if (e.target.checked) {
                         setFormData({ ...formData, status: [...formData.status, status] });
                       } else {
-                        setFormData({ ...formData, status: formData.status.filter(s => s !== status) });
+                        setFormData({ ...formData, status: (formData.status ?? []).filter(s => s !== status) });
                       }
                     }}
                     className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
@@ -428,7 +428,7 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
                       if (e.target.checked) {
                         setFormData({ ...formData, type: [...formData.type, type] });
                       } else {
-                        setFormData({ ...formData, type: formData.type.filter(t => t !== type) });
+                        setFormData({ ...formData, type: (formData.type ?? []).filter(t => t !== type) });
                       }
                     }}
                     className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
@@ -596,7 +596,7 @@ export const ExportQualityPlansModal: React.FC<ExportQualityPlansModalProps> = (
                       if (e.target.checked) {
                         setFormData({ ...formData, categories: [...formData.categories, category] });
                       } else {
-                        setFormData({ ...formData, categories: formData.categories.filter(c => c !== category) });
+                        setFormData({ ...formData, categories: (formData.categories ?? []).filter(c => c !== category) });
                       }
                     }}
                     className="rounded border-gray-300 text-green-600 focus:ring-green-500"
@@ -620,7 +620,7 @@ export const ExportQualityPlansModal: React.FC<ExportQualityPlansModalProps> = (
                       if (e.target.checked) {
                         setFormData({ ...formData, status: [...formData.status, status] });
                       } else {
-                        setFormData({ ...formData, status: formData.status.filter(s => s !== status) });
+                        setFormData({ ...formData, status: (formData.status ?? []).filter(s => s !== status) });
                       }
                     }}
                     className="rounded border-gray-300 text-green-600 focus:ring-green-500"
@@ -877,7 +877,7 @@ export const ExportQualityReportModal: React.FC<ExportQualityReportModalProps> =
                       if (e.target.checked) {
                         setFormData({ ...formData, categories: [...formData.categories, category] });
                       } else {
-                        setFormData({ ...formData, categories: formData.categories.filter(c => c !== category) });
+                        setFormData({ ...formData, categories: (formData.categories ?? []).filter(c => c !== category) });
                       }
                     }}
                     className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"

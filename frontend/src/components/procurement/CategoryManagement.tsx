@@ -68,7 +68,7 @@ const CategoryManagement: React.FC = () => {
         procurementCategoryService.getOverview(),
       ]);
       setOverview(live);
-      const byId = new Map(live.categories.map((r) => [r.id, r]));
+      const byId = new Map((live.categories ?? []).map((r) => [r.id, r]));
       const mapped: Category[] = raw.map((c) => ({
         id: c.id,
         name: c.name ?? '',
@@ -112,7 +112,7 @@ const CategoryManagement: React.FC = () => {
   const attention = categories.flatMap((c) => {
     const out: { name: string; issue: string; severity: 'high' | 'medium' | 'low' }[] = [];
     if (c.utilization !== null && c.utilization > 90)
-      out.push({ name: c.name, issue: `Budget ${c.utilization.toFixed(0)}% used`, severity: c.utilization > 100 ? 'high' : 'medium' });
+      out.push({ name: c.name, issue: `Budget ${Number(c.utilization ?? 0).toFixed(0)}% used`, severity: c.utilization > 100 ? 'high' : 'medium' });
     if (!c.budget) out.push({ name: c.name, issue: 'No budget set', severity: 'low' });
     if (!c.suppliers) out.push({ name: c.name, issue: 'No suppliers assigned, so no spend is measured', severity: 'low' });
     return out;
@@ -530,7 +530,7 @@ const CategoryManagement: React.FC = () => {
             <h4 className="font-semibold mb-2">Budget Utilization by Category</h4>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={categories.filter((c) => c.utilization !== null).map(cat => ({
-                name: cat.name.split(' ')[0],
+                name: (cat.name ?? '').split(' ')[0],
                 utilization: cat.utilization,
               }))}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -547,7 +547,7 @@ const CategoryManagement: React.FC = () => {
             <h4 className="font-semibold mb-2">Savings Performance</h4>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={categories.map(cat => ({
-                name: cat.name.split(' ')[0],
+                name: (cat.name ?? '').split(' ')[0],
                 target: cat.savingsTarget,
                 actual: cat.actualSavings
               }))}>

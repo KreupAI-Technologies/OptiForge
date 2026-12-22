@@ -89,7 +89,7 @@ export default function TraceView({ trace, mapHeight = 380 }: { trace: Trace; ma
       />
       <div>
         <h3 className="mb-2 text-sm font-semibold text-gray-900">Tracking events</h3>
-        {trace.events.length === 0 ? (
+        {(trace.events ?? []).length === 0 ? (
           <p className="text-sm text-gray-500">No tracking events yet.</p>
         ) : (
           <ol className="space-y-2">

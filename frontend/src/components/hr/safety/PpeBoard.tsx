@@ -358,12 +358,12 @@ function ItemDialog({
       submitLabel={row ? 'Save' : 'Add item'}
       onSubmit={() =>
         onSave({
-          itemName: f.itemName.trim(),
+          itemName: (f.itemName ?? '').trim(),
           category: f.category,
-          size: f.size.trim() || undefined,
+          size: (f.size ?? '').trim() || undefined,
           reorderLevel: Number(f.reorderLevel) || 0,
           ...(row ? {} : { openingStock: Number(f.openingStock) || 0 }),
-          supplier: f.supplier.trim() || undefined,
+          supplier: (f.supplier ?? '').trim() || undefined,
           leadTimeDays: num(f.leadTimeDays),
           replaceEveryDays: num(f.replaceEveryDays),
           unitCost: num(f.unitCost),

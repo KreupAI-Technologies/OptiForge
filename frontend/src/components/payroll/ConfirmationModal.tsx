@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { X, AlertCircle, CheckCircle, AlertTriangle } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 interface ConfirmationModalProps {
   isOpen: boolean;
@@ -95,7 +96,7 @@ export default function ConfirmationModal({
     }
   };
 
-  const style = variantStyles[variant];
+  const style = lookup(variantStyles, variant);
   const Icon = style.icon;
 
   return (
@@ -133,7 +134,7 @@ export default function ConfirmationModal({
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-900">
                         {typeof detail.value === 'number'
-                          ? detail.value.toLocaleString('en-IN')
+                          ? (detail.value ?? 0).toLocaleString('en-IN')
                           : detail.value}
                       </td>
                     </tr>

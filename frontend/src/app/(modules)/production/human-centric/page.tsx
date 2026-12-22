@@ -120,7 +120,7 @@ function buildDashboards(workOrders: any[], oee: any[], maintenance: any[], ncrs
         { label: 'Open NCRs', value: openNcrs.length, tone: openNcrs.length ? 'warn' : 'good' },
       ],
       lists: [
-        { title: 'Lowest OEE', items: lowest.map((x) => ({ label: x.label, value: `${x.value.toFixed(1)}%` })), emptyText: 'No OEE records.' },
+        { title: 'Lowest OEE', items: lowest.map((x) => ({ label: x.label, value: `${Number(x.value ?? 0).toFixed(1)}%` })), emptyText: 'No OEE records.' },
         { title: 'Late work orders', items: late.slice(0, 8).map(woLine), emptyText: 'Nothing is late.' },
       ],
     },
@@ -204,13 +204,13 @@ export default function HumanCentricPage() {
   };
 
   const [stationId, setStationId] = useState<string>('');
-  const station = stations.items.find((x: any) => x.id === stationId) ?? stations.items[0];
-  const stationWo = station?.currentWorkOrderId ? workOrders.items.find((w: any) => w.id === station.currentWorkOrderId) : null;
+  const station = (stations.items ?? []).find((x: any) => x.id === stationId) ?? stations.items[0];
+  const stationWo = station?.currentWorkOrderId ? (workOrders.items ?? []).find((w: any) => w.id === station.currentWorkOrderId) : null;
   const currentJob = useMemo(() => (stationWo ? toJob(stationWo, station) : null), [stationWo, station]);
 
   const handleJobAction = async (action: string, jobId: string) => {
     if (action === 'start') {
-      const wo = workOrders.items.find((w: any) => w.id === jobId);
+      const wo = (workOrders.items ?? []).find((w: any) => w.id === jobId);
       if (wo && ['Draft', 'Submitted'].includes(wo.status)) throw new Error(`${wo.workOrderNumber} must be released before it can start`);
       await api.startWorkOrder(jobId);
     } else if (action === 'pause') await api.holdWorkOrder(jobId, `Paused at ${station?.workstationName ?? 'workstation'} by ${meName}`);
@@ -371,7 +371,7 @@ export default function HumanCentricPage() {
           <OperatorWorkstation
             operatorName={meName}
             currentJob={currentJob}
-            workstations={stations.items.map((w: any) => ({
+            workstations={(stations.items ?? []).map((w: any) => ({
               id: w.id,
               label: `${w.workstationCode} · ${w.workstationName}${w.currentOperatorName ? ` (${w.currentOperatorName})` : ''}`,
             }))}

@@ -98,9 +98,9 @@ export default function ARAgingPage() {
 
   const filteredData = useMemo(() => {
     let data = arData.filter(record =>
-      record.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      record.customerCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      record.contactPerson.toLowerCase().includes(searchTerm.toLowerCase())
+      (record.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (record.customerCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (record.contactPerson ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     )
 
     if (ageFilter === 'current') {
@@ -232,7 +232,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-600 mb-1">Overdue %</p>
-              <p className="text-2xl font-bold text-purple-900">{stats.overduePercentage.toFixed(1)}%</p>
+              <p className="text-2xl font-bold text-purple-900">{Number(stats.overduePercentage ?? 0).toFixed(1)}%</p>
             </div>
             <div className="h-12 w-12 bg-purple-500 rounded-lg flex items-center justify-center">
               <FileText className="h-6 w-6 text-white" />

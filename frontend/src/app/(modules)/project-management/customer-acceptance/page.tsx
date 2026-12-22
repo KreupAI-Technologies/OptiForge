@@ -145,9 +145,9 @@ export default function CustomerAcceptancePage() {
 
  const filteredAcceptances = mockAcceptances.filter((acceptance) => {
   const matchesSearch =
-   acceptance.acceptanceNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   acceptance.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   acceptance.customer.toLowerCase().includes(searchQuery.toLowerCase());
+   (acceptance.acceptanceNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (acceptance.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (acceptance.customer ?? '').toLowerCase().includes(searchQuery.toLowerCase());
   const matchesStatus = filterStatus === 'all' || acceptance.overallStatus === filterStatus;
   const matchesType = filterType === 'all' || acceptance.acceptanceType === filterType;
   return matchesSearch && matchesStatus && matchesType;
@@ -477,18 +477,18 @@ export default function CustomerAcceptancePage() {
       </div>
 
       {/* Defects List */}
-      {acceptance.defectsList.length > 0 && (
+      {(acceptance.defectsList ?? []).length > 0 && (
        <div className="mb-2 bg-red-50 border border-red-200 p-3 rounded-lg">
         <div className="flex items-center space-x-2 mb-2">
          <AlertTriangle className="h-4 w-4 text-red-600" />
-         <span className="text-sm font-medium text-red-800">{acceptance.defectsList.length} Defects</span>
+         <span className="text-sm font-medium text-red-800">{(acceptance.defectsList ?? []).length} Defects</span>
         </div>
         <ul className="space-y-1">
          {acceptance.defectsList.slice(0, 2).map((defect, index) => (
           <li key={index} className="text-xs text-red-700">• {defect}</li>
          ))}
-         {acceptance.defectsList.length > 2 && (
-          <li className="text-xs text-red-600 font-medium">+ {acceptance.defectsList.length - 2} more...</li>
+         {(acceptance.defectsList ?? []).length > 2 && (
+          <li className="text-xs text-red-600 font-medium">+ {(acceptance.defectsList ?? []).length - 2} more...</li>
          )}
         </ul>
        </div>
@@ -614,7 +614,7 @@ export default function CustomerAcceptancePage() {
        <div>
         <h3 className="text-lg font-semibold text-gray-900 mb-3">Deliverables</h3>
         <div className="grid grid-cols-2 gap-2">
-         {selectedAcceptance.deliverables.map((deliverable, index) => (
+         {(selectedAcceptance.deliverables ?? []).map((deliverable, index) => (
           <div key={index} className="flex items-center space-x-2 bg-gray-50 p-2 rounded">
            <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
            <span className="text-sm text-gray-900">{deliverable}</span>
@@ -627,7 +627,7 @@ export default function CustomerAcceptancePage() {
        <div>
         <h3 className="text-lg font-semibold text-gray-900 mb-3">Acceptance Criteria</h3>
         <div className="space-y-3">
-         {selectedAcceptance.acceptanceCriteria.map((criterion, index) => (
+         {(selectedAcceptance.acceptanceCriteria ?? []).map((criterion, index) => (
           <div key={criterion.id} className="bg-gray-50 p-3 rounded-lg">
            <div className="flex items-start justify-between">
             <div className="flex-1">
@@ -665,7 +665,7 @@ export default function CustomerAcceptancePage() {
            </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-           {selectedAcceptance.documentation.map((doc) => (
+           {(selectedAcceptance.documentation ?? []).map((doc) => (
             <tr key={doc.id}>
              <td className="px-4 py-2 text-gray-900">{doc.documentName}</td>
              <td className="px-4 py-2">

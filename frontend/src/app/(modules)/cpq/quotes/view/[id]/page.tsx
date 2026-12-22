@@ -231,17 +231,17 @@ export default function QuoteViewPage() {
               <p>Sent: <span className="font-medium">{quote.sentAt ? `${day(quote.sentAt)} by ${quote.sentBy ?? ''}` : '—'}</span></p>
               <p>Customer response: <span className="font-medium">{quote.customerResponseAt ? day(quote.customerResponseAt) : '—'}</span></p>
             </div>
-            {approval && approval.required.length > 0 && (
+            {approval && (approval.required ?? []).length > 0 && (
               <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm">
                 <p className="font-medium text-gray-900">
-                  Approval matrix: {approval.rules.map((r) => r.name).join(', ')}
+                  Approval matrix: {(approval.rules ?? []).map((r) => r.name).join(', ')}
                 </p>
                 <p className="text-gray-700">
-                  Needs {approval.required.map((r) => `${r.count} × ${r.role}`).join(' + ')}.{' '}
-                  {approval.signoffs.length > 0 &&
-                    `Signed off: ${approval.signoffs.map((s) => `${s.by} (${s.role})`).join(', ')}. `}
-                  {quote.status === 'Pending Approval' && approval.outstanding.length > 0 &&
-                    `Still needed: ${approval.outstanding.map((r) => `${r.count} × ${r.role}`).join(' + ')}.`}
+                  Needs {(approval.required ?? []).map((r) => `${r.count} × ${r.role}`).join(' + ')}.{' '}
+                  {(approval.signoffs ?? []).length > 0 &&
+                    `Signed off: ${(approval.signoffs ?? []).map((s) => `${s.by} (${s.role})`).join(', ')}. `}
+                  {quote.status === 'Pending Approval' && (approval.outstanding ?? []).length > 0 &&
+                    `Still needed: ${(approval.outstanding ?? []).map((r) => `${r.count} × ${r.role}`).join(' + ')}.`}
                 </p>
               </div>
             )}

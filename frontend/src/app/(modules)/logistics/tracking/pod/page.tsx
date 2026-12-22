@@ -118,13 +118,13 @@ function ProofOfDeliveryPageInner() {
       const photoAttachmentIds: string[] = [];
       for (const p of capture.photos) photoAttachmentIds.push((await gpsTrackingService.uploadPodFile(s.id, p)).id);
       await gpsTrackingService.recordPod(s.id, {
-        receivedByName: capture.receivedByName.trim(),
-        receivedByDesignation: capture.receivedByDesignation.trim() || undefined,
+        receivedByName: (capture.receivedByName ?? '').trim(),
+        receivedByDesignation: (capture.receivedByDesignation ?? '').trim() || undefined,
         signatureAttachmentId,
         photoAttachmentIds,
         latitude: capture.latitude ?? undefined,
         longitude: capture.longitude ?? undefined,
-        remarks: capture.remarks.trim() || undefined,
+        remarks: (capture.remarks ?? '').trim() || undefined,
       });
       toast({ title: 'Proof of delivery recorded', description: `${s.shipmentNumber} is delivered` });
       setCapture(null);
@@ -256,14 +256,14 @@ function ProofOfDeliveryPageInner() {
                 onChange={(e) => setCapture({ ...capture, photos: Array.from(e.target.files ?? []) })}
                 className="mt-1 block w-full text-xs"
               />
-              {capture.photos.length > 0 && <span className="text-xs text-gray-500">{capture.photos.length} photo(s)</span>}
+              {(capture.photos ?? []).length > 0 && <span className="text-xs text-gray-500">{(capture.photos ?? []).length} photo(s)</span>}
             </label>
             <div className="flex items-center justify-between rounded-lg bg-gray-50 p-2">
               <span className="flex items-center gap-1">
                 <MapPin className="h-4 w-4" />
                 {capture.latitude != null && capture.longitude != null ? (
                   <a href={osmUrl(capture.latitude, capture.longitude)} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                    {capture.latitude.toFixed(5)}, {capture.longitude.toFixed(5)}
+                    {Number(capture.latitude ?? 0).toFixed(5)}, {Number(capture.longitude ?? 0).toFixed(5)}
                   </a>
                 ) : (
                   'Location not captured'

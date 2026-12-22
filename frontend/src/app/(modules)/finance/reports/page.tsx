@@ -145,7 +145,7 @@ export default function FinancialReportsPage() {
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {category.reports.map((report) => (
+                  {(category.reports ?? []).map((report) => (
                     <Link
                       key={report.name}
                       href={report.href}

@@ -156,7 +156,7 @@ export default function ExpenseClaimsPage() {
                         <DollarSign className="h-4 w-4 text-purple-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">${stats.totalAmount.toLocaleString()}</div>
+                        <div className="text-2xl font-bold">${(stats.totalAmount ?? 0).toLocaleString()}</div>
                         <p className="text-xs text-gray-500 mt-1">Total claimed</p>
                     </CardContent>
                 </Card>

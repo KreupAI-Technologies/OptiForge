@@ -61,9 +61,9 @@ function ConnectorCard({ c }: { c: ConnectorStatusDto }) {
         <p className="text-sm text-gray-800 bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2">{c.problem}</p>
       )}
 
-      {c.facts.length > 0 && (
+      {(c.facts ?? []).length > 0 && (
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-          {c.facts.map((f) => (
+          {(c.facts ?? []).map((f) => (
             <React.Fragment key={f.label}>
               <dt className="text-gray-500">{f.label}</dt>
               <dd className="text-gray-900 break-words">{f.value}</dd>

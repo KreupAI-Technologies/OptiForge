@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import {
   OperatorWorkstation,
   WorkstationStatus,
@@ -15,6 +16,7 @@ export class OperatorWorkstationService {
   ) {}
 
   async create(createDto: Partial<OperatorWorkstation>): Promise<OperatorWorkstation> {
+    requireFields(createDto, 'workstationCode');
     const existing = await this.operatorWorkstationRepository.findOne({
       where: { workstationCode: createDto.workstationCode },
     });

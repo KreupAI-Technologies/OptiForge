@@ -52,7 +52,8 @@ export default function CreateCAPAPage() {
             problemStatement: formData.problemStatement,
             impactDescription: formData.description,
             affectedAreas: [],
-            targetCompletionDate: new Date(formData.targetDate),
+            // The API takes a plain YYYY-MM-DD day.
+            targetCompletionDate: formData.targetDate as unknown as Date,
             ownerId: '',
             ownerName: formData.ownerName || '',
             ownerDepartment: 'Quality',

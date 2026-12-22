@@ -81,8 +81,8 @@ export default function NotificationSettingsPage() {
       {data && s && (
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
-            <Tile label="Notifications sent" value={s.total.toLocaleString()} />
-            <Tile label="Still unread" value={s.unread.toLocaleString()} />
+            <Tile label="Notifications sent" value={(s.total ?? 0).toLocaleString()} />
+            <Tile label="Still unread" value={(s.unread ?? 0).toLocaleString()} />
             <Tile label="Read" value={s.readRate === null ? '-' : `${s.readRate}%`} />
             <Tile
               label="Routing rules active"
@@ -94,7 +94,7 @@ export default function NotificationSettingsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3">
             <section className="bg-white rounded-xl border border-gray-200 p-3 lg:col-span-2">
               <h2 className="font-semibold text-gray-900 mb-2">Sent by type</h2>
-              {s.byType.length === 0 ? (
+              {(s.byType ?? []).length === 0 ? (
                 <p className="text-sm text-gray-500">Nothing was sent in this period.</p>
               ) : (
                 <table className="w-full text-sm">
@@ -106,24 +106,24 @@ export default function NotificationSettingsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {s.byType.map((t) => (
+                    {(s.byType ?? []).map((t) => (
                       <tr key={t.type} className="border-b border-gray-100" title={`${typeLabel(t.type)}: ${t.count} sent, ${t.unread} unread`}>
                         <td className="py-2 pr-3 text-gray-900">{typeLabel(t.type)}</td>
                         <td className="py-2 pr-3">
                           <div className="flex items-center gap-2">
                             <div className="h-2 rounded-r" style={{ width: `${(t.count / max) * 100}%`, background: BAR, minWidth: 2 }} />
-                            <span className="tabular-nums text-gray-900">{t.count.toLocaleString()}</span>
+                            <span className="tabular-nums text-gray-900">{(t.count ?? 0).toLocaleString()}</span>
                           </div>
                         </td>
-                        <td className="py-2 pr-3 text-right tabular-nums">{t.unread.toLocaleString()}</td>
+                        <td className="py-2 pr-3 text-right tabular-nums">{(t.unread ?? 0).toLocaleString()}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               )}
-              {s.byPriority.length > 0 && (
+              {(s.byPriority ?? []).length > 0 && (
                 <p className="text-xs text-gray-500 mt-2">
-                  By priority: {s.byPriority.map((p) => `${p.priority} ${p.count.toLocaleString()}`).join(' · ')}
+                  By priority: {(s.byPriority ?? []).map((p) => `${p.priority} ${(p.count ?? 0).toLocaleString()}`).join(' · ')}
                 </p>
               )}
             </section>
@@ -138,7 +138,7 @@ export default function NotificationSettingsPage() {
                   </div>
                   <p className="text-xs text-gray-500">Always on: every notification lands in the bell.</p>
                 </li>
-                {data.channels.map((c) => (
+                {(data.channels ?? []).map((c) => (
                   <li key={c.key} className="text-sm">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium text-gray-900">{c.name}</span>

@@ -77,8 +77,8 @@ export default function TechniciansAnalyticsPage() {
 
   const filteredTechnicians = useMemo(() => {
     let filtered = mockTechnicians.filter(tech => {
-      const matchesSearch = tech.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        tech.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (tech.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (tech.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesRegion = selectedRegion === 'all' || tech.region === selectedRegion;
       const matchesStatus = tech.status === selectedStatus;
       return matchesSearch && matchesRegion && matchesStatus;
@@ -320,7 +320,7 @@ export default function TechniciansAnalyticsPage() {
                   <p className="text-xs text-gray-600">{tech.employeeId}</p>
                 </div>
                 <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${getStatusColor(tech.status)}`}>
-                  {tech.status.charAt(0).toUpperCase() + tech.status.slice(1).replace('-', ' ')}
+                  {(tech.status ?? '').charAt(0).toUpperCase() + tech.status.slice(1).replace('-', ' ')}
                 </span>
               </div>
 
@@ -334,7 +334,7 @@ export default function TechniciansAnalyticsPage() {
                     />
                   ))}
                 </div>
-                <span className={`font-bold ${getRatingColor(tech.rating)}`}>{tech.rating.toFixed(1)}</span>
+                <span className={`font-bold ${getRatingColor(tech.rating)}`}>{Number(tech.rating ?? 0).toFixed(1)}</span>
               </div>
 
               {/* Info */}
@@ -373,7 +373,7 @@ export default function TechniciansAnalyticsPage() {
               <div className="mb-3">
                 <p className="text-xs font-semibold text-gray-700 mb-2">Specializations</p>
                 <div className="flex flex-wrap gap-1">
-                  {tech.specializations.map((spec, idx) => (
+                  {(tech.specializations ?? []).map((spec, idx) => (
                     <span key={idx} className="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded">
                       {spec}
                     </span>
@@ -390,9 +390,9 @@ export default function TechniciansAnalyticsPage() {
                       {cert}
                     </span>
                   ))}
-                  {tech.certifications.length > 2 && (
+                  {(tech.certifications ?? []).length > 2 && (
                     <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded">
-                      +{tech.certifications.length - 2} more
+                      +{(tech.certifications ?? []).length - 2} more
                     </span>
                   )}
                 </div>
@@ -423,7 +423,7 @@ export default function TechniciansAnalyticsPage() {
             <div className="sticky top-0 bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-3 py-2 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="bg-white text-emerald-600 rounded-full w-16 h-16 flex items-center justify-center font-bold text-2xl">
-                  {selectedTechnician.name.split(' ').map(n => n[0]).join('')}
+                  {(selectedTechnician.name ?? '').split(' ').map(n => n[0]).join('')}
                 </div>
                 <div>
                   <h2 className="text-xl font-bold">{selectedTechnician.name}</h2>
@@ -453,14 +453,14 @@ export default function TechniciansAnalyticsPage() {
                         />
                       ))}
                     </div>
-                    <span className="text-2xl font-bold text-yellow-900">{selectedTechnician.rating.toFixed(1)}</span>
+                    <span className="text-2xl font-bold text-yellow-900">{Number(selectedTechnician.rating ?? 0).toFixed(1)}</span>
                   </div>
                 </div>
 
                 <div className={`rounded-lg p-3 border-2 ${selectedTechnician.status === 'active' ? 'bg-green-50 border-green-200' : selectedTechnician.status === 'on-leave' ? 'bg-yellow-50 border-yellow-200' : 'bg-gray-50 border-gray-200'}`}>
                   <p className={`text-sm font-medium mb-2 ${selectedTechnician.status === 'active' ? 'text-green-800' : selectedTechnician.status === 'on-leave' ? 'text-yellow-800' : 'text-gray-800'}`}>Current Status</p>
                   <p className={`text-2xl font-bold ${selectedTechnician.status === 'active' ? 'text-green-900' : selectedTechnician.status === 'on-leave' ? 'text-yellow-900' : 'text-gray-900'}`}>
-                    {selectedTechnician.status.charAt(0).toUpperCase() + selectedTechnician.status.slice(1).replace('-', ' ')}
+                    {(selectedTechnician.status ?? '').charAt(0).toUpperCase() + selectedTechnician.status.slice(1).replace('-', ' ')}
                   </p>
                 </div>
 
@@ -558,7 +558,7 @@ export default function TechniciansAnalyticsPage() {
                   Technical Specializations
                 </h4>
                 <div className="flex flex-wrap gap-2">
-                  {selectedTechnician.specializations.map((spec, idx) => (
+                  {(selectedTechnician.specializations ?? []).map((spec, idx) => (
                     <span key={idx} className="bg-orange-100 text-orange-800 px-4 py-2 rounded-lg text-sm font-medium">
                       {spec}
                     </span>
@@ -573,7 +573,7 @@ export default function TechniciansAnalyticsPage() {
                   Professional Certifications
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {selectedTechnician.certifications.map((cert, idx) => (
+                  {(selectedTechnician.certifications ?? []).map((cert, idx) => (
                     <div key={idx} className="flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-2 rounded-lg">
                       <CheckCircle className="h-4 w-4 text-blue-600 flex-shrink-0" />
                       <span className="text-sm font-medium">{cert}</span>
@@ -613,7 +613,7 @@ export default function TechniciansAnalyticsPage() {
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-gray-700 font-medium">Customer Rating</span>
-                      <span className="font-bold text-yellow-600">{selectedTechnician.rating.toFixed(1)} / 5.0</span>
+                      <span className="font-bold text-yellow-600">{Number(selectedTechnician.rating ?? 0).toFixed(1)} / 5.0</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-3">
                       <div
@@ -636,8 +636,8 @@ export default function TechniciansAnalyticsPage() {
                   exportToCsv(`technician-${selectedTechnician.employeeId || selectedTechnician.id}`, [
                     {
                       ...selectedTechnician,
-                      specializations: selectedTechnician.specializations.join('; '),
-                      certifications: selectedTechnician.certifications.join('; '),
+                      specializations: (selectedTechnician.specializations ?? []).join('; '),
+                      certifications: (selectedTechnician.certifications ?? []).join('; '),
                     },
                   ])
                 }

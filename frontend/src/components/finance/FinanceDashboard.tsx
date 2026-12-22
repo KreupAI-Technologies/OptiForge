@@ -262,11 +262,11 @@ export default function FinanceDashboard() {
 
       {show('alerts') && stats && (
         <Card title="Alerts">
-          {stats.alerts.length === 0 ? (
+          {(stats.alerts ?? []).length === 0 ? (
             <p className="text-sm text-gray-500">Nothing needs attention.</p>
           ) : (
             <ul className="space-y-2">
-              {stats.alerts.map((a) => (
+              {(stats.alerts ?? []).map((a) => (
                 <li key={a.id} className={`flex items-start gap-2 rounded-md p-2 text-sm ${a.type === 'error' ? 'bg-red-50 text-red-800' : a.type === 'warning' ? 'bg-amber-50 text-amber-800' : 'bg-blue-50 text-blue-800'}`}>
                   {a.type === 'info' ? <Info className="mt-0.5 h-4 w-4" /> : <AlertTriangle className="mt-0.5 h-4 w-4" />}
                   <div className="flex-1">
@@ -300,7 +300,7 @@ export default function FinanceDashboard() {
         )}
         {show('cashFlow') && stats && (
           <Card title="Cash flow in the period">
-            {stats.cashFlowData.length === 0 ? (
+            {(stats.cashFlowData ?? []).length === 0 ? (
               <p className="text-sm text-gray-500">No bank or cash postings in this period.</p>
             ) : (
               <ResponsiveContainer width="100%" height={260}>
@@ -348,11 +348,11 @@ export default function FinanceDashboard() {
         )}
         {show('cash') && stats && (
           <Card title="Cash and bank accounts">
-            {stats.cashPosition.accounts.length === 0 ? (
+            {(stats.cashPosition.accounts ?? []).length === 0 ? (
               <p className="text-sm text-gray-500">No cash or bank ledger accounts yet.</p>
             ) : (
               <ul className="divide-y text-sm">
-                {stats.cashPosition.accounts.map((a) => (
+                {(stats.cashPosition.accounts ?? []).map((a) => (
                   <li key={a.id} className="flex justify-between py-2">
                     <span className="flex items-center gap-2"><Wallet className="h-4 w-4 text-gray-400" />{a.code} {a.name}</span>
                     <span className="font-medium">{money(a.balance)}</span>
@@ -366,7 +366,7 @@ export default function FinanceDashboard() {
 
       {show('journals') && stats && (
         <Card title="Recent journals" action={<Link href="/finance/accounting/journal-entries" className="text-sm text-blue-600 hover:underline">All journals</Link>}>
-          {stats.recentJournals.length === 0 ? (
+          {(stats.recentJournals ?? []).length === 0 ? (
             <p className="text-sm text-gray-500">Nothing posted yet.</p>
           ) : (
             <div className="overflow-x-auto">
@@ -375,7 +375,7 @@ export default function FinanceDashboard() {
                   <tr><th className="py-1 pr-3">Date</th><th className="pr-3">Journal</th><th className="pr-3">Source</th><th className="pr-3">Reference</th><th className="pr-3">Description</th><th className="text-right">Amount</th></tr>
                 </thead>
                 <tbody className="divide-y">
-                  {stats.recentJournals.map((j) => (
+                  {(stats.recentJournals ?? []).map((j) => (
                     <tr key={j.id}>
                       <td className="py-1 pr-3">{j.date}</td>
                       <td className="pr-3">
@@ -455,7 +455,7 @@ function AgingCard({ title, data, daysLabel, href }: { title: string; data: Dash
         <span>Overdue <b>{money(data.overdue)}</b> ({num(data.overduePercentage, '%')})</span>
       </div>
       <ul className="space-y-2 text-sm">
-        {data.aging.map((a) => (
+        {(data.aging ?? []).map((a) => (
           <li key={a.period}>
             <div className="flex justify-between"><span>{a.period}</span><span>{money(a.amount)}</span></div>
             <div className="h-2 rounded bg-gray-100">

@@ -63,7 +63,7 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
     }
   };
 
-  const hasChildren = node.children && node.children.length > 0;
+  const hasChildren = node.children && (node.children ?? []).length > 0;
   const indentClass = `ml-${level * 8}`;
 
   return (
@@ -97,7 +97,7 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
                     <h3 className="text-xl font-semibold text-gray-900">{node.name}</h3>
                     <div className="flex items-center gap-2 mt-1">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getTypeColor(node.type)}`}>
-                        {node.type.charAt(0).toUpperCase() + node.type.slice(1)}
+                        {(node.type ?? '').charAt(0).toUpperCase() + node.type.slice(1)}
                       </span>
                       <span className="text-gray-600 text-sm">{node.industry}</span>
                     </div>
@@ -170,7 +170,7 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
                     Employees
                   </div>
                   <div className="text-2xl font-bold text-blue-900">
-                    {node.employees.toLocaleString()}
+                    {(node.employees ?? 0).toLocaleString()}
                   </div>
                 </div>
 
@@ -252,7 +252,7 @@ export default function CustomerHierarchyPage() {
       activeContracts: Number(n?.activeContracts ?? 0),
       relationshipStart: n?.relationshipStart ?? '',
       status: (n?.status === 'inactive' ? 'inactive' : 'active') as CustomerNode['status'],
-      children: Array.isArray(n?.children) ? n.children.map(mapNode) : [],
+      children: Array.isArray(n?.children) ? (n.children ?? []).map(mapNode) : [],
     });
     (async () => {
       try {
@@ -280,7 +280,7 @@ export default function CustomerHierarchyPage() {
       };
 
       if (node.children) {
-        node.children.forEach((child) => {
+        (node.children ?? []).forEach((child) => {
           const childStats = calculateNode(child);
           total.customers += childStats.customers;
           total.employees += childStats.employees;

@@ -66,7 +66,7 @@ export default function MyConcerns() {
     if (!grievance) return;
     setSaving(true);
     try {
-      const g = await MySelfServiceApi.fileGrievance({ ...grievance, description: grievance.description.trim() });
+      const g = await MySelfServiceApi.fileGrievance({ ...grievance, description: (grievance.description ?? '').trim() });
       setGrievance(null);
       toast({ title: `Grievance ${g.caseNumber ?? ''} filed`, description: g.targetResolutionDate ? `HR aims to resolve it by ${g.targetResolutionDate}.` : undefined });
       await load();
@@ -82,8 +82,8 @@ export default function MyConcerns() {
     setSaving(true);
     try {
       const body: FilePoshComplaintInput = {
-        subject: posh.subject.trim(),
-        description: posh.description.trim(),
+        subject: (posh.subject ?? '').trim(),
+        description: (posh.description ?? '').trim(),
         respondentName: posh.respondentName?.trim() || undefined,
         respondentDepartment: posh.respondentDepartment?.trim() || undefined,
         incidentDate: posh.incidentDate || undefined,
@@ -127,11 +127,11 @@ export default function MyConcerns() {
 
       {!data && !error ? (
         <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
-      ) : data && data.grievances.length + data.poshComplaints.length === 0 ? (
+      ) : data && (data.grievances ?? []).length + (data.poshComplaints ?? []).length === 0 ? (
         <p className="text-sm text-gray-500">You have not raised any concerns.</p>
       ) : data ? (
         <div className="space-y-2">
-          {data.grievances.map((g) => (
+          {(data.grievances ?? []).map((g) => (
             <div key={g.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200 flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold text-gray-900">
@@ -146,7 +146,7 @@ export default function MyConcerns() {
               <span className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${tone(g.status)}`}>{label(g.status)}</span>
             </div>
           ))}
-          {data.poshComplaints.map((p) => (
+          {(data.poshComplaints ?? []).map((p) => (
             <div key={p.id} className="bg-rose-50 rounded-lg p-3 border border-rose-200 flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold text-gray-900">{p.complaintCode} · {p.subject}</p>
@@ -187,7 +187,7 @@ export default function MyConcerns() {
             </label>
             <div className="flex justify-end gap-2 pt-2">
               <button onClick={() => setGrievance(null)} className="px-4 py-2 border border-gray-300 rounded-lg">Cancel</button>
-              <button onClick={submitGrievance} disabled={saving || grievance.description.trim().length < 10} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+              <button onClick={submitGrievance} disabled={saving || (grievance.description ?? '').trim().length < 10} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
                 {saving ? 'Filing…' : 'File grievance'}
               </button>
             </div>
@@ -225,7 +225,7 @@ export default function MyConcerns() {
             </label>
             <div className="flex justify-end gap-2 pt-2">
               <button onClick={() => setPosh(null)} className="px-4 py-2 border border-gray-300 rounded-lg">Cancel</button>
-              <button onClick={submitPosh} disabled={saving || posh.subject.trim().length < 3 || posh.description.trim().length < 10} className="px-4 py-2 bg-rose-600 text-white rounded-lg disabled:opacity-50">
+              <button onClick={submitPosh} disabled={saving || (posh.subject ?? '').trim().length < 3 || (posh.description ?? '').trim().length < 10} className="px-4 py-2 bg-rose-600 text-white rounded-lg disabled:opacity-50">
                 {saving ? 'Registering…' : 'Register complaint'}
               </button>
             </div>

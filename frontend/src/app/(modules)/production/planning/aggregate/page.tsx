@@ -61,15 +61,15 @@ export default function AggregatePlanningPage() {
   const mapPlan = (r: any): AggregatePlan => ({
     id: String(r?.id ?? r?._id ?? ''),
     planNumber: r?.planNumber ?? r?.plan_number ?? '',
-    planName: r?.planName ?? r?.plan_name ?? '',
-    planningPeriod: r?.planningPeriod ?? r?.planning_period ?? '',
+    planName: r?.name ?? '',
+    planningPeriod: r?.description ?? '',
     startDate: r?.startDate ?? r?.start_date ?? '',
     endDate: r?.endDate ?? r?.end_date ?? '',
     status: (r?.status as AggregatePlan['status']) ?? 'draft',
     createdBy: r?.createdBy ?? r?.created_by ?? '',
     createdDate: r?.createdDate ?? r?.created_date ?? (r?.createdAt ? String(r.createdAt).split('T')[0] : ''),
     months: Array.isArray(r?.months)
-      ? r.months.map((m: any) => ({
+      ? (r.months ?? []).map((m: any) => ({
           month: m?.month ?? '',
           forecastedDemand: m?.forecastedDemand ?? 0,
           productionPlan: m?.productionPlan ?? 0,
@@ -115,8 +115,8 @@ export default function AggregatePlanningPage() {
     try {
       const payload = {
         planNumber: planData.planNumber || '',
-        planName: planData.planName || '',
-        planningPeriod: planData.planningPeriod || '',
+        name: planData.planName || '',
+        description: planData.planningPeriod || '',
         startDate: planData.startDate || '',
         endDate: planData.endDate || '',
         status: planData.status || 'draft',
@@ -133,19 +133,16 @@ export default function AggregatePlanningPage() {
   const handleEditPlan = async (planData: Partial<AggregatePlan>) => {
     if (!selectedPlanForEdit) return;
     try {
-      // No dedicated update endpoint — upsert by including the id in the body so the
-      // backend can update-in-place; falls back to create if id is unknown.
       const payload = {
-        id: selectedPlanForEdit.id,
         planNumber: planData.planNumber ?? selectedPlanForEdit.planNumber,
-        planName: planData.planName ?? selectedPlanForEdit.planName,
-        planningPeriod: planData.planningPeriod ?? selectedPlanForEdit.planningPeriod,
+        name: planData.planName ?? selectedPlanForEdit.planName,
+        description: planData.planningPeriod ?? selectedPlanForEdit.planningPeriod,
         startDate: planData.startDate ?? selectedPlanForEdit.startDate,
         endDate: planData.endDate ?? selectedPlanForEdit.endDate,
         status: planData.status ?? selectedPlanForEdit.status,
         months: planData.months ?? selectedPlanForEdit.months,
       };
-      await ProductionOrphanService.createAggregatePlan(payload);
+      await ProductionOrphanService.updateAggregatePlan(selectedPlanForEdit.id, payload);
       await loadPlans();
       setIsEditModalOpen(false);
       setSelectedPlanForEdit(null);
@@ -173,12 +170,12 @@ export default function AggregatePlanningPage() {
   };
   const currentPlan = plans.find(plan => plan.planNumber === selectedPlan) || plans[0] || emptyPlan;
 
-  const totalDemand = currentPlan.months.reduce((sum, m) => sum + m.forecastedDemand, 0);
-  const totalProduction = currentPlan.months.reduce((sum, m) => sum + m.productionPlan, 0);
-  const totalCost = currentPlan.months.reduce((sum, m) => sum + m.totalCost, 0);
-  const avgCapacityUtilization = currentPlan.months.length > 0
-    ? currentPlan.months.reduce((sum, m) =>
-        sum + (m.regularTimeCapacity > 0 ? (m.regularTimeProduction / m.regularTimeCapacity * 100) : 0), 0) / currentPlan.months.length
+  const totalDemand = (currentPlan.months ?? []).reduce((sum, m) => sum + m.forecastedDemand, 0);
+  const totalProduction = (currentPlan.months ?? []).reduce((sum, m) => sum + m.productionPlan, 0);
+  const totalCost = (currentPlan.months ?? []).reduce((sum, m) => sum + m.totalCost, 0);
+  const avgCapacityUtilization = (currentPlan.months ?? []).length > 0
+    ? (currentPlan.months ?? []).reduce((sum, m) =>
+        sum + (m.regularTimeCapacity > 0 ? (m.regularTimeProduction / m.regularTimeCapacity * 100) : 0), 0) / (currentPlan.months ?? []).length
     : 0;
 
   const getStatusColor = (status: string) => {
@@ -352,37 +349,37 @@ export default function AggregatePlanningPage() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {currentPlan.months.map((month, idx) => (
+              {(currentPlan.months ?? []).map((month, idx) => (
                 <tr key={idx} className="hover:bg-gray-50">
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className="text-sm font-medium text-gray-900">{month.month}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm text-gray-900">{month.forecastedDemand.toLocaleString()}</span>
+                    <span className="text-sm text-gray-900">{(month.forecastedDemand ?? 0).toLocaleString()}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm font-medium text-blue-600">{month.productionPlan.toLocaleString()}</span>
+                    <span className="text-sm font-medium text-blue-600">{(month.productionPlan ?? 0).toLocaleString()}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm text-gray-700">{month.beginningInventory.toLocaleString()}</span>
+                    <span className="text-sm text-gray-700">{(month.beginningInventory ?? 0).toLocaleString()}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm text-gray-700">{month.endingInventory.toLocaleString()}</span>
+                    <span className="text-sm text-gray-700">{(month.endingInventory ?? 0).toLocaleString()}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <div className="text-sm text-gray-900">{month.regularTimeProduction.toLocaleString()}</div>
+                    <div className="text-sm text-gray-900">{(month.regularTimeProduction ?? 0).toLocaleString()}</div>
                     <div className="text-xs text-gray-500">
                       {((month.regularTimeProduction / month.regularTimeCapacity) * 100).toFixed(0)}% used
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <span className={`text-sm ${month.overtimeProduction > 0 ? 'text-orange-600 font-medium' : 'text-gray-400'}`}>
-                      {month.overtimeProduction.toLocaleString()}
+                      {(month.overtimeProduction ?? 0).toLocaleString()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <span className={`text-sm ${month.subcontractingProduction > 0 ? 'text-purple-600 font-medium' : 'text-gray-400'}`}>
-                      {month.subcontractingProduction.toLocaleString()}
+                      {(month.subcontractingProduction ?? 0).toLocaleString()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
@@ -404,13 +401,13 @@ export default function AggregatePlanningPage() {
                 <td className="px-3 py-2"></td>
                 <td className="px-3 py-2"></td>
                 <td className="px-3 py-2 text-sm text-gray-900 text-right">
-                  {currentPlan.months.reduce((sum, m) => sum + m.regularTimeProduction, 0).toLocaleString()}
+                  {(currentPlan.months ?? []).reduce((sum, m) => sum + m.regularTimeProduction, 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2 text-sm text-orange-600 text-right">
-                  {currentPlan.months.reduce((sum, m) => sum + m.overtimeProduction, 0).toLocaleString()}
+                  {(currentPlan.months ?? []).reduce((sum, m) => sum + m.overtimeProduction, 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2 text-sm text-purple-600 text-right">
-                  {currentPlan.months.reduce((sum, m) => sum + m.subcontractingProduction, 0).toLocaleString()}
+                  {(currentPlan.months ?? []).reduce((sum, m) => sum + m.subcontractingProduction, 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2"></td>
                 <td className="px-3 py-2 text-sm text-gray-900 text-right">₹{(totalCost / 10000000).toFixed(2)}Cr</td>
@@ -440,7 +437,7 @@ export default function AggregatePlanningPage() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {currentPlan.months.map((month, idx) => (
+              {(currentPlan.months ?? []).map((month, idx) => (
                 <tr key={idx} className="hover:bg-gray-50">
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className="text-sm font-medium text-gray-900">{month.month}</span>
@@ -479,22 +476,22 @@ export default function AggregatePlanningPage() {
               <tr className="bg-gray-50 font-bold">
                 <td className="px-3 py-2 text-sm text-gray-900">TOTAL</td>
                 <td className="px-3 py-2 text-sm text-gray-900 text-right">
-                  ₹{(currentPlan.months.reduce((sum, m) => sum + m.productionCost, 0) / 10000000).toFixed(2)}Cr
+                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + m.productionCost, 0) / 10000000).toFixed(2)}Cr
                 </td>
                 <td className="px-3 py-2 text-sm text-gray-900 text-right">
-                  ₹{(currentPlan.months.reduce((sum, m) => sum + m.inventoryCost, 0) / 100000).toFixed(1)}L
+                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + m.inventoryCost, 0) / 100000).toFixed(1)}L
                 </td>
                 <td className="px-3 py-2 text-sm text-orange-600 text-right">
-                  ₹{(currentPlan.months.reduce((sum, m) => sum + m.overtimeCost, 0) / 100000).toFixed(1)}L
+                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + m.overtimeCost, 0) / 100000).toFixed(1)}L
                 </td>
                 <td className="px-3 py-2 text-sm text-purple-600 text-right">
-                  ₹{(currentPlan.months.reduce((sum, m) => sum + m.subcontractingCost, 0) / 100000).toFixed(1)}L
+                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + m.subcontractingCost, 0) / 100000).toFixed(1)}L
                 </td>
                 <td className="px-3 py-2 text-sm text-green-600 text-right">
-                  ₹{(currentPlan.months.reduce((sum, m) => sum + m.hiringCost, 0) / 100000).toFixed(1)}L
+                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + m.hiringCost, 0) / 100000).toFixed(1)}L
                 </td>
                 <td className="px-3 py-2 text-sm text-red-600 text-right">
-                  ₹{(currentPlan.months.reduce((sum, m) => sum + m.layoffCost, 0) / 100000).toFixed(1)}L
+                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + m.layoffCost, 0) / 100000).toFixed(1)}L
                 </td>
                 <td className="px-3 py-2 text-sm text-gray-900 text-right">
                   ₹{(totalCost / 10000000).toFixed(2)}Cr

@@ -129,9 +129,9 @@ export default function SiteIssuesPage() {
 
  const filteredIssues = mockIssues.filter((issue) => {
   const matchesSearch =
-   issue.issueNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   issue.issueTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   issue.projectName.toLowerCase().includes(searchQuery.toLowerCase());
+   (issue.issueNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (issue.issueTitle ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (issue.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
   const matchesStatus = filterStatus === 'all' || issue.status === filterStatus;
   const matchesSeverity = filterSeverity === 'all' || issue.severity === filterSeverity;
   const matchesType = filterType === 'all' || issue.issueType === filterType;

@@ -6,6 +6,7 @@ import {
   Optional,
   forwardRef,
 } from '@nestjs/common';
+import { companyOr } from '../../../common/tenancy';
 import { InvoiceService } from '../../finance/services/invoice.service';
 import { Invoice, InvoiceStatus, InvoiceType } from '../../finance/entities/invoice.entity';
 import { DataSource } from 'typeorm';
@@ -769,7 +770,7 @@ export class OrderService {
       data: {
         ...this.toOrderRow(order),
         id: order.id,
-        companyId: companyId || DEFAULT_COMPANY_ID,
+        companyId: companyOr(companyId, DEFAULT_COMPANY_ID),
         createdAt: new Date(order.createdAt),
         items: {
           create: order.items.map((item, index) => this.toItemRow(item, index)),

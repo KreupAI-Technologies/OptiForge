@@ -132,7 +132,7 @@ export default function AssetMaintenance() {
     const matchesStatus = selectedStatus === 'All' || status === selectedStatus
     const matchesSearch = (s.assetName ?? '').toLowerCase().includes(q) ||
       (s.assetTag ?? '').toLowerCase().includes(q) ||
-      s.maintenanceNumber.toLowerCase().includes(q)
+      (s.maintenanceNumber ?? '').toLowerCase().includes(q)
     return matchesPriority && matchesStatus && matchesSearch
   })
 

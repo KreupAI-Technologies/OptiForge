@@ -108,7 +108,7 @@ export default function HRDashboardPage() {
           monthlyPayroll: totalPayroll,
           averageSalary: avgSalary,
           newHiresThisMonth: employeeStats.newHiresThisMonth,
-          attritionRate: 8.5 // This would need a separate calculation
+          attritionRate: employeeStats.attritionRate
         });
 
         // Transform department data for display

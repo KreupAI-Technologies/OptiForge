@@ -154,7 +154,7 @@ export default function ProjectNotifyPanel({
                 <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                     <div>
                         <div className="text-muted-foreground">Shipments</div>
-                        <div className="font-medium">{summary.shipments.join(', ') || 'None yet'}</div>
+                        <div className="font-medium">{(summary.shipments ?? []).join(', ') || 'None yet'}</div>
                     </div>
                     <div>
                         <div className="text-muted-foreground">Destination</div>
@@ -256,7 +256,7 @@ export default function ProjectNotifyPanel({
             {results && (
                 <Card className={results.status === 'sent' ? 'border-green-300' : 'border-yellow-300'}>
                     <CardContent className="pt-4 space-y-1 text-sm">
-                        {results.list.map((r, i) => (
+                        {(results.list ?? []).map((r, i) => (
                             <div key={i} className="flex items-center gap-2">
                                 {r.delivered ? <CheckCircle2 className="h-4 w-4 text-green-600" /> : <XCircle className="h-4 w-4 text-red-600" />}
                                 <span>{r.name} ({r.email || 'no email'})</span>

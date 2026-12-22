@@ -78,8 +78,8 @@ export default function EditContractPage() {
           notes: c.notes ?? '',
           termsAndConditions: c.termsAndConditions ?? '',
         });
-        setTags(Array.isArray(c.tags) && c.tags.length ? c.tags : ['']);
-        setDeliverables(Array.isArray(c.deliverables) && c.deliverables.length ? c.deliverables : ['']);
+        setTags(Array.isArray(c.tags) && (c.tags ?? []).length ? c.tags : ['']);
+        setDeliverables(Array.isArray(c.deliverables) && (c.deliverables ?? []).length ? c.deliverables : ['']);
         setStats({
           totalInvoiced: Number(c.totalInvoiced ?? 0),
           outstandingAmount: Number(c.outstandingAmount ?? 0),
@@ -725,7 +725,7 @@ export default function EditContractPage() {
                   <div>
                     <div className="text-sm text-gray-600 mb-1">Status</div>
                     <div className="text-gray-900 capitalize">
-                      {formData.status.replace('_', ' ')}
+                      {(formData.status ?? '').replace('_', ' ')}
                     </div>
                   </div>
                 </div>

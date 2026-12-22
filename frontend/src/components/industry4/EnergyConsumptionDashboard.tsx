@@ -65,17 +65,17 @@ export function EnergyConsumptionDashboard({ className = '' }: EnergyConsumption
               <Trend data={v.trend} bars={[{ key: 'kwh', name: 'Total kWh', color: '#f59e0b' }, { key: 'renewable', name: 'Renewable kWh', color: '#10b981' }]} />
             </Panel>
             <Panel title="By zone (30 d, kWh)">
-              <BarList rows={v.zones.map((z) => ({ name: z.name, value: z.value, share: z.share, note: z.peak ? <span className="text-xs text-gray-500">peak {fmt(z.peak)} kW</span> : null }))} unit="kWh" />
+              <BarList rows={(v.zones ?? []).map((z) => ({ name: z.name, value: z.value, share: z.share, note: z.peak ? <span className="text-xs text-gray-500">peak {fmt(z.peak)} kW</span> : null }))} unit="kWh" />
             </Panel>
             <Panel title="By energy type (30 d)">
               <BarList rows={v.byType} />
             </Panel>
             <Panel title="Average hourly profile (30 d)">
-              {v.hourly.length === 0 ? (
+              {(v.hourly ?? []).length === 0 ? (
                 <p className="text-sm text-gray-500">No hourly breakdown recorded with the readings.</p>
               ) : (
                 <div className="flex h-40 items-end gap-0.5">
-                  {v.hourly.map((h) => (
+                  {(v.hourly ?? []).map((h) => (
                     <div key={h.hour} className="flex-1 rounded-t bg-amber-500" style={{ height: `${(h.kwh / Math.max(...v.hourly.map((x) => x.kwh), 1)) * 100}%` }} title={`${h.hour}:00 · ${h.kwh} kWh`} />
                   ))}
                 </div>

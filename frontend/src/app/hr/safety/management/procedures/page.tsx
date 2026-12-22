@@ -157,8 +157,8 @@ export default function SafetyProceduresPage() {
   };
 
   const filteredProcedures = procedures.filter(proc => {
-    const matchesSearch = proc.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      proc.category.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (proc.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (proc.category ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesTab = activeTab === 'All' ||
       (activeTab === 'Emergency' && proc.importance === 'Critical') ||
       (activeTab === 'Routine' && proc.importance !== 'Critical');
@@ -444,7 +444,7 @@ export default function SafetyProceduresPage() {
                 </div>
                 <div>
                   <dt className="text-xs font-semibold text-gray-500 uppercase">Status</dt>
-                  <dd className="mt-1 text-gray-700 capitalize">{viewProc.status.replace('_', ' ')}</dd>
+                  <dd className="mt-1 text-gray-700 capitalize">{(viewProc.status ?? '').replace('_', ' ')}</dd>
                 </div>
               </div>
               <div>

@@ -513,7 +513,7 @@ export default function DashboardsPage() {
 
   const renderTableWidget = (title: string, data?: any) => {
     const rows: any[] = Array.isArray(data?.rows) ? data.rows : Array.isArray(data) ? data : [];
-    const columns: string[] = Array.isArray(data?.columns) && data.columns.length > 0
+    const columns: string[] = Array.isArray(data?.columns) && (data.columns ?? []).length > 0
       ? data.columns
       : rows.length > 0
         ? Object.keys(rows[0]).filter((k) => k !== 'id')
@@ -598,7 +598,7 @@ export default function DashboardsPage() {
   };
 
   const filteredDashboards = dashboards.filter((dashboard) => {
-    const matchesSearch = dashboard.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (dashboard.name ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || dashboard.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
@@ -893,12 +893,12 @@ export default function DashboardsPage() {
 
             {/* Widgets Grid */}
             <div className="p-3">
-              {isLoadingWidgets && selectedDashboard.widgets.length === 0 ? (
+              {isLoadingWidgets && (selectedDashboard.widgets ?? []).length === 0 ? (
                 <div className="rounded-lg border-2 border-dashed border-gray-200 p-12 text-center flex flex-col items-center">
                   <RefreshCw className="w-8 h-8 text-gray-300 mb-3 animate-spin" />
                   <p className="text-gray-500 text-sm">Loading widgets…</p>
                 </div>
-              ) : selectedDashboard.widgets.length === 0 ? (
+              ) : (selectedDashboard.widgets ?? []).length === 0 ? (
                 <div className="rounded-lg border-2 border-dashed border-gray-200 p-12 text-center">
                   <Grid className="w-10 h-10 text-gray-300 mb-3" />
                   <p className="text-gray-600 font-medium">No widgets configured</p>
@@ -910,7 +910,7 @@ export default function DashboardsPage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {selectedDashboard.widgets.map((widget) => (
+                  {(selectedDashboard.widgets ?? []).map((widget) => (
                     <div
                       key={widget.id}
                       className={`relative ${

@@ -549,7 +549,7 @@ export default function ShopFloorTrackingPage() {
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1">
                       <Users className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm text-gray-700">{wo.assignedOperators.length}</span>
+                      <span className="text-sm text-gray-700">{(wo.assignedOperators ?? []).length}</span>
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">

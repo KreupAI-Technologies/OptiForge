@@ -333,7 +333,7 @@ export default function ReconciliationPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${getActionColor(action.action)}`}>
-                      {action.action.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                      {(action.action ?? '').split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
@@ -355,7 +355,7 @@ export default function ReconciliationPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(action.status)}`}>
-                      <span className="capitalize">{action.status.replace('-', ' ')}</span>
+                      <span className="capitalize">{(action.status ?? '').replace('-', ' ')}</span>
                     </span>
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-700 max-w-xs truncate">

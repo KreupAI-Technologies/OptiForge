@@ -152,10 +152,10 @@ export default function ToolMasterPage() {
   const filteredData = useMemo(() => {
     return tools.filter(tool => {
       const matchesSearch =
-        tool.toolName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        tool.toolCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        tool.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        tool.manufacturer.toLowerCase().includes(searchTerm.toLowerCase());
+        (tool.toolName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (tool.toolCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (tool.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (tool.manufacturer ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesType = filterType === 'all' || tool.toolType === filterType;
       const matchesCategory = filterCategory === 'all' || tool.category === filterCategory;

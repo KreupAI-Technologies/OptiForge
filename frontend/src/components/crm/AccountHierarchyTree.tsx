@@ -120,7 +120,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
 
   const typeConfig = getTypeConfig(node.type);
   const Icon = typeConfig.icon;
-  const hasChildren = node.children && node.children.length > 0;
+  const hasChildren = node.children && (node.children ?? []).length > 0;
 
   return (
     <div className="relative">
@@ -279,7 +279,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
                   {node.employees !== undefined && (
                     <div className="bg-blue-50 rounded p-2">
                       <p className="text-xs text-blue-600 mb-1">Employees</p>
-                      <p className="text-lg font-bold text-blue-900">{node.employees.toLocaleString()}</p>
+                      <p className="text-lg font-bold text-blue-900">{(node.employees ?? 0).toLocaleString()}</p>
                     </div>
                   )}
                   {node.annualRevenue !== undefined && (
@@ -364,7 +364,7 @@ export const AccountHierarchyTree: React.FC<AccountHierarchyTreeProps> = ({
     };
 
     if (node.children) {
-      node.children.forEach((child) => {
+      (node.children ?? []).forEach((child) => {
         const childStats = calculateTotalStats(child);
         totals.entities += childStats.entities;
         totals.employees += childStats.employees;

@@ -119,10 +119,10 @@ export default function InstallationTrackingPage() {
 
  const filteredActivities = mockActivities.filter((activity) => {
   const matchesSearch =
-   activity.activityNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   activity.equipmentItem.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   activity.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   activity.location.toLowerCase().includes(searchQuery.toLowerCase());
+   (activity.activityNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (activity.equipmentItem ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (activity.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (activity.location ?? '').toLowerCase().includes(searchQuery.toLowerCase());
   const matchesStatus = filterStatus === 'all' || activity.status === filterStatus;
   const matchesProject = filterProject === 'all' || activity.projectId === filterProject;
   return matchesSearch && matchesStatus && matchesProject;
@@ -171,7 +171,10 @@ export default function InstallationTrackingPage() {
   projectManagementService.updateInstallationActivity(selectedActivity!.id, data);
 
  const handleAddActivity = (data: any) => runSave(
-  () => projectManagementService.createInstallationActivity(data),
+  () => projectManagementService.createInstallationActivity({
+    ...data,
+    toolsRequired: String(data.toolsRequired ?? '').split(',').map((t) => t.trim()).filter(Boolean),
+   }),
   () => setShowAddModal(false),
  );
 
@@ -539,9 +542,9 @@ export default function InstallationTrackingPage() {
             {activity.status}
            </span>
           </div>
-          {activity.issues.length > 0 && (
+          {(activity.issues ?? []).length > 0 && (
            <div className="text-xs text-red-600 mt-1">
-            {activity.issues.length} issue(s)
+            {(activity.issues ?? []).length} issue(s)
            </div>
           )}
          </td>

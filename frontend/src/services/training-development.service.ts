@@ -1180,7 +1180,7 @@ export class TrainingDevelopmentService {
     if (options?.category) arr = arr.filter(c => c.category === options.category);
     if (options?.level) arr = arr.filter(c => c.level === options.level);
     if (options?.search) {
-      const s = options.search.toLowerCase();
+      const s = (options.search ?? '').toLowerCase();
       arr = arr.filter(c =>
         c.courseName?.toLowerCase().includes(s) ||
         c.description?.toLowerCase().includes(s),

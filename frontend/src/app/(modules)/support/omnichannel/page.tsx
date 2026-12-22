@@ -146,7 +146,7 @@ function OmnichannelSupportPageContent() {
     try {
       const t = await resolveTicket(selectedConvData?.ticketId)
       if (!t.customerPhone) throw new Error(`No phone number on ${t.ticketNumber}`)
-      window.location.href = `tel:${t.customerPhone.replace(/[^+\d]/g, '')}`
+      window.location.href = `tel:${(t.customerPhone ?? '').replace(/[^+\d]/g, '')}`
     } catch (e) {
       fail(e, 'Could not start the call')
     } finally {
@@ -340,7 +340,7 @@ function OmnichannelSupportPageContent() {
                     selectedConvData.status === 'resolved' ? 'bg-green-100 text-green-700' :
                     'bg-gray-100 text-gray-700'
                   }`}>
-                    {selectedConvData.status.toUpperCase()}
+                    {(selectedConvData.status ?? '').toUpperCase()}
                   </span>
                 </div>
                 <div>
@@ -351,7 +351,7 @@ function OmnichannelSupportPageContent() {
                     selectedConvData.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                     'bg-green-100 text-green-700'
                   }`}>
-                    {selectedConvData.priority.toUpperCase()}
+                    {(selectedConvData.priority ?? '').toUpperCase()}
                   </span>
                 </div>
                 {selectedConvData.slaDeadline && (
@@ -360,11 +360,11 @@ function OmnichannelSupportPageContent() {
                     <p className="text-sm font-medium text-orange-600">{selectedConvData.slaDeadline}</p>
                   </div>
                 )}
-                {selectedConvData.tags && selectedConvData.tags.length > 0 && (
+                {selectedConvData.tags && (selectedConvData.tags ?? []).length > 0 && (
                   <div>
                     <p className="text-xs text-gray-600 mb-1">Tags</p>
                     <div className="flex flex-wrap gap-1">
-                      {selectedConvData.tags.map((tag, index) => (
+                      {(selectedConvData.tags ?? []).map((tag, index) => (
                         <span key={index} className="px-2 py-0.5 text-xs bg-gray-200 text-gray-700 rounded">
                           {tag}
                         </span>

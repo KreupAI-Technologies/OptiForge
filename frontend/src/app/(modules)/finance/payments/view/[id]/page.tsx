@@ -37,6 +37,7 @@ import {
   Landmark,
 } from 'lucide-react';
 import { escapeHtml as esc } from '@/lib/html';
+import { lookup } from '@/lib/lookup';
 
 interface Payment {
   id: string;
@@ -437,8 +438,8 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
     };
   }, [paymentId, reloadKey]);
 
-  const StatusIcon = statusConfig[payment.status].icon;
-  const MethodIcon = methodConfig[payment.paymentMethod].icon;
+  const StatusIcon = lookup(statusConfig, payment.status).icon;
+  const MethodIcon = lookup(methodConfig, payment.paymentMethod).icon;
 
   const getProgressSteps = () => {
     const steps = [
@@ -506,10 +507,10 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
               <div className="flex items-center space-x-3">
                 <h1 className="text-2xl font-bold text-gray-900">{payment.paymentNumber}</h1>
                 <span
-                  className={`px-3 py-1 text-sm font-semibold rounded-full border ${statusConfig[payment.status].color}`}
+                  className={`px-3 py-1 text-sm font-semibold rounded-full border ${lookup(statusConfig, payment.status).color}`}
                 >
                   <StatusIcon className="h-4 w-4 inline mr-1" />
-                  {statusConfig[payment.status].label}
+                  {lookup(statusConfig, payment.status).label}
                 </span>
                 <span
                   className={`px-3 py-1 text-xs font-semibold rounded-full ${
@@ -568,7 +569,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
             <div>
               <p className="text-sm font-medium text-green-600">Payment Amount</p>
               <p className="text-2xl font-bold text-green-900 mt-1">
-                {payment.currency} {payment.paymentAmount.toLocaleString('en-IN')}
+                {payment.currency} {(payment.paymentAmount ?? 0).toLocaleString('en-IN')}
               </p>
             </div>
             <DollarSign className="h-8 w-8 text-green-600" />
@@ -580,7 +581,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
             <div>
               <p className="text-sm font-medium text-orange-600">Transaction Fee</p>
               <p className="text-2xl font-bold text-orange-900 mt-1">
-                {payment.currency} {payment.transactionFee.toLocaleString('en-IN')}
+                {payment.currency} {(payment.transactionFee ?? 0).toLocaleString('en-IN')}
               </p>
             </div>
             <TrendingUp className="h-8 w-8 text-orange-600" />
@@ -592,7 +593,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
             <div>
               <p className="text-sm font-medium text-blue-600">Net Amount</p>
               <p className="text-2xl font-bold text-blue-900 mt-1">
-                {payment.currency} {payment.netAmount.toLocaleString('en-IN')}
+                {payment.currency} {(payment.netAmount ?? 0).toLocaleString('en-IN')}
               </p>
             </div>
             <Banknote className="h-8 w-8 text-blue-600" />
@@ -747,7 +748,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
                 <div>
                   <p className="text-sm text-gray-500">Invoice Amount</p>
                   <p className="font-bold text-gray-900">
-                    {payment.currency} {payment.invoiceAmount.toLocaleString('en-IN')}
+                    {payment.currency} {(payment.invoiceAmount ?? 0).toLocaleString('en-IN')}
                   </p>
                 </div>
                 <div>
@@ -759,13 +760,13 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
                 <div>
                   <p className="text-sm text-gray-500">Paid Amount</p>
                   <p className="font-bold text-green-700">
-                    {payment.currency} {payment.invoicePaidAmount.toLocaleString('en-IN')}
+                    {payment.currency} {(payment.invoicePaidAmount ?? 0).toLocaleString('en-IN')}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Balance Amount</p>
                   <p className={`font-bold ${payment.invoiceBalanceAmount > 0 ? 'text-orange-700' : 'text-green-700'}`}>
-                    {payment.currency} {payment.invoiceBalanceAmount.toLocaleString('en-IN')}
+                    {payment.currency} {(payment.invoiceBalanceAmount ?? 0).toLocaleString('en-IN')}
                   </p>
                 </div>
               </div>
@@ -777,7 +778,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
                     <p className="text-xs text-blue-700 mt-1">
                       {payment.invoiceBalanceAmount === 0
                         ? 'Invoice fully paid'
-                        : `Remaining balance: ${payment.currency} ${payment.invoiceBalanceAmount.toLocaleString('en-IN')}`}
+                        : `Remaining balance: ${payment.currency} ${(payment.invoiceBalanceAmount ?? 0).toLocaleString('en-IN')}`}
                     </p>
                   </div>
                 </div>
@@ -794,7 +795,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
             <div className="space-y-2">
               <div>
                 <p className="text-sm text-gray-500">Payment Method</p>
-                <p className="font-semibold text-gray-900">{methodConfig[payment.paymentMethod].label}</p>
+                <p className="font-semibold text-gray-900">{lookup(methodConfig, payment.paymentMethod).label}</p>
               </div>
               {(payment.paymentMethod === 'bank_transfer' ||
                 payment.paymentMethod === 'neft' ||
@@ -873,10 +874,10 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
                 <p className="text-sm text-gray-500">Status</p>
                 <span
                   className={`inline-block px-3 py-1 text-sm font-semibold rounded-full mt-1 ${
-                    reconStatusConfig[payment.reconciliationStatus].color
+                    lookup(reconStatusConfig, payment.reconciliationStatus).color
                   }`}
                 >
-                  {reconStatusConfig[payment.reconciliationStatus].label}
+                  {lookup(reconStatusConfig, payment.reconciliationStatus).label}
                 </span>
               </div>
               {payment.reconciledBy && (
@@ -962,19 +963,19 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
               <div className="flex justify-between items-center py-2 border-b border-gray-100">
                 <span className="text-gray-600">Payment Amount</span>
                 <span className="font-semibold text-gray-900">
-                  {payment.currency} {payment.paymentAmount.toLocaleString('en-IN')}
+                  {payment.currency} {(payment.paymentAmount ?? 0).toLocaleString('en-IN')}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2 border-b border-gray-100">
                 <span className="text-gray-600">Transaction Fee</span>
                 <span className="font-semibold text-orange-600">
-                  - {payment.currency} {payment.transactionFee.toLocaleString('en-IN')}
+                  - {payment.currency} {(payment.transactionFee ?? 0).toLocaleString('en-IN')}
                 </span>
               </div>
               <div className="flex justify-between items-center py-3 bg-green-50 rounded-lg px-4">
                 <span className="font-semibold text-gray-900">Net Amount</span>
                 <span className="font-bold text-green-700 text-lg">
-                  {payment.currency} {payment.netAmount.toLocaleString('en-IN')}
+                  {payment.currency} {(payment.netAmount ?? 0).toLocaleString('en-IN')}
                 </span>
               </div>
             </div>
@@ -1029,8 +1030,8 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Attachments</h3>
             <div className="space-y-2">
-              {payment.attachments.length === 0 && <p className="text-sm text-gray-500">No attachments</p>}
-              {payment.attachments.map((attachment, index) => (
+              {(payment.attachments ?? []).length === 0 && <p className="text-sm text-gray-500">No attachments</p>}
+              {(payment.attachments ?? []).map((attachment, index) => (
                 <div
                   key={index}
                   className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100"

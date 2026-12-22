@@ -132,13 +132,13 @@ export default function CompOffPage() {
     }, []);
 
     const filteredBalances = balances.filter(b =>
-        b.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        b.employeeId.toLowerCase().includes(searchTerm.toLowerCase())
+        (b.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (b.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     const filteredRequests = requests.filter(r =>
-        r.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        r.employeeId.toLowerCase().includes(searchTerm.toLowerCase())
+        (r.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (r.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     const totalStats = {
@@ -246,7 +246,7 @@ export default function CompOffPage() {
                                         <td className="p-4">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white font-bold">
-                                                    {balance.employeeName.charAt(0)}
+                                                    {(balance.employeeName ?? '').charAt(0)}
                                                 </div>
                                                 <div>
                                                     <p className="text-white font-medium">{balance.employeeName}</p>
@@ -286,7 +286,7 @@ export default function CompOffPage() {
                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                     <div className="flex items-start gap-4">
                                         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white font-bold">
-                                            {request.employeeName.charAt(0)}
+                                            {(request.employeeName ?? '').charAt(0)}
                                         </div>
                                         <div>
                                             <div className="flex items-center gap-2 mb-1">

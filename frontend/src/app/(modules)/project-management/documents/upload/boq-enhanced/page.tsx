@@ -150,7 +150,7 @@ export default function UploadBOQEnhancedPage() {
 
   // Calculate totals
   const totals = useMemo(() => {
-    const items = formData.boqItems.length > 0 ? formData.boqItems : [];
+    const items = (formData.boqItems ?? []).length > 0 ? formData.boqItems : [];
     return {
       itemCount: items.length,
       totalAmount: items.reduce((sum, item) => sum + item.amount, 0),
@@ -243,7 +243,7 @@ export default function UploadBOQEnhancedPage() {
   const updateBOQItem = (id: string, field: keyof BOQItem, value: any) => {
     setFormData(prev => ({
       ...prev,
-      boqItems: prev.boqItems.map(item => {
+      boqItems: (prev.boqItems ?? []).map(item => {
         if (item.id === id) {
           const updated = { ...item, [field]: value };
           // Recalculate amount if quantity or rate changed
@@ -251,7 +251,7 @@ export default function UploadBOQEnhancedPage() {
             updated.amount = Number.isFinite(updated.quantity * updated.rate) ? updated.quantity * updated.rate : 0;
           }
           updated.issues = boqLineIssues(updated);
-          updated.isValid = updated.issues.length === 0;
+          updated.isValid = (updated.issues ?? []).length === 0;
           return updated;
         }
         return item;
@@ -271,10 +271,10 @@ export default function UploadBOQEnhancedPage() {
       case 1: // File Upload
         if (!formData.file) newErrors.file = 'Please upload a BOQ file';
         else if (parsing) newErrors.file = 'Still reading the file';
-        else if (isSpreadsheet(formData.fileName) && formData.boqItems.length === 0) newErrors.file = 'No lines found. Use columns Description, Quantity, Unit, Rate.';
+        else if (isSpreadsheet(formData.fileName) && (formData.boqItems ?? []).length === 0) newErrors.file = 'No lines found. Use columns Description, Quantity, Unit, Rate.';
         break;
       case 2: // Preview
-        if (formData.boqItems.some(item => !item.isValid)) {
+        if ((formData.boqItems ?? []).some(item => !item.isValid)) {
           newErrors.items = 'Please resolve all validation issues before proceeding';
         }
         break;
@@ -304,9 +304,9 @@ export default function UploadBOQEnhancedPage() {
     try {
       const created = await pmBoq.create(formData.project, boqName(formData.version, formData.description));
       boqId = String(created.id);
-      if (formData.boqItems.length) {
-        await pmBoq.bulkAdd(boqId, formData.boqItems.map((i) => ({
-          description: i.description.trim(),
+      if ((formData.boqItems ?? []).length) {
+        await pmBoq.bulkAdd(boqId, (formData.boqItems ?? []).map((i) => ({
+          description: (i.description ?? '').trim(),
           quantity: i.quantity,
           rate: i.rate,
           unit: i.unit || 'PCS',
@@ -314,7 +314,7 @@ export default function UploadBOQEnhancedPage() {
         })));
       }
       await AttachmentsService.upload(formData.file, 'project-doc-boq', formData.project);
-      if (sendForApproval && formData.boqItems.length) await pmBoq.submit(boqId);
+      if (sendForApproval && (formData.boqItems ?? []).length) await pmBoq.submit(boqId);
       clearDraft();
       router.push(`/project-management/${formData.project}/boq`);
     } catch (error) {
@@ -470,7 +470,7 @@ export default function UploadBOQEnhancedPage() {
                   <span className="font-medium">Spreadsheet</span>
                 </div>
                 <p className="text-sm text-blue-600 mt-1">
-                  {parsing ? 'Reading lines…' : `${formData.boqItems.length} lines read. Click Next to preview and validate.`}
+                  {parsing ? 'Reading lines…' : `${(formData.boqItems ?? []).length} lines read. Click Next to preview and validate.`}
                 </p>
               </div>
             )}
@@ -531,7 +531,7 @@ export default function UploadBOQEnhancedPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {formData.boqItems.map((item) => (
+                  {(formData.boqItems ?? []).map((item) => (
                     <tr key={item.id} className={`${!item.isValid ? 'bg-red-50' : ''}`}>
                       <td className="px-4 py-3 text-sm font-medium text-gray-900">{item.item}</td>
                       <td className="px-4 py-3 text-sm text-gray-700">
@@ -556,7 +556,7 @@ export default function UploadBOQEnhancedPage() {
                             className="w-20 px-2 py-1 border border-gray-300 rounded text-right"
                           />
                         ) : (
-                          item.quantity.toLocaleString()
+                          (item.quantity ?? 0).toLocaleString()
                         )}
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-900 text-right">
@@ -664,8 +664,8 @@ export default function UploadBOQEnhancedPage() {
               <label className="flex items-center gap-2 border-t pt-4 text-sm text-gray-700">
                 <input
                   type="checkbox"
-                  checked={sendForApproval && formData.boqItems.length > 0}
-                  disabled={formData.boqItems.length === 0}
+                  checked={sendForApproval && (formData.boqItems ?? []).length > 0}
+                  disabled={(formData.boqItems ?? []).length === 0}
                   onChange={(e) => setSendForApproval(e.target.checked)}
                 />
                 Send for approval now (otherwise it stays a draft you can edit)
@@ -678,7 +678,7 @@ export default function UploadBOQEnhancedPage() {
                   <div>
                     <p className="text-sm font-medium text-yellow-800">Approval Required</p>
                     <p className="text-sm text-yellow-700 mt-1">
-                      {formData.boqItems.length === 0 ? 'This file has no lines to approve. It is stored on the project and an empty draft BOQ is created; add lines on the project BOQ page.' : 'The BOQ is approved on the project BOQ page by someone other than you.'}
+                      {(formData.boqItems ?? []).length === 0 ? 'This file has no lines to approve. It is stored on the project and an empty draft BOQ is created; add lines on the project BOQ page.' : 'The BOQ is approved on the project BOQ page by someone other than you.'}
                     </p>
                   </div>
                 </div>
@@ -795,7 +795,7 @@ export default function UploadBOQEnhancedPage() {
                   ) : (
                     <>
                       <Save className="w-5 h-5" />
-                      {sendForApproval && formData.boqItems.length > 0 ? 'Save and send for approval' : 'Save draft BOQ'}
+                      {sendForApproval && (formData.boqItems ?? []).length > 0 ? 'Save and send for approval' : 'Save draft BOQ'}
                     </>
                   )}
                 </button>

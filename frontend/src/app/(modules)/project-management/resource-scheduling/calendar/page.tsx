@@ -60,7 +60,7 @@ export default function MasterSchedulePage() {
       row.items.push(a);
       map.set(name, row);
     }
-    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+    return Array.from(map.values()).sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
   }, [allocations, project, search]);
 
   const move = (dir: number) => setFrom((f) => new Date(f.getTime() + dir * span * DAY));
@@ -162,7 +162,7 @@ export default function MasterSchedulePage() {
                   {dates.map((d) => (
                     <div key={d.toISOString()} className="h-full" />
                   ))}
-                  {row.items.map((a) => {
+                  {(row.items ?? []).map((a) => {
                     const s = parse(a.startDate);
                     const e = parse(a.endDate) ?? s;
                     if (!s || !e) return null;

@@ -90,7 +90,7 @@ export default function CandidatesBoard() {
       </button>
     );
     const out: React.ReactNode[] = [];
-    const accepted = c.offers.find((o) => o.status === 'Accepted');
+    const accepted = (c.offers ?? []).find((o) => o.status === 'Accepted');
     if (c.stage === 'Applied') out.push(b('Move to screening', () => run(c.id, () => api.moveCandidate(c.id, 'Screening'))));
     if (['Applied', 'Screening', 'Interview'].includes(c.stage)) out.push(b('Schedule interview', () => setDialog({ kind: 'schedule', c })));
     if (c.stage === 'Interview') out.push(b('Make offer', () => setDialog({ kind: 'offer', c }), 'bg-green-600 text-white'));
@@ -222,7 +222,7 @@ export default function CandidatesBoard() {
               <h3 className="text-sm font-semibold text-gray-800 mb-1">Interviews</h3>
               {!selected.interviews.length && <p className="text-xs text-gray-500">None scheduled.</p>}
               <ul className="space-y-2">
-                {selected.interviews.map((i) => (
+                {(selected.interviews ?? []).map((i) => (
                   <li key={i.id} className="border rounded p-2 text-xs">
                     <div className="flex justify-between"><span className="font-medium">Round {i.round} · {i.interviewType}</span><Badge value={i.status} /></div>
                     <p className="text-gray-600">{when(i.scheduledAt)} · {i.mode} · {i.interviewer}</p>
@@ -243,7 +243,7 @@ export default function CandidatesBoard() {
               <h3 className="text-sm font-semibold text-gray-800 mb-1">Offers</h3>
               {!selected.offers.length && <p className="text-xs text-gray-500">No offer yet.</p>}
               <ul className="space-y-2">
-                {selected.offers.map((o) => (
+                {(selected.offers ?? []).map((o) => (
                   <li key={o.id} className="border rounded p-2 text-xs">
                     <div className="flex justify-between"><span className="font-medium">{o.offerNumber} · {money(o.annualCtc)}</span><Badge value={o.status} /></div>
                     <p className="text-gray-600">Joining {day(o.joiningDate)} · valid until {day(o.expiryDate)}</p>
@@ -251,7 +251,7 @@ export default function CandidatesBoard() {
                   </li>
                 ))}
               </ul>
-              {selected.offers.some((o) => ['Draft', 'Sent'].includes(o.status)) && (
+              {(selected.offers ?? []).some((o) => ['Draft', 'Sent'].includes(o.status)) && (
                 <Link href="/hr/recruitment/offers" className="text-xs text-blue-600 hover:underline">Release or record the response on the Offers tab</Link>
               )}
             </div>

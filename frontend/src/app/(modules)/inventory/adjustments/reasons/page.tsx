@@ -125,8 +125,8 @@ export default function AdjustmentReasonsPage() {
     setSaving(true);
     setFormError(null);
     const body = {
-      code: form.code.trim(),
-      name: form.description.trim(),
+      code: (form.code ?? '').trim(),
+      name: (form.description ?? '').trim(),
       // Write-offs only ever reduce stock; other reasons can go either way.
       reasonType: (form.category === 'write-off' ? 'Negative' : 'Both') as AdjustmentReason['reasonType'],
       requiresApproval: form.requiresApproval,
@@ -183,8 +183,8 @@ export default function AdjustmentReasonsPage() {
   const writeOffReasons = reasonCodes.filter(r => r.category === 'write-off' && r.active).length;
 
   const filteredReasons = reasonCodes.filter(reason => {
-    const matchesSearch = reason.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         reason.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (reason.code ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (reason.description ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || reason.category === selectedCategory;
     const matchesStatus = selectedStatus === 'all' || 
                          (selectedStatus === 'active' && reason.active) ||
@@ -337,7 +337,7 @@ export default function AdjustmentReasonsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getCategoryColor(reason.category)}`}>
-                      {reason.category.toUpperCase()}
+                      {(reason.category ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">

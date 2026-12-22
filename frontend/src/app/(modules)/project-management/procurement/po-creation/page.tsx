@@ -134,7 +134,7 @@ export default function POCreationPage() {
   // this raises that requisition (with the chosen vendor and rates) and submits it.
   const handleCreatePO = async () => {
     if (!projectId || !user) return;
-    const lines = items.filter((i) => i.description.trim() && Number(i.qty) > 0);
+    const lines = items.filter((i) => (i.description ?? '').trim() && Number(i.qty) > 0);
     if (!lines.length) {
       toast({ variant: 'destructive', title: 'No items', description: 'Add at least one line with a quantity.' });
       return;
@@ -322,7 +322,7 @@ export default function POCreationPage() {
                         <TableCell className="font-medium"><Input type="number" min={0} className="w-20" value={item.qty} onChange={(e) => updateItem(item.id, { qty: Number(e.target.value) })} /></TableCell>
                         <TableCell className="font-medium"><Input className="w-20" value={item.unit} onChange={(e) => updateItem(item.id, { unit: e.target.value })} /></TableCell>
                         <TableCell className="font-medium"><Input type="number" min={0} className="w-24" value={item.rate} onChange={(e) => updateItem(item.id, { rate: Number(e.target.value) })} /></TableCell>
-                        <TableCell className="text-right font-bold pr-6">₹ {item.amount.toLocaleString()}</TableCell>
+                        <TableCell className="text-right font-bold pr-6">₹ {(item.amount ?? 0).toLocaleString()}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

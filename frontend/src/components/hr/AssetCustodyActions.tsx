@@ -33,7 +33,7 @@ async function call<T>(fn: () => Promise<{ data: T }>, fallback: string): Promis
     return (await fn()).data;
   } catch (err: any) {
     const d = err?.response?.data;
-    const msg = Array.isArray(d?.message) ? d.message.join('; ') : d?.message;
+    const msg = Array.isArray(d?.message) ? (d.message ?? []).join('; ') : d?.message;
     throw new Error(msg || err?.message || fallback);
   }
 }

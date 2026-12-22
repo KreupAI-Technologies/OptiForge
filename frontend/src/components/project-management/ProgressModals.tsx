@@ -108,9 +108,9 @@ export function ViewProgressReportModal({ isOpen, onClose, pending = [], onRevie
                   <Target className="w-5 h-5 text-blue-600" />
                   Work Packages
                 </h3>
-                {report.packages.length === 0 && <p className="text-sm text-gray-500">No progress recorded yet.</p>}
+                {(report.packages ?? []).length === 0 && <p className="text-sm text-gray-500">No progress recorded yet.</p>}
                 <div className="space-y-3">
-                  {report.packages.map((pkg) => (
+                  {(report.packages ?? []).map((pkg) => (
                     <div key={pkg.name} className="bg-gray-50 rounded-lg p-3 border border-gray-100">
                       <div className="flex justify-between items-center text-sm mb-1">
                         <span className="font-semibold text-gray-900">{pkg.name}</span>
@@ -133,9 +133,9 @@ export function ViewProgressReportModal({ isOpen, onClose, pending = [], onRevie
                   <Edit className="w-5 h-5 text-purple-600" />
                   Recent Entries
                 </h3>
-                {report.recent.length === 0 && <p className="text-sm text-gray-500">No entries yet.</p>}
+                {(report.recent ?? []).length === 0 && <p className="text-sm text-gray-500">No entries yet.</p>}
                 <div className="space-y-2">
-                  {report.recent.map((act) => (
+                  {(report.recent ?? []).map((act) => (
                     <div key={act.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                       <div>
                         <p className="font-medium text-gray-900">{act.activity}</p>
@@ -153,9 +153,9 @@ export function ViewProgressReportModal({ isOpen, onClose, pending = [], onRevie
               {/* Issues */}
               <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3">
                 <h3 className="font-bold text-gray-900 mb-2">Reported Issues</h3>
-                {report.issues.length === 0 && <p className="text-sm text-gray-500">No issues reported.</p>}
+                {(report.issues ?? []).length === 0 && <p className="text-sm text-gray-500">No issues reported.</p>}
                 <div className="space-y-3">
-                  {report.issues.map((issue) => (
+                  {(report.issues ?? []).map((issue) => (
                     <div key={issue.id} className="p-3 bg-yellow-50 text-yellow-800 rounded-lg text-sm border border-yellow-100 flex items-start gap-2">
                       <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                       <div>

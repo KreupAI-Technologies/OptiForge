@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Put, Param, Body, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Param,
+  Body,
+  Query,
+  BadRequestException,
+} from '@nestjs/common';
 import { PettyCashService } from '../services/petty-cash.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { PettyCash } from '../entities/petty-cash.entity';
@@ -25,7 +34,10 @@ export class PettyCashController {
 
   @Post()
   async create(@Body(new EntityBodyPipe(PettyCash, PETTYCASH_BODY)) data: any) {
-    const transaction = await this.pettyCashService.create(data);
+    const transaction = await this.pettyCashService.create({
+      ...data,
+      custodian: data.custodian?.trim() || actorOr(null),
+    });
     return {
       success: true,
       data: transaction,
@@ -66,8 +78,11 @@ export class PettyCashController {
 
   @Post('replenish')
   async requestReplenishment(@Body() body: { custodian: string; amount: number; remarks: string }) {
+    if (!(Number(body.amount) > 0)) {
+      throw new BadRequestException('Enter the amount to replenish');
+    }
     const transaction = await this.pettyCashService.requestReplenishment(
-      body.custodian,
+      actorOr(body.custodian),
       body.amount,
       body.remarks,
     );

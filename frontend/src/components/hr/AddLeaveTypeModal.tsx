@@ -56,9 +56,9 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
   if (!isOpen) return null;
 
   const isFormValid =
-    formData.code.trim() !== '' &&
-    formData.name.trim() !== '' &&
-    formData.description.trim() !== '' &&
+    (formData.code ?? '').trim() !== '' &&
+    (formData.name ?? '').trim() !== '' &&
+    (formData.description ?? '').trim() !== '' &&
     formData.maxDaysPerYear > 0;
 
   const handleSubmit = () => {

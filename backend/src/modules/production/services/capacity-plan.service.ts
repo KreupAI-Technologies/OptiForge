@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { CapacityPlan, CapacityPlanStatus } from '../entities/capacity-plan.entity';
 
 @Injectable()
@@ -11,6 +12,7 @@ export class CapacityPlanService {
   ) {}
 
   async create(createDto: Partial<CapacityPlan>): Promise<CapacityPlan> {
+    requireFields(createDto, 'planNumber');
     const existing = await this.capacityPlanRepository.findOne({
       where: { planNumber: createDto.planNumber },
     });

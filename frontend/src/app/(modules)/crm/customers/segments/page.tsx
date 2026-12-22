@@ -76,15 +76,15 @@ export default function CustomerSegmentsPage() {
 
   const filteredSegments = segments
     .filter(segment => {
-      const matchesSearch = segment.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          segment.description.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (segment.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (segment.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === 'all' || segment.status === filterStatus;
       return matchesSearch && matchesStatus;
     })
     .sort((a, b) => {
       switch (sortBy) {
         case 'name':
-          return a.name.localeCompare(b.name);
+          return (a.name ?? '').localeCompare(b.name ?? '');
         case 'customers':
           return (b.customerCount ?? -1) - (a.customerCount ?? -1);
         case 'revenue':
@@ -187,7 +187,7 @@ export default function CustomerSegmentsPage() {
             <div className="flex items-center justify-between mb-2">
               <Users className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{totalStats.totalCustomers.toLocaleString()}</div>
+            <div className="text-3xl font-bold mb-1">{(totalStats.totalCustomers ?? 0).toLocaleString()}</div>
             <div className="text-blue-100">Segment Memberships</div>
           </div>
 
@@ -265,7 +265,7 @@ export default function CustomerSegmentsPage() {
                 onClick={() =>
                   exportToCsv(
                     `customer-segments-${new Date().toISOString().slice(0, 10)}`,
-                    filteredSegments.map((s) => ({ ...s, criteria: s.criteria.join('; ') })),
+                    filteredSegments.map((s) => ({ ...s, criteria: (s.criteria ?? []).join('; ') })),
                     [
                       { key: 'name', label: 'Segment' },
                       { key: 'description', label: 'Description' },
@@ -312,7 +312,7 @@ export default function CustomerSegmentsPage() {
               <div className="mb-2">
                 <h4 className="text-sm font-medium text-gray-700 mb-2">Segmentation Criteria:</h4>
                 <div className="flex flex-wrap gap-2">
-                  {segment.criteria.map((criterion, index) => (
+                  {(segment.criteria ?? []).map((criterion, index) => (
                     <span key={index} className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs">
                       {criterion}
                     </span>
@@ -328,7 +328,7 @@ export default function CustomerSegmentsPage() {
                     Customers
                   </div>
                   <div className="text-2xl font-bold text-gray-900">
-                    {segment.customerCount === null ? '—' : segment.customerCount.toLocaleString()}
+                    {segment.customerCount === null ? '—' : (segment.customerCount ?? 0).toLocaleString()}
                   </div>
                 </div>
 

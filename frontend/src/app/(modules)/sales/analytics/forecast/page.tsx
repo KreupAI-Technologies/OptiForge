@@ -254,7 +254,7 @@ export default function ForecastPage() {
                 <div>
                   <h3 className="font-semibold text-gray-900">{forecast.category}</h3>
                   <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium border ${getRiskColor(forecast.risk)}`}>
-                    {forecast.risk.toUpperCase()} RISK
+                    {(forecast.risk ?? '').toUpperCase()} RISK
                   </span>
                 </div>
                 <div className="text-right">
@@ -300,7 +300,7 @@ export default function ForecastPage() {
               <div>
                 <p className="text-xs text-gray-600 mb-2 font-medium">Key Growth Drivers:</p>
                 <ul className="space-y-1">
-                  {forecast.keyDrivers.map((driver, index) => (
+                  {(forecast.keyDrivers ?? []).map((driver, index) => (
                     <li key={index} className="flex items-center gap-2 text-sm text-gray-700">
                       <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
                       {driver}

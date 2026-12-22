@@ -139,7 +139,7 @@ export default function ToolManagementPage() {
     const visible = deployments.filter((d) => {
         if (statusFilter !== 'all' && d.status !== statusFilter) return false;
         const q = search.trim().toLowerCase();
-        return !q || d.toolId.toLowerCase().includes(q) || (d.toolName ?? '').toLowerCase().includes(q);
+        return !q || (d.toolId ?? '').toLowerCase().includes(q) || (d.toolName ?? '').toLowerCase().includes(q);
     });
 
     const getStatusBadge = (status: string) => {

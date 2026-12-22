@@ -168,7 +168,7 @@ export default function ProductsAnalyticsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-100">Avg Margin</p>
-              <p className="text-3xl font-bold mt-1">{stats.avgMargin.toFixed(1)}%</p>
+              <p className="text-3xl font-bold mt-1">{Number(stats.avgMargin ?? 0).toFixed(1)}%</p>
               <p className="text-xs text-purple-100 mt-1">Profit margin</p>
             </div>
             <BarChart3 className="h-10 w-10 text-purple-200" />
@@ -179,7 +179,7 @@ export default function ProductsAnalyticsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-yellow-100">Avg Rating</p>
-              <p className="text-3xl font-bold mt-1">{stats.avgRating.toFixed(1)}</p>
+              <p className="text-3xl font-bold mt-1">{Number(stats.avgRating ?? 0).toFixed(1)}</p>
               <p className="text-xs text-yellow-100 mt-1">Out of 5.0</p>
             </div>
             <Star className="h-10 w-10 text-yellow-200" />
@@ -263,13 +263,13 @@ export default function ProductsAnalyticsPage() {
                     <span className="text-sm text-gray-700">{product.category}</span>
                   </td>
                   <td className="py-4 px-4 text-right">
-                    <span className="font-medium text-gray-900">{product.unitsSold.toLocaleString('en-IN')}</span>
+                    <span className="font-medium text-gray-900">{(product.unitsSold ?? 0).toLocaleString('en-IN')}</span>
                   </td>
                   <td className="py-4 px-4 text-right">
                     <span className="font-semibold text-green-600">₹{(product.revenue / 100000).toFixed(2)}L</span>
                   </td>
                   <td className="py-4 px-4 text-right">
-                    <span className="text-gray-700">₹{product.avgPrice.toLocaleString('en-IN')}</span>
+                    <span className="text-gray-700">₹{(product.avgPrice ?? 0).toLocaleString('en-IN')}</span>
                   </td>
                   <td className="py-4 px-4 text-right">
                     <span className={`font-semibold ${product.margin >= 40 ? 'text-green-600' : product.margin >= 30 ? 'text-blue-600' : 'text-orange-600'}`}>

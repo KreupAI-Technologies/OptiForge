@@ -209,7 +209,7 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
                         <td className="px-3 py-2">
                           {r.totalHours ? (
                             <>
-                              {r.totalHours.toFixed(2)} hrs
+                              {Number(r.totalHours ?? 0).toFixed(2)} hrs
                               {(r.overtimeHours ?? 0) > 0 && <div className="text-xs text-orange-600">+{r.overtimeHours!.toFixed(2)} OT</div>}
                             </>
                           ) : (
@@ -280,25 +280,25 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
                     <AlertTriangle className="w-5 h-5 text-orange-600" />
                     Exceptions
                   </h4>
-                  {s.lateRuns.length === 0 && s.earlyLeaveDates.length === 0 && s.absentDates.length === 0 ? (
+                  {(s.lateRuns ?? []).length === 0 && (s.earlyLeaveDates ?? []).length === 0 && (s.absentDates ?? []).length === 0 ? (
                     <p className="text-sm text-gray-600 flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-green-600" /> No exceptions this month.
                     </p>
                   ) : (
                     <ul className="space-y-2 text-sm">
-                      {s.lateRuns.map((r) => (
+                      {(s.lateRuns ?? []).map((r) => (
                         <li key={r[0]} className="p-2 bg-white rounded border border-red-200">
                           <span className="font-semibold">{r.length} late arrivals in a row</span>: {fmtDate(r[0])} to {fmtDate(r[r.length - 1])}
                         </li>
                       ))}
-                      {s.earlyLeaveDates.length > 0 && (
+                      {(s.earlyLeaveDates ?? []).length > 0 && (
                         <li className="p-2 bg-white rounded border border-yellow-200">
-                          <span className="font-semibold">Left early</span>: {s.earlyLeaveDates.map(fmtDate).join(', ')}
+                          <span className="font-semibold">Left early</span>: {(s.earlyLeaveDates ?? []).map(fmtDate).join(', ')}
                         </li>
                       )}
-                      {s.absentDates.length > 0 && (
+                      {(s.absentDates ?? []).length > 0 && (
                         <li className="p-2 bg-white rounded border border-red-200">
-                          <span className="font-semibold">Absent without leave</span>: {s.absentDates.map(fmtDate).join(', ')}
+                          <span className="font-semibold">Absent without leave</span>: {(s.absentDates ?? []).map(fmtDate).join(', ')}
                         </li>
                       )}
                     </ul>
@@ -311,7 +311,7 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
                     <MapPin className="w-5 h-5 text-purple-600" />
                     Check-in locations
                   </h4>
-                  {s.locations.map((l) => (
+                  {(s.locations ?? []).map((l) => (
                     <Row key={l.location} label={l.location} value={`${l.days} days (${l.pct}%)`} />
                   ))}
                 </div>

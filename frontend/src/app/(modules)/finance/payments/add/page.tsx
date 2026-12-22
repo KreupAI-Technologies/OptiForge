@@ -194,7 +194,7 @@ function PaymentAddForm() {
 
   const parties = formData.paymentType === 'received' ? customers : vendors;
   const filteredParties = parties.filter((party) =>
-    party.name.toLowerCase().includes(partySearchQuery.toLowerCase())
+    (party.name ?? '').toLowerCase().includes(partySearchQuery.toLowerCase())
   );
 
   const handleInputChange = (field: keyof PaymentFormData, value: any) => {
@@ -644,7 +644,7 @@ function PaymentAddForm() {
                           </div>
                           <div className="text-right">
                             <p className="text-sm text-gray-500">Outstanding</p>
-                            <p className="font-bold text-orange-700">INR {party.outstandingAmount.toLocaleString('en-IN')}</p>
+                            <p className="font-bold text-orange-700">INR {(party.outstandingAmount ?? 0).toLocaleString('en-IN')}</p>
                           </div>
                         </div>
                       </div>
@@ -669,7 +669,7 @@ function PaymentAddForm() {
                   <div>
                     <p className="text-blue-700">Outstanding Amount</p>
                     <p className="font-bold text-orange-700">
-                      INR {selectedParty.outstandingAmount.toLocaleString('en-IN')}
+                      INR {(selectedParty.outstandingAmount ?? 0).toLocaleString('en-IN')}
                     </p>
                   </div>
                 </div>
@@ -716,7 +716,7 @@ function PaymentAddForm() {
                           <div className="text-right">
                             <p className="text-sm text-gray-500">Balance</p>
                             <p className="font-bold text-orange-700">
-                              INR {invoice.balanceAmount.toLocaleString('en-IN')}
+                              INR {(invoice.balanceAmount ?? 0).toLocaleString('en-IN')}
                             </p>
                           </div>
                         </div>
@@ -819,7 +819,7 @@ function PaymentAddForm() {
                         {bankAccountsList.map((account) => (
                           <option key={account.id} value={account.id}>
                             {account.bankName} - {account.accountNumber} (Balance: INR{' '}
-                            {account.balance.toLocaleString('en-IN')})
+                            {(account.balance ?? 0).toLocaleString('en-IN')})
                           </option>
                         ))}
                       </select>

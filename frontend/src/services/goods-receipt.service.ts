@@ -266,7 +266,7 @@ class GoodsReceiptService {
     if (filters?.fromDate) data = data.filter((g) => g.receiptDate >= filters.fromDate!);
     if (filters?.toDate) data = data.filter((g) => g.receiptDate <= filters.toDate!);
     if (filters?.search) {
-      const q = filters.search.toLowerCase();
+      const q = (filters.search ?? '').toLowerCase();
       data = data.filter((g) =>
         [g.grNumber, g.poNumber, g.vendorName, g.deliveryNoteNumber ?? ''].some((v) => v.toLowerCase().includes(q)),
       );

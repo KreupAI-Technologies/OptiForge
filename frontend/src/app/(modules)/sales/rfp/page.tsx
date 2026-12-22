@@ -115,8 +115,8 @@ export default function RFPPage() {
           clientName: rfp.customerName,
           projectTitle: rfp.title,
           industry: industry,
-          submissionDate: rfp.issueDate.split('T')[0],
-          closingDate: rfp.submissionDeadline.split('T')[0],
+          submissionDate: (rfp.issueDate ?? '').split('T')[0],
+          closingDate: (rfp.submissionDeadline ?? '').split('T')[0],
           estimatedValue: rfp.estimatedBudget || 0,
           status: pageStatus,
           salesOwner: rfp.salesPerson || rfp.assignedTo || 'Unassigned',
@@ -142,9 +142,9 @@ export default function RFPPage() {
 
   const filteredRFPs = rfps.filter((rfp) => {
     const matchesSearch =
-      rfp.rfpNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      rfp.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      rfp.projectTitle.toLowerCase().includes(searchTerm.toLowerCase());
+      (rfp.rfpNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (rfp.clientName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (rfp.projectTitle ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = !statusFilter || rfp.status === statusFilter;
     const matchesIndustry = !industryFilter || rfp.industry === industryFilter;
     return matchesSearch && matchesStatus && matchesIndustry;
@@ -407,7 +407,7 @@ export default function RFPPage() {
                           statusColors[rfp.status]
                         }`}
                       >
-                        {rfp.status.replace('_', ' ').toUpperCase()}
+                        {(rfp.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">

@@ -54,7 +54,7 @@ const toArticle = (a: any): KnowledgeArticle => ({
   relatedArticles: Array.isArray(a.relatedArticles) ? a.relatedArticles : [],
   estimatedReadTime: Number(a.estimatedReadTime ?? 0),
   difficultyLevel: (a.difficultyLevel ?? 'beginner') as KnowledgeArticle['difficultyLevel'],
-  attachments: Array.isArray(a.attachments) ? a.attachments.length : Number(a.attachments ?? 0),
+  attachments: Array.isArray(a.attachments) ? (a.attachments ?? []).length : Number(a.attachments ?? 0),
 });
 
 const ARTICLE_FIELDS: FieldDef[] = [
@@ -166,9 +166,9 @@ export default function KnowledgeBasePage() {
   };
 
   const filteredArticles = articles.filter(article => {
-    const matchesSearch = article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         article.excerpt.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         article.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesSearch = (article.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (article.excerpt ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (article.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesCategory = filterCategory === 'all' || article.category === filterCategory;
     const matchesType = filterType === 'all' || article.type === filterType;
     const matchesDifficulty = filterDifficulty === 'all' || article.difficultyLevel === filterDifficulty;
@@ -349,7 +349,7 @@ export default function KnowledgeBasePage() {
                   <div className="flex items-center gap-2">
                     {getTypeIcon(article.type)}
                     <span className={`px-2 py-1 rounded text-xs font-medium ${getCategoryColor(article.category)}`}>
-                      {article.category.replace('_', ' ')}
+                      {(article.category ?? '').replace('_', ' ')}
                     </span>
                   </div>
                   <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
@@ -419,7 +419,7 @@ export default function KnowledgeBasePage() {
                       <h3 className="text-lg font-semibold text-gray-900">{article.title}</h3>
                     </div>
                     <span className={`px-2 py-1 rounded text-xs font-medium ${getCategoryColor(article.category)}`}>
-                      {article.category.replace('_', ' ')}
+                      {(article.category ?? '').replace('_', ' ')}
                     </span>
                     <span className={`px-2 py-1 rounded text-xs ${getDifficultyColor(article.difficultyLevel)}`}>
                       {article.difficultyLevel}
@@ -484,7 +484,7 @@ export default function KnowledgeBasePage() {
                   </div>
 
                   <div className="flex flex-wrap gap-2 mb-3">
-                    {article.tags.map((tag, index) => (
+                    {(article.tags ?? []).map((tag, index) => (
                       <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                         {tag}
                       </span>
@@ -560,9 +560,9 @@ export default function KnowledgeBasePage() {
             <div className="p-4 overflow-y-auto space-y-3">
               {viewing.article.summary && <p className="text-sm text-gray-600 italic">{viewing.article.summary}</p>}
               <div className="text-sm text-gray-800 whitespace-pre-wrap">{viewing.article.content}</div>
-              {Array.isArray(viewing.article.tags) && viewing.article.tags.length > 0 && (
+              {Array.isArray(viewing.article.tags) && (viewing.article.tags ?? []).length > 0 && (
                 <div className="flex flex-wrap gap-1">
-                  {viewing.article.tags.map((t: string) => (
+                  {(viewing.article.tags ?? []).map((t: string) => (
                     <span key={t} className="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 rounded">
                       #{t}
                     </span>

@@ -217,12 +217,12 @@ class WorkOrderService {
     if (filters.fromDate) orders = orders.filter((wo) => wo.plannedStartDate >= filters.fromDate!);
     if (filters.toDate) orders = orders.filter((wo) => wo.plannedEndDate <= filters.toDate!);
     if (filters.search) {
-      const q = filters.search.toLowerCase();
+      const q = (filters.search ?? '').toLowerCase();
       orders = orders.filter(
         (wo) =>
-          wo.workOrderNumber.toLowerCase().includes(q) ||
-          wo.productName.toLowerCase().includes(q) ||
-          wo.productCode.toLowerCase().includes(q) ||
+          (wo.workOrderNumber ?? '').toLowerCase().includes(q) ||
+          (wo.productName ?? '').toLowerCase().includes(q) ||
+          (wo.productCode ?? '').toLowerCase().includes(q) ||
           wo.customerName?.toLowerCase().includes(q),
       );
     }

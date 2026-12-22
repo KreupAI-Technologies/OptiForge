@@ -208,8 +208,8 @@ export default function DashboardPage() {
   }, []);
 
   const filteredModules = modules.filter((module) => {
-    const matchesSearch = module.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      module.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (module.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (module.description ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const group = MODULE_GROUPS[moduleGroup];
     return matchesSearch && (!group.length || group.includes(module.id));
   });

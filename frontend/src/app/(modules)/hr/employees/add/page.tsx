@@ -88,7 +88,7 @@ export default function AddEmployeePage() {
       newErrors.panNumber = 'Invalid PAN format (e.g., ABCDE1234F)';
     }
 
-    if (formData.aadhaarNumber && !/^\d{12}$/.test(formData.aadhaarNumber.replace(/\s/g, ''))) {
+    if (formData.aadhaarNumber && !/^\d{12}$/.test((formData.aadhaarNumber ?? '').replace(/\s/g, ''))) {
       newErrors.aadhaarNumber = 'Aadhaar must be 12 digits';
     }
 

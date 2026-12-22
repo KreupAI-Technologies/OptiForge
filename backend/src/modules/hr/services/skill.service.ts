@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { Skill } from '../entities/skill.entity';
 import { CreateSkillDto, UpdateSkillDto, SkillResponseDto } from '../dto';
 
@@ -12,6 +13,7 @@ export class SkillService {
   ) {}
 
   async create(createDto: CreateSkillDto): Promise<SkillResponseDto> {
+    requireFields(createDto, 'code');
     const existing = await this.repository.findOne({
       where: { code: createDto.code },
     });

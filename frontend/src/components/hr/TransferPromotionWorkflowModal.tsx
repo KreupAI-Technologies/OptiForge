@@ -194,7 +194,7 @@ export function TransferPromotionWorkflowModal({ isOpen, onClose, requestData }:
               <div className="text-indigo-100 text-sm space-y-1">
                 <p><strong>Request ID:</strong> {requestData.id}</p>
                 <p><strong>Employee:</strong> {requestData.employeeName} ({requestData.employeeCode})</p>
-                <p><strong>Type:</strong> {requestData.type.toUpperCase()}</p>
+                <p><strong>Type:</strong> {(requestData.type ?? '').toUpperCase()}</p>
                 <p><strong>From:</strong> {requestData.fromDesignation} → <strong>To:</strong> {requestData.toDesignation}</p>
               </div>
             </div>
@@ -256,7 +256,7 @@ export function TransferPromotionWorkflowModal({ isOpen, onClose, requestData }:
                           </p>
                         </div>
                         <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(stage.status)}`}>
-                          {stage.status.replace('_', ' ').toUpperCase()}
+                          {(stage.status ?? '').replace('_', ' ').toUpperCase()}
                         </span>
                       </div>
 
@@ -283,11 +283,11 @@ export function TransferPromotionWorkflowModal({ isOpen, onClose, requestData }:
                       )}
 
                       {/* Required Documents */}
-                      {stage.requiredDocuments && stage.requiredDocuments.length > 0 && (
+                      {stage.requiredDocuments && (stage.requiredDocuments ?? []).length > 0 && (
                         <div className="mb-3">
                           <p className="text-xs font-semibold text-gray-700 mb-2">Required Documents:</p>
                           <div className="flex flex-wrap gap-2">
-                            {stage.requiredDocuments.map((doc, idx) => (
+                            {(stage.requiredDocuments ?? []).map((doc, idx) => (
                               <span key={idx} className="text-xs bg-white px-3 py-1 rounded-full border border-gray-300 text-gray-700">
                                 📄 {doc}
                               </span>

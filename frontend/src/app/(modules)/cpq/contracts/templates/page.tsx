@@ -159,7 +159,7 @@ function TemplateDialog({ template, onClose, onSaved }: { template: Partial<Cont
         setBusy(true)
         setError(null)
         const body: Partial<ContractTemplate> = {
-          name: form.name.trim(),
+          name: (form.name ?? '').trim(),
           description: form.description,
           contractType: form.contractType,
           category: form.category,

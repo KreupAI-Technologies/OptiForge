@@ -95,22 +95,22 @@ export default function ProcurementRFQPage() {
 
       const response = await procurementRFQService.getAllRFQs()
 
-      const mappedRFQs: RFQ[] = response.data.map(rfq => ({
+      const mappedRFQs: RFQ[] = (response.data ?? []).map(rfq => ({
         id: rfq.id,
         rfqNumber: rfq.rfqNumber,
         title: rfq.title,
         issueDate: rfq.createdDate,
         closingDate: rfq.responseDeadline,
-        vendorsInvited: rfq.invitedVendors.length,
-        quotesReceived: rfq.quotes.length,
+        vendorsInvited: (rfq.invitedVendors ?? []).length,
+        quotesReceived: (rfq.quotes ?? []).length,
         category: 'raw_materials' as const,
         estimatedValue: rfq.estimatedBudget || 0,
         status: mapStatus(rfq.status),
         createdBy: rfq.requestedByName,
         assignedTo: rfq.requestedByName,
         description: rfq.description || rfq.title,
-        vendors: rfq.invitedVendors.map(v => v.vendorName),
-        responseTimeAvg: rfq.quotes.length > 0 ? 5 : undefined
+        vendors: (rfq.invitedVendors ?? []).map(v => v.vendorName),
+        responseTimeAvg: (rfq.quotes ?? []).length > 0 ? 5 : undefined
       }))
 
       setRfqs(mappedRFQs)
@@ -127,9 +127,9 @@ export default function ProcurementRFQPage() {
   }, [])
 
   const filteredRFQs = rfqs.filter(rfq => {
-    const matchesSearch = rfq.rfqNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      rfq.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      rfq.createdBy.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSearch = (rfq.rfqNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (rfq.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (rfq.createdBy ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     const matchesStatus = statusFilter === 'all' || rfq.status === statusFilter
     const matchesCategory = categoryFilter === 'all' || rfq.category === categoryFilter
     return matchesSearch && matchesStatus && matchesCategory

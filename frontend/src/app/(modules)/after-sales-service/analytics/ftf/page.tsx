@@ -79,9 +79,9 @@ export default function FTFAnalyticsPage() {
 
   const filteredRecords = useMemo(() => {
     let filtered = mockFTFRecords.filter(record => {
-      const matchesSearch = record.serviceId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        record.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        record.equipment.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (record.serviceId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (record.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (record.equipment ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = selectedStatus === 'all' || (selectedStatus === 'ftf' ? record.ftfStatus : !record.ftfStatus);
       const matchesRegion = selectedRegion === 'all' || record.region === selectedRegion;
       const matchesCategory = selectedCategory === 'all' || record.serviceCategory === selectedCategory;
@@ -375,7 +375,7 @@ export default function FTFAnalyticsPage() {
 
                 <div className="text-xs text-gray-600">
                   <p className="mb-1"><strong>Issue:</strong> {record.issueDescription}</p>
-                  <p><strong>Parts Used:</strong> {record.partsUsed.join(', ')}</p>
+                  <p><strong>Parts Used:</strong> {(record.partsUsed ?? []).join(', ')}</p>
                 </div>
               </div>
 
@@ -515,7 +515,7 @@ export default function FTFAnalyticsPage() {
               <div className="bg-indigo-50 rounded-lg p-3 border border-indigo-200">
                 <h4 className="font-bold text-indigo-900 mb-3">Parts Used in Service</h4>
                 <div className="flex flex-wrap gap-2">
-                  {selectedRecord.partsUsed.map((part, idx) => (
+                  {(selectedRecord.partsUsed ?? []).map((part, idx) => (
                     <span key={idx} className="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-medium">
                       {part}
                     </span>
@@ -531,7 +531,7 @@ export default function FTFAnalyticsPage() {
                 </h4>
                 <div className="flex items-center gap-2">
                   <div className="bg-emerald-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-lg">
-                    {selectedRecord.technician.split(' ').map(n => n[0]).join('')}
+                    {(selectedRecord.technician ?? '').split(' ').map(n => n[0]).join('')}
                   </div>
                   <div>
                     <p className="font-semibold text-gray-900">{selectedRecord.technician}</p>
@@ -547,7 +547,7 @@ export default function FTFAnalyticsPage() {
                 Close
               </button>
               <button
-                onClick={() => exportToCsv(`ftf-${selectedRecord.serviceId || selectedRecord.id}`, [{ ...selectedRecord, partsUsed: selectedRecord.partsUsed.join('; ') }])}
+                onClick={() => exportToCsv(`ftf-${selectedRecord.serviceId || selectedRecord.id}`, [{ ...selectedRecord, partsUsed: (selectedRecord.partsUsed ?? []).join('; ') }])}
                 className="px-6 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2"
               >
                 <Download className="h-4 w-4" />
@@ -649,7 +649,7 @@ export default function FTFAnalyticsPage() {
                     `ftf-${selectedRegionData.region}`,
                     mockFTFRecords
                       .filter((r) => r.region === selectedRegionData.region)
-                      .map((r) => ({ ...r, partsUsed: r.partsUsed.join('; ') })),
+                      .map((r) => ({ ...r, partsUsed: (r.partsUsed ?? []).join('; ') })),
                   )
                 }
                 className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center gap-2"

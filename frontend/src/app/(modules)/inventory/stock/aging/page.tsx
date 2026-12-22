@@ -57,7 +57,7 @@ export default function StockAgingPage() {
       try {
         const res = await inventoryService.getAgingItems();
         if (res?.items) {
-          setAgingItems(res.items.map((it: any, idx: number) => ({
+          setAgingItems((res.items ?? []).map((it: any, idx: number) => ({
             id: it.id ?? idx,
             itemCode: it.itemCode,
             itemName: it.itemName,
@@ -130,8 +130,8 @@ export default function StockAgingPage() {
   };
 
   const filteredItems = agingItems.filter(item => {
-    const matchesSearch = item.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.itemCode.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesBucket = selectedBucket === 'all' || item.agingBucket === selectedBucket;
     const matchesVelocity = selectedVelocity === 'all' || item.movementVelocity === selectedVelocity;
 
@@ -340,7 +340,7 @@ export default function StockAgingPage() {
                     {item.quantity} {item.uom}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-semibold text-gray-900">
-                    ₹{item.totalValue.toLocaleString()}
+                    ₹{(item.totalValue ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
                     <div className="flex items-center space-x-1">

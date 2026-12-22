@@ -184,7 +184,7 @@ export default function JobCostingViewPage({ params: paramsPromise }: { params: 
                 </div>
               </div>
               <div className={`mt-2 text-sm ${costing.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                {costing.variance >= 0 ? '+' : ''}{costing.variancePercent.toFixed(1)}%
+                {costing.variance >= 0 ? '+' : ''}{Number(costing.variancePercent ?? 0).toFixed(1)}%
               </div>
             </div>
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">

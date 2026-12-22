@@ -129,8 +129,8 @@ export default function CampaignAutomationPage() {
   };
 
   const filteredAutomations = automations.filter(automation => {
-    const matchesSearch = automation.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         automation.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (automation.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (automation.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = filterStatus === 'all' || automation.status === filterStatus;
     const matchesType = filterType === 'all' || automation.triggerType === filterType;
     return matchesSearch && matchesStatus && matchesType;
@@ -207,7 +207,7 @@ export default function CampaignAutomationPage() {
 
           <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
             <Users className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.activeContacts.toLocaleString()}</div>
+            <div className="text-3xl font-bold mb-1">{(stats.activeContacts ?? 0).toLocaleString()}</div>
             <div className="text-purple-100">In Progress</div>
           </div>
 
@@ -219,7 +219,7 @@ export default function CampaignAutomationPage() {
 
           <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg p-3 text-white">
             <Target className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.avgConversionRate.toFixed(1)}%</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.avgConversionRate ?? 0).toFixed(1)}%</div>
             <div className="text-teal-100">Avg Conversion</div>
           </div>
         </div>
@@ -280,7 +280,7 @@ export default function CampaignAutomationPage() {
                     {automation.status}
                   </span>
                   <span className={`px-2 py-1 rounded text-xs font-medium ${getTriggerTypeColor(automation.triggerType)}`}>
-                    {automation.triggerType.replace('_', ' ')}
+                    {(automation.triggerType ?? '').replace('_', ' ')}
                   </span>
                 </div>
 
@@ -305,17 +305,17 @@ export default function CampaignAutomationPage() {
                 <div className="grid grid-cols-5 gap-2 mb-2">
                   <div className="bg-purple-50 rounded-lg p-3">
                     <div className="text-xs text-purple-600 mb-1">In Progress</div>
-                    <div className="text-lg font-bold text-purple-900">{automation.activeContacts.toLocaleString()}</div>
+                    <div className="text-lg font-bold text-purple-900">{(automation.activeContacts ?? 0).toLocaleString()}</div>
                   </div>
 
                   <div className="bg-green-50 rounded-lg p-3">
                     <div className="text-xs text-green-600 mb-1">Completed</div>
-                    <div className="text-lg font-bold text-green-900">{automation.completedContacts.toLocaleString()}</div>
+                    <div className="text-lg font-bold text-green-900">{(automation.completedContacts ?? 0).toLocaleString()}</div>
                   </div>
 
                   <div className="bg-orange-50 rounded-lg p-3">
                     <div className="text-xs text-orange-600 mb-1">Conversion Rate</div>
-                    <div className="text-lg font-bold text-orange-900">{automation.conversionRate.toFixed(1)}%</div>
+                    <div className="text-lg font-bold text-orange-900">{Number(automation.conversionRate ?? 0).toFixed(1)}%</div>
                   </div>
 
                   <div className="bg-blue-50 rounded-lg p-3">

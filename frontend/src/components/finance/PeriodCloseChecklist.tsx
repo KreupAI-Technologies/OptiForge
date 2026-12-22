@@ -156,7 +156,7 @@ export default function PeriodCloseChecklist({ periodId, periodName, isOpen }: {
             <div className="p-4 space-y-3">
               {ev && (
                 <div className="grid grid-cols-2 gap-2">
-                  {ev.figures.map((f) => (
+                  {(ev.figures ?? []).map((f) => (
                     <div key={f.label} className="rounded-lg bg-gray-50 border border-gray-200 p-2">
                       <div className="text-xs text-gray-500">{f.label}</div>
                       <div className="text-lg font-semibold text-gray-900">{fmt(f.value)}</div>

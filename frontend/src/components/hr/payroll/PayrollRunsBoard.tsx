@@ -234,7 +234,7 @@ export default function PayrollRunsBoard({
           <button
             className={`${button} ${r.metadata?.recoveryErrors?.length ? 'bg-amber-600 text-white border-amber-600' : ''}`}
             disabled={b}
-            title={r.metadata?.recoveryErrors?.length ? `Not settled: ${r.metadata.recoveryErrors.join('; ')}` : 'Mark loan EMIs, advance instalments and bonuses on these slips as recovered'}
+            title={r.metadata?.recoveryErrors?.length ? `Not settled: ${(r.metadata.recoveryErrors ?? []).join('; ')}` : 'Mark loan EMIs, advance instalments and bonuses on these slips as recovered'}
             onClick={() => act(r, () => PayrollRunsService.settleRecoveries(r.id), recoveryMessage)}
           >
             Settle recoveries

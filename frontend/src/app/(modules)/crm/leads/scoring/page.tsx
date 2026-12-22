@@ -102,8 +102,8 @@ export default function LeadScoringPage() {
 
   const filteredLeads = leads.filter((lead) => {
     const matchesSearch =
-      lead.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lead.company.toLowerCase().includes(searchQuery.toLowerCase());
+      (lead.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (lead.company ?? '').toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesScore =
       scoreFilter === 'all' ||
@@ -279,7 +279,7 @@ export default function LeadScoringPage() {
                     <span
                       className={`px-2 py-0.5 text-xs font-semibold rounded-full border ${ratingColors[lead.rating]}`}
                     >
-                      {lead.rating.toUpperCase()}
+                      {(lead.rating ?? '').toUpperCase()}
                     </span>
                     <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
                       {lead.status}
@@ -293,7 +293,7 @@ export default function LeadScoringPage() {
                     </div>
                     <div className="flex items-center text-gray-600">
                       <DollarSign className="h-4 w-4 mr-2" />
-                      ${lead.value.toLocaleString()}
+                      ${(lead.value ?? 0).toLocaleString()}
                     </div>
                     <div className="flex items-center text-gray-600">
                       <Mail className="h-4 w-4 mr-2" />

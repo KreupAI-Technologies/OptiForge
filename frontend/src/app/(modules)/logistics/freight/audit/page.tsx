@@ -289,11 +289,11 @@ export default function FreightAuditPage() {
           <h4 className="text-xs font-black text-red-800 uppercase tracking-widest mb-2 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4" /> Discrepancies by charge type
           </h4>
-          {summary.topTypes.length === 0 ? (
+          {(summary.topTypes ?? []).length === 0 ? (
             <p className="text-[11px] text-red-700">None.</p>
           ) : (
             <ul className="space-y-2 text-[11px] text-red-700">
-              {summary.topTypes.map((t) => (
+              {(summary.topTypes ?? []).map((t) => (
                 <li key={t.type} className="flex justify-between">
                   <span>{t.type}</span>
                   <span className="font-bold">{t.count}</span>
@@ -318,7 +318,7 @@ export default function FreightAuditPage() {
           <h4 className="text-xs font-black text-blue-800 uppercase tracking-widest mb-2 flex items-center gap-2">
             <Truck className="w-4 h-4" /> Carrier bill accuracy
           </h4>
-          {summary.carrierAccuracy.length === 0 ? (
+          {(summary.carrierAccuracy ?? []).length === 0 ? (
             <p className="text-[11px] text-blue-700">No carrier bills recorded yet.</p>
           ) : (
             <ul className="space-y-2 text-[11px] text-blue-700">

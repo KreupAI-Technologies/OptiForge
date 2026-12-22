@@ -30,7 +30,7 @@ const money = (v?: number | string | null) => (v === null || v === undefined || 
 
 export function errorText(e: unknown, fallback: string) {
   const d = (e as any)?.response?.data;
-  const msg = Array.isArray(d?.message) ? d.message.join('; ') : d?.message;
+  const msg = Array.isArray(d?.message) ? (d.message ?? []).join('; ') : d?.message;
   return msg || (e instanceof Error ? e.message : fallback);
 }
 
@@ -85,7 +85,7 @@ function FormDialog({
               <span className="mb-1 block text-xs text-gray-400">{f.label}</span>
               {f.options ? (
                 <select className={cls} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })}>
-                  {f.options.map((o) => <option key={o} value={o}>{o.replace(/_/g, ' ')}</option>)}
+                  {(f.options ?? []).map((o) => <option key={o} value={o}>{o.replace(/_/g, ' ')}</option>)}
                 </select>
               ) : (
                 <input className={cls} type={f.type ?? 'text'} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} />
@@ -196,10 +196,10 @@ export function LiveAssetDashboard({ stats }: { stats: LiveAssetStats | null }) 
           </div>
         ))}
       </div>
-      {stats.recentAllocations.length > 0 && (
+      {(stats.recentAllocations ?? []).length > 0 && (
         <div className="rounded-lg border border-gray-700 bg-gray-800 p-4">
           <h3 className="mb-3 font-semibold text-white">Recent allocations</h3>
-          {stats.recentAllocations.map((a) => (
+          {(stats.recentAllocations ?? []).map((a) => (
             <div key={a.id} className="flex justify-between border-b border-gray-700 py-2 text-sm last:border-0">
               <span className="text-white">{a.employeeName} <span className="text-gray-400">· {a.assetName ?? a.assetTag}</span></span>
               <span className="text-gray-400">{day(a.allocationDate)}</span>
@@ -247,7 +247,7 @@ export function LiveAssetList({ title, items, classes, onReload }: { title: stri
             if (items.some((i) => norm(i.assetTag) === norm(v.assetTag))) throw new Error(`${v.assetTag} is already used`);
             await apiClient.post('/hr/asset-items', {
               assetClass: v.assetClass,
-              assetTag: v.assetTag.trim(),
+              assetTag: (v.assetTag ?? '').trim(),
               brand: v.brand || undefined,
               model: v.model || undefined,
               item: v.assetClass === 'furniture' ? v.model || undefined : undefined,
@@ -410,7 +410,7 @@ export function LiveAssetRequests({ requests, onReload }: { requests: AssetReque
           ]}
           onClose={() => setDialog(null)}
           onSubmit={async (v) => {
-            await HrAssetsService.fulfilAssetRequestByTags(dialog.req.id, v.tags.split(/[,\s]+/), v.expectedReturnDate || undefined);
+            await HrAssetsService.fulfilAssetRequestByTags(dialog.req.id, (v.tags ?? '').split(/[,\s]+/), v.expectedReturnDate || undefined);
             onReload();
           }}
         />
@@ -479,7 +479,7 @@ export function LiveServiceRequests({ rows, onReload }: { rows: AssetMaintenance
           onSubmit={async (v) => {
             if (!v.assetTag.trim() || !v.issueDescription.trim()) throw new Error('Asset tag and the problem are required');
             const items = await HrAssetsService.getAssetItems();
-            const item = items.find((i) => norm(i.assetTag) === norm(v.assetTag.trim()));
+            const item = items.find((i) => norm(i.assetTag) === norm((v.assetTag ?? '').trim()));
             if (!item) throw new Error(`No asset is tagged ${v.assetTag}`);
             await HrAssetsService.createAssetMaintenance({
               recordType: 'request',

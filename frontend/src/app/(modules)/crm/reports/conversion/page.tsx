@@ -187,7 +187,7 @@ export default function ConversionReportsPage() {
                   <Target className="h-5 w-5" />
                 </div>
               </div>
-              <div className="text-2xl font-bold">{stats.conversionRate.toFixed(1)}%</div>
+              <div className="text-2xl font-bold">{Number(stats.conversionRate ?? 0).toFixed(1)}%</div>
               <Change value={stats.change.conversionRate} unit=" pts" />
             </div>
 
@@ -224,7 +224,7 @@ export default function ConversionReportsPage() {
                   <Trophy className="h-5 w-5" />
                 </div>
               </div>
-              <div className="text-2xl font-bold">{stats.winRate.toFixed(1)}%</div>
+              <div className="text-2xl font-bold">{Number(stats.winRate ?? 0).toFixed(1)}%</div>
               <span className="text-sm text-gray-500">
                 {stats.wonLeads} won · {stats.lostLeads} lost
               </span>
@@ -240,16 +240,16 @@ export default function ConversionReportsPage() {
                 </button>
               </div>
               <div className="p-6">
-                {stats.byStatus.length === 0 ? (
+                {(stats.byStatus ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">No leads were created in this period.</p>
                 ) : (
                   <div className="space-y-6">
-                    {stats.byStatus.map((item, idx) => (
+                    {(stats.byStatus ?? []).map((item, idx) => (
                       <div key={item.status} className="space-y-2">
                         <div className="flex justify-between text-sm font-medium">
                           <span className="capitalize">{item.status}</span>
                           <span>
-                            {item.count} leads ({item.percentage.toFixed(1)}%)
+                            {item.count} leads ({Number(item.percentage ?? 0).toFixed(1)}%)
                           </span>
                         </div>
                         <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
@@ -274,12 +274,12 @@ export default function ConversionReportsPage() {
                           </tr>
                         </thead>
                         <tbody>
-                          {stats.bySource.map((s) => (
+                          {(stats.bySource ?? []).map((s) => (
                             <tr key={s.source} className="border-t border-gray-100">
                               <td className="py-1">{s.source}</td>
                               <td className="py-1 text-right">{s.totalLeads}</td>
                               <td className="py-1 text-right">{s.wonLeads}</td>
-                              <td className="py-1 text-right">{s.conversionRate.toFixed(1)}%</td>
+                              <td className="py-1 text-right">{Number(s.conversionRate ?? 0).toFixed(1)}%</td>
                             </tr>
                           ))}
                         </tbody>
@@ -297,12 +297,12 @@ export default function ConversionReportsPage() {
                           </tr>
                         </thead>
                         <tbody>
-                          {stats.weekly.map((w) => (
+                          {(stats.weekly ?? []).map((w) => (
                             <tr key={w.weekStart} className="border-t border-gray-100">
                               <td className="py-1">{w.weekStart}</td>
                               <td className="py-1 text-right">{w.totalLeads}</td>
                               <td className="py-1 text-right">{w.wonLeads}</td>
-                              <td className="py-1 text-right">{w.conversionRate.toFixed(1)}%</td>
+                              <td className="py-1 text-right">{Number(w.conversionRate ?? 0).toFixed(1)}%</td>
                             </tr>
                           ))}
                         </tbody>
@@ -326,7 +326,7 @@ export default function ConversionReportsPage() {
                 </div>
                 <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <span className="text-sm text-gray-600">8-week average</span>
-                  <span className="text-sm font-bold text-blue-600">{stats.weeklyAverageConversion.toFixed(1)}%</span>
+                  <span className="text-sm font-bold text-blue-600">{Number(stats.weeklyAverageConversion ?? 0).toFixed(1)}%</span>
                 </div>
               </div>
 

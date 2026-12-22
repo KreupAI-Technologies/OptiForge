@@ -72,8 +72,8 @@ export default function MultiLevelBOMPage() {
       scrapPercentage: Number(r.scrapPercentage ?? 0),
       leadTime: Number(r.leadTime ?? 0),
       supplier: r.supplier ?? '',
-      hasChildren: Boolean(r.hasChildren ?? (Array.isArray(r.children) && r.children.length > 0)),
-      children: Array.isArray(r.children) ? r.children.map(mapNode) : undefined,
+      hasChildren: Boolean(r.hasChildren ?? (Array.isArray(r.children) && (r.children ?? []).length > 0)),
+      children: Array.isArray(r.children) ? (r.children ?? []).map(mapNode) : undefined,
       expanded: r.expanded == null ? undefined : Boolean(r.expanded),
     });
     (async () => {
@@ -165,10 +165,10 @@ export default function MultiLevelBOMPage() {
             {showCosts && (
               <>
                 <div className="text-sm text-gray-700" style={{ minWidth: '120px' }}>
-                  ₹{item.unitCost.toLocaleString()}
+                  ₹{(item.unitCost ?? 0).toLocaleString()}
                 </div>
                 <div className="text-sm font-medium text-blue-900" style={{ minWidth: '120px' }}>
-                  ₹{item.totalCost.toLocaleString()}
+                  ₹{(item.totalCost ?? 0).toLocaleString()}
                 </div>
               </>
             )}

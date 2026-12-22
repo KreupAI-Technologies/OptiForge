@@ -27,7 +27,7 @@ function Chips({ title, items }: { title: string; items: string[] }) {
 export default function Page() {
   const { rows, loading, error, reload } = usePositions();
   const [editing, setEditing] = useState<SuccessionPosition | null>(null);
-  const defined = rows.filter((r) => r.profile.requiredSkills.length || r.profile.keyCompetencies.length || r.profile.requiredExperience !== null).length;
+  const defined = rows.filter((r) => (r.profile.requiredSkills ?? []).length || (r.profile.keyCompetencies ?? []).length || r.profile.requiredExperience !== null).length;
 
   return (
     <div className="w-full h-full px-3 py-2">

@@ -418,7 +418,7 @@ export function NewTransferPromotionModal({ isOpen, onClose, onSubmit }: NewTran
               </div>
               <div>
                 <p className="text-gray-600 text-xs">Type</p>
-                <p className="font-semibold text-gray-900">{formData.type.toUpperCase()}</p>
+                <p className="font-semibold text-gray-900">{(formData.type ?? '').toUpperCase()}</p>
               </div>
               <div>
                 <p className="text-gray-600 text-xs">Effective Date</p>

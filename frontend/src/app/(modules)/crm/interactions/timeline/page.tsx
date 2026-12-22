@@ -85,9 +85,9 @@ export default function InteractionsTimelinePage() {
   const users = ['all', ...Array.from(new Set(events.map(e => e.user)))];
 
   const filteredEvents = events.filter(event => {
-    const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        event.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        event.relatedTo.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (event.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        (event.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        (event.relatedTo ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = filterType === 'all' || event.type === filterType;
     const matchesRelatedType = filterRelatedType === 'all' || event.relatedType === filterRelatedType;
     const matchesUser = filterUser === 'all' || event.user === filterUser;

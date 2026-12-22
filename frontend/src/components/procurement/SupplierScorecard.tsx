@@ -236,7 +236,7 @@ export default function SupplierScorecard() {
           {data && suppliers.length > 0 && tab === 'overview' && (
             <div className="space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                {data.tiers.map((t) => (
+                {(data.tiers ?? []).map((t) => (
                   <div key={t.tier} className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center ${TIER_STYLE[t.tier]}`}>
                       <TierIcon tier={t.tier} />
@@ -284,7 +284,7 @@ export default function SupplierScorecard() {
                 <div className="bg-gray-50 p-3 rounded-lg">
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">Average Score per Criterion</h3>
                   <ResponsiveContainer width="100%" height={280}>
-                    <BarChart data={data.criteria.map((c) => ({ ...c, average: c.average ?? 0 }))}>
+                    <BarChart data={(data.criteria ?? []).map((c) => ({ ...c, average: c.average ?? 0 }))}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                       <XAxis dataKey="label" stroke="#6B7280" />
                       <YAxis domain={[0, 100]} stroke="#6B7280" />
@@ -295,11 +295,11 @@ export default function SupplierScorecard() {
                 </div>
               </div>
 
-              {data.pendingApproval.length > 0 && (
+              {(data.pendingApproval ?? []).length > 0 && (
                 <div className="border border-amber-200 bg-amber-50 rounded-lg p-3">
                   <h3 className="font-semibold text-gray-900 mb-2">Evaluations Waiting for Approval</h3>
                   <div className="space-y-2">
-                    {data.pendingApproval.map((p) => (
+                    {(data.pendingApproval ?? []).map((p) => (
                       <div key={p.id} className="flex items-center justify-between bg-white rounded-lg p-2 border border-amber-100">
                         <div className="text-sm">
                           <span className="font-medium">{p.evaluationNumber ?? p.id}</span> · {p.vendorName} · score{' '}
@@ -397,7 +397,7 @@ export default function SupplierScorecard() {
           {data && suppliers.length > 0 && tab === 'criteria' && (
             <div className="space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-                {data.criteria.map((c) => (
+                {(data.criteria ?? []).map((c) => (
                   <div key={c.key} className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="text-sm text-gray-600">{c.label}</div>
                     <div className="text-2xl font-bold text-gray-900">{c.weight}%</div>
@@ -433,7 +433,7 @@ export default function SupplierScorecard() {
                     </div>
                     <ResponsiveContainer width="100%" height={300}>
                       <RadarChart
-                        data={data.criteria.map((c) => ({
+                        data={(data.criteria ?? []).map((c) => ({
                           criterion: c.label,
                           supplier: (focus as any)[`${c.key}Score`] ?? 0,
                           average: c.average ?? 0,
@@ -488,7 +488,7 @@ export default function SupplierScorecard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {data.categories.map((c) => (
+                  {(data.categories ?? []).map((c) => (
                     <tr key={c.category}>
                       <td className="px-3 py-2 font-medium">{c.category}</td>
                       <td className="px-3 py-2">{c.suppliers}</td>
@@ -505,7 +505,7 @@ export default function SupplierScorecard() {
           {data && suppliers.length > 0 && tab === 'trends' && (
             <div className="space-y-2">
               <h3 className="text-lg font-semibold text-gray-900">Average Evaluation Scores by Quarter</h3>
-              {data.history.every((h) => h.evaluations === 0) ? (
+              {(data.history ?? []).every((h) => h.evaluations === 0) ? (
                 <p className="text-sm text-gray-500">No evaluations dated in the last five quarters.</p>
               ) : (
                 <ResponsiveContainer width="100%" height={320}>
@@ -524,7 +524,7 @@ export default function SupplierScorecard() {
                 </ResponsiveContainer>
               )}
               <p className="text-xs text-gray-500">
-                Evaluations per quarter: {data.history.map((h) => `${h.quarter} ${h.evaluations}`).join(' · ')}
+                Evaluations per quarter: {(data.history ?? []).map((h) => `${h.quarter} ${h.evaluations}`).join(' · ')}
               </p>
             </div>
           )}
@@ -535,7 +535,7 @@ export default function SupplierScorecard() {
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">
                   Open Action Items ({data.summary.openActions}, {data.summary.overdueActions} overdue)
                 </h3>
-                {data.actions.length === 0 ? (
+                {(data.actions ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">No open action items on the latest evaluations.</p>
                 ) : (
                   <table className="w-full text-sm">
@@ -549,7 +549,7 @@ export default function SupplierScorecard() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
-                      {data.actions.map((a, i) => (
+                      {(data.actions ?? []).map((a, i) => (
                         <tr key={i} className={a.overdue ? 'bg-red-50' : ''}>
                           <td className="px-3 py-2 font-medium">{a.vendorName}</td>
                           <td className="px-3 py-2">{a.action}</td>
@@ -571,11 +571,11 @@ export default function SupplierScorecard() {
                     <AlertTriangle className="w-4 h-4 text-red-600" />
                     Below 70 with no action item
                   </h4>
-                  {data.needsPlan.length === 0 ? (
+                  {(data.needsPlan ?? []).length === 0 ? (
                     <p className="text-sm text-gray-500">None.</p>
                   ) : (
                     <ul className="text-sm space-y-1">
-                      {data.needsPlan.map((n) => (
+                      {(data.needsPlan ?? []).map((n) => (
                         <li key={n.vendorName} className="flex justify-between">
                           <span>{n.vendorName}</span>
                           <span className="text-red-600 font-medium">{n.overallScore}</span>
@@ -586,11 +586,11 @@ export default function SupplierScorecard() {
                 </div>
                 <div className="border border-purple-200 rounded-lg p-3">
                   <h4 className="font-semibold text-gray-900 mb-2">Reviews due</h4>
-                  {data.reviewDue.length === 0 ? (
+                  {(data.reviewDue ?? []).length === 0 ? (
                     <p className="text-sm text-gray-500">Every vendor was evaluated in the last {data.summary.reviewIntervalDays} days.</p>
                   ) : (
                     <ul className="text-sm space-y-1">
-                      {data.reviewDue.map((r) => (
+                      {(data.reviewDue ?? []).map((r) => (
                         <li key={r.vendorName} className="flex justify-between">
                           <span>{r.vendorName}</span>
                           <span className="text-gray-500">{r.lastEvaluation ?? 'never'}</span>

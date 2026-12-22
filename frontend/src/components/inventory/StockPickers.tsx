@@ -35,7 +35,7 @@ export async function findItemByCode(codeOrId: string): Promise<PickedItem | nul
   const key = codeOrId.trim().toLowerCase();
   if (!key) return null;
   const hits = await searchItems(codeOrId.trim());
-  return hits.find((i) => i.code.toLowerCase() === key || i.id === codeOrId.trim()) ?? null;
+  return hits.find((i) => (i.code ?? '').toLowerCase() === key || i.id === codeOrId.trim()) ?? null;
 }
 
 /** Search-as-you-type item picker over the item master. */

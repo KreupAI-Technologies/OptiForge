@@ -8,6 +8,7 @@ import {
   FileText, CheckCircle2, XCircle, AlertCircle, ChevronRight
 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
+import { lookup } from '@/lib/lookup';
 
 const DEFAULT_COMPANY_ID = 'default-company-id';
 
@@ -236,7 +237,7 @@ export default function LocationMaster() {
       'Inactive': { bg: 'bg-gray-100', text: 'text-gray-800', icon: XCircle },
       'Restricted': { bg: 'bg-orange-100', text: 'text-orange-800', icon: AlertTriangle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -311,9 +312,9 @@ export default function LocationMaster() {
           </button>
         </div>
       </div>
-      {node.children && node.children.length > 0 && (
+      {node.children && (node.children ?? []).length > 0 && (
         <div className="border-l-2 border-gray-200 ml-6">
-          {node.children.map((child: any) => renderTreeNode(child, level + 1))}
+          {(node.children ?? []).map((child: any) => renderTreeNode(child, level + 1))}
         </div>
       )}
     </div>
@@ -321,9 +322,9 @@ export default function LocationMaster() {
 
   const filteredLocations = useMemo(() => {
     return locations.filter(location => {
-      const matchesSearch = location.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           location.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           location.address.city.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (location.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (location.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (location.address.city ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = filterType === 'All' || location.type === filterType;
       const matchesStatus = filterStatus === 'All' || location.status === filterStatus;
       return matchesSearch && matchesType && matchesStatus;
