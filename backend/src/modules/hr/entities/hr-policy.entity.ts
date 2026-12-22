@@ -49,6 +49,10 @@ export class HrPolicy {
   @Column({ type: 'varchar', default: 'draft' })
   status: string;
 
+  /** Employees must confirm they read it once published. */
+  @Column({ type: 'boolean', default: true })
+  requiresAcknowledgment: boolean;
+
   @Column({ type: 'varchar', nullable: true })
   effectiveDate: string;
 
