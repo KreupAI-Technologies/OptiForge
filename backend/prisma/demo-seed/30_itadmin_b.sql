@@ -6,8 +6,8 @@
 --   * it_password_history deletes by metadata->>'seed' = 'demo'
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
--- Resolve the single seeded IT admin user (it_users has exactly one row: admin).
-SELECT id AS admin_id FROM it_users WHERE username = 'admin' LIMIT 1 \gset
+-- Resolve the seeded IT admin user (the first system admin, whatever its username).
+SELECT id AS admin_id FROM it_users WHERE "isSystemAdmin" = true ORDER BY "createdAt" LIMIT 1 \gset
 
 
 -- ---------------------------------------------------------------------------
