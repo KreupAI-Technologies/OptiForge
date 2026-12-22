@@ -27,7 +27,8 @@ services:
     # NODE_OPTIONS below caps the heap at 460 MB for the 512 MB runtime; the
     # build needs more, so it gets its own limit.
     buildCommand: npm ci --include=dev && NODE_OPTIONS=--max-old-space-size=4096 npm run build
-    startCommand: npm run start:prod
+    # DB_CATCH_UP=check|apply runs a one-off database catch-up first (backend/scripts/render-start.sh).
+    startCommand: bash scripts/render-start.sh
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_ENV

@@ -82,6 +82,12 @@ Do **not** run the baseline there: its tables already exist. Instead:
    tables and columns are created only where missing, and column type changes
    keep the data (a value that isn't a valid date or number becomes NULL).
 
+On Render, the backend's start command (`backend/scripts/render-start.sh`)
+runs these steps for you: set `DB_CATCH_UP=check` to see the differences in the
+log without changing anything, then `DB_CATCH_UP=apply` to run steps 1-3 once
+(take a backup, or note the time for a point-in-time restore, first). Remove the
+variable afterwards.
+
 ## Running migrations on deploy
 
 Set `DB_MIGRATIONS_RUN=true` to make the app apply pending migrations at
