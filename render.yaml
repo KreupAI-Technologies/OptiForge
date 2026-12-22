@@ -5,7 +5,8 @@
 # No Redis here: background jobs wait in the job_outbox table (GAP-13).
 # Postgres is external (Neon).
 #
-# Both services are on the Starter instance plan (always on, 512 MB).
+# Both services are on the Starter instance plan (always on, 512 MB). Render
+# added the -l6zd suffix to the service names, so their hosts carry it.
 #
 # The frontend is NOT built on Render: its build needs 8-9 GB, more than
 # Render's Starter build pipeline (8 GB, whatever the instance plan). GitHub
@@ -68,7 +69,7 @@ services:
       # Prod CORS is pinned to this exact origin with credentials:true — a
       # mismatch blocks every browser call. Points at the frontend service below.
       - key: FRONTEND_URL
-        value: https://optiforge-frontend.onrender.com
+        value: https://optiforge-frontend-l6zd.onrender.com
       # Render puts one load balancer in front of the service. Trust exactly
       # that hop for X-Forwarded-For so req.ip (rate limits, audit) is real.
       - key: TRUST_PROXY
@@ -93,6 +94,6 @@ services:
       # NEXT_PUBLIC_* are baked into the client bundle when GitHub Actions
       # builds the image; these runtime copies only affect server-side fetches.
       - key: NEXT_PUBLIC_API_URL
-        value: https://optiforge-backend.onrender.com/api/v1
+        value: https://optiforge-backend-l6zd.onrender.com/api/v1
       - key: NEXT_PUBLIC_DOMAIN_API_URL
-        value: https://optiforge-backend.onrender.com/api/v1
+        value: https://optiforge-backend-l6zd.onrender.com/api/v1
