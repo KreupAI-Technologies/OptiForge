@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { ProficiencyLevel } from '../entities/proficiency-level.entity';
 import {
   CreateProficiencyLevelDto,
@@ -16,6 +17,7 @@ export class ProficiencyLevelService {
   ) {}
 
   async create(createDto: CreateProficiencyLevelDto): Promise<ProficiencyLevelResponseDto> {
+    requireFields(createDto, 'code');
     const existing = await this.repository.findOne({
       where: { code: createDto.code },
     });

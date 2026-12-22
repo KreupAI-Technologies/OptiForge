@@ -1,3 +1,5 @@
+import { isUUID } from 'class-validator';
+import { Vendor } from '../../core/entities/vendor.entity';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, Repository } from 'typeorm';
@@ -81,8 +83,15 @@ export class PurchaseInvoiceService {
     const items = await this.buildLines(createDto.items, createDto.purchaseOrderId);
     const totals = this.totalsOf(items);
 
+    const vendor = isUUID(createDto.vendorId)
+      ? await this.dataSource.getRepository(Vendor).findOne({ where: { id: createDto.vendorId } })
+      : null;
+    if (!vendor) throw new BadRequestException('Choose a vendor from the vendor master');
+
     const invoice = this.invoiceRepository.create({
       ...createDto,
+      vendorCode: vendor.vendorCode,
+      vendorName: createDto.vendorName || vendor.vendorName,
       items,
       internalInvoiceNumber,
       ...totals,

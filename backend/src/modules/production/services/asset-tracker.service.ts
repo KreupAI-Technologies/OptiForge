@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { AssetTracker, AssetStatus, AssetType } from '../entities/asset-tracker.entity';
 
 @Injectable()
@@ -11,6 +12,7 @@ export class AssetTrackerService {
   ) {}
 
   async create(createDto: Partial<AssetTracker>): Promise<AssetTracker> {
+    requireFields(createDto, 'assetCode');
     const existing = await this.assetTrackerRepository.findOne({
       where: { assetCode: createDto.assetCode },
     });

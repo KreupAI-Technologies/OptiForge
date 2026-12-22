@@ -6,6 +6,33 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { FreightCharge, TransportCompany } from '../entities';
 import { CreateFreightChargeDto, UpdateFreightChargeDto, FreightChargeResponseDto } from '../dto';
 
+/** Estimated against actual cost of the charges that have an actual amount. */
+export function freightAnalysis(
+  charges: Pick<FreightCharge, 'chargeType' | 'totalAmount' | 'actualAmount'>[],
+) {
+  const billed = charges.filter((c) => Number(c.actualAmount) > 0);
+  const byType = new Map<string, { estimated: number; actual: number }>();
+  for (const c of billed) {
+    const row = byType.get(c.chargeType) ?? { estimated: 0, actual: 0 };
+    row.estimated += Number(c.totalAmount) || 0;
+    row.actual += Number(c.actualAmount);
+    byType.set(c.chargeType, row);
+  }
+  const rows = [...byType].map(([category, row]) => ({ category, ...row }));
+  const totalEstimated = rows.reduce((sum, r) => sum + r.estimated, 0);
+  const totalActual = rows.reduce((sum, r) => sum + r.actual, 0);
+  const variance = totalActual - totalEstimated;
+  return {
+    totalEstimated,
+    totalActual,
+    variance,
+    variancePercentage: totalEstimated ? Math.round((variance / totalEstimated) * 1000) / 10 : 0,
+    topVariances: rows
+      .sort((a, b) => Math.abs(b.actual - b.estimated) - Math.abs(a.actual - a.estimated))
+      .slice(0, 5),
+  };
+}
+
 @Injectable()
 export class FreightChargeService {
   constructor(
@@ -65,6 +92,10 @@ export class FreightChargeService {
     query.orderBy('charge.createdAt', 'DESC');
     const charges = await query.getMany();
     return charges.map((c) => this.mapToResponseDto(c));
+  }
+
+  async analysis() {
+    return freightAnalysis(await this.freightChargeRepository.find());
   }
 
   async findOne(id: string): Promise<FreightChargeResponseDto> {

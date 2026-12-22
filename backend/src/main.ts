@@ -1,10 +1,10 @@
-import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
+import { BodyValidationPipe } from './common/validation/body-validation.pipe';
 import { UntypedBodyPipe } from './common/validation/untyped-body.pipe';
 import { LinkFieldsPipe } from './common/validation/link-fields.pipe';
 import { assertDemoModeAllowed } from './common/config/demo-mode';
@@ -64,7 +64,7 @@ async function bootstrap() {
 
   // Validation
   app.useGlobalPipes(
-    new ValidationPipe({
+    new BodyValidationPipe({
       whitelist: true,
       transform: true,
       forbidNonWhitelisted: true,

@@ -6,6 +6,47 @@ import { Employee, EmployeeStatus } from '../entities/employee.entity';
 import { CreateEmployeeDto, UpdateEmployeeDto, EmployeeResponseDto } from '../dto';
 import { assertStatusFor } from '../../../common/approvals/edit-status';
 
+const LEFT = [EmployeeStatus.RESIGNED, EmployeeStatus.TERMINATED, EmployeeStatus.RETIRED];
+
+const countBy = (values: string[]) =>
+  values.reduce<Record<string, number>>((n, v) => ({ ...n, [v]: (n[v] ?? 0) + 1 }), {});
+
+/**
+ * Headcount figures of the HR dashboard. Attrition is the share of leavers in
+ * the last twelve months over the average headcount of that period.
+ */
+export function employeeStatistics(
+  employees: Pick<
+    Employee,
+    'status' | 'joiningDate' | 'lastWorkingDay' | 'relievingDate' | 'department'
+  >[],
+  now: Date,
+) {
+  const present = employees.filter((e) => !LEFT.includes(e.status));
+  const yearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+  const since = (value: Date | string | null, from: Date) => {
+    const at = value ? new Date(value) : null;
+    return !!at && at >= from && at <= now;
+  };
+  const leavers = employees.filter(
+    (e) => LEFT.includes(e.status) && since(e.lastWorkingDay ?? e.relievingDate, yearAgo),
+  ).length;
+  const joiners = present.filter((e) => since(e.joiningDate, yearAgo)).length;
+  const average = (present.length + (present.length - joiners + leavers)) / 2;
+
+  return {
+    totalEmployees: present.length,
+    activeEmployees: present.filter((e) => e.status === EmployeeStatus.ACTIVE).length,
+    onLeaveEmployees: present.filter((e) => e.status === EmployeeStatus.ON_LEAVE).length,
+    newHiresThisMonth: present.filter((e) =>
+      since(e.joiningDate, new Date(now.getFullYear(), now.getMonth(), 1)),
+    ).length,
+    attritionRate: average > 0 ? Math.round((leavers / average) * 1000) / 10 : 0,
+    employeesByDepartment: countBy(present.map((e) => e.department?.name ?? 'Unassigned')),
+    employeesByStatus: countBy(employees.map((e) => e.status)),
+  };
+}
+
 @Injectable()
 export class EmployeeService {
   constructor(
@@ -223,6 +264,11 @@ export class EmployeeService {
 
     const updated = await this.employeeRepository.save(employee);
     return this.mapToResponseDto(updated);
+  }
+
+  async getStatistics() {
+    const employees = await this.employeeRepository.find({ relations: { department: true } });
+    return employeeStatistics(employees, new Date());
   }
 
   async getActiveCount(): Promise<number> {

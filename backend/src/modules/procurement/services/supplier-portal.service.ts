@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { companyOr } from '../../../common/tenancy';
 import { Vendor } from '../entities/vendor.entity';
 import { PurchaseOrder } from '../entities/purchase-order.entity';
 import { SupplierPortalMessage } from '../entities/supplier-portal-message.entity';
@@ -200,14 +201,14 @@ export class SupplierPortalService {
 
   // ---- messages (real additive table) ----
   async getMessages(companyId: string, supplierId?: string) {
-    const where: Record<string, any> = { companyId: companyId || DEFAULT_COMPANY };
+    const where: Record<string, any> = { companyId: companyOr(companyId, DEFAULT_COMPANY) };
     if (supplierId) where.supplierId = supplierId;
     return this.messageRepo.find({ where, order: { createdAt: 'DESC' } });
   }
 
   async createMessage(companyId: string, data: Partial<SupplierPortalMessage>) {
     const entity = this.messageRepo.create({
-      companyId: companyId || DEFAULT_COMPANY,
+      companyId: companyOr(companyId, DEFAULT_COMPANY),
       supplierId: data.supplierId ?? '',
       supplierName: data.supplierName ?? '',
       type: data.type ?? 'general',
@@ -231,14 +232,14 @@ export class SupplierPortalService {
 
   // ---- documents (real additive table) ----
   async getDocuments(companyId: string, supplierId?: string) {
-    const where: Record<string, any> = { companyId: companyId || DEFAULT_COMPANY };
+    const where: Record<string, any> = { companyId: companyOr(companyId, DEFAULT_COMPANY) };
     if (supplierId) where.supplierId = supplierId;
     return this.documentRepo.find({ where, order: { createdAt: 'DESC' } });
   }
 
   async createDocument(companyId: string, data: Partial<SupplierPortalDocument>) {
     const entity = this.documentRepo.create({
-      companyId: companyId || DEFAULT_COMPANY,
+      companyId: companyOr(companyId, DEFAULT_COMPANY),
       supplierId: data.supplierId ?? '',
       supplierName: data.supplierName ?? '',
       documentType: data.documentType ?? '',
@@ -273,14 +274,14 @@ export class SupplierPortalService {
 
   // ---- supplier invoices (real additive table) ----
   async getInvoices(companyId: string, supplierId?: string) {
-    const where: Record<string, any> = { companyId: companyId || DEFAULT_COMPANY };
+    const where: Record<string, any> = { companyId: companyOr(companyId, DEFAULT_COMPANY) };
     if (supplierId) where.supplierId = supplierId;
     return this.invoiceRepo.find({ where, order: { createdAt: 'DESC' } });
   }
 
   async createInvoice(companyId: string, data: Partial<SupplierPortalInvoice>) {
     const entity = this.invoiceRepo.create({
-      companyId: companyId || DEFAULT_COMPANY,
+      companyId: companyOr(companyId, DEFAULT_COMPANY),
       supplierId: data.supplierId ?? '',
       supplierName: data.supplierName ?? '',
       invoiceNumber: data.invoiceNumber ?? '',
@@ -297,14 +298,14 @@ export class SupplierPortalService {
 
   // ---- supplier quotes (real additive table) ----
   async getQuotes(companyId: string, supplierId?: string) {
-    const where: Record<string, any> = { companyId: companyId || DEFAULT_COMPANY };
+    const where: Record<string, any> = { companyId: companyOr(companyId, DEFAULT_COMPANY) };
     if (supplierId) where.supplierId = supplierId;
     return this.quoteRepo.find({ where, order: { createdAt: 'DESC' } });
   }
 
   async createQuote(companyId: string, data: Partial<SupplierPortalQuote>) {
     const entity = this.quoteRepo.create({
-      companyId: companyId || DEFAULT_COMPANY,
+      companyId: companyOr(companyId, DEFAULT_COMPANY),
       supplierId: data.supplierId ?? '',
       supplierName: data.supplierName ?? '',
       itemName: data.itemName ?? '',
@@ -322,13 +323,13 @@ export class SupplierPortalService {
 
   // ---- supplier catalog items (real additive table, upsert by sku) ----
   async getCatalogItems(companyId: string, supplierId?: string) {
-    const where: Record<string, any> = { companyId: companyId || DEFAULT_COMPANY };
+    const where: Record<string, any> = { companyId: companyOr(companyId, DEFAULT_COMPANY) };
     if (supplierId) where.supplierId = supplierId;
     return this.catalogRepo.find({ where, order: { updatedAt: 'DESC' } });
   }
 
   async upsertCatalogItem(companyId: string, data: Partial<SupplierPortalCatalogItem>) {
-    const company = companyId || DEFAULT_COMPANY;
+    const company = companyOr(companyId, DEFAULT_COMPANY);
     const supplierId = data.supplierId ?? '';
     const sku = data.sku ?? '';
     const existing = sku

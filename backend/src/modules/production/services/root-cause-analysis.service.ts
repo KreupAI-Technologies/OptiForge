@@ -1,3 +1,4 @@
+import { requireFields } from '../../../common/validation/require-fields';
 import {
   assertStatusFor,
   editableStatus,
@@ -27,6 +28,7 @@ export class RootCauseAnalysisService {
   ) {}
 
   async create(createDto: Partial<RootCauseAnalysis>): Promise<RootCauseAnalysis> {
+    requireFields(createDto, 'rcaNumber');
     const existing = await this.rcaRepository.findOne({
       where: { rcaNumber: createDto.rcaNumber },
     });

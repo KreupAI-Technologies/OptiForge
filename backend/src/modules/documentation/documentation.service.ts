@@ -1,4 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { companyOr } from '../../common/tenancy';
 import { PrismaService } from '../prisma/prisma.service';
 
 const DEFAULT_COMPANY = 'default-company-id';
@@ -19,7 +20,7 @@ export class DocumentationService {
     try {
       return await this.prisma.docArticle.findMany({
         where: {
-          company_id: companyId || DEFAULT_COMPANY,
+          company_id: companyOr(companyId, DEFAULT_COMPANY),
           ...(category && category !== 'all' ? { category } : {}),
           ...(search
             ? {
@@ -40,7 +41,7 @@ export class DocumentationService {
 
   async findBySlug(slug: string, companyId?: string) {
     const row = await this.prisma.docArticle.findFirst({
-      where: { slug, company_id: companyId || DEFAULT_COMPANY },
+      where: { slug, company_id: companyOr(companyId, DEFAULT_COMPANY) },
     });
     if (!row) throw new NotFoundException(`Article ${slug} not found`);
     return row;

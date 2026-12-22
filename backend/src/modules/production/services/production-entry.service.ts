@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { ProductionEntry, ProductionEntryStatus } from '../entities/production-entry.entity';
 import {
   CreateProductionEntryDto,
@@ -22,6 +23,7 @@ export class ProductionEntryService {
   ) {}
 
   async create(createDto: CreateProductionEntryDto): Promise<ProductionEntryResponseDto> {
+    requireFields(createDto, 'entryNumber');
     const existing = await this.productionEntryRepository.findOne({
       where: { entryNumber: createDto.entryNumber },
     });

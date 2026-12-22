@@ -1,4 +1,5 @@
 import { ArgumentsHost, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { EntityNotFoundError, QueryFailedError } from 'typeorm';
 import { GlobalExceptionFilter } from '../../../../src/common/filters/global-exception.filter';
 
@@ -104,5 +105,41 @@ describe('GlobalExceptionFilter', () => {
 
     const bad = run(new Error('x'), { 'x-correlation-id': 'a\nFAKE LOG LINE' });
     expect(bad.body.correlationId).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('names the field a not-null violation is about', () => {
+    const driverError = Object.assign(new Error('null value'), {
+      code: '23502',
+      column: 'customerName',
+    });
+    const { status, body } = run(new QueryFailedError('INSERT ...', [], driverError));
+    expect(status).toBe(400);
+    expect(body.message).toBe('A required field is missing: customer name');
+  });
+
+  it.each([
+    ['P2002', 409],
+    ['P2003', 409],
+    ['P2025', 404],
+    ['P1001', 500],
+  ])('maps Prisma %s to %i', (code, expected) => {
+    const e = new Prisma.PrismaClientKnownRequestError('Invalid `prisma.secret.create()`', {
+      code,
+      clientVersion: 'x',
+    });
+    const { status, body } = run(e);
+    expect(status).toBe(expected);
+    expect(JSON.stringify(body)).not.toMatch(/secret/);
+  });
+
+  it('turns a Prisma body error into a 400, but not a mistake of our own', () => {
+    const make = (m: string) => new Prisma.PrismaClientValidationError(m, { clientVersion: 'x' });
+    const absent = run(make('Invalid `x` invocation\n\nArgument `subject_name` is missing.'));
+    expect(absent.status).toBe(400);
+    expect(absent.body.message).toBe('A required field is missing: subject name');
+    expect(run(make('Invalid value for argument `date`: premature end of input.')).status).toBe(
+      400,
+    );
+    expect(run(make('Unknown argument `foo`. Did you mean `bar`?')).status).toBe(500);
   });
 });

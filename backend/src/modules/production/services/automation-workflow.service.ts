@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import {
   AutomationWorkflow,
   WorkflowStatus,
@@ -20,6 +21,7 @@ export class AutomationWorkflowService {
   ) {}
 
   async create(createDto: Partial<AutomationWorkflow>): Promise<AutomationWorkflow> {
+    requireFields(createDto, 'workflowCode');
     const existing = await this.automationWorkflowRepository.findOne({
       where: { workflowCode: createDto.workflowCode },
     });

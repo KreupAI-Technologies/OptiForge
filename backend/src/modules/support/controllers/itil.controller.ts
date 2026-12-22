@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { companyOr } from '../../../common/tenancy';
 import { ITILService } from '../services/itil.service';
 
 const DEFAULT_COMPANY = 'default-company-id';
@@ -24,7 +25,7 @@ export class ITILController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    return this.service.getIncidents(companyId || DEFAULT_COMPANY, {
+    return this.service.getIncidents(companyOr(companyId, DEFAULT_COMPANY), {
       status,
       priority,
       page: page ? Number(page) : undefined,
@@ -43,7 +44,7 @@ export class ITILController {
   ) {
     return this.service.createIncident({
       ...body,
-      companyId: body.companyId || DEFAULT_COMPANY,
+      companyId: companyOr(body.companyId, DEFAULT_COMPANY),
     });
   }
 
@@ -64,7 +65,7 @@ export class ITILController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    return this.service.getProblems(companyId || DEFAULT_COMPANY, {
+    return this.service.getProblems(companyOr(companyId, DEFAULT_COMPANY), {
       status,
       priority,
       page: page ? Number(page) : undefined,
@@ -83,7 +84,7 @@ export class ITILController {
   ) {
     return this.service.createProblem({
       ...body,
-      companyId: body.companyId || DEFAULT_COMPANY,
+      companyId: companyOr(body.companyId, DEFAULT_COMPANY),
     });
   }
 
@@ -100,6 +101,6 @@ export class ITILController {
   // ---------------------------------------------------------------- Dashboard
   @Get('dashboard')
   getDashboard(@Query('companyId') companyId: string) {
-    return this.service.getITILDashboard(companyId || DEFAULT_COMPANY);
+    return this.service.getITILDashboard(companyOr(companyId, DEFAULT_COMPANY));
   }
 }

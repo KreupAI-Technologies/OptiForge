@@ -72,6 +72,13 @@ export class FreightChargeController {
     return this.freightChargeService.findAll({ shipmentId, tripId, chargeType });
   }
 
+  @Get('analysis')
+  @ApiOperation({ summary: 'Estimated against actual freight cost' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Variance in total and per charge type' })
+  async analysis() {
+    return this.freightChargeService.analysis();
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get freight charge by ID' })
   @ApiParam({ name: 'id' })

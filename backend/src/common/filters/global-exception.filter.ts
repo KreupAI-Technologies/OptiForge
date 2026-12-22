@@ -7,33 +7,14 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { EntityNotFoundError, QueryFailedError } from 'typeorm';
+import { EntityNotFoundError } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { captureError } from '../errors/error-capture';
 import { routeOf } from '../middleware/access-log.middleware';
+import { clientErrorOf } from './database-errors';
 
 /** Correlation ids we echo back must be short and plain (no log forging). */
 const SAFE_CORRELATION_ID = /^[A-Za-z0-9._:-]{1,64}$/;
-
-/**
- * Postgres errors that are the client's fault, mapped to a status and a
- * message that names the problem without echoing SQL, table or constraint
- * names. Codes: https://www.postgresql.org/docs/current/errcodes-appendix.html
- */
-const PG_CLIENT_ERRORS: Record<string, { status: HttpStatus; message: string }> = {
-  '23505': { status: HttpStatus.CONFLICT, message: 'A record with these details already exists' },
-  '23503': {
-    status: HttpStatus.CONFLICT,
-    message: 'This record is linked to another record that is missing or still in use',
-  },
-  '23502': { status: HttpStatus.BAD_REQUEST, message: 'A required field is missing' },
-  '23514': { status: HttpStatus.BAD_REQUEST, message: 'A field has a value that is not allowed' },
-  '22P02': { status: HttpStatus.BAD_REQUEST, message: 'A field has an invalid format' },
-  '22001': { status: HttpStatus.BAD_REQUEST, message: 'A field value is too long' },
-  '22003': { status: HttpStatus.BAD_REQUEST, message: 'A numeric field is out of range' },
-  '22007': { status: HttpStatus.BAD_REQUEST, message: 'A date field has an invalid format' },
-  '22008': { status: HttpStatus.BAD_REQUEST, message: 'A date field is out of range' },
-};
 
 /** Show internals (raw message, stack) only when explicitly in development. */
 function exposeDetails(): boolean {
@@ -66,6 +47,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     const correlationId = correlationIdFrom(request);
     const details = exposeDetails();
+    const clientError = clientErrorOf(exception);
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message: unknown = 'Internal server error';
@@ -90,15 +72,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     } else if (exception instanceof EntityNotFoundError) {
       status = HttpStatus.NOT_FOUND;
       message = 'Record not found';
-    } else if (
-      exception instanceof QueryFailedError &&
-      PG_CLIENT_ERRORS[(exception as QueryFailedError & { code?: string }).code ?? '']
-    ) {
-      const mapped = PG_CLIENT_ERRORS[(exception as QueryFailedError & { code: string }).code];
-      status = mapped.status;
-      message = mapped.message;
+    } else if (clientError) {
+      status = clientError.status;
+      message = clientError.message;
       this.logger.warn(
-        `[${correlationId}] ${request.method} ${request.path}: ${exception.message}`,
+        `[${correlationId}] ${request.method} ${request.path}: ${(exception as Error).message}`,
       );
     } else if (exception instanceof Error) {
       this.logger.error(

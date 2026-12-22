@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { RouteStatus, RouteType } from '../entities/route.entity';
+import { Route, RouteStatus, RouteType } from '../entities/route.entity';
 
 export class RouteResponseDto {
   @ApiProperty()
@@ -22,6 +22,30 @@ export class RouteResponseDto {
 
   @ApiProperty()
   destinationName: string;
+
+  @ApiPropertyOptional()
+  description?: string;
+
+  @ApiPropertyOptional()
+  originCity?: string;
+
+  @ApiPropertyOptional()
+  originState?: string;
+
+  @ApiPropertyOptional()
+  destinationCity?: string;
+
+  @ApiPropertyOptional()
+  destinationState?: string;
+
+  @ApiPropertyOptional()
+  estimatedTollCharges?: number;
+
+  @ApiPropertyOptional()
+  estimatedFuelCost?: number;
+
+  @ApiPropertyOptional()
+  stops?: Route['stops'];
 
   @ApiProperty()
   totalDistance: number;

@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { requireFields } from '../../../common/validation/require-fields';
 import { DigitalTwin, TwinStatus } from '../entities/digital-twin.entity';
 
 @Injectable()
@@ -11,6 +12,7 @@ export class DigitalTwinService {
   ) {}
 
   async create(createDto: Partial<DigitalTwin>): Promise<DigitalTwin> {
+    requireFields(createDto, 'code');
     const existing = await this.digitalTwinRepository.findOne({
       where: { code: createDto.code },
     });

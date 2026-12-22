@@ -51,6 +51,13 @@ export class EmployeeController {
     return this.employeeService.findAll({ departmentId, status, search });
   }
 
+  @Get('statistics')
+  @ApiOperation({ summary: 'Headcount, new hires and attrition' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Employee statistics' })
+  async getStatistics() {
+    return this.employeeService.getStatistics();
+  }
+
   @Get('active/count')
   @ApiOperation({ summary: 'Get count of active employees' })
   @ApiResponse({
