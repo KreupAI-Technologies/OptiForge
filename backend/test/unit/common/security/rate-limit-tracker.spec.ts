@@ -10,8 +10,11 @@ describe('rate limit tracker', () => {
 
   beforeAll(() => (process.env.JWT_SECRET = secret));
   afterAll(() => {
-    if (before === undefined) delete process.env.JWT_SECRET;
-    else process.env.JWT_SECRET = before;
+    if (before === undefined) {
+      delete process.env.JWT_SECRET;
+    } else {
+      process.env.JWT_SECRET = before;
+    }
   });
 
   it('counts two signed-in users behind one IP separately', async () => {
