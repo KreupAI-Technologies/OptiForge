@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Clock, Play, RefreshCw, CheckCircle2, XCircle, AlertCircle, History } from 'lucide-react';
@@ -13,7 +14,7 @@ import { ItAdminService, type ScheduledJobDto } from '@/services/it-admin.servic
  * across all companies.
  */
 
-const fmt = (v?: string | null) => (v ? new Date(v).toLocaleString() : '—');
+const fmt = (v?: string | null) => (v ? dateTimeText(v) : '—');
 const dur = (ms?: number | null) => (ms == null ? '—' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
 
 const CRON_WORDS: Record<string, string> = {

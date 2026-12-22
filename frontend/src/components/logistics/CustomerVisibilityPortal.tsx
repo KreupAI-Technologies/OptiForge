@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { Package, MapPin, Clock, CheckCircle, Eye } from 'lucide-react';
 import { gpsTrackingService, type LogisticsShipment, type Trace } from '@/services/gps-tracking.service';
@@ -23,7 +24,7 @@ function fromTrace(s: LogisticsShipment, t: Trace | null): Tracked {
   const progress = delivered
     ? 100
     : remaining != null && travelled + remaining > 0
-      ? Math.round((travelled / (travelled + remaining)) * 100)
+      ? percentOf(travelled, travelled + remaining)
       : ['Dispatched', 'In Transit', 'Out for Delivery'].includes(s.status) ? 10 : 0;
   const lastEvent = t?.events?.[(t.events ?? []).length - 1];
   return {
@@ -33,7 +34,7 @@ function fromTrace(s: LogisticsShipment, t: Trace | null): Tracked {
     location: delivered
       ? s.destinationName ?? s.destinationCity ?? ''
       : lastEvent?.locationName ?? lastEvent?.city ?? (t?.lastPosition ? `${Number(t.lastPosition.latitude ?? 0).toFixed(3)}, ${Number(t.lastPosition.longitude ?? 0).toFixed(3)}` : s.originName ?? '—'),
-    eta: delivered ? 'Delivered' : t?.plannedArrival ? new Date(t.plannedArrival).toLocaleString() : '—',
+    eta: delivered ? 'Delivered' : t?.plannedArrival ? dateTimeText(t.plannedArrival) : '—',
     progress,
   };
 }

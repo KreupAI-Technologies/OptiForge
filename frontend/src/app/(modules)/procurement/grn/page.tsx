@@ -574,7 +574,7 @@ export default function ProcurementGRNPage() {
                         </span>
                         <div className="flex items-center gap-1">
                           <span className={`px-2 py-0.5 text-xs font-medium rounded ${getQualityBadge(grn.qualityStatus)}`}>
-                            QC: {(grn.qualityStatus ?? '').charAt(0).toUpperCase() + grn.qualityStatus.slice(1)}
+                            QC: {(grn.qualityStatus ?? '').charAt(0).toUpperCase() + (grn.qualityStatus ?? '').slice(1)}
                           </span>
                         </div>
                       </div>

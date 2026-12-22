@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   FileText,
@@ -368,7 +369,7 @@ export default function ArticlesPage() {
                     )}
                     <div className="flex items-center gap-1">
                       <Calendar className="h-4 w-4" />
-                      {new Date(article.updatedAt).toLocaleDateString('en-IN')}
+                      {dateText(article.updatedAt, 'en-IN')}
                     </div>
                     <div className="flex items-center gap-1">
                       <Tag className="h-4 w-4" />

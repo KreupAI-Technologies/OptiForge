@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
@@ -307,7 +308,7 @@ export default function WorkflowsListPage() {
                                         <div>
                                             <div className="text-sm font-medium text-gray-900">{workflow.name}</div>
                                             <div className="text-xs text-gray-500">
-                                                Updated {new Date(workflow.updatedAt).toLocaleDateString()}
+                                                Updated {dateText(workflow.updatedAt)}
                                             </div>
                                         </div>
                                     </td>

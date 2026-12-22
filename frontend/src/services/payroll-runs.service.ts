@@ -69,6 +69,16 @@ export interface SalarySlipLine {
   amount: number;
 }
 
+/** Lines are kept as a list, or on older slips as { component: amount }. */
+const toLines = (v: SalarySlipLine[] | Record<string, number> | null | undefined): SalarySlipLine[] =>
+  Array.isArray(v) ? v : Object.entries(v ?? {}).map(([component, amount]) => ({ component, amount }));
+
+const withLines = (slip: SalarySlip): SalarySlip => ({
+  ...slip,
+  earnings: toLines(slip.earnings),
+  deductions: toLines(slip.deductions),
+});
+
 export interface SalarySlip {
   id: string;
   slipNumber: string;
@@ -130,7 +140,7 @@ export const PayrollRunsService = {
     await apiClient.delete(`/hr/payrolls/${id}`);
   },
   async slips(id: string): Promise<SalarySlip[]> {
-    return (await apiClient.get<SalarySlip[]>(`/hr/payrolls/${id}/slips`)).data;
+    return (await apiClient.get<SalarySlip[]>(`/hr/payrolls/${id}/slips`)).data.map(withLines);
   },
   async process(id: string): Promise<PayrollRun> {
     return (await apiClient.post<PayrollRun>(`/hr/payrolls/${id}/process`)).data;
@@ -160,11 +170,11 @@ export const PayrollRunsService = {
     return (await apiClient.post<PayrollRun>(`/hr/payrolls/${id}/settle-recoveries`)).data;
   },
   async slip(id: string): Promise<SalarySlip> {
-    return (await apiClient.get<SalarySlip>(`/hr/salary-slips/${id}`)).data;
+    return withLines((await apiClient.get<SalarySlip>(`/hr/salary-slips/${id}`)).data);
   },
   async allSlips(params: { month?: number; year?: number; payrollId?: string } = {}): Promise<SalarySlip[]> {
     const { data } = await apiClient.get<SalarySlip[]>('/hr/salary-slips', { params });
-    return Array.isArray(data) ? data : [];
+    return (Array.isArray(data) ? data : []).map(withLines);
   },
 };
 

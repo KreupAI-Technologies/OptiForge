@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { userManagementService, UserStatus } from '@/services/user-management.service';
@@ -181,7 +182,7 @@ export default function LeadAssignmentPage() {
             assignedLeads: mine.length,
             activeLeads: mine.filter((l) => l.status !== 'won' && l.status !== 'lost').length,
             closedDeals: won,
-            conversionRate: mine.length ? parseFloat(((won / mine.length) * 100).toFixed(1)) : 0,
+            conversionRate: mine.length ? parseFloat(percentText(won, mine.length, 1)) : 0,
             status: u.status === UserStatus.ACTIVE ? 'active' : 'busy',
           };
         });
@@ -240,7 +241,7 @@ export default function LeadAssignmentPage() {
     totalReps: salesReps.length,
     activeReps: salesReps.filter((r) => r.status === 'active').length,
     totalAssigned: salesReps.reduce((sum, r) => sum + r.assignedLeads, 0),
-    avgConversion: salesReps.length > 0 ? (salesReps.reduce((sum, r) => sum + r.conversionRate, 0) / salesReps.length).toFixed(1) : '0.0',
+    avgConversion: salesReps.length > 0 ? (salesReps.reduce((sum, r) => sum + r.conversionRate, 0) / (salesReps.length || 1)).toFixed(1) : '0.0',
   };
 
   const getStatusColor = (status: string) => {

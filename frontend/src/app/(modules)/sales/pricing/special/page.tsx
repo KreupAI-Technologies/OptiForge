@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, Search, Filter, Star, Building2, TrendingDown, Package, Calendar, Award } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -159,7 +160,7 @@ export default function SpecialPricingPage() {
   const stats = {
     activeContracts: specialPrices.filter(p => p.status === 'active').length,
     totalRevenue: specialPrices.reduce((sum, p) => sum + p.totalRevenue, 0),
-    avgDiscount: specialPrices.reduce((sum, p) => sum + p.discountPercent, 0) / specialPrices.length,
+    avgDiscount: specialPrices.reduce((sum, p) => sum + p.discountPercent, 0) / (specialPrices.length || 1),
     pendingApprovals: specialPrices.filter(p => p.status === 'pending_approval').length
   }
 
@@ -335,7 +336,7 @@ export default function SpecialPricingPage() {
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar className="h-4 w-4 text-indigo-600" />
                   <span className="text-gray-700">
-                    Valid: {new Date(price.validFrom).toLocaleDateString('en-IN')} - {new Date(price.validTo).toLocaleDateString('en-IN')}
+                    Valid: {dateText(price.validFrom, 'en-IN')} - {dateText(price.validTo, 'en-IN')}
                   </span>
                 </div>
               </div>

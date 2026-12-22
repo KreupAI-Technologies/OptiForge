@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { Receipt, Download, Upload, CheckCircle, AlertCircle, Clock, FileText, Calendar } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
@@ -319,14 +320,14 @@ export default function Page() {
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Due Date</p>
                     <p className="text-sm font-bold text-gray-900">
-                      {new Date(tdsReturn.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(tdsReturn.dueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   {tdsReturn.filingDate && (
                     <div className="bg-gray-50 rounded-lg p-3">
                       <p className="text-xs text-gray-600 uppercase font-medium mb-1">Filing Date</p>
                       <p className="text-sm font-bold text-gray-900">
-                        {new Date(tdsReturn.filingDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {dateText(tdsReturn.filingDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                     </div>
                   )}
@@ -368,7 +369,7 @@ export default function Page() {
                         <div>
                           <p className="text-sm font-semibold text-gray-900">{challan.challanNumber}</p>
                           <p className="text-xs text-gray-600">
-                            {new Date(challan.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            {dateText(challan.date, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                           </p>
                         </div>
                         <p className="text-sm font-bold text-indigo-600">{formatCurrency(challan.amount)}</p>

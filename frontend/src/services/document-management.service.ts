@@ -107,7 +107,7 @@ function normalizeRepoDoc(row: any): DocumentRepository {
     documentCategory: row.docCategory ?? 'other',
     fileName: row.fileName ?? '',
     fileUrl: row.fileUrl ?? '',
-    fileSize: row.fileSize ? Number(row.fileSize) : undefined,
+    fileSize: row.fileSize || undefined,
     fileType: row.fileType ?? undefined,
     description: row.remarks ?? undefined,
     tags: row.tags ?? [],
@@ -328,7 +328,8 @@ export interface DocumentRepository {
   folderPath?: string;
   fileName: string;
   fileUrl: string;
-  fileSize?: number;
+  /** As stored, e.g. "412 KB". */
+  fileSize?: string;
   fileType?: string;
   description?: string;
   tags: string[];

@@ -91,7 +91,7 @@ export default function RouteMaster() {
     total: routes.length,
     active: routes.filter(r => r.status === 'Active').length,
     totalDistance: routes.reduce((sum, r) => sum + r.distance, 0),
-    avgDistance: routes.length ? Math.round(routes.reduce((sum, r) => sum + r.distance, 0) / routes.length) : 0,
+    avgDistance: routes.length ? Math.round(routes.reduce((sum, r) => sum + r.distance, 0) / (routes.length || 1)) : 0,
     totalToll: routes.reduce((sum, r) => sum + r.tollCharges, 0),
     totalFuelCost: routes.reduce((sum, r) => sum + r.fuelCost, 0)
   };

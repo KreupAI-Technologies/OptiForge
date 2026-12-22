@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Calendar, Clock, DollarSign, Download, Eye, FileText, RefreshCw, Settings, ShoppingCart, Target, Users } from 'lucide-react';
@@ -173,7 +174,7 @@ const ProcurementAnalytics: React.FC = () => {
   const scoreOf = new Map((insights?.topVendors ?? []).map((v) => [v.vendorId, v.evaluationScore]));
   const t = spend?.totals;
   const k = insights?.kpis;
-  const savingsPct = k && k.savingsTarget ? Math.round((k.savingsAchieved / k.savingsTarget) * 100) : null;
+  const savingsPct = k && k.savingsTarget ? percentOf(k.savingsAchieved, k.savingsTarget) : null;
 
   const exportAnalytics = () => {
     if (!spend) return;

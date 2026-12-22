@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
 import { procurementContractService, type ContractInsights } from '@/services/procurement-contract.service'
 import { money } from '@/components/ui/LiveTabShell'
@@ -865,7 +866,7 @@ export default function ContractManagement() {
                       <div className="text-xs text-gray-500 text-right">
                         {e.by}
                         <br />
-                        {new Date(e.at).toLocaleString()}
+                        {dateTimeText(e.at)}
                       </div>
                     </div>
                   ))}

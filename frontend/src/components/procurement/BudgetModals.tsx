@@ -1,5 +1,6 @@
 'use client'
 
+import { percentText } from '@/lib/date-text';
 import { useState } from 'react'
 import {
   X,
@@ -772,7 +773,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
                     <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(forecastData.projectedTotal / (budget?.budgetAmount || 1)) * 100}%` }}></div>
                   </div>
                   <span className="text-xs font-medium text-blue-700">
-                    {((forecastData.projectedTotal / (budget?.budgetAmount || 1)) * 100).toFixed(0)}%
+                    {percentText(forecastData.projectedTotal, budget?.budgetAmount || 1, 0)}%
                   </span>
                 </div>
               </div>

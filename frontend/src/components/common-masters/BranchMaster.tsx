@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Building2, Plus, Search, Filter, Edit2, Trash2, MoreVertical,
@@ -369,7 +370,7 @@ export default function BranchMaster() {
                         </div>
                         <div className="text-xs text-gray-500">
                           Profit: {branch.performance.profit &&
-                            ((branch.performance.profit / branch.performance.revenue) * 100).toFixed(1)}%
+                            percentText(branch.performance.profit, branch.performance.revenue, 1)}%
                         </div>
                       </div>
                     )}

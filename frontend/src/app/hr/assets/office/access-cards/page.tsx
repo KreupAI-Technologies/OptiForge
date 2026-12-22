@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Key, User, Calendar, AlertCircle, CheckCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -327,13 +328,13 @@ export default function Page() {
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${cardTypeColors[card.cardType]}`}>
-                      {(card.cardType ?? '').charAt(0).toUpperCase() + card.cardType.slice(1)}
+                      {(card.cardType ?? '').charAt(0).toUpperCase() + (card.cardType ?? '').slice(1)}
                     </span>
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${accessLevelColors[card.accessLevel]}`}>
-                      {(card.accessLevel ?? '').charAt(0).toUpperCase() + card.accessLevel.slice(1)} Access
+                      {(card.accessLevel ?? '').charAt(0).toUpperCase() + (card.accessLevel ?? '').slice(1)} Access
                     </span>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[card.status]}`}>
-                      {(card.status ?? '').charAt(0).toUpperCase() + card.status.slice(1)}
+                      {(card.status ?? '').charAt(0).toUpperCase() + (card.status ?? '').slice(1)}
                     </span>
                     {expiringSoon && (
                       <span className="px-2 py-1 text-xs font-semibold rounded bg-yellow-50 text-yellow-700 flex items-center gap-1">
@@ -346,7 +347,7 @@ export default function Page() {
                 {card.expiryDate && (
                   <div className="text-right">
                     <p className="text-xs text-gray-500 uppercase font-medium mb-1">Expires On</p>
-                    <p className="text-lg font-bold text-blue-600">{new Date(card.expiryDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                    <p className="text-lg font-bold text-blue-600">{dateText(card.expiryDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
                 )}
               </div>
@@ -364,7 +365,7 @@ export default function Page() {
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Issue Date</p>
                   <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                     <Calendar className="h-4 w-4 text-gray-500" />
-                    {new Date(card.issueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(card.issueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div>

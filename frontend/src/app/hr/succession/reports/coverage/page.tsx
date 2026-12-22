@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { PieChart, Target, Users, AlertCircle, CheckCircle, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
@@ -48,7 +49,7 @@ export default function Page() {
   const totalCritical = rows.reduce((sum, d) => sum + d.criticalPositions, 0);
   const totalCovered = rows.reduce((sum, d) => sum + d.coveredPositions, 0);
   const totalUncovered = rows.reduce((sum, d) => sum + d.uncoveredPositions, 0);
-  const overallCoverage = totalPositions ? Math.round((totalCovered / totalPositions) * 100) : 0;
+  const overallCoverage = totalPositions ? percentOf(totalCovered, totalPositions) : 0;
   const totalSuccessors = rows.reduce((sum, d) => sum + d.totalSuccessors, 0);
   const avgSuccessors = (totalPositions ? totalSuccessors / totalPositions : 0).toFixed(1);
   const totalReadyNow = rows.reduce((sum, d) => sum + d.readyNow, 0);

@@ -77,7 +77,7 @@ export default function Page() {
     completed: rows.filter(r => r.status === 'completed').length,
     avgRating: (() => {
       const rated = rows.filter(r => r.performanceRating);
-      return rated.length ? Math.round((rated.reduce((sum, r) => sum + (r.performanceRating || 0), 0) / rated.length) * 10) / 10 : 0;
+      return rated.length ? Math.round((rated.reduce((sum, r) => sum + (r.performanceRating || 0), 0) / (rated.length || 1)) * 10) / 10 : 0;
     })()
   };
 
@@ -328,7 +328,7 @@ export default function Page() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{review.employeeName}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[review.status]}`}>
-                    {(review.status ?? '').charAt(0).toUpperCase() + review.status.slice(1)}
+                    {(review.status ?? '').charAt(0).toUpperCase() + (review.status ?? '').slice(1)}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600">{review.designation} • {review.department} • {review.employeeCode}</p>
@@ -369,7 +369,7 @@ export default function Page() {
                           review.recommendation === 'extend' ? 'bg-orange-100 text-orange-700' :
                           'bg-red-100 text-red-700'
                         }`}>
-                          {(review.recommendation ?? '').charAt(0).toUpperCase() + review.recommendation.slice(1)}
+                          {(review.recommendation ?? '').charAt(0).toUpperCase() + (review.recommendation ?? '').slice(1)}
                         </span>
                       )}
                     </div>

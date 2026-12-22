@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   FileText,
@@ -318,7 +319,7 @@ export default function AnalyticsReportsPage() {
       const res = await inventoryService.getAgingItems(config?.warehouse);
       const b = res?.summary?.buckets ?? {};
       const total = res?.summary?.totalValue ?? 0;
-      const pct = (v: number) => (total > 0 ? Number(((v / total) * 100).toFixed(1)) : 0);
+      const pct = (v: number) => (total > 0 ? Number(percentText(v, total, 1)) : 0);
       const mk = (bk: any) => ({ quantity: bk?.count ?? 0, value: bk?.value ?? 0, percentage: pct(bk?.value ?? 0) });
       setAgingResult({
         reportDate: config.reportDate,

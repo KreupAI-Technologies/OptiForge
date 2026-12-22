@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { AfterSalesPartsService } from '@/services/after-sales-parts.service';
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
@@ -500,7 +501,7 @@ export default function PartsConsumptionPage() {
                     <div className="space-y-1">
                       <div className="text-sm font-medium text-gray-900">{consumption.consumptionId}</div>
                       <div className="text-xs text-gray-500">
-                        {new Date(consumption.consumptionDate).toLocaleDateString()}
+                        {dateText(consumption.consumptionDate)}
                       </div>
                       {consumption.workOrderNumber && (
                         <div className="text-xs text-blue-600">WO: {consumption.workOrderNumber}</div>
@@ -667,7 +668,7 @@ export default function PartsConsumptionPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Date:</span>
-                    <span className="font-medium">{new Date(selectedConsumption.consumptionDate).toLocaleDateString()}</span>
+                    <span className="font-medium">{dateText(selectedConsumption.consumptionDate)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Technician:</span>

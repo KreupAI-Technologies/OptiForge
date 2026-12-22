@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -253,7 +254,7 @@ export default function PettyCashPage() {
                                     {transactions.map((txn) => (
                                         <tr key={txn.id} className="hover:bg-gray-50">
                                             <td className="px-4 py-3 text-sm">
-                                                {new Date(txn.date).toLocaleDateString()}
+                                                {dateText(txn.date)}
                                             </td>
                                             <td className="px-4 py-3 text-sm">{txn.custodian}</td>
                                             <td className="px-4 py-3 text-sm">{txn.purpose}</td>

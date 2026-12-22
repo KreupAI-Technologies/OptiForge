@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, {
   useState,
   useEffect,
@@ -242,7 +243,7 @@ export function useStaggeredLoad(options: UseStaggeredLoadOptions): UseStaggered
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const isComplete = visibleCount >= totalItems;
-  const progress = totalItems > 0 ? Math.round((visibleCount / totalItems) * 100) : 0;
+  const progress = totalItems > 0 ? percentOf(visibleCount, totalItems) : 0;
 
   const loadNextBatch = useCallback(() => {
     setVisibleCount(prev => {

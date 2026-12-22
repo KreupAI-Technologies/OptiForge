@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService, PmMilestoneTemplate } from '@/services/ProjectManagementService';
@@ -435,7 +436,7 @@ export default function MilestoneTemplatesPage() {
 
       <div className="border-t border-gray-200 pt-4">
        <p className="text-xs text-gray-500 mb-3">
-        Last used {new Date(template.lastUsed).toLocaleDateString('en-IN')} • Created by {template.createdBy}
+        Last used {dateText(template.lastUsed, 'en-IN')} • Created by {template.createdBy}
        </p>
        <div className="space-y-2">
         <div className="flex gap-2">

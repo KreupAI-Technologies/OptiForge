@@ -5,6 +5,7 @@
  * that type stored in /cpq/settings/integrations, a server-side connection
  * test, and the sync log for the system. Secrets are write-only.
  */
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, PlugZap, RefreshCw } from 'lucide-react';
 import { PricingCrud, FieldDef, ColumnDef, PricingResource, opts } from './PricingCrud';
@@ -136,7 +137,7 @@ function SyncLog({ system, refreshKey }: { system: string; refreshKey: number })
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-t">
-                <td className="px-3 py-2 whitespace-nowrap">{r.createdAt ? new Date(r.createdAt).toLocaleString() : ''}</td>
+                <td className="px-3 py-2 whitespace-nowrap">{r.createdAt ? dateTimeText(r.createdAt) : ''}</td>
                 <td className="px-3 py-2">{r.operation}</td>
                 <td className="px-3 py-2">{r.records}</td>
                 <td className="px-3 py-2">

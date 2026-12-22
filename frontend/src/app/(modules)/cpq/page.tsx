@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { cpqAnalyticsLiveService, type CPQQuoteRow } from '@/services/cpq/cpq-analytics-live.service'
@@ -106,14 +107,14 @@ export default function CPQDashboardPage() {
     },
     {
       label: 'Win Rate',
-      value: won + lost ? `${Math.round((won / (won + lost)) * 100)}%` : '—',
+      value: won + lost ? `${percentOf(won, won + lost)}%` : '—',
       note: `${won} won, ${lost} declined or expired`,
       icon: Target,
       color: 'purple',
     },
     {
       label: 'Avg Time to Send',
-      value: sendDays.length ? `${(sendDays.reduce((a, b) => a + b, 0) / sendDays.length).toFixed(1)} days` : '—',
+      value: sendDays.length ? `${(sendDays.reduce((a, b) => a + b, 0) / (sendDays.length || 1)).toFixed(1)} days` : '—',
       note: `${sendDays.length} quotes sent`,
       icon: Clock,
       color: 'orange',

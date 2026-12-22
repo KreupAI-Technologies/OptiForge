@@ -393,7 +393,7 @@ export default function ProcurementCalendar() {
                 {React.createElement(eventTypes[selectedEvent.type as keyof typeof eventTypes].icon, {
                   className: 'h-4 w-4'
                 })}
-                {(selectedEvent.type ?? '').charAt(0).toUpperCase() + selectedEvent.type.slice(1)}
+                {(selectedEvent.type ?? '').charAt(0).toUpperCase() + (selectedEvent.type ?? '').slice(1)}
               </div>
             </div>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { useRouter } from 'next/navigation';
@@ -124,8 +125,8 @@ export default function ProfitabilityAnalysisPage() {
     totalRevenue: mockProjects.reduce((sum, p) => sum + p.actualRevenue, 0),
     totalCost: mockProjects.reduce((sum, p) => sum + p.actualCost + p.indirectCosts.total, 0),
     totalProfit: mockProjects.reduce((sum, p) => sum + p.netProfit, 0),
-    avgGrossMargin: mockProjects.reduce((sum, p) => sum + p.grossMargin, 0) / mockProjects.length,
-    avgNetMargin: mockProjects.reduce((sum, p) => sum + p.netMargin, 0) / mockProjects.length,
+    avgGrossMargin: mockProjects.reduce((sum, p) => sum + (Number(p.grossMargin) || 0), 0) / (mockProjects.length || 1),
+    avgNetMargin: mockProjects.reduce((sum, p) => sum + (Number(p.netMargin) || 0), 0) / (mockProjects.length || 1),
     profitableProjects: mockProjects.filter(p => p.netProfit > 0).length,
     lossProjects: mockProjects.filter(p => p.netProfit <= 0).length,
     bestPerformer: mockProjects.sort((a, b) => b.netMargin - a.netMargin)[0]?.projectName || 'N/A',
@@ -370,7 +371,7 @@ export default function ProfitabilityAnalysisPage() {
                   {metrics.profitableProjects}/{metrics.totalProjects}
                 </p>
                 <p className="text-xs text-green-600 mt-1">
-                  {((metrics.profitableProjects / metrics.totalProjects) * 100).toFixed(0)}% profitable
+                  {percentOf(metrics.profitableProjects, metrics.totalProjects)}% profitable
                 </p>
               </div>
               <div className="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center">

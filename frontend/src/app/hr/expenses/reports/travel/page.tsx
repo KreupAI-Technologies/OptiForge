@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { TrendingUp, Download, MapPin, Plane, Hotel, Users, Calendar, AlertCircle } from 'lucide-react';
 import * as XLSX from '@/lib/xlsx-export';
@@ -236,7 +237,7 @@ export default function TravelAnalyticsPage() {
             <p className="text-sm font-medium text-gray-700">Flight</p>
           </div>
           <p className="text-2xl font-bold text-gray-900">₹{(stats.flight / 1000).toFixed(0)}k</p>
-          <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? Math.round((stats.flight / stats.cost) * 100) : 0}% of total</p>
+          <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.flight, stats.cost) : 0}% of total</p>
         </div>
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
@@ -245,7 +246,7 @@ export default function TravelAnalyticsPage() {
             <p className="text-sm font-medium text-gray-700">Hotel</p>
           </div>
           <p className="text-2xl font-bold text-gray-900">₹{(stats.hotel / 1000).toFixed(0)}k</p>
-          <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? Math.round((stats.hotel / stats.cost) * 100) : 0}% of total</p>
+          <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.hotel, stats.cost) : 0}% of total</p>
         </div>
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
@@ -254,7 +255,7 @@ export default function TravelAnalyticsPage() {
             <p className="text-sm font-medium text-gray-700">Meals</p>
           </div>
           <p className="text-2xl font-bold text-gray-900">₹{(stats.meals / 1000).toFixed(0)}k</p>
-          <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? Math.round((stats.meals / stats.cost) * 100) : 0}% of total</p>
+          <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.meals, stats.cost) : 0}% of total</p>
         </div>
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
@@ -263,7 +264,7 @@ export default function TravelAnalyticsPage() {
             <p className="text-sm font-medium text-gray-700">Transport</p>
           </div>
           <p className="text-2xl font-bold text-gray-900">₹{(stats.transport / 1000).toFixed(0)}k</p>
-          <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? Math.round((stats.transport / stats.cost) * 100) : 0}% of total</p>
+          <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.transport, stats.cost) : 0}% of total</p>
         </div>
       </div>
 
@@ -350,9 +351,9 @@ export default function TravelAnalyticsPage() {
                   <td className="px-3 py-2 text-sm text-gray-700">{trip.purpose}</td>
                   <td className="px-3 py-2">
                     <div className="text-xs text-gray-600">
-                      {new Date(trip.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} -
+                      {dateText(trip.startDate, 'en-IN', { day: 'numeric', month: 'short' })} -
                       {' '}
-                      {new Date(trip.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                      {dateText(trip.endDate, 'en-IN', { day: 'numeric', month: 'short' })}
                     </div>
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-700">{trip.days}</td>

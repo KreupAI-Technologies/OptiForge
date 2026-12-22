@@ -107,7 +107,7 @@ export default function KitsPage() {
 
   const totalKits = kits.filter(k => k.status === 'active').length;
   const totalAssemblies = kits.reduce((sum, k) => sum + k.assemblyCount, 0);
-  const avgComponents = kits.length > 0 ? Math.round(kits.reduce((sum, k) => sum + k.componentCount, 0) / kits.length) : 0;
+  const avgComponents = kits.length > 0 ? Math.round(kits.reduce((sum, k) => sum + k.componentCount, 0) / (kits.length || 1)) : 0;
   const mostUsedKit = kits.length > 0 ? kits.reduce((max, k) => k.assemblyCount > max.assemblyCount ? k : max, kits[0]) : undefined;
 
   const filteredKits = kits.filter(kit => {

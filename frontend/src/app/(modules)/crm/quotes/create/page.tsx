@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Save, Send, Eye, Plus, X, Search, Calculator, Percent, DollarSign, Calendar, User, Building2, Mail, Phone, FileText, Package, Trash2 } from 'lucide-react';
@@ -635,7 +636,7 @@ function CreateQuoteForm() {
                       </span>
                     </div>
                     <div className="text-xs text-green-600 mt-1">
-                      {(((itemDiscounts + globalDiscountAmount) / subtotal) * 100).toFixed(1)}% off original price
+                      {percentText(itemDiscounts + globalDiscountAmount, subtotal, 1)}% off original price
                     </div>
                   </div>
                 )}

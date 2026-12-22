@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { FileSignature, Plus, Eye, Edit, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import apiClient from '@/lib/api-client';
@@ -289,11 +290,11 @@ export default function DeclarationsPage() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{dec.declarationType}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[dec.status]}`}>
-                    {(dec.status ?? '').charAt(0).toUpperCase() + dec.status.slice(1).replace('_', ' ')}
+                    {(dec.status ?? '').charAt(0).toUpperCase() + (dec.status ?? '').slice(1).replace('_', ' ')}
                   </span>
                   {dec.proofStatus && (
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${proofStatusColors[dec.proofStatus]}`}>
-                      Proof: {(dec.proofStatus ?? '').charAt(0).toUpperCase() + dec.proofStatus.slice(1)}
+                      Proof: {(dec.proofStatus ?? '').charAt(0).toUpperCase() + (dec.proofStatus ?? '').slice(1)}
                     </span>
                   )}
                 </div>
@@ -309,14 +310,14 @@ export default function DeclarationsPage() {
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Submitted On</p>
                 <p className="text-sm font-semibold text-gray-900">
-                  {new Date(dec.submittedOn).toLocaleDateString('en-IN')}
+                  {dateText(dec.submittedOn, 'en-IN')}
                 </p>
               </div>
               {dec.approvedBy && (
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Approved By</p>
                   <p className="text-sm font-semibold text-gray-900">{dec.approvedBy}</p>
-                  <p className="text-xs text-gray-500">{new Date(dec.approvedOn!).toLocaleDateString('en-IN')}</p>
+                  <p className="text-xs text-gray-500">{dateText(dec.approvedOn!, 'en-IN')}</p>
                 </div>
               )}
             </div>

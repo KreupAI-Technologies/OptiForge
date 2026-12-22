@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -943,7 +944,7 @@ export default function ApprovalsPage() {
                               {c.authorName || c.authorId || 'Unknown'}
                             </span>
                             <span className="text-xs text-gray-400">
-                              {c.createdAt ? new Date(c.createdAt).toLocaleString() : ''}
+                              {c.createdAt ? dateTimeText(c.createdAt) : ''}
                             </span>
                           </div>
                           <p className="text-sm text-gray-700 mt-1 whitespace-pre-wrap">{c.body}</p>

@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 
 // Types
@@ -221,7 +222,7 @@ export function OperatorWorkstation({
     run(() => onQuickAction(action), label);
   };
 
-  const progress = job.targetQuantity ? Math.round((job.completedQuantity / job.targetQuantity) * 100) : 0;
+  const progress = job.targetQuantity ? percentOf(job.completedQuantity, job.targetQuantity) : 0;
 
   const getStatusColor = (status: JobStatus) => {
     switch (status) {

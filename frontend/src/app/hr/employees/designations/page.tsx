@@ -140,7 +140,7 @@ export default function DesignationsPage() {
   const stats = useMemo(() => {
     const totalEmployees = designations.reduce((sum, d) => sum + d.employeeCount, 0);
     const avgSalaryOverall = designations.length
-      ? designations.reduce((sum, d) => sum + d.avgSalary, 0) / designations.length
+      ? designations.reduce((sum, d) => sum + d.avgSalary, 0) / (designations.length || 1)
       : 0;
     return {
       total: designations.length,

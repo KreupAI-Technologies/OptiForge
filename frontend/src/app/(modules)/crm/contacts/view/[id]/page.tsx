@@ -260,10 +260,10 @@ export default function ViewContactPage() {
                 <p className="text-base text-gray-500">{contact.company}</p>
                 <div className="flex items-center space-x-4 mt-2">
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full ${contactTypeColors[contact.contactType]}`}>
-                    {(contact.contactType ?? '').charAt(0).toUpperCase() + contact.contactType.slice(1)} Contact
+                    {(contact.contactType ?? '').charAt(0).toUpperCase() + (contact.contactType ?? '').slice(1)} Contact
                   </span>
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full ${statusColors[contact.status]}`}>
-                    {(contact.status ?? '').charAt(0).toUpperCase() + contact.status.slice(1)}
+                    {(contact.status ?? '').charAt(0).toUpperCase() + (contact.status ?? '').slice(1)}
                   </span>
                 </div>
               </div>
@@ -427,7 +427,7 @@ export default function ViewContactPage() {
                 <div>
                   <p className="text-xs font-medium text-gray-500 uppercase mb-1">Contact Type</p>
                   <span className={`inline-block px-3 py-1 text-sm font-semibold rounded-full ${contactTypeColors[contact.contactType]}`}>
-                    {(contact.contactType ?? '').charAt(0).toUpperCase() + contact.contactType.slice(1)} Contact
+                    {(contact.contactType ?? '').charAt(0).toUpperCase() + (contact.contactType ?? '').slice(1)} Contact
                   </span>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { exportDashboardCsv } from '@/components/cpq/CpqUi'
 import {
@@ -84,7 +85,7 @@ export default function CPQAnalyticsQuotesPage() {
     (s, idx) => ({
       name: s.status,
       count: s.count,
-      value: statusTotal ? Math.round((s.count / statusTotal) * 100) : 0,
+      value: statusTotal ? percentOf(s.count, statusTotal) : 0,
       color: STATUS_COLORS[idx % STATUS_COLORS.length],
     })
   )
@@ -94,7 +95,7 @@ export default function CPQAnalyticsQuotesPage() {
   }))
 
   const fmtMoney = (v: number) =>
-    new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(v || 0)
+    new Intl.NumberFormat('en-US', { notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(v || 0)
 
   const hasData =
     volumeTrend.length > 0 || statusDistribution.length > 0 || metrics.totalQuotes > 0
@@ -119,7 +120,7 @@ export default function CPQAnalyticsQuotesPage() {
     {
       title: 'Turnaround',
       text: sentCount
-        ? `${Math.round((within8h / sentCount) * 100)}% of sent quotes went out within 8 hours; ${slowest} took more than a day.`
+        ? `${percentOf(within8h, sentCount)}% of sent quotes went out within 8 hours; ${slowest} took more than a day.`
         : 'No quotes have been sent to customers in this period yet.',
     },
     {
@@ -422,7 +423,7 @@ export default function CPQAnalyticsQuotesPage() {
             <p className="text-xs text-gray-600">
               {sentCount ? (
                 <>
-                  <strong className="text-green-600">{Math.round((within8h / sentCount) * 100)}% of sent quotes</strong> went out within 8 hours
+                  <strong className="text-green-600">{percentOf(within8h, sentCount)}% of sent quotes</strong> went out within 8 hours
                 </>
               ) : (
                 'No quotes sent in this period'

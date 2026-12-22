@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { commonMastersService } from '@/services/common-masters.service';
 import {
@@ -74,6 +75,18 @@ interface CostCenter {
   };
 }
 
+/** The API keeps code, name and whether it is in use; amounts show as 0 until a budget is recorded. */
+const toCostCenter = (row: any) => ({
+  ...row,
+  status: row.status ?? (row.isActive === false ? 'Inactive' : 'Active'),
+  budget: row.budget ?? { annual: 0, quarterly: 0, monthly: 0, allocated: 0, utilized: 0, available: 0, currency: 'USD' },
+  performance: row.performance ?? { efficiency: 0, variance: 0, utilizationRate: 0 },
+  allocation: row.allocation ?? { drivers: [] },
+  accounting: row.accounting ?? {},
+  expenses: row.expenses ?? {},
+  controls: row.controls ?? {},
+});
+
 export default function CostCenterMaster() {
   const [costCenters, setCostCenters] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -95,7 +108,7 @@ export default function CostCenterMaster() {
     try {
       setLoading(true);
       const data = await commonMastersService.getAllCostCenters();
-      setCostCenters(data);
+      setCostCenters(data.map(toCostCenter));
     } catch (error) {
       console.error('Failed to load cost centers:', error);
     } finally {
@@ -204,7 +217,7 @@ export default function CostCenterMaster() {
   };
 
   const getBudgetUtilization = (budget: any) => {
-    const utilization = (budget.utilized / budget.allocated) * 100;
+    const utilization = percentOf(budget.utilized, budget.allocated);
     const color = utilization > 90 ? 'bg-red-500' : utilization > 75 ? 'bg-yellow-500' : 'bg-green-500';
     return (
       <div className="w-full">

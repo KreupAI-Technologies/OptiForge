@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Users, TrendingUp, BarChart3, PieChart, AlertCircle } from 'lucide-react';
 import {
@@ -323,7 +324,7 @@ export default function Page() {
           </div>
           <div className="bg-white rounded-lg p-3">
             <p className="text-xs text-gray-600 uppercase font-medium mb-1">Target Achievement</p>
-            <p className="text-3xl font-bold text-orange-700">{((leadershipMetrics.femalePercentage / leadershipMetrics.targetFemaleLeadership) * 100).toFixed(1)}%</p>
+            <p className="text-3xl font-bold text-orange-700">{percentText(leadershipMetrics.femalePercentage, leadershipMetrics.targetFemaleLeadership, 1)}%</p>
             <p className="text-xs text-orange-600 mt-2">Target: {leadershipMetrics.targetFemaleLeadership}%</p>
           </div>
         </div>

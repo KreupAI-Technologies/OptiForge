@@ -1,5 +1,6 @@
 'use client'
 
+import { percentText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -466,7 +467,7 @@ export default function BudgetManagementPage() {
           className={`text-sm font-medium ${totalVariance > 0 ? 'text-green-600' : totalVariance < 0 ? 'text-red-600' : 'text-gray-600'
            }`}
          >
-          {totalBudget > 0 ? ((totalVariance / totalBudget) * 100).toFixed(1) : 0}%
+          {totalBudget > 0 ? percentText(totalVariance, totalBudget, 1) : 0}%
          </span>
         </td>
         <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">

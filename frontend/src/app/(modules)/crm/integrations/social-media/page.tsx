@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Linkedin, Twitter, Facebook, Instagram, Youtube, MessageCircle, Users, Heart, Share2, Link as LinkIcon, Settings, Trash2 } from 'lucide-react'
@@ -163,7 +164,7 @@ export default function SocialMediaIntegrationPage() {
 
   const leadsFor = (platform: Platform) => socialLeads.filter((l) => platformOf(l.source) === platform).length
   const totalFollowers = accounts.reduce((sum, acc) => sum + acc.followers, 0)
-  const avgEngagement = accounts.length ? accounts.reduce((sum, acc) => sum + acc.engagement, 0) / accounts.length : 0
+  const avgEngagement = accounts.length ? accounts.reduce((sum, acc) => sum + acc.engagement, 0) / (accounts.length || 1) : 0
   const activeAccounts = accounts.filter((acc) => acc.connected).length
   const totalPosts = accounts.reduce((sum, acc) => sum + acc.posts, 0)
 
@@ -248,7 +249,7 @@ export default function SocialMediaIntegrationPage() {
                   ))}
                 </div>
                 <div className="text-xs text-gray-500 mb-3">
-                  Figures updated: {account.lastSync ? new Date(account.lastSync).toLocaleString() : 'never'}
+                  Figures updated: {account.lastSync ? dateTimeText(account.lastSync) : 'never'}
                 </div>
                 <div className="flex gap-2">
                   <button

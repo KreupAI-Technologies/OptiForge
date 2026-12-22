@@ -1,5 +1,6 @@
 'use client'
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { costEstimateService, CostEstimate } from '@/services/estimation-cost-estimate.service'
 import {
@@ -105,12 +106,12 @@ export default function EstimationDashboard() {
           convertedToOrders: converted,
           totalEstimatedValue: totalValue,
           avgEstimateValue: total > 0 ? Math.round(totalValue / total) : 0,
-          conversionRate: total > 0 ? Number(((converted / total) * 100).toFixed(1)) : 0,
+          conversionRate: total > 0 ? Number(percentText(converted, total, 1)) : 0,
           avgProcessingTime: 0,
           estimatesThisMonth: thisMonth,
           winRate:
             approved + converted > 0
-              ? Number((((approved + converted) / total) * 100).toFixed(1))
+              ? Number(percentText(approved + converted, total, 1))
               : 0,
         })
 

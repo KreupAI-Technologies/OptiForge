@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState } from 'react'
 import { X, Package, Edit, Plus, Minus, AlertTriangle, TrendingUp, TrendingDown, BarChart, Download, Printer, Eye, Search, MapPin, DollarSign, Calendar, Clock, User, FileText, CheckCircle } from 'lucide-react'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
@@ -134,7 +135,7 @@ const formatCurrency = (amount: number) => {
 }
 
 const formatDateTime = (date: string) => {
-  return new Date(date).toLocaleString('en-US', {
+  return dateTimeText(date, 'en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

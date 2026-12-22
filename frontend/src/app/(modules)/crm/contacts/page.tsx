@@ -352,7 +352,7 @@ export default function ContactsPage() {
           department: newRoleData.department,
           isPrimary: (c.roles ?? []).length === 0
         };
-        return { ...c, roles: [...c.roles, newRole] };
+        return { ...c, roles: [...(c.roles ?? []), newRole] };
       }
       return c;
     }));
@@ -974,11 +974,11 @@ export default function ContactsPage() {
                 <td className="px-3 py-2">
                   <div className="space-y-1">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[contact.status]}`}>
-                      {(contact.status ?? '').charAt(0).toUpperCase() + contact.status.slice(1)}
+                      {(contact.status ?? '').charAt(0).toUpperCase() + (contact.status ?? '').slice(1)}
                     </span>
                     <div>
                       <span className={`px-2 py-1 text-xs font-semibold rounded-full ${typeColors[contact.type]}`}>
-                        {(contact.type ?? '').charAt(0).toUpperCase() + contact.type.slice(1)}
+                        {(contact.type ?? '').charAt(0).toUpperCase() + (contact.type ?? '').slice(1)}
                       </span>
                     </div>
                   </div>

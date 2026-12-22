@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   Shield,
@@ -303,7 +304,7 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
                             </div>
 
                             <p className="text-xs text-gray-600">
-                              Requested by {request.requestedBy} on {new Date(request.requestedAt).toLocaleString()}
+                              Requested by {request.requestedBy} on {dateTimeText(request.requestedAt)}
                             </p>
                           </div>
                         </div>
@@ -407,7 +408,7 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
                                 <p className="text-sm font-semibold text-gray-900">{approver.name}</p>
                                 <p className="text-xs text-gray-600">{getRoleLabel(approver.role)}</p>
                                 {approver.respondedAt && (
-                                  <p className="text-xs text-gray-500 mt-1">{new Date(approver.respondedAt).toLocaleString()}</p>
+                                  <p className="text-xs text-gray-500 mt-1">{dateTimeText(approver.respondedAt)}</p>
                                 )}
                                 {approver.comments && <p className="text-xs text-gray-700 mt-1 italic">"{approver.comments}"</p>}
                                 {approver.declineReason && (

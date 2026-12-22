@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
     Briefcase,
@@ -173,7 +174,7 @@ export default function ProjectHoursPage() {
                         <p className="text-orange-400 text-sm">Hours Used</p>
                         <p className="text-3xl font-bold text-white">{totalStats.totalUsedHours}h</p>
                         <p className="text-xs text-gray-400 mt-1">
-                            {totalStats.totalBudgetHours > 0 ? Math.round((totalStats.totalUsedHours / totalStats.totalBudgetHours) * 100) : 0}% of budget
+                            {totalStats.totalBudgetHours > 0 ? percentOf(totalStats.totalUsedHours, totalStats.totalBudgetHours) : 0}% of budget
                         </p>
                     </div>
                 </div>
@@ -207,7 +208,7 @@ export default function ProjectHoursPage() {
                 <div className="space-y-3">
                     {filteredProjects.map((project) => {
                         const isExpanded = expandedProjects.has(project.id);
-                        const usagePercentage = Math.round((project.usedHours / project.budgetHours) * 100);
+                        const usagePercentage = percentOf(project.usedHours, project.budgetHours);
 
                         return (
                             <div key={project.id} className="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden hover:border-gray-600 transition-all">
@@ -279,11 +280,11 @@ export default function ProjectHoursPage() {
                                                 <div className="space-y-2 text-sm">
                                                     <div className="flex justify-between">
                                                         <span className="text-gray-400">Start Date</span>
-                                                        <span className="text-white">{new Date(project.startDate).toLocaleDateString()}</span>
+                                                        <span className="text-white">{dateText(project.startDate)}</span>
                                                     </div>
                                                     <div className="flex justify-between">
                                                         <span className="text-gray-400">End Date</span>
-                                                        <span className="text-white">{new Date(project.endDate).toLocaleDateString()}</span>
+                                                        <span className="text-white">{dateText(project.endDate)}</span>
                                                     </div>
                                                     <div className="flex justify-between">
                                                         <span className="text-gray-400">Remaining Hours</span>

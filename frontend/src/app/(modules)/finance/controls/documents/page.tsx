@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { FileText, Upload, Download, Eye, Trash2, Folder, Search } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
@@ -145,7 +146,7 @@ export default function DocumentManagementPage() {
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-900">{doc.category}</td>
                   <td className="px-3 py-2 text-sm text-gray-900">{doc.uploadedBy}</td>
-                  <td className="px-3 py-2 text-sm text-gray-900">{doc.uploadDate ? new Date(doc.uploadDate).toLocaleDateString('en-IN') : '-'}</td>
+                  <td className="px-3 py-2 text-sm text-gray-900">{doc.uploadDate ? dateText(doc.uploadDate, 'en-IN') : '-'}</td>
                   <td className="px-3 py-2 text-sm text-gray-900">{doc.size}</td>
                   <td className="px-3 py-2">
                     <div className="flex items-center justify-center gap-2">
@@ -198,7 +199,7 @@ export default function DocumentManagementPage() {
               <div className="flex justify-between"><dt className="text-gray-500">Name</dt><dd className="font-medium text-gray-900">{viewDoc.name}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Category</dt><dd className="text-gray-900">{viewDoc.category}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Uploaded By</dt><dd className="text-gray-900">{viewDoc.uploadedBy}</dd></div>
-              <div className="flex justify-between"><dt className="text-gray-500">Upload Date</dt><dd className="text-gray-900">{viewDoc.uploadDate ? new Date(viewDoc.uploadDate).toLocaleString('en-IN') : '-'}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Upload Date</dt><dd className="text-gray-900">{viewDoc.uploadDate ? dateTimeText(viewDoc.uploadDate, 'en-IN') : '-'}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Size</dt><dd className="text-gray-900">{viewDoc.size}</dd></div>
             </dl>
             <div className="mt-6 flex justify-end gap-2">

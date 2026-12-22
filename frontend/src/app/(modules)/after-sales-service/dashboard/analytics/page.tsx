@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -197,7 +198,7 @@ export default function AnalyticsDashboard() {
           <h1 className="text-2xl font-bold text-gray-900">Analytics Dashboard</h1>
           <p className="text-sm text-gray-500 mt-1">
             Service requests, field jobs, contracts and feedback
-            {data ? ` from ${new Date(data.from).toLocaleDateString('en-IN')}` : ''}
+            {data ? ` from ${dateText(data.from, 'en-IN')}` : ''}
           </p>
         </div>
         <div className="flex items-center gap-3">

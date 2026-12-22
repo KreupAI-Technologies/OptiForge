@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf, percentText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   GraduationCap, BookOpen, Award, Users, Calendar, BarChart3,
@@ -94,7 +95,7 @@ function TrainingDashboardView({
     { icon: GraduationCap, tone: 'text-blue-400', value: programs.length, label: 'Total Programs', sub: `${programs.filter((p) => p.status === 'active').length} open for enrolment` },
     { icon: Calendar, tone: 'text-yellow-400', value: upcoming.length, label: 'Upcoming Batches', sub: `${enrollments.filter((e) => e.status === 'completed').length} completions` },
     { icon: Users, tone: 'text-green-400', value: enrollments.length, label: 'Enrolments', sub: `${enrollments.filter((e) => e.status === 'pending').length} awaiting approval` },
-    { icon: DollarSign, tone: 'text-purple-400', value: `${allocated ? Math.round((used / allocated) * 100) : 0}%`, label: 'Budget Utilised', sub: `₹${(allocated - used).toLocaleString('en-IN')} left` },
+    { icon: DollarSign, tone: 'text-purple-400', value: `${allocated ? percentOf(used, allocated) : 0}%`, label: 'Budget Utilised', sub: `₹${(allocated - used).toLocaleString('en-IN')} left` },
   ];
   return (
     <div className="space-y-4">
@@ -578,7 +579,7 @@ function ReportsSection({
               <p className="text-sm text-gray-400">Enrollments</p>
             </div>
             <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <p className="text-2xl font-bold text-white">{total ? ((completed / total) * 100).toFixed(0) : 0}%</p>
+              <p className="text-2xl font-bold text-white">{total ? percentText(completed, total, 0) : 0}%</p>
               <p className="text-sm text-gray-400">Completion Rate</p>
             </div>
             <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">

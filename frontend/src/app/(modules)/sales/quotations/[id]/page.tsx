@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -262,13 +263,13 @@ export default function QuotationDetailPage() {
                                 <div className="flex items-center gap-2 text-sm text-gray-600">
                                     <Calendar className="h-4 w-4 text-gray-400" /> Quotation Date
                                 </div>
-                                <span className="text-sm font-bold text-gray-900">{new Date(quote.quotationDate).toLocaleDateString()}</span>
+                                <span className="text-sm font-bold text-gray-900">{dateText(quote.quotationDate)}</span>
                             </div>
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2 text-sm text-gray-600">
                                     <Clock className="h-4 w-4 text-blue-400" /> Valid Until
                                 </div>
-                                <span className="text-sm font-bold text-blue-600">{new Date(quote.validUntil).toLocaleDateString()}</span>
+                                <span className="text-sm font-bold text-blue-600">{dateText(quote.validUntil)}</span>
                             </div>
                         </CardContent>
                     </Card>

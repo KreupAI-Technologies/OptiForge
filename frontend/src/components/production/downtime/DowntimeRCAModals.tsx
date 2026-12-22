@@ -13,6 +13,7 @@
 
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import {
@@ -183,7 +184,7 @@ const formatCurrency = (amount: number | null): string => {
 
 const formatDate = (dateString: string | null): string => {
   if (!dateString) return 'N/A'
-  return new Date(dateString).toLocaleDateString('en-US', {
+  return dateText(dateString, 'en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric'

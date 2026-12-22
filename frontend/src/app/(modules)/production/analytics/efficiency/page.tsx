@@ -104,7 +104,7 @@ export default function EfficiencyAnalytics() {
     load()
   }, [load])
 
-  const average = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : 0)
+  const average = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / (xs.length || 1)) * 10) / 10 : 0)
   const yields = (rows: ProductivityMetric[]) => rows.map((r) => r.firstPassYield).filter((n): n is number => n !== null)
 
   const metrics: EfficiencyMetrics = useMemo(() => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { timeText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, Shield, Settings, Database, Server, Activity, AlertTriangle, CheckCircle, TrendingUp, HardDrive, Cpu, Network } from 'lucide-react';
@@ -226,7 +227,7 @@ export default function ITAdminDashboard() {
           {!health && <p className="text-xs text-gray-400 mb-2">Checking...</p>}
           {health && (
             <p className="text-xs text-gray-400 mb-2">
-              Checked {new Date(health.checkedAt).toLocaleTimeString()}
+              Checked {timeText(health.checkedAt)}
             </p>
           )}
           <div className="space-y-3">

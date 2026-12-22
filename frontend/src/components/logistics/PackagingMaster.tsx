@@ -114,7 +114,7 @@ export default function PackagingMaster() {
     active: packaging.filter(p => p.status === 'Active').length,
     reusable: packaging.filter(p => p.reusable).length,
     recyclable: packaging.filter(p => p.recyclable).length,
-    avgCost: packaging.length ? Math.round(packaging.reduce((sum, p) => sum + p.cost, 0) / packaging.length) : 0,
+    avgCost: packaging.length ? Math.round(packaging.reduce((sum, p) => sum + p.cost, 0) / (packaging.length || 1)) : 0,
     totalTypes: new Set(packaging.map(p => p.type)).size
   };
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
 import { Loader2, Mail, Phone, Plus, Send, CheckCircle2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -165,7 +166,7 @@ export default function ProjectNotifyPanel({
                         <div className="font-medium">
                             {(() => {
                                 const d = audience === 'transporter' ? summary.pickupDate : summary.deliveryDate;
-                                return d ? new Date(d).toLocaleDateString() : '—';
+                                return d ? dateText(d) : '—';
                             })()}
                         </div>
                     </div>

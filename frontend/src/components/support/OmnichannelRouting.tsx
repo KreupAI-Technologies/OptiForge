@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { MessageSquare, Mail, Phone, Globe, Users, Clock, Loader2, RefreshCw, Monitor, UserPlus } from 'lucide-react'
@@ -77,8 +78,8 @@ export default function OmnichannelRouting() {
       channel: ch,
       open: all.filter(t => OPEN_STATUSES.includes(t.status)).length,
       today: all.filter(t => new Date(t.createdAt).toDateString() === today).length,
-      avgFirstResponse: firsts.length ? firsts.reduce((s, m) => s + m, 0) / firsts.length : null,
-      csat: rated.length ? rated.reduce((s, t) => s + (t.csatScore ?? 0), 0) / rated.length : null,
+      avgFirstResponse: firsts.length ? firsts.reduce((s, m) => s + m, 0) / (firsts.length || 1) : null,
+      csat: rated.length ? rated.reduce((s, t) => s + (t.csatScore ?? 0), 0) / (rated.length || 1) : null,
     }
   })
 
@@ -87,9 +88,9 @@ export default function OmnichannelRouting() {
 
   const metrics = [
     { label: 'In Queue', value: queue.length, icon: Clock, color: 'text-orange-600' },
-    { label: 'Avg Wait (queue)', value: waits.length ? fmtWait(waits.reduce((s, m) => s + m, 0) / waits.length) : '—', icon: Clock, color: 'text-blue-600' },
+    { label: 'Avg Wait (queue)', value: waits.length ? fmtWait(waits.reduce((s, m) => s + m, 0) / (waits.length || 1)) : '—', icon: Clock, color: 'text-blue-600' },
     { label: 'Longest Wait', value: waits.length ? fmtWait(Math.max(...waits)) : '—', icon: Clock, color: 'text-red-600' },
-    { label: 'First Response in SLA', value: responded.length ? `${Math.round((withinTarget / responded.length) * 100)}%` : '—', icon: Users, color: 'text-purple-600' },
+    { label: 'First Response in SLA', value: responded.length ? `${percentOf(withinTarget, responded.length)}%` : '—', icon: Users, color: 'text-purple-600' },
     { label: 'Agents Available', value: `${agents.filter(a => a.status === 'Available').length}/${agents.length}`, icon: Users, color: 'text-green-600' },
   ]
 

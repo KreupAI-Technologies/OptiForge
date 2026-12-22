@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText, timeText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Navigation,
@@ -158,7 +159,7 @@ export default function TripTrackingPage() {
   const inProgress = trips.filter(t => t.currentStatus === 'in-progress').length;
   const completed = trips.filter(t => t.currentStatus === 'completed').length;
   const onTimeTrips = trips.filter(t => t.currentStatus === 'completed' && t.delays === 0).length;
-  const onTimePercentage = completed > 0 ? ((onTimeTrips / completed) * 100).toFixed(1) : '0';
+  const onTimePercentage = completed > 0 ? percentText(onTimeTrips, completed, 1) : '0';
 
   const filteredTrips = trips.filter(trip => {
     const matchesSearch = (trip.tripId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -332,7 +333,7 @@ export default function TripTrackingPage() {
                     </div>
                     {trip.actualDeparture && (
                       <div className="text-xs text-green-600 mt-1">
-                        Started: {new Date(trip.actualDeparture).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        Started: {timeText(trip.actualDeparture, [], { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     )}
                   </td>

@@ -300,7 +300,7 @@ export default function VendorCategoryMasterPage() {
         <div className="text-sm">
           <div className={`font-medium flex items-center gap-1 ${getRatingColor(value)}`}>
             <Star className="w-3 h-3 fill-current" />
-            {value.toFixed(1)} / 5.0
+            {Number(value) ? `${Number(value).toFixed(1)} / 5.0` : `Grade ${value ?? '—'}`}
           </div>
           {row.requiresQualityInspection && (
             <div className="text-xs text-blue-600 flex items-center gap-1">
@@ -482,8 +482,8 @@ export default function VendorCategoryMasterPage() {
           <div className="text-2xl font-bold text-orange-600">₹{(stats.totalPending / 1000000).toFixed(1)}M</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="text-sm text-gray-600 mb-1">Avg Quality</div>
-          <div className="text-2xl font-bold text-purple-600">{Number(stats.avgQuality ?? 0).toFixed(1)}/5</div>
+          <div className="text-sm text-gray-600 mb-1">Grade A Categories</div>
+          <div className="text-2xl font-bold text-purple-600">{stats.gradeA}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">On-time Delivery</div>

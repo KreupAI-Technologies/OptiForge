@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Mail, Plus, Send, Eye, Users, TrendingUp, Target, Calendar, Search, Filter, Edit, Copy, Trash2, Play, Pause } from 'lucide-react';
@@ -267,11 +268,11 @@ export default function EmailCampaignsPage() {
                     {campaign.scheduledDate && (
                       <span className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />
-                        Scheduled: {new Date(campaign.scheduledDate).toLocaleString()}
+                        Scheduled: {dateTimeText(campaign.scheduledDate)}
                       </span>
                     )}
                     {campaign.sentDate && (
-                      <span>Sent: {new Date(campaign.sentDate).toLocaleDateString()}</span>
+                      <span>Sent: {dateText(campaign.sentDate)}</span>
                     )}
                   </div>
                 </div>

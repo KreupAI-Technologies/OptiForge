@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   Plus,
@@ -273,12 +274,12 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
                         {/* Validity & Stats */}
                         <div className="flex items-center space-x-4 text-xs text-gray-600">
                           {rule.validFrom && (
-                            <span>Valid: {new Date(rule.validFrom).toLocaleDateString()} - {rule.validTo ? new Date(rule.validTo).toLocaleDateString() : 'Ongoing'}</span>
+                            <span>Valid: {dateText(rule.validFrom)} - {rule.validTo ? dateText(rule.validTo) : 'Ongoing'}</span>
                           )}
                           {rule.executionCount !== undefined && (
                             <span>Executed: {rule.executionCount} times</span>
                           )}
-                          <span>Modified: {new Date(rule.lastModified).toLocaleDateString()}</span>
+                          <span>Modified: {dateText(rule.lastModified)}</span>
                         </div>
                       </div>
                     </div>

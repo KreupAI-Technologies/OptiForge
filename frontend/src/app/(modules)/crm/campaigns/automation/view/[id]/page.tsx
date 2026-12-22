@@ -1,4 +1,5 @@
 'use client';
+import { dateText } from '@/lib/date-text';
 import { use } from 'react';
 
 import { useState, useEffect } from 'react';
@@ -180,9 +181,9 @@ export default function AutomationViewPage({ params: paramsPromise }: { params: 
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-6 text-sm text-gray-600 flex items-center gap-4">
-            <span>Created: <strong className="text-gray-900">{automation.createdDate ? new Date(automation.createdDate).toLocaleDateString() : '—'}</strong></span>
+            <span>Created: <strong className="text-gray-900">{automation.createdDate ? dateText(automation.createdDate) : '—'}</strong></span>
             <span>•</span>
-            <span>Last Triggered: <strong className="text-gray-900">{automation.lastTriggered ? new Date(automation.lastTriggered).toLocaleDateString() : 'Never'}</strong></span>
+            <span>Last Triggered: <strong className="text-gray-900">{automation.lastTriggered ? dateText(automation.lastTriggered) : 'Never'}</strong></span>
           </div>
         </>
       )}

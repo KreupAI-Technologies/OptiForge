@@ -135,7 +135,7 @@ export default function LogisticsDashboard() {
           inTransit: inTransit.length,
           delivered: delivered.length,
           pending: pendingCount,
-          avgDeliveryTime: transitDays.length ? Math.round((transitDays.reduce((a, b) => a + b, 0) / transitDays.length) * 10) / 10 : null,
+          avgDeliveryTime: transitDays.length ? Math.round((transitDays.reduce((a, b) => a + b, 0) / (transitDays.length || 1)) * 10) / 10 : null,
           onTimeDeliveryRate: measured.length ? Math.round((onTime.length / measured.length) * 1000) / 10 : null,
           vehiclesActive: new Set(inTransit.filter(s => s.vehicleNumber).map(s => s.vehicleNumber)).size,
           delayedShipments: lateOpen.length + (measured.length - onTime.length),

@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Download, FileText, Calendar, DollarSign, TrendingUp, AlertCircle, CheckCircle, Clock, ChevronLeft, ChevronRight, Send, RefreshCw, Loader2 } from 'lucide-react';
@@ -438,7 +439,7 @@ export default function InvoicesPage() {
                       </div>
                       {balance > 0 && (
                         <div className="text-xs text-gray-500">
-                          {((inv.paidAmount / inv.totalAmount) * 100).toFixed(0)}% paid
+                          {percentText(inv.paidAmount, inv.totalAmount, 0)}% paid
                         </div>
                       )}
                     </td>

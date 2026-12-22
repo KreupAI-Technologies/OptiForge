@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, percentText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, Download, Eye, Edit, UserCheck, UserX, RefreshCw } from 'lucide-react';
@@ -207,7 +208,7 @@ export default function UsersPage() {
             <div>
               <p className="text-green-100 text-sm font-medium">Active Users</p>
               <p className="text-3xl font-bold mt-2">{activeUsers}</p>
-              <p className="text-green-100 text-xs mt-2">{((activeUsers / totalUsers) * 100).toFixed(1)}% of total</p>
+              <p className="text-green-100 text-xs mt-2">{percentText(activeUsers, totalUsers, 1)}% of total</p>
             </div>
             <div className="bg-white/20 rounded-full p-3">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -354,7 +355,7 @@ export default function UsersPage() {
                     {user.department}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
-                    {user.lastLogin ? new Date(user.lastLogin).toLocaleString('en-IN', {
+                    {user.lastLogin ? dateTimeText(user.lastLogin, 'en-IN', {
                       year: 'numeric',
                       month: '2-digit',
                       day: '2-digit',

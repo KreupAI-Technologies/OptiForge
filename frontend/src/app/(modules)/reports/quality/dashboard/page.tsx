@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -262,7 +263,7 @@ export default function QualityDashboardReport() {
                                 const first = data.defectTrend[0]?.defects ?? 0;
                                 const last = data.defectTrend[(data.defectTrend ?? []).length - 1]?.defects ?? 0;
                                 if (first <= 0 || last >= first) return null;
-                                const reduction = Math.round(((first - last) / first) * 100);
+                                const reduction = percentOf(first - last, first);
                                 return (
                                     <div className="flex items-center justify-center gap-2 mt-4 text-green-600">
                                         <TrendingUp className="h-4 w-4" />

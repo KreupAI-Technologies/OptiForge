@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -443,7 +444,7 @@ export default function ViewPurchaseOrderPage() {
             <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
               <p className="text-xs font-medium text-purple-600 uppercase mb-1">Delivery Status</p>
               <p className={`text-lg font-semibold ${deliveryStatusColor}`}>{deliveryStatus}</p>
-              <p className="text-xs text-purple-600 mt-1">{((po.receivedValue / po.total) * 100).toFixed(1)}% completed</p>
+              <p className="text-xs text-purple-600 mt-1">{percentText(po.receivedValue, po.total, 1)}% completed</p>
             </div>
           </div>
 

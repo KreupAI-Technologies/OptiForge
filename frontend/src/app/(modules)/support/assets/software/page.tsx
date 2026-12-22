@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { Package, Shield, Code, Database, Cloud, AlertCircle, CheckCircle, DollarSign, Eye, RefreshCw, Search, Plus, Users, Loader2, Calendar } from 'lucide-react'
 import { supportAssets, daysUntil, type SupportSoftwareAssetRecord } from '@/services/support-assets.service'
@@ -179,7 +180,7 @@ export default function SoftwareAssets() {
             const Icon = categoryIcons[s.category] ?? Package
             const total = s.licenses?.total ?? 0
             const used = s.licenses?.used ?? 0
-            const pct = total ? Math.round((used / total) * 100) : 0
+            const pct = total ? percentOf(used, total) : 0
             const compliance = complianceOf(s)
             const renewIn = daysUntil(s.contract?.renewalDate)
             return (

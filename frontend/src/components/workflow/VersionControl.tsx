@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { GitBranch, GitCommit, Rocket, RotateCcw, Plus, RefreshCw, Clock, User } from 'lucide-react'
 import { Shell } from '@/components/sales/DialogShell'
@@ -146,8 +147,8 @@ export default function VersionControl() {
                   <p className="text-sm text-gray-600">{current.changeDescription}</p>
                   <p className="text-xs text-gray-500 mt-1 flex items-center gap-3 flex-wrap">
                     <span className="flex items-center gap-1"><User className="h-3 w-3" />{current.createdBy ?? 'system'}</span>
-                    <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{new Date(current.createdAt).toLocaleString()}</span>
-                    {current.deployedAt && <span>deployed {new Date(current.deployedAt).toLocaleString()} by {current.deployedBy ?? 'system'}</span>}
+                    <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{dateTimeText(current.createdAt)}</span>
+                    {current.deployedAt && <span>deployed {dateTimeText(current.deployedAt)} by {current.deployedBy ?? 'system'}</span>}
                   </p>
                 </div>
                 <div className="flex gap-2 shrink-0">

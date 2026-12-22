@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, BookOpen, FileText, Video, Download, ThumbsUp, MessageCircle, Filter, ArrowUpDown, ChevronLeft, ChevronRight, Tag, User, Calendar, Star, AlertCircle } from 'lucide-react';
@@ -177,7 +178,7 @@ export default function KnowledgePage() {
     published: articles.filter((a) => a.status === 'published').length,
     totalViews: articles.reduce((sum, a) => sum + a.views, 0),
     avgHelpful: articles.length
-      ? Math.round(articles.reduce((sum, a) => sum + (a.helpful / (a.helpful + a.notHelpful || 1) * 100), 0) / articles.length)
+      ? Math.round(articles.reduce((sum, a) => sum + (a.helpful / (a.helpful + a.notHelpful || 1) * 100), 0) / (articles.length || 1))
       : 0,
   };
 
@@ -201,7 +202,7 @@ export default function KnowledgePage() {
   const getHelpfulPercentage = (helpful: number, notHelpful: number) => {
     const total = helpful + notHelpful;
     if (total === 0) return 0;
-    return Math.round((helpful / total) * 100);
+    return percentOf(helpful, total);
   };
 
   return (
@@ -270,7 +271,7 @@ export default function KnowledgePage() {
         </div>
 
         <button
-          onClick={() => router.push('/support/knowledge')}
+          onClick={() => router.push('/support/knowledge/create')}
           className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
         >
           <Plus className="h-5 w-5" />
@@ -432,7 +433,7 @@ export default function KnowledgePage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${difficultyColors[article.difficulty]}`}>
-                      {(article.difficulty ?? '').charAt(0).toUpperCase() + article.difficulty.slice(1)}
+                      {(article.difficulty ?? '').charAt(0).toUpperCase() + (article.difficulty ?? '').slice(1)}
                     </span>
                     <div className="text-xs text-gray-500 mt-1">{article.estimatedReadTime} min read</div>
                   </td>

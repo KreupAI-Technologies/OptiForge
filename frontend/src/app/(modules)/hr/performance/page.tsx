@@ -165,7 +165,7 @@ export default function PerformancePage() {
       const reviewQuarter = Math.floor(reviewDate.getMonth() / 3);
       return r.status === 'completed' && reviewDate.getFullYear() === now.getFullYear() && reviewQuarter === currentQuarter;
     }).length,
-    avgRating: reviews.length ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1) : '0.0',
+    avgRating: reviews.length ? (reviews.reduce((sum, r) => sum + r.rating, 0) / (reviews.length || 1)).toFixed(1) : '0.0',
     highPerformers: reviews.filter((r) => r.rating >= 4.5).length,
   };
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, TrendingUp, DollarSign, Target, Search, Filter, Download, Plus, Edit, Trash2, Eye, PieChart, BarChart3 } from 'lucide-react';
@@ -103,7 +104,7 @@ export default function CustomerSegmentsPage() {
     // A customer can belong to several segments, so these add up memberships, not distinct customers.
     totalCustomers: activeSegments.reduce((sum, s) => sum + (s.customerCount ?? 0), 0),
     totalRevenue: activeSegments.reduce((sum, s) => sum + (s.totalRevenue ?? 0), 0),
-    avgGrowthRate: growthRates.length ? growthRates.reduce((a, b) => a + b, 0) / growthRates.length : null,
+    avgGrowthRate: growthRates.length ? growthRates.reduce((a, b) => a + b, 0) / (growthRates.length || 1) : null,
   };
 
   const getColorClasses = (color: string) => {
@@ -391,8 +392,8 @@ export default function CustomerSegmentsPage() {
               {/* Metadata */}
               <div className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
                 <div className="flex justify-between">
-                  <span>Created: {new Date(segment.createdDate).toLocaleDateString()}</span>
-                  <span>Updated: {new Date(segment.lastUpdated).toLocaleDateString()}</span>
+                  <span>Created: {dateText(segment.createdDate)}</span>
+                  <span>Updated: {dateText(segment.lastUpdated)}</span>
                 </div>
               </div>
             </div>

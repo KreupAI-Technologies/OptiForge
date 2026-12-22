@@ -8,6 +8,7 @@
  * the existing workflow steps and reads their results.
  */
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -75,7 +76,7 @@ const num = (v: number | string | null | undefined) => {
 };
 const inr = (v: number | string | null | undefined) =>
   `₹${num(v).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
-const fmtDate = (v?: string | null) => (v ? new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '');
+const fmtDate = (v?: string | null) => (v ? dateTimeText(v, 'en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const monthName = (m: number) => new Date(2000, m - 1, 1).toLocaleString('en-IN', { month: 'long' });
 
 function pad(n: number) {

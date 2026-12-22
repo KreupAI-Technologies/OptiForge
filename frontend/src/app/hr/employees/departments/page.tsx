@@ -235,7 +235,7 @@ export default function DepartmentsPage() {
     const totalEmployees = departments.reduce((sum, d) => sum + d.employeeCount, 0);
     const totalActive = departments.reduce((sum, d) => sum + d.activeEmployees, 0);
     const totalContract = departments.reduce((sum, d) => sum + d.contractEmployees, 0);
-    const avgBudgetUtil = departments.reduce((sum, d) => sum + d.budgetUtilization, 0) / departments.length;
+    const avgBudgetUtil = departments.reduce((sum, d) => sum + d.budgetUtilization, 0) / (departments.length || 1);
     return { total: departments.length, totalEmployees, totalActive, totalContract, avgBudgetUtil };
   }, [departments]);
 

@@ -979,7 +979,7 @@ export default function LeadsPage() {
                         }}
                         className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[lead.status]} hover:opacity-80 transition-opacity cursor-pointer`}
                       >
-                        {(lead.status ?? '').charAt(0).toUpperCase() + lead.status.slice(1)}
+                        {(lead.status ?? '').charAt(0).toUpperCase() + (lead.status ?? '').slice(1)}
                       </button>
 
                       {statusDropdownOpen === lead.id && (
@@ -1371,7 +1371,7 @@ export default function LeadsPage() {
                 <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
                   <p className="text-xs font-medium text-green-600 uppercase mb-1">Status</p>
                   <span className={`inline-block px-3 py-1 text-sm font-semibold rounded-full ${statusColors[selectedLead.status]}`}>
-                    {(selectedLead.status ?? '').charAt(0).toUpperCase() + selectedLead.status.slice(1)}
+                    {(selectedLead.status ?? '').charAt(0).toUpperCase() + (selectedLead.status ?? '').slice(1)}
                   </span>
                 </div>
                 <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
@@ -1513,7 +1513,7 @@ export default function LeadsPage() {
                     <div>
                       <p className="text-xs font-medium text-gray-500 uppercase mb-1">Lead Status</p>
                       <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${statusColors[selectedLead.status]}`}>
-                        {(selectedLead.status ?? '').charAt(0).toUpperCase() + selectedLead.status.slice(1)}
+                        {(selectedLead.status ?? '').charAt(0).toUpperCase() + (selectedLead.status ?? '').slice(1)}
                       </span>
                     </div>
                     <div>

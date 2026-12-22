@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -468,7 +469,7 @@ export default function CAPAPage() {
                                                     <p className="text-xs text-gray-500">Date</p>
                                                     <p className="font-medium flex items-center gap-1">
                                                         <Calendar className="w-3 h-3" />
-                                                        {capa.initiatedDate ? new Date(capa.initiatedDate).toLocaleDateString() : 'N/A'}
+                                                        {capa.initiatedDate ? dateText(capa.initiatedDate) : 'N/A'}
                                                     </p>
                                                 </div>
                                                 <div>
@@ -479,7 +480,7 @@ export default function CAPAPage() {
                                                     <p className="text-xs text-gray-500">Target Date</p>
                                                     <p className="font-medium flex items-center gap-1">
                                                         <Target className="w-3 h-3" />
-                                                        {new Date(capa.targetCompletionDate).toLocaleDateString()}
+                                                        {dateText(capa.targetCompletionDate)}
                                                     </p>
                                                 </div>
                                             </div>

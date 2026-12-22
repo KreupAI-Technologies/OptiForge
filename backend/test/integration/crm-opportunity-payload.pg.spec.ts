@@ -101,4 +101,18 @@ describePg('CRM opportunity create/update payload', () => {
       name: 'x',
     });
   });
+
+  it('numbers an SLA the page sends without a code, and reads one interaction by id', async () => {
+    const first = await rep(() =>
+      svc.createSla({ ...validatePrismaBody('CrmSla', { name: 'Gold' }), companyId: A }),
+    );
+    const second = await rep(() =>
+      svc.createSla({ ...validatePrismaBody('CrmSla', { name: 'Silver' }), companyId: A }),
+    );
+    expect(first.slaCode).toMatch(/^SLA-/);
+    expect(second.slaCode).not.toBe(first.slaCode);
+    await expect(
+      rep(async () => svc.findInteraction('00000000-0000-4000-8000-00000000dead')),
+    ).rejects.toThrow('not found');
+  });
 });

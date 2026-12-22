@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, Download, Filter, X, Settings, Activity, AlertCircle, TrendingUp, CheckCircle, XCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -354,7 +355,7 @@ export default function MachineMasterPage() {
       sortable: false,
       render: (value) => (
         <div className="text-xs">
-          <div className="text-gray-900">{new Date(value.nextDate).toLocaleDateString()}</div>
+          <div className="text-gray-900">{dateText(value.nextDate)}</div>
           <div className="text-gray-500 capitalize">{value.frequency}</div>
         </div>
       )
@@ -437,10 +438,10 @@ export default function MachineMasterPage() {
   const stats = useMemo(() => {
     const runningMachines = machines.filter(m => m.operationalStatus === 'running');
     const avgOEE = runningMachines.length
-      ? runningMachines.reduce((sum, m) => sum + m.oee, 0) / runningMachines.length
+      ? runningMachines.reduce((sum, m) => sum + m.oee, 0) / (runningMachines.length || 1)
       : 0;
     const avgUtilization = machines.length
-      ? machines.reduce((sum, m) => sum + m.utilizationRate, 0) / machines.length
+      ? machines.reduce((sum, m) => sum + m.utilizationRate, 0) / (machines.length || 1)
       : 0;
     return {
       total: machines.length,

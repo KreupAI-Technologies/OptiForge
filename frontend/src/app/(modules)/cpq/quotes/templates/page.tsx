@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -514,7 +515,7 @@ export default function CPQQuotesTemplatesPage() {
               </div>
 
               <div className="flex items-center justify-between mb-2 text-xs text-gray-600">
-                <span>Last used: {new Date(template.lastUsed).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
+                <span>Last used: {dateText(template.lastUsed, 'en-IN', { day: '2-digit', month: 'short' })}</span>
                 <span className={`px-2 py-0.5 rounded-full border ${getStatusColor(template.status)}`}>
                   {template.status}
                 </span>

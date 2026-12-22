@@ -390,7 +390,7 @@ export default function LaborTrackingPage() {
             <Field label="Project *" wide>
               <select className={inputCls} value={form.projectId} onChange={set('projectId')}>
                 <option value="">Select project</option>
-                {projectOptions.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                {projectOptions.filter((p) => p.id === form.projectId || projects.some((x) => x.id === p.id)).map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
               </select>
             </Field>
             <Field label="Work package *" wide><input className={inputCls} value={form.workPackage} onChange={set('workPackage')} /></Field>

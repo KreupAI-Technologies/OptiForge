@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Users, Plus, Edit, CheckCircle, Clock, AlertCircle, Eye } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
@@ -291,7 +292,7 @@ export default function NominationsPage() {
                     <h3 className="text-lg font-bold text-gray-900">{nom.nominationType}</h3>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full flex items-center gap-1 ${statusColors[nom.status]}`}>
                       <StatusIcon className="h-3 w-3" />
-                      {(nom.status ?? '').charAt(0).toUpperCase() + nom.status.slice(1)}
+                      {(nom.status ?? '').charAt(0).toUpperCase() + (nom.status ?? '').slice(1)}
                     </span>
                   </div>
                   <p className="text-md font-semibold text-gray-800">{nom.nomineeName}</p>
@@ -328,14 +329,14 @@ export default function NominationsPage() {
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Submitted On</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(nom.submittedOn).toLocaleDateString('en-IN')}
+                    {dateText(nom.submittedOn, 'en-IN')}
                   </p>
                 </div>
                 {nom.approvedBy && (
                   <div>
                     <p className="text-xs text-gray-500 uppercase font-medium mb-1">Approved By</p>
                     <p className="text-sm font-semibold text-gray-900">{nom.approvedBy}</p>
-                    <p className="text-xs text-gray-500">{new Date(nom.approvedOn!).toLocaleDateString('en-IN')}</p>
+                    <p className="text-xs text-gray-500">{dateText(nom.approvedOn!, 'en-IN')}</p>
                   </div>
                 )}
               </div>
@@ -344,7 +345,7 @@ export default function NominationsPage() {
                 <div className="bg-green-50 border border-green-200 rounded p-3 mb-2">
                   <div className="flex items-center gap-2 text-green-800 text-sm">
                     <CheckCircle className="h-4 w-4" />
-                    <span>Approved by <strong>{nom.approvedBy}</strong> on {new Date(nom.approvedOn!).toLocaleDateString('en-IN')}</span>
+                    <span>Approved by <strong>{nom.approvedBy}</strong> on {dateText(nom.approvedOn!, 'en-IN')}</span>
                   </div>
                 </div>
               )}

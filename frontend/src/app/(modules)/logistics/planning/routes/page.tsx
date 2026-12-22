@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Route,
@@ -53,11 +54,11 @@ const mapServiceRouteToUI = (route: ServiceRoute, trips: Trip[]): RouteDetails =
   const delayedTrips = routeTrips.filter(t => t.status === 'Delayed' || (t.delays && (t.delays ?? []).length > 0));
 
   const avgDelay = delayedTrips.length > 0
-    ? delayedTrips.reduce((sum, t) => sum + (t.delays?.reduce((s, d) => s + d.duration, 0) || 0), 0) / delayedTrips.length
+    ? delayedTrips.reduce((sum, t) => sum + (t.delays?.reduce((s, d) => s + d.duration, 0) || 0), 0) / (delayedTrips.length || 1)
     : 0;
 
   const onTime = completedTrips.filter(t => !(t.delays && (t.delays ?? []).length > 0)).length;
-  const reliability = completedTrips.length > 0 ? Math.round((onTime / completedTrips.length) * 100) : null;
+  const reliability = completedTrips.length > 0 ? percentOf(onTime, completedTrips.length) : null;
 
   const routeTypeMap: Record<ServiceRoute['routeType'], RouteDetails['routeType']> = {
     'Direct': 'primary',
@@ -282,7 +283,7 @@ export default function RoutePlanningPage() {
   const totalActiveTrips = routes.filter(r => r.status === 'active').reduce((sum, r) => sum + r.activeTrips, 0);
   const measured = routes.filter(r => r.status === 'active' && r.reliability !== null);
   const avgReliability = measured.length
-    ? (measured.reduce((sum, r) => sum + (r.reliability ?? 0), 0) / measured.length).toFixed(1)
+    ? (measured.reduce((sum, r) => sum + (r.reliability ?? 0), 0) / (measured.length || 1)).toFixed(1)
     : null;
   const totalDistance = routes.filter(r => r.status === 'active').reduce((sum, r) => sum + r.distance, 0);
 

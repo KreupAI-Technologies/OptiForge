@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, RefreshCw, CheckCircle, Plus, Pencil, Bell, ShieldAlert } from 'lucide-react'
 import { Shell } from '@/components/sales/DialogShell'
@@ -203,7 +204,7 @@ export default function ErrorHandling() {
                   </div>
                   <p className="text-sm text-red-700 mt-1 break-words">{f.errorMessage}</p>
                   <p className="text-xs text-gray-500 mt-1">
-                    {new Date(f.failedAt).toLocaleString()} · retries {f.retryCount} · policy {f.policyName ?? 'none matched'}
+                    {dateTimeText(f.failedAt)} · retries {f.retryCount} · policy {f.policyName ?? 'none matched'}
                   </p>
                   {f.resolution && <p className="text-xs text-green-700 mt-1">Resolved: {f.resolution}</p>}
                 </div>

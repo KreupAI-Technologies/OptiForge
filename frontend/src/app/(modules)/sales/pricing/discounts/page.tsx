@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, Search, Filter, Percent, Tag, TrendingDown, Calendar, Package, Users } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -294,7 +295,7 @@ export default function DiscountsPage() {
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar className="h-4 w-4 text-blue-600" />
                   <span className="text-gray-700">
-                    Valid: {new Date(discount.validFrom).toLocaleDateString('en-IN')} - {new Date(discount.validTo).toLocaleDateString('en-IN')}
+                    Valid: {dateText(discount.validFrom, 'en-IN')} - {dateText(discount.validTo, 'en-IN')}
                   </span>
                 </div>
               </div>

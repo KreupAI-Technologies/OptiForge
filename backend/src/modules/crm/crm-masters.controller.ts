@@ -482,6 +482,11 @@ export class CrmMastersController {
     return this.crmMastersService.getInteractionStats(companyOr(companyId, DEFAULT_COMPANY_ID));
   }
 
+  @Get('interactions-v2/:id')
+  async findInteraction(@Param('id') id: string) {
+    return this.crmMastersService.findInteraction(id);
+  }
+
   @Post('interactions-v2')
   @HttpCode(HttpStatus.CREATED)
   async createInteraction(@Body(new PrismaBodyPipe('CrmInteraction')) data: any) {

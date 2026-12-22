@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -213,7 +214,7 @@ export default function ExpenseClaimsPage() {
                                             <td className="px-4 py-3 text-sm">{claim.employeeName}</td>
                                             <td className="px-4 py-3 text-sm">{claim.category}</td>
                                             <td className="px-4 py-3 text-sm">
-                                                {new Date(claim.claimDate).toLocaleDateString()}
+                                                {dateText(claim.claimDate)}
                                             </td>
                                             <td className="px-4 py-3 text-sm text-right font-medium">
                                                 ${Number(claim.totalAmount).toLocaleString()}

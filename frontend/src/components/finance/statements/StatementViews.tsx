@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
@@ -56,7 +57,7 @@ export function ProfitLossSectionView(props: {
             <Figure label="Previous period" value={formatAmount(previous, cur)} note={`${pl.comparePeriod.start} to ${pl.comparePeriod.end}`} />
             <Figure
               label="Share of revenue"
-              value={revenue ? `${((total / revenue) * 100).toFixed(1)}%` : '—'}
+              value={revenue ? `${percentText(total, revenue, 1)}%` : '—'}
               note={`Revenue ${formatAmount(revenue, cur)}`}
             />
           </div>

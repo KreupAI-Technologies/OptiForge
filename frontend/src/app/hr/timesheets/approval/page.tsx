@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { CheckCircle, Clock, Check, X, Eye, AlertCircle, Search, Filter, Calendar } from 'lucide-react';
 import DataTable from '@/components/DataTable';
@@ -172,7 +173,7 @@ export default function TimesheetApprovalPage() {
     { key: 'submittedDate', label: 'Submitted', sortable: true,
       render: (v: string) => (
         <div className="text-sm text-gray-600">
-          {new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+          {dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
         </div>
       )
     },
@@ -393,7 +394,7 @@ export default function TimesheetApprovalPage() {
                 <div className="flex justify-between border-b pb-2">
                   <span className="text-gray-600">Submitted:</span>
                   <span className="font-medium text-gray-900">
-                    {new Date(selectedTimesheet.submittedDate).toLocaleDateString('en-IN', {
+                    {dateText(selectedTimesheet.submittedDate, 'en-IN', {
                       day: 'numeric', month: 'short', year: 'numeric'
                     })}
                   </span>

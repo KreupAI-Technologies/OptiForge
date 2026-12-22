@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import {
   Briefcase,
@@ -358,7 +359,7 @@ export default function JobCostingPage() {
                           {(job.status ?? '').replace('_', ' ').toUpperCase()}
                         </span>
                         <span className="text-xs text-gray-500">
-                          {new Date(job.startDate).toLocaleDateString('en-IN')} - {new Date(job.endDate).toLocaleDateString('en-IN')}
+                          {dateText(job.startDate, 'en-IN')} - {dateText(job.endDate, 'en-IN')}
                         </span>
                       </div>
                     </div>

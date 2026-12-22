@@ -1,5 +1,6 @@
 "use client"
 
+import { percentText } from '@/lib/date-text';
 import React, { useState } from 'react'
 import { X, Plus, CheckCircle, XCircle, AlertTriangle, FileText, Upload, Eye, Edit, Calendar, DollarSign, Building2, User, Clock, RefreshCw, Scale, Award, Send, Download, History, Trash2, Copy, FilePlus } from 'lucide-react'
 import { currentActorName } from '@/lib/current-actor';
@@ -988,7 +989,7 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
             {formData.valueChange !== 0 && (
               <p className={`text-sm mt-1 ${formData.valueChange > 0 ? 'text-red-600' : 'text-green-600'}`}>
                 {formData.valueChange > 0 ? '+' : ''}{formData.currency} {(formData.valueChange ?? 0).toLocaleString()}
-                ({((formData.valueChange / (contract.value || 1)) * 100).toFixed(1)}%)
+                ({percentText(formData.valueChange, contract.value || 1, 1)}%)
               </p>
             )}
           </div>

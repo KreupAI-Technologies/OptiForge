@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -61,12 +62,12 @@ interface Carrier {
 
 export default function LogisticsCarriersPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const router = useRouter();
   const [typeFilter, setTypeFilter] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isAdding, setIsAdding] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const itemsPerPage = 10;
 
@@ -76,22 +77,7 @@ export default function LogisticsCarriersPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   // Add / Edit modal state
-  const [formOpen, setFormOpen] = useState(false);
-  const [editingCarrier, setEditingCarrier] = useState<Carrier | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const emptyForm = {
-    name: '',
-    carrier_type: 'freight' as Carrier['carrier_type'],
-    contact_person: '',
-    contact_number: '',
-    email: '',
-    address: '',
-    contract_type: 'Per-shipment' as Carrier['contract_type'],
-    status: 'active' as Carrier['status'],
-    notes: '',
-  };
-  const [formData, setFormData] = useState(emptyForm);
 
   const loadCarriers = useCallback(async () => {
     setIsLoading(true);
@@ -134,9 +120,9 @@ export default function LogisticsCarriersPage() {
   // Calculate stats
   const stats = {
     activeCarriers: carriers.filter(c => c.status === 'active').length,
-    avgOnTimeRate: (carriers.filter(c => c.status === 'active').reduce((sum, c) => sum + c.on_time_percentage, 0) / carriers.filter(c => c.status === 'active').length).toFixed(1),
+    avgOnTimeRate: (carriers.filter(c => c.status === 'active').reduce((sum, c) => sum + c.on_time_percentage, 0) / (carriers.filter(c => c.status === 'active').length || 1)).toFixed(1),
     totalShipments: carriers.reduce((sum, c) => sum + c.total_shipments, 0),
-    avgCostPerShipment: Math.round(carriers.reduce((sum, c) => sum + c.average_cost_per_shipment, 0) / carriers.length),
+    avgCostPerShipment: Math.round(carriers.reduce((sum, c) => sum + c.average_cost_per_shipment, 0) / (carriers.length || 1)),
     activeShipments: carriers.reduce((sum, c) => sum + c.active_shipments, 0),
     topRated: carriers.filter(c => c.rating >= 4.5).length
   };
@@ -174,66 +160,6 @@ export default function LogisticsCarriersPage() {
       toast({ title: 'Refresh failed', description: error instanceof Error ? error.message : 'Please try again.', variant: 'destructive' });
     } finally {
       setIsRefreshing(false);
-    }
-  };
-
-  const openAddForm = () => {
-    setEditingCarrier(null);
-    setFormData(emptyForm);
-    setFormOpen(true);
-  };
-
-  const openEditForm = (carrier: Carrier) => {
-    setEditingCarrier(carrier);
-    setFormData({
-      name: carrier.name,
-      carrier_type: carrier.carrier_type,
-      contact_person: carrier.contact_person,
-      contact_number: carrier.contact_number,
-      email: carrier.email,
-      address: carrier.address,
-      contract_type: carrier.contract_type,
-      status: carrier.status,
-      notes: carrier.notes,
-    });
-    setFormOpen(true);
-  };
-
-  const handleSubmitCarrier = async () => {
-    if (!formData.name.trim()) {
-      toast({ title: 'Validation error', description: 'Carrier name is required.', variant: 'destructive' });
-      return;
-    }
-    setIsSaving(true);
-    setIsAdding(true);
-    const payload = {
-      name: (formData.name ?? '').trim(),
-      carrierType: formData.carrier_type,
-      transportMode: formData.carrier_type,
-      contactPerson: formData.contact_person,
-      contactNumber: formData.contact_number,
-      email: formData.email,
-      address: formData.address,
-      contractType: formData.contract_type,
-      status: formData.status,
-      notes: formData.notes,
-    };
-    try {
-      if (editingCarrier) {
-        await LogisticsService.updateTransportCompany(editingCarrier.id, payload);
-        toast({ title: 'Carrier updated', description: `${formData.name} was updated.`, variant: 'success' });
-      } else {
-        await LogisticsService.createTransportCompany(payload);
-        toast({ title: 'Carrier added', description: `${formData.name} was registered.`, variant: 'success' });
-      }
-      setFormOpen(false);
-      setEditingCarrier(null);
-      await loadCarriers();
-    } catch (error) {
-      toast({ title: editingCarrier ? 'Update failed' : 'Create failed', description: error instanceof Error ? error.message : 'Please try again.', variant: 'destructive' });
-    } finally {
-      setIsSaving(false);
-      setIsAdding(false);
     }
   };
 
@@ -310,7 +236,7 @@ export default function LogisticsCarriersPage() {
   };
 
   const handleEditCarrier = (carrier: Carrier) => {
-    openEditForm(carrier);
+    router.push(`/logistics/carriers/edit/${carrier.id}`);
   };
 
   const handleDeleteCarrier = async (carrier: Carrier) => {
@@ -418,12 +344,11 @@ export default function LogisticsCarriersPage() {
             {isRefreshing ? 'Refreshing...' : 'Refresh'}
           </button>
           <button
-            onClick={openAddForm}
-            disabled={isAdding}
+            onClick={() => router.push('/logistics/carriers/add')}
             className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus className="w-4 h-4" />
-            {isAdding ? 'Saving...' : 'Add Carrier'}
+            Add Carrier
           </button>
         </div>
       </div>
@@ -757,133 +682,6 @@ export default function LogisticsCarriersPage() {
         </div>
       </div>
 
-      {/* Add / Edit Carrier Modal */}
-      {formOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-900">
-                {editingCarrier ? `Edit Carrier — ${editingCarrier.name}` : 'Add New Carrier'}
-              </h2>
-              <button onClick={() => setFormOpen(false)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
-            </div>
-            <div className="p-5 space-y-3">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Carrier Name *</label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
-                  <select
-                    value={formData.carrier_type}
-                    onChange={(e) => setFormData({ ...formData, carrier_type: e.target.value as Carrier['carrier_type'] })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
-                  >
-                    <option value="courier">Courier</option>
-                    <option value="freight">Freight</option>
-                    <option value="air">Air</option>
-                    <option value="sea">Sea</option>
-                    <option value="rail">Rail</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                  <select
-                    value={formData.status}
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value as Carrier['status'] })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
-                  >
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                    <option value="suspended">Suspended</option>
-                  </select>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Contact Person</label>
-                  <input
-                    type="text"
-                    value={formData.contact_person}
-                    onChange={(e) => setFormData({ ...formData, contact_person: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Contact Number</label>
-                  <input
-                    type="text"
-                    value={formData.contact_number}
-                    onChange={(e) => setFormData({ ...formData, contact_number: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                <input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
-                <input
-                  type="text"
-                  value={formData.address}
-                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Contract Type</label>
-                <select
-                  value={formData.contract_type}
-                  onChange={(e) => setFormData({ ...formData, contract_type: e.target.value as Carrier['contract_type'] })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
-                >
-                  <option value="Long-term">Long-term</option>
-                  <option value="Short-term">Short-term</option>
-                  <option value="Per-shipment">Per-shipment</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
-                <textarea
-                  value={formData.notes}
-                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-            </div>
-            <div className="px-5 py-3 border-t border-gray-200 flex justify-end gap-2">
-              <button
-                onClick={() => setFormOpen(false)}
-                disabled={isSaving}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSubmitCarrier}
-                disabled={isSaving}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isSaving ? 'Saving...' : editingCarrier ? 'Update Carrier' : 'Create Carrier'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

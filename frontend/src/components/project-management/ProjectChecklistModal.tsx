@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, percentOf } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
     X,
@@ -163,7 +164,7 @@ export function ProjectChecklistModal({
                     {/* Footer */}
                     <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between">
                         <p className="text-xs text-gray-500">
-                            Last modified: {new Date(checklist.lastModified).toLocaleString()}
+                            Last modified: {dateTimeText(checklist.lastModified)}
                         </p>
                         <div className="flex items-center gap-3">
                             <button
@@ -203,7 +204,7 @@ interface PhaseCardProps {
 function PhaseCard({ phase, isExpanded, onToggle, onStatusChange, readOnly }: PhaseCardProps) {
     const completedCount = (phase.steps ?? []).filter(s => s.status === 'completed').length;
     const applicableCount = (phase.steps ?? []).filter(s => s.status !== 'not_applicable').length;
-    const progress = applicableCount > 0 ? Math.round((completedCount / applicableCount) * 100) : 0;
+    const progress = applicableCount > 0 ? percentOf(completedCount, applicableCount) : 0;
 
     return (
         <div className="border border-gray-200 rounded-lg overflow-hidden">

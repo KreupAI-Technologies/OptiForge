@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, Download, Filter, X, Wrench, AlertCircle, Package, Calendar, CheckCircle, XCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -284,7 +285,7 @@ export default function ToolMasterPage() {
               {daysUntil <= 30 && <Calendar className="inline w-3 h-3 ml-1" />}
             </div>
             <div className="text-gray-500">
-              {row.nextCalibrationDate ? new Date(row.nextCalibrationDate).toLocaleDateString() : '-'}
+              {row.nextCalibrationDate ? dateText(row.nextCalibrationDate) : '-'}
             </div>
           </div>
         );

@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { exportTemplatesJson, importTemplatesJson } from '@/components/project-management/template-transfer';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -605,7 +606,7 @@ export default function CreateProjectPage() {
                                     <div className="bg-green-50 rounded-lg p-3">
                                         <p className="text-sm text-green-900">
                                             <span className="font-semibold">Estimated Profit Margin:</span>{' '}
-                                            {(((parseFloat(contractValue) - parseFloat(estimatedBudget)) / parseFloat(contractValue)) * 100).toFixed(2)}%
+                                            {percentText(parseFloat(contractValue) - parseFloat(estimatedBudget), parseFloat(contractValue), 2)}%
                                             {' '}(₹{(parseFloat(contractValue) - parseFloat(estimatedBudget)).toLocaleString('en-IN')})
                                         </p>
                                     </div>

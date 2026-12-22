@@ -127,7 +127,7 @@ export default function ShopFloorOperatorPage() {
 
   const totalActiveOperators = operators.filter(o => o.status === 'active').length;
   const totalOperators = operators.length;
-  const avgQualityScore = operators.reduce((sum, o) => sum + o.qualityScore, 0) / operators.length;
+  const avgQualityScore = operators.reduce((sum, o) => sum + o.qualityScore, 0) / (operators.length || 1);
   const totalTodayProduced = operators.reduce((sum, o) => sum + o.todayProduced, 0);
 
   const getStatusColor = (status: string) => {
@@ -181,7 +181,7 @@ export default function ShopFloorOperatorPage() {
       totalPartsToday: operator.todayProduced,
       totalDowntime: `${operator.breakHours}h`,
       lastActivityTime: operator.lastActivity,
-      skillLevel: (operator.skillLevel ?? '').charAt(0).toUpperCase() + operator.skillLevel.slice(1),
+      skillLevel: (operator.skillLevel ?? '').charAt(0).toUpperCase() + (operator.skillLevel ?? '').slice(1),
       certifications: operator.certifications,
     };
     setSelectedOperator(operatorDetail);

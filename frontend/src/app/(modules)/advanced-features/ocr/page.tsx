@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Upload, FileText, Loader2, AlertCircle, ScanText, RefreshCw, ExternalLink, X } from 'lucide-react';
@@ -335,7 +336,7 @@ export default function OCRPage() {
                                             >
                                                 <td className="px-4 py-2 text-gray-900">{doc.fileName}</td>
                                                 <td className="px-4 py-2 text-gray-600 capitalize">{(doc.docType ?? '').replace(/_/g, ' ')}</td>
-                                                <td className="px-4 py-2 text-gray-600">{new Date(doc.uploadedAt).toLocaleString()}</td>
+                                                <td className="px-4 py-2 text-gray-600">{dateTimeText(doc.uploadedAt)}</td>
                                                 <td className="px-4 py-2">
                                                     <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${STATUS_STYLES[doc.status] ?? STATUS_STYLES.queued}`}>
                                                         {doc.status}

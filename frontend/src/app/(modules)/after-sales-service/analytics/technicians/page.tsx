@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf, percentText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
 import { Search, Filter, Users, Star, TrendingUp, Calendar, MapPin, CheckCircle, Award, BarChart3, Download, X, Clock, Wrench, Target } from 'lucide-react';
@@ -88,8 +89,8 @@ export default function TechniciansAnalyticsPage() {
       filtered.sort((a, b) => b.rating - a.rating);
     } else if (sortBy === 'ftfRate') {
       filtered.sort((a, b) => {
-        const ftfRateA = (a.ftfCount / a.totalServices) * 100;
-        const ftfRateB = (b.ftfCount / b.totalServices) * 100;
+        const ftfRateA = percentOf(a.ftfCount, a.totalServices);
+        const ftfRateB = percentOf(b.ftfCount, b.totalServices);
         return ftfRateB - ftfRateA;
       });
     } else if (sortBy === 'services') {
@@ -106,7 +107,7 @@ export default function TechniciansAnalyticsPage() {
   const stats = {
     total: activeTechs.length,
     avgRating: hasActive
-      ? (activeTechs.reduce((sum, t) => sum + t.rating, 0) / activeTechs.length).toFixed(2)
+      ? (activeTechs.reduce((sum, t) => sum + t.rating, 0) / (activeTechs.length || 1)).toFixed(2)
       : '0.00',
     totalServices: activeTechs.reduce((sum, t) => sum + t.totalServices, 0),
     totalFTF: activeTechs.reduce((sum, t) => sum + t.ftfCount, 0),
@@ -114,7 +115,7 @@ export default function TechniciansAnalyticsPage() {
       ? activeTechs.reduce((best, current) => (current.rating > best.rating ? current : best))
       : null,
     avgCompletionRate: hasActive
-      ? (activeTechs.reduce((sum, t) => sum + t.completionRate, 0) / activeTechs.length).toFixed(1)
+      ? (activeTechs.reduce((sum, t) => sum + t.completionRate, 0) / (activeTechs.length || 1)).toFixed(1)
       : '0.0'
   };
 
@@ -209,7 +210,7 @@ export default function TechniciansAnalyticsPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">FTF Count</p>
               <p className="text-3xl font-bold text-green-600 mt-2">{stats.totalFTF}</p>
-              <p className="text-xs text-green-600 font-semibold mt-1">{((stats.totalFTF / stats.totalServices) * 100).toFixed(1)}% Success</p>
+              <p className="text-xs text-green-600 font-semibold mt-1">{percentOf(stats.totalFTF, stats.totalServices)}% Success</p>
             </div>
             <div className="bg-green-100 p-3 rounded-lg">
               <CheckCircle className="h-6 w-6 text-green-600" />
@@ -237,7 +238,7 @@ export default function TechniciansAnalyticsPage() {
                 </div>
                 <div>
                   <p className="text-xs opacity-75">FTF Rate</p>
-                  <p className="text-xl font-bold">{stats.topPerformer.totalServices > 0 ? ((stats.topPerformer.ftfCount / stats.topPerformer.totalServices) * 100).toFixed(0) : '0'}%</p>
+                  <p className="text-xl font-bold">{stats.topPerformer.totalServices > 0 ? percentText(stats.topPerformer.ftfCount, stats.topPerformer.totalServices, 0) : '0'}%</p>
                 </div>
               </div>
             </div>
@@ -310,7 +311,7 @@ export default function TechniciansAnalyticsPage() {
       {/* Technicians Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {filteredTechnicians.map((tech) => {
-          const ftfRate = ((tech.ftfCount / tech.totalServices) * 100).toFixed(1);
+          const ftfRate = percentOf(tech.ftfCount, tech.totalServices);
           return (
             <div key={tech.id} className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm hover:shadow-md transition-all">
               {/* Header */}
@@ -320,7 +321,7 @@ export default function TechniciansAnalyticsPage() {
                   <p className="text-xs text-gray-600">{tech.employeeId}</p>
                 </div>
                 <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${getStatusColor(tech.status)}`}>
-                  {(tech.status ?? '').charAt(0).toUpperCase() + tech.status.slice(1).replace('-', ' ')}
+                  {(tech.status ?? '').charAt(0).toUpperCase() + (tech.status ?? '').slice(1).replace('-', ' ')}
                 </span>
               </div>
 
@@ -460,7 +461,7 @@ export default function TechniciansAnalyticsPage() {
                 <div className={`rounded-lg p-3 border-2 ${selectedTechnician.status === 'active' ? 'bg-green-50 border-green-200' : selectedTechnician.status === 'on-leave' ? 'bg-yellow-50 border-yellow-200' : 'bg-gray-50 border-gray-200'}`}>
                   <p className={`text-sm font-medium mb-2 ${selectedTechnician.status === 'active' ? 'text-green-800' : selectedTechnician.status === 'on-leave' ? 'text-yellow-800' : 'text-gray-800'}`}>Current Status</p>
                   <p className={`text-2xl font-bold ${selectedTechnician.status === 'active' ? 'text-green-900' : selectedTechnician.status === 'on-leave' ? 'text-yellow-900' : 'text-gray-900'}`}>
-                    {(selectedTechnician.status ?? '').charAt(0).toUpperCase() + selectedTechnician.status.slice(1).replace('-', ' ')}
+                    {(selectedTechnician.status ?? '').charAt(0).toUpperCase() + (selectedTechnician.status ?? '').slice(1).replace('-', ' ')}
                   </p>
                 </div>
 
@@ -470,7 +471,7 @@ export default function TechniciansAnalyticsPage() {
                     <Award className="h-5 w-5 text-blue-600" />
                   </div>
                   <p className="text-2xl font-bold text-blue-900">{selectedTechnician.experience} Years</p>
-                  <p className="text-xs text-blue-700 mt-1">Since {new Date(selectedTechnician.joiningDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</p>
+                  <p className="text-xs text-blue-700 mt-1">Since {dateText(selectedTechnician.joiningDate, 'en-IN', { month: 'short', year: 'numeric' })}</p>
                 </div>
               </div>
 
@@ -488,7 +489,7 @@ export default function TechniciansAnalyticsPage() {
                   <div className="bg-white bg-opacity-80 rounded-lg p-3">
                     <p className="text-xs text-gray-600 mb-1">First Time Fix</p>
                     <p className="text-2xl font-bold text-green-600">{selectedTechnician.ftfCount}</p>
-                    <p className="text-xs text-green-600 font-semibold">{((selectedTechnician.ftfCount / selectedTechnician.totalServices) * 100).toFixed(1)}%</p>
+                    <p className="text-xs text-green-600 font-semibold">{percentOf(selectedTechnician.ftfCount, selectedTechnician.totalServices)}%</p>
                   </div>
                   <div className="bg-white bg-opacity-80 rounded-lg p-3">
                     <p className="text-xs text-gray-600 mb-1">Avg Resolution</p>
@@ -520,7 +521,7 @@ export default function TechniciansAnalyticsPage() {
                     </div>
                     <div>
                       <p className="text-xs text-purple-700 font-medium">Joining Date</p>
-                      <p className="text-sm text-gray-900 font-semibold">{new Date(selectedTechnician.joiningDate).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                      <p className="text-sm text-gray-900 font-semibold">{dateText(selectedTechnician.joiningDate, 'en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
                     </div>
                   </div>
                 </div>
@@ -589,7 +590,7 @@ export default function TechniciansAnalyticsPage() {
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-gray-700 font-medium">First Time Fix Rate</span>
-                      <span className="font-bold text-green-600">{((selectedTechnician.ftfCount / selectedTechnician.totalServices) * 100).toFixed(1)}%</span>
+                      <span className="font-bold text-green-600">{percentOf(selectedTechnician.ftfCount, selectedTechnician.totalServices)}%</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-3">
                       <div

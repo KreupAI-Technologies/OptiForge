@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { User, BookOpen, Calendar, Clock, Award, CheckCircle, AlertCircle, TrendingUp } from 'lucide-react';
 import DataTable from '@/components/DataTable';
@@ -110,7 +111,7 @@ export default function MyTrainingsPage() {
 
   const handleDownloadCertificate = (training: MyTraining) => {
     const completed = training.endDate
-      ? new Date(training.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+      ? dateText(training.endDate, 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
       : '';
     const html = `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Certificate — ${esc(training.programTitle)}</title>
@@ -151,8 +152,8 @@ h2{font-size:26px;margin:24px 0}
     { key: 'startDate', label: 'Duration', sortable: true,
       render: (v: string, row: MyTraining) => (
         <div className="text-sm text-gray-700">
-          <div>{new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} - </div>
-          <div>{new Date(row.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+          <div>{dateText(v, 'en-IN', { day: 'numeric', month: 'short' })} - </div>
+          <div>{dateText(row.endDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
         </div>
       )
     },
@@ -323,7 +324,7 @@ h2{font-size:26px;margin:24px 0}
                     <div>
                       <h3 className="font-semibold text-gray-900 text-sm">{training.programTitle}</h3>
                       <p className="text-xs text-gray-600 mt-1">
-                        Completed: {new Date(training.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        Completed: {dateText(training.endDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                       <p className="text-xs text-gray-600">Duration: {training.duration} hours</p>
                       <button

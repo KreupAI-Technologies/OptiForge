@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
@@ -316,7 +317,7 @@ export default function EmployeeProfilesPage() {
         return (
           <div className="text-sm">
             <div className="font-medium text-gray-900">
-              {new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+              {dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
             </div>
             <div className="text-xs text-gray-500">{years} years</div>
           </div>
@@ -585,7 +586,7 @@ export default function EmployeeProfilesPage() {
                       <div className="flex justify-between">
                         <span className="text-gray-600">Date of Birth:</span>
                         <span className="font-medium text-gray-900">
-                          {new Date(selectedProfile.dateOfBirth).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          {dateText(selectedProfile.dateOfBirth, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </span>
                       </div>
                       <div className="flex justify-between">
@@ -635,7 +636,7 @@ export default function EmployeeProfilesPage() {
                       <div className="flex justify-between">
                         <span className="text-gray-600">Joining Date:</span>
                         <span className="font-medium text-gray-900">
-                          {new Date(selectedProfile.joiningDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          {dateText(selectedProfile.joiningDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </span>
                       </div>
                       <div className="flex justify-between">

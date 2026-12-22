@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -99,7 +100,7 @@ export default function CustomerSatisfactionReport() {
                     title="Promoters"
                     value={data.promoters.toString()}
                     color="purple"
-                    description={`${((data.promoters / data.totalResponses) * 100).toFixed(0)}%`}
+                    description={`${percentText(data.promoters, data.totalResponses, 0)}%`}
                     onClick={() => router.push('/reports/after-sales/satisfaction/region?status=Promoter')}
                 />
             </div>

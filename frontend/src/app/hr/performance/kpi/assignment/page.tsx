@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { PerformanceManagementService } from '@/services/performance-management.service';
 import { UserCheck, Plus, Trash2, Search } from 'lucide-react';
@@ -162,7 +163,7 @@ export default function KPIAssignmentPage() {
     {
       key: 'dueDate',
       label: 'Due Date',
-      render: (v: string) => new Date(v).toLocaleDateString()
+      render: (v: string) => dateText(v)
     },
     {
       key: 'actions',

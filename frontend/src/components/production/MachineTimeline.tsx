@@ -451,7 +451,7 @@ export function MachineTimeline({
             <span className="text-gray-600">
               Avg. Utilization: <span className="font-semibold text-gray-900">
                 {machines.length > 0
-                  ? (machines.reduce((sum, m) => sum + calculateUtilization(m.id), 0) / machines.length).toFixed(1)
+                  ? (machines.reduce((sum, m) => sum + calculateUtilization(m.id), 0) / (machines.length || 1)).toFixed(1)
                   : 0}%
               </span>
             </span>

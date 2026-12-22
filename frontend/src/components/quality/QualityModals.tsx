@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import { useEmployeeOptions, withValue } from '@/lib/use-employee-options';
 import { useWorkCenterOptions } from '@/lib/use-work-center-options';
@@ -89,7 +90,7 @@ export const ViewInspectionModal: React.FC<ViewInspectionModalProps> = ({ isOpen
   };
 
   const passRate = inspection.sampleSize > 0
-    ? (((inspection.sampleSize - inspection.defectsFound) / inspection.sampleSize) * 100).toFixed(2)
+    ? percentText(inspection.sampleSize - inspection.defectsFound, inspection.sampleSize, 2)
     : '0.00';
 
   return (

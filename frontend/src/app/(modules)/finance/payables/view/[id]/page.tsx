@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { FinanceService } from '@/services/finance.service';
@@ -415,7 +416,7 @@ export default function ViewPayablePage() {
                       payable.riskRating === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-red-100 text-red-700'
                     }`}>
-                    {(payable.riskRating ?? '').charAt(0).toUpperCase() + payable.riskRating.slice(1)} Risk
+                    {(payable.riskRating ?? '').charAt(0).toUpperCase() + (payable.riskRating ?? '').slice(1)} Risk
                   </span>
                   <span className="px-3 py-1 text-sm font-semibold rounded-full bg-purple-100 text-purple-700 capitalize">
                     {(payable.vendorCategory ?? '').replace('_', ' ')}
@@ -477,7 +478,7 @@ export default function ViewPayablePage() {
                 <p className="text-xs font-medium text-orange-600 uppercase">Overdue Amount</p>
               </div>
               <p className="text-2xl font-bold text-orange-900">{formatLakhsCrores(payable.overdueAmount)}</p>
-              <p className="text-xs text-orange-600 mt-1">{payable.totalOutstanding ? ((payable.overdueAmount / payable.totalOutstanding) * 100).toFixed(1) : '0.0'}% of total</p>
+              <p className="text-xs text-orange-600 mt-1">{payable.totalOutstanding ? percentText(payable.overdueAmount, payable.totalOutstanding, 1) : '0.0'}% of total</p>
             </div>
 
             <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
@@ -646,7 +647,7 @@ export default function ViewPayablePage() {
                         ></div>
                       </div>
                       <p className="text-xs text-gray-600 text-right">
-                        {payable.creditLimit ? ((payable.totalOutstanding / payable.creditLimit) * 100).toFixed(1) : '0.0'}% utilized
+                        {payable.creditLimit ? percentText(payable.totalOutstanding, payable.creditLimit, 1) : '0.0'}% utilized
                       </p>
                     </div>
                   </div>

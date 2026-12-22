@@ -193,7 +193,7 @@ export default function Page() {
                   </div>
                 </div>
                 <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[mobile.status]}`}>
-                  {(mobile.status ?? '').charAt(0).toUpperCase() + mobile.status.slice(1)}
+                  {(mobile.status ?? '').charAt(0).toUpperCase() + (mobile.status ?? '').slice(1)}
                 </span>
               </div>
               <div className="text-right">

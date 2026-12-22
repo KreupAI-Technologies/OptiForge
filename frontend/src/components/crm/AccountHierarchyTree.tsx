@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   ChevronDown,
@@ -304,7 +305,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
 
                 {/* Relationship Info */}
                 <div className="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-600">
-                  <span>Customer since {new Date(node.relationshipStart).toLocaleDateString()}</span>
+                  <span>Customer since {dateText(node.relationshipStart)}</span>
                 </div>
               </div>
             </div>

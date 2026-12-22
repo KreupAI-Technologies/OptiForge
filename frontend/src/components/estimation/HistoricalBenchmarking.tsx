@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   BarChart3,
@@ -117,7 +118,7 @@ export const HistoricalBenchmarking: React.FC<HistoricalBenchmarkingProps> = ({
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <h4 className="font-bold text-gray-900">{project.name}</h4>
-                    <p className="text-sm text-gray-600">Completed: {new Date(project.completedDate).toLocaleDateString()}</p>
+                    <p className="text-sm text-gray-600">Completed: {dateText(project.completedDate)}</p>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-xs font-semibold ${accuracyConfig.bg} ${accuracyConfig.color}`}>
                     {accuracyConfig.label}

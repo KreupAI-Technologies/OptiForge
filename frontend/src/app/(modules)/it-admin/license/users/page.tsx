@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Download, Users } from 'lucide-react';
@@ -108,7 +109,7 @@ export default function SeatHoldersPage() {
                   <td className="py-2 pr-3">{u.email}</td>
                   <td className="py-2 pr-3">{u.status}</td>
                   <td className="py-2 pr-3">
-                    {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never'}
+                    {u.lastLoginAt ? dateTimeText(u.lastLoginAt) : 'Never'}
                     {idle && <span className="ml-2 text-xs text-orange-700">dormant</span>}
                   </td>
                 </tr>

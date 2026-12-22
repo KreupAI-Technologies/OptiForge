@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, Search, Plus, Download, Filter, MoreVertical, UserX, Mail, RotateCcw, Eye } from 'lucide-react';
@@ -159,7 +160,7 @@ export default function InactiveUsersPage() {
                     <div className="flex gap-2 mt-2">
                       <span className="text-sm text-slate-600"><span className="font-medium">Department:</span> {user.department}</span>
                       <span className="text-sm text-slate-600"><span className="font-medium">Role:</span> {user.role}</span>
-                      <span className="text-sm text-slate-600"><span className="font-medium">Deactivated:</span> {new Date(user.deactivatedDate).toLocaleDateString('en-IN')}</span>
+                      <span className="text-sm text-slate-600"><span className="font-medium">Deactivated:</span> {dateText(user.deactivatedDate, 'en-IN')}</span>
                     </div>
                   </div>
                   <div className="text-center">

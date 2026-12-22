@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { AlertOctagon, AlertTriangle, CheckCircle2, HelpCircle } from 'lucide-react';
 import type { HealthStatus, ServerInstanceDto } from '@/services/it-admin.service';
 
@@ -71,7 +72,7 @@ export function InstancesTable({ instances }: { instances: ServerInstanceDto[] }
               <td className="py-2 pr-3 text-right tabular-nums">{fmt(i.latest?.heapUsedMb, ' MB')}</td>
               <td className="py-2 pr-3 text-right tabular-nums">{fmt(i.latest?.eventLoopLagMs, ' ms')}</td>
               <td className="py-2 pr-3 text-right tabular-nums">{fmt(i.latest?.dbLatencyMs, ' ms')}</td>
-              <td className="py-2 pr-3 text-xs text-gray-600">{new Date(i.lastSeenAt).toLocaleString()}</td>
+              <td className="py-2 pr-3 text-xs text-gray-600">{dateTimeText(i.lastSeenAt)}</td>
             </tr>
           ))}
         </tbody>

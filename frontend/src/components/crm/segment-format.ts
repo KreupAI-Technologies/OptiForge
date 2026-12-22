@@ -32,7 +32,7 @@ export function criterionLabel(c: CrmSegmentRule | string): string {
 /** Compact number, or "—" when unknown. */
 export function compact(n: number | null | undefined): string {
   if (n === null || n === undefined || !Number.isFinite(n)) return '—';
-  return new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  return new Intl.NumberFormat(undefined, { notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(n);
 }
 
 export function growthText(rate: number | null): string {

@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -157,7 +158,7 @@ export default function InspectionResultsPage() {
     conditional: inspections.filter((i) => i.overallResult === InspectionResult.CONDITIONAL).length,
   };
 
-  const passRate = stats.total > 0 ? Math.round((stats.passed / stats.total) * 100) : 0;
+  const passRate = stats.total > 0 ? percentOf(stats.passed, stats.total) : 0;
 
   // Project selection view
   if (!selectedProject) {
@@ -374,7 +375,7 @@ export default function InspectionResultsPage() {
                             <p className="text-xs text-gray-500">Completed Date</p>
                             <p className="font-medium flex items-center gap-1">
                               <Calendar className="w-3 h-3" />
-                              {inspection.completedAt ? new Date(inspection.completedAt).toLocaleDateString() : 'N/A'}
+                              {inspection.completedAt ? dateText(inspection.completedAt) : 'N/A'}
                             </p>
                           </div>
                           <div>

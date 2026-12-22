@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, Download, Filter, X, Calendar, MapPin, Star, Award, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -36,7 +37,7 @@ export default function HolidayMasterPage() {
         holidayCode: `HOL-${item.name.substring(0, 3).toUpperCase()}`,
         holidayName: item.name,
         date: (item.date ?? '').split('T')[0],
-        dayOfWeek: new Date(item.date).toLocaleDateString('en-US', { weekday: 'long' }),
+        dayOfWeek: dateText(item.date, 'en-US', { weekday: 'long' }),
         holidayType: (item.type?.toLowerCase() || 'national') as any,
         category: 'mandatory',
         applicableLocations: ['All Locations'],
@@ -65,7 +66,7 @@ export default function HolidayMasterPage() {
           holidayCode: `HOL-${item.name.substring(0, 3).toUpperCase()}`,
           holidayName: item.name,
           date: (item.date ?? '').split('T')[0],
-          dayOfWeek: new Date(item.date).toLocaleDateString('en-US', { weekday: 'long' }),
+          dayOfWeek: dateText(item.date, 'en-US', { weekday: 'long' }),
           holidayType: (item.type?.toLowerCase() || 'national') as any,
           category: 'mandatory',
           applicableLocations: ['All Locations'],

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { PricingCrud, FieldDef, ColumnDef, opts } from '@/components/cpq/PricingCrud';
 import { cpqPricingService, DynamicPricingRule } from '@/services/cpq/cpq-pricing.service';
 
@@ -48,7 +49,7 @@ const columns: ColumnDef[] = [
         .join('; '),
   },
   { label: 'Floor / ceiling', render: (r) => `${r.minPriceFloor ?? '—'} / ${r.maxPriceCeiling ?? '—'}` },
-  { label: 'Last run', render: (r) => (r.lastExecutedAt ? new Date(r.lastExecutedAt).toLocaleString() : 'Never') },
+  { label: 'Last run', render: (r) => (r.lastExecutedAt ? dateTimeText(r.lastExecutedAt) : 'Never') },
 ];
 
 export default function DynamicPricingPage() {

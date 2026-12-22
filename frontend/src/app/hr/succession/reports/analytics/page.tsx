@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { TrendingUp, Users, Target, Award, BarChart3, AlertCircle } from 'lucide-react';
@@ -256,7 +257,7 @@ export default function Page() {
         <h3 className="text-lg font-bold text-gray-900 mb-2">Pipeline by Position Criticality</h3>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           {(analyticsData.pipeline ?? []).map((data) => {
-            const ready = data.total > 0 ? Math.round((data.readyNow / data.total) * 100) : 0;
+            const ready = data.total > 0 ? percentOf(data.readyNow, data.total) : 0;
             return (
               <div key={data.criticality} className="border border-gray-200 rounded-lg p-3">
                 <h4 className="text-sm font-bold text-gray-900 uppercase mb-3">{CRITICALITY_LABEL[data.criticality] ?? data.criticality}</h4>

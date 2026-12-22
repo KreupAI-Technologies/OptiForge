@@ -174,7 +174,7 @@ export function VendorComparisonMatrix({
 
   const getComparisonIndicator = (vendorValue: number, key: string, lowerIsBetter: boolean) => {
     const values = filteredVendors.map(v => (v.metrics as unknown as Record<string, number>)[key]);
-    const avg = values.reduce((a, b) => a + b, 0) / values.length;
+    const avg = values.reduce((a, b) => a + b, 0) / (values.length || 1);
     const diff = ((vendorValue - avg) / avg) * 100;
 
     if (Math.abs(diff) < 5) {

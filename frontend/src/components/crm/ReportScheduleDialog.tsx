@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import { Shell } from '@/components/sales/DialogShell';
 import { crmService, type SavedReportRecord } from '@/services/crm.service';
@@ -72,7 +73,7 @@ export function ReportScheduleDialog({
           onChange={(e) => setRecipients(e.target.value)}
         />
       </label>
-      {report.nextRunAt && <p className="text-xs text-gray-500">Next run: {new Date(report.nextRunAt).toLocaleString()}</p>}
+      {report.nextRunAt && <p className="text-xs text-gray-500">Next run: {dateTimeText(report.nextRunAt)}</p>}
       {report.lastError && <p className="text-xs text-red-600">Last scheduled run failed: {report.lastError}</p>}
     </Shell>
   );

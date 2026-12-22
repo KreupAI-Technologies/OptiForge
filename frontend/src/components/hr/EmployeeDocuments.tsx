@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Award, FileText, Loader2, Trash2, Upload } from 'lucide-react';
 import { Attachment, AttachmentsService } from '@/services/attachments.service';
@@ -92,7 +93,7 @@ export default function EmployeeDocuments({ employeeId }: { employeeId: string }
               <div key={a.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div>
                   <div className="font-semibold text-gray-900">{a.fileName}</div>
-                  <div className="text-xs text-gray-600">Uploaded {new Date(a.createdAt).toLocaleDateString('en-IN')} · {size(a.size)}{a.uploadedBy ? ` · ${a.uploadedBy}` : ''}</div>
+                  <div className="text-xs text-gray-600">Uploaded {dateText(a.createdAt, 'en-IN')} · {size(a.size)}{a.uploadedBy ? ` · ${a.uploadedBy}` : ''}</div>
                 </div>
                 <div className="flex gap-2">
                   <a href={`${API_URL}/attachments/${a.id}/download`} target="_blank" rel="noreferrer"

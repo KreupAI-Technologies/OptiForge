@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
@@ -54,7 +55,7 @@ export default function LoadingPage() {
             totalItems: total,
             loadedWeight: Number(r.loadedWeight ?? 0),
             totalWeight: Number(r.totalWeight ?? r.weight ?? 0),
-            progress: Number(r.progress ?? (total ? Math.round((loaded / total) * 100) : 0)),
+            progress: Number(r.progress ?? (total ? percentOf(loaded, total) : 0)),
           };
         }));
       } catch (e) {

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Send, Download, Copy, Trash2, FileText, DollarSign, Clock, CheckCircle, XCircle, AlertCircle, Calendar, User } from 'lucide-react';
@@ -110,7 +111,7 @@ export default function ProposalsPage() {
     totalValue: proposals.reduce((sum, p) => sum + p.totalValue, 0),
     accepted: proposals.filter(p => p.status === 'accepted').length,
     avgProbability: proposals.length > 0
-      ? Math.round(proposals.reduce((sum, p) => sum + p.probability, 0) / proposals.length)
+      ? Math.round(proposals.reduce((sum, p) => sum + p.probability, 0) / (proposals.length || 1))
       : 0,
   };
 
@@ -419,7 +420,7 @@ export default function ProposalsPage() {
                     <span className="text-xs font-medium">Valid Until</span>
                   </div>
                   <div className="text-sm font-bold text-orange-900">
-                    {new Date(proposal.validUntil).toLocaleDateString()}
+                    {dateText(proposal.validUntil)}
                   </div>
                   <div className="text-xs text-orange-700">
                     {Math.ceil((new Date(proposal.validUntil).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days left
@@ -446,21 +447,21 @@ export default function ProposalsPage() {
                       <div className="flex items-center gap-2">
                         <Send className="w-3 h-3 text-blue-600" />
                         <span className="text-gray-600">Sent:</span>
-                        <span className="font-medium">{new Date(proposal.submittedDate).toLocaleDateString()}</span>
+                        <span className="font-medium">{dateText(proposal.submittedDate)}</span>
                       </div>
                     )}
                     {proposal.viewedDate && (
                       <div className="flex items-center gap-2">
                         <Eye className="w-3 h-3 text-purple-600" />
                         <span className="text-gray-600">Viewed:</span>
-                        <span className="font-medium">{new Date(proposal.viewedDate).toLocaleDateString()}</span>
+                        <span className="font-medium">{dateText(proposal.viewedDate)}</span>
                       </div>
                     )}
                     {proposal.respondedDate && (
                       <div className="flex items-center gap-2">
                         <CheckCircle className="w-3 h-3 text-green-600" />
                         <span className="text-gray-600">Responded:</span>
-                        <span className="font-medium">{new Date(proposal.respondedDate).toLocaleDateString()}</span>
+                        <span className="font-medium">{dateText(proposal.respondedDate)}</span>
                       </div>
                     )}
                   </div>
@@ -485,8 +486,8 @@ export default function ProposalsPage() {
               )}
 
               <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center text-xs text-gray-500">
-                <span>Created: {new Date(proposal.createdDate).toLocaleDateString()}</span>
-                <span>Last Activity: {new Date(proposal.lastActivity).toLocaleDateString()}</span>
+                <span>Created: {dateText(proposal.createdDate)}</span>
+                <span>Last Activity: {dateText(proposal.lastActivity)}</span>
               </div>
             </div>
           );

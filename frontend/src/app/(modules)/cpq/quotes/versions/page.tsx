@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -498,7 +499,7 @@ export default function CPQQuotesVersionsPage() {
                                 <span>By {version.createdBy}</span>
                                 <span>•</span>
                                 <span>
-                                  {new Date(version.createdDate).toLocaleDateString('en-IN', {
+                                  {dateText(version.createdDate, 'en-IN', {
                                     day: '2-digit',
                                     month: 'short',
                                     year: 'numeric'

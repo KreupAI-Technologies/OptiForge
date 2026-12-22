@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useState, useMemo } from 'react';
 import { FileText, Search, Download, Save, Users, Target, Calendar, AlertCircle, CheckCircle, Clock, DollarSign } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -406,7 +407,7 @@ export default function ProjectCharterPage() {
                   <Download className="h-4 w-4" />
                   Download
                 </button>
-                <p className="text-xs text-gray-500">Last modified: {new Date(charter.lastModified).toLocaleDateString('en-IN')}</p>
+                <p className="text-xs text-gray-500">Last modified: {dateText(charter.lastModified, 'en-IN')}</p>
               </div>
             </div>
 
@@ -446,7 +447,7 @@ export default function ProjectCharterPage() {
                 </p>
                 <p className="text-sm font-bold text-orange-900">{charter.duration}</p>
                 <p className="text-xs text-orange-700 mt-1">
-                  {new Date(charter.startDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} - {new Date(charter.endDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
+                  {dateText(charter.startDate, 'en-IN', { month: 'short', year: 'numeric' })} - {dateText(charter.endDate, 'en-IN', { month: 'short', year: 'numeric' })}
                 </p>
               </div>
             </div>
@@ -543,7 +544,7 @@ export default function ProjectCharterPage() {
                     <div className="text-right">
                       {approval.date && (
                         <p className="text-xs text-gray-600">
-                          {new Date(approval.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          {dateText(approval.date, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </p>
                       )}
                       {approval.comments && (

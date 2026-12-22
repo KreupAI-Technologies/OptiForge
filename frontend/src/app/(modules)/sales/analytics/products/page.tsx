@@ -101,8 +101,8 @@ export default function ProductsAnalyticsPage() {
   const stats = {
     totalProducts: filteredProducts.length,
     totalRevenue: filteredProducts.reduce((sum, p) => sum + p.revenue, 0),
-    avgMargin: filteredProducts.length ? filteredProducts.reduce((sum, p) => sum + p.margin, 0) / filteredProducts.length : 0,
-    avgRating: filteredProducts.length ? filteredProducts.reduce((sum, p) => sum + p.rating, 0) / filteredProducts.length : 0,
+    avgMargin: filteredProducts.length ? filteredProducts.reduce((sum, p) => sum + p.margin, 0) / (filteredProducts.length || 1) : 0,
+    avgRating: filteredProducts.length ? filteredProducts.reduce((sum, p) => sum + p.rating, 0) / (filteredProducts.length || 1) : 0,
     lowStockItems: filteredProducts.filter(p => p.stockLevel < p.reorderPoint).length
   }
 

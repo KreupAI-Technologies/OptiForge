@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
 import {
   Search,
@@ -627,7 +628,7 @@ export default function StrategicSourcing() {
                               />
                             </div>
                             <span className="text-sm font-medium">
-                              {Math.round((strategy.actualSavings / strategy.savingsTarget) * 100)}%
+                              {percentOf(strategy.actualSavings, strategy.savingsTarget)}%
                             </span>
                           </div>
                         </td>

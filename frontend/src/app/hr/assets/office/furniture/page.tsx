@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Armchair, User, MapPin } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -253,10 +254,10 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[furniture.category]}`}>
-                    {(furniture.category ?? '').charAt(0).toUpperCase() + furniture.category.slice(1)}
+                    {(furniture.category ?? '').charAt(0).toUpperCase() + (furniture.category ?? '').slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[furniture.status]}`}>
-                    {(furniture.status ?? '').charAt(0).toUpperCase() + furniture.status.slice(1)}
+                    {(furniture.status ?? '').charAt(0).toUpperCase() + (furniture.status ?? '').slice(1)}
                   </span>
                 </div>
               </div>
@@ -269,11 +270,11 @@ export default function Page() {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-2 py-4 border-y border-gray-200">
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Date</p>
-                <p className="text-sm font-semibold text-gray-900">{new Date(furniture.purchaseDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                <p className="text-sm font-semibold text-gray-900">{dateText(furniture.purchaseDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Condition</p>
-                <p className="text-sm font-semibold text-gray-900">{(furniture.condition ?? '').charAt(0).toUpperCase() + furniture.condition.slice(1)}</p>
+                <p className="text-sm font-semibold text-gray-900">{(furniture.condition ?? '').charAt(0).toUpperCase() + (furniture.condition ?? '').slice(1)}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1 flex items-center gap-1">

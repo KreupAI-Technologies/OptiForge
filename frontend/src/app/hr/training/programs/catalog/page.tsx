@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { BookOpen, Search, Filter, Clock, Users, Award, Calendar, MapPin, IndianRupee, AlertCircle } from 'lucide-react';
 import StatusBadge from '@/components/StatusBadge';
@@ -367,7 +368,7 @@ export default function ProgramCatalogPage() {
 
                 <div className="flex items-center gap-1 text-sm text-gray-600">
                   <Calendar className="h-4 w-4" />
-                  <span>Next Batch: {new Date(program.nextBatch).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                  <span>Next Batch: {dateText(program.nextBatch, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                 </div>
 
                 {program.certification && (

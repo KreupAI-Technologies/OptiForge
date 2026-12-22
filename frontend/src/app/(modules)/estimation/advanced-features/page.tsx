@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect, useCallback, FormEvent } from 'react';
 import { estimationAnalyticsService } from '@/services/estimation-analytics.service';
 import { costEstimateService, CostEstimate } from '@/services/estimation-cost-estimate.service';
@@ -33,7 +34,7 @@ const COMPANY_ID = 'default-company-id';
 // Map a live CostEstimate into the CostBreakdown component shape.
 function toCostBreakdownData(e: CostEstimate): CostBreakdownData {
   const total = Number(e.totalCost) || 0;
-  const pct = (v: number) => (total ? Number(((v / total) * 100).toFixed(1)) : 0);
+  const pct = (v: number) => (total ? Number(percentText(v, total, 1)) : 0);
   const cat = (
     category: CostBreakdownData['categorySummary'][number]['category'],
     amount: number,
@@ -99,7 +100,7 @@ function toEstimateVersion(v: EstimateVersionRecord): EstimateVersion {
     totalCost: total,
     suggestedPrice: price,
     margin,
-    marginPercent: Number(v.marginPercent) || (price ? Number(((margin / price) * 100).toFixed(1)) : 0),
+    marginPercent: Number(v.marginPercent) || (price ? Number(percentText(margin, price, 1)) : 0),
     createdBy: v.createdBy || '',
     createdAt: v.createdAt || '',
     notes: v.notes,
@@ -290,13 +291,13 @@ export default function EstimationAdvancedFeaturesPage() {
           const variances = projects.map((p) => p.variancePercent);
           const accuracies = projects.map((p) => 100 - Math.abs(p.variancePercent));
           setBenchmarkMetrics({
-            averageAccuracy: Number((accuracies.reduce((a, b) => a + b, 0) / accuracies.length).toFixed(1)),
+            averageAccuracy: Number((accuracies.reduce((a, b) => a + b, 0) / (accuracies.length || 1)).toFixed(1)),
             totalProjects: projects.length,
             onBudgetProjects: projects.filter((p) => Math.abs(p.variancePercent) <= 2).length,
             overBudgetProjects: projects.filter((p) => p.variancePercent > 2).length,
             underBudgetProjects: projects.filter((p) => p.variancePercent < -2).length,
             avgVariancePercent: Number(
-              (variances.reduce((a, b) => a + Math.abs(b), 0) / variances.length).toFixed(1),
+              (variances.reduce((a, b) => a + Math.abs(b), 0) / (variances.length || 1)).toFixed(1),
             ),
             bestAccuracy: Number(Math.max(...accuracies).toFixed(1)),
             worstAccuracy: Number(Math.min(...accuracies).toFixed(1)),
@@ -616,7 +617,7 @@ export default function EstimationAdvancedFeaturesPage() {
             key: v.id,
             label: v.name,
             baseValue: v.baseValue,
-            adjustPct: v.baseValue ? Number((((v.currentValue - v.baseValue) / v.baseValue) * 100).toFixed(2)) : 0,
+            adjustPct: v.baseValue ? Number(percentText(v.currentValue - v.baseValue, v.baseValue, 2)) : 0,
           })),
         });
         await loadWhatIf();

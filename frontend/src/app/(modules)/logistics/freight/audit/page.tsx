@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useEffect, useMemo, useState } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import { AlertTriangle, BarChart3, CheckCircle2, Clock, Download, Eye, FileSearch, FileText, IndianRupee, Receipt, RefreshCw, Search, TrendingDown, TrendingUp, Truck } from 'lucide-react';
@@ -241,7 +242,7 @@ export default function FreightAuditPage() {
                 </td>
                 <td className="px-3 py-2 text-xs">
                   <p className="font-bold text-gray-900">{r.invoiceNo || '—'}</p>
-                  <p className="text-gray-400">{r.invoiceDate ? new Date(r.invoiceDate).toLocaleDateString('en-IN') : ''}</p>
+                  <p className="text-gray-400">{r.invoiceDate ? dateText(r.invoiceDate, 'en-IN') : ''}</p>
                 </td>
                 <td className="px-3 py-2 text-gray-700">{r.carrier}</td>
                 <td className="px-3 py-2 text-right text-gray-600">{inr(r.expected)}</td>

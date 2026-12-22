@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { exportToCsv } from '@/lib/export'
@@ -60,8 +61,8 @@ function mapEstimateToPending(est: CostEstimate): PendingEstimate {
     estimatedValue: est.totalCost || 0,
     items: 0,
     submittedBy: est.submittedBy || '',
-    submittedDate: submittedAt ? new Date(submittedAt).toLocaleDateString() : '',
-    submittedTime: submittedAt ? new Date(submittedAt).toLocaleTimeString() : '',
+    submittedDate: submittedAt ? dateText(submittedAt) : '',
+    submittedTime: submittedAt ? timeText(submittedAt) : '',
     pendingWith: '',
     pendingDays: daysBetween(submittedAt),
     priority: 'medium',

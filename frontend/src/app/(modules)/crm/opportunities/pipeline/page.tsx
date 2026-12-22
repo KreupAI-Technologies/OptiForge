@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -211,7 +212,7 @@ export default function OpportunitiesPipelinePage() {
     totalValue: openOpps.reduce((sum, o) => sum + o.value, 0),
     weightedValue: openOpps.reduce((sum, o) => sum + o.value * (o.probability / 100), 0),
     avgDealSize: openOpps.length
-      ? openOpps.reduce((sum, o) => sum + o.value, 0) / openOpps.length
+      ? openOpps.reduce((sum, o) => sum + o.value, 0) / (openOpps.length || 1)
       : 0,
     wonDeals: allOpportunities.filter((o) => o.stage === 'closed-won').length,
     wonValue: allOpportunities
@@ -460,7 +461,7 @@ export default function OpportunitiesPipelinePage() {
                                 <div className="flex items-center justify-between text-xs text-gray-500 mb-2">
                                   <div className="flex items-center">
                                     <Calendar className="h-3 w-3 mr-1" />
-                                    <span>{new Date(opportunity.expectedCloseDate).toLocaleDateString()}</span>
+                                    <span>{dateText(opportunity.expectedCloseDate)}</span>
                                   </div>
                                   <div className="flex items-center">
                                     <Clock className="h-3 w-3 mr-1" />
@@ -551,7 +552,7 @@ export default function OpportunitiesPipelinePage() {
                     </div>
                   </td>
                   <td className="px-3 py-2 text-gray-600">
-                    {new Date(opp.expectedCloseDate).toLocaleDateString()}
+                    {dateText(opp.expectedCloseDate)}
                   </td>
                   <td className="px-3 py-2 text-gray-600">{opp.owner}</td>
                   <td className="px-3 py-2">

@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { BarChart3, TrendingUp, Users, Calendar, MapPin, CreditCard, Download, FileText } from 'lucide-react';
 import { HrExpensesService } from '@/services/hr-expenses.service';
@@ -310,7 +311,7 @@ export default function Page() {
                   <td className="px-3 py-2 text-sm text-gray-700">{dept.trips}</td>
                   <td className="px-3 py-2 text-sm font-semibold text-gray-900">₹{(dept.expenses / 100000).toFixed(2)}L</td>
                   <td className="px-3 py-2 text-sm text-gray-700">₹{(dept.avgCost / 1000).toFixed(1)}k</td>
-                  <td className="px-3 py-2 text-sm text-gray-700">{((dept.expenses / travelStats.totalExpenses) * 100).toFixed(1)}%</td>
+                  <td className="px-3 py-2 text-sm text-gray-700">{percentText(dept.expenses, travelStats.totalExpenses, 1)}%</td>
                 </tr>
               ))}
             </tbody>

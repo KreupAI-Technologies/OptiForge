@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Package,
@@ -287,7 +288,7 @@ export default function FixedAssetsPage() {
   };
 
   const getDepreciationPercentage = (accumulated: number, purchase: number) => {
-    return ((accumulated / purchase) * 100).toFixed(1);
+    return percentText(accumulated, purchase, 1);
   };
 
   return (
@@ -358,7 +359,7 @@ export default function FixedAssetsPage() {
                 <div className="text-2xl font-bold mb-1">{formatCurrency(totalDepreciation)}</div>
                 <div className="text-orange-100 text-sm">Accumulated Depreciation</div>
                 <div className="mt-2 text-xs text-orange-100">
-                  {((totalDepreciation / totalGrossValue) * 100).toFixed(1)}% of gross value
+                  {percentText(totalDepreciation, totalGrossValue, 1)}% of gross value
                 </div>
               </div>
 
@@ -464,7 +465,7 @@ export default function FixedAssetsPage() {
                             <div className="font-medium text-gray-900">{asset.assetName}</div>
                             <div className="text-sm text-gray-600 font-mono">{asset.assetCode}</div>
                             <div className="text-xs text-gray-500 mt-1">
-                              Purchased: {new Date(asset.purchaseDate).toLocaleDateString()}
+                              Purchased: {dateText(asset.purchaseDate)}
                             </div>
                           </div>
                         </td>
@@ -503,7 +504,7 @@ export default function FixedAssetsPage() {
                           {getStatusBadge(asset.status)}
                           {asset.warrantyExpiry && (
                             <div className="text-xs text-gray-600 mt-1">
-                              Warranty: {new Date(asset.warrantyExpiry).toLocaleDateString()}
+                              Warranty: {dateText(asset.warrantyExpiry)}
                             </div>
                           )}
                         </td>
@@ -576,16 +577,16 @@ export default function FixedAssetsPage() {
                 ['Category', viewAsset.category],
                 ['Location', viewAsset.location],
                 ['Status', viewAsset.status],
-                ['Purchase Date', viewAsset.purchaseDate ? new Date(viewAsset.purchaseDate).toLocaleDateString() : '-'],
+                ['Purchase Date', viewAsset.purchaseDate ? dateText(viewAsset.purchaseDate) : '-'],
                 ['Purchase Value', formatCurrency(viewAsset.purchaseValue)],
                 ['Salvage Value', formatCurrency(viewAsset.salvageValue)],
                 ['Useful Life', `${viewAsset.usefulLife} years`],
                 ['Depreciation Method', viewAsset.depreciationMethod],
                 ['Accumulated Depreciation', formatCurrency(viewAsset.accumulatedDepreciation)],
                 ['Net Book Value', formatCurrency(viewAsset.netBookValue)],
-                ['Last Depreciation', viewAsset.lastDepreciationDate ? new Date(viewAsset.lastDepreciationDate).toLocaleDateString() : '-'],
-                ['Next Depreciation', viewAsset.nextDepreciationDate ? new Date(viewAsset.nextDepreciationDate).toLocaleDateString() : '-'],
-                ['Warranty Expiry', viewAsset.warrantyExpiry ? new Date(viewAsset.warrantyExpiry).toLocaleDateString() : '-'],
+                ['Last Depreciation', viewAsset.lastDepreciationDate ? dateText(viewAsset.lastDepreciationDate) : '-'],
+                ['Next Depreciation', viewAsset.nextDepreciationDate ? dateText(viewAsset.nextDepreciationDate) : '-'],
+                ['Warranty Expiry', viewAsset.warrantyExpiry ? dateText(viewAsset.warrantyExpiry) : '-'],
               ].map(([label, value]) => (
                 <div key={label}>
                   <div className="text-gray-500">{label}</div>

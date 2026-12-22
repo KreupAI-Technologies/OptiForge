@@ -255,7 +255,7 @@ export default function ViewLeadPage() {
                 <p className="text-lg text-gray-600 mt-1">{lead.company}</p>
                 <div className="flex items-center space-x-4 mt-2">
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full ${statusColors[lead.status]}`}>
-                    {(lead.status ?? '').charAt(0).toUpperCase() + lead.status.slice(1)}
+                    {(lead.status ?? '').charAt(0).toUpperCase() + (lead.status ?? '').slice(1)}
                   </span>
                   <span className="text-sm text-gray-500">Assigned to: {lead.assignedTo}</span>
                 </div>

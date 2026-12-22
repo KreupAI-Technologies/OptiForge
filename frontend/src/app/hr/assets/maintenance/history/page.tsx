@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { History, Wrench, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -105,7 +106,7 @@ export default function Page() {
     completed: mockHistory.filter(h => h.status === 'completed').length,
     partial: mockHistory.filter(h => h.status === 'partial').length,
     totalCost: mockHistory.reduce((sum, h) => sum + h.cost, 0),
-    avgResolutionTime: Math.round(mockHistory.reduce((sum, h) => sum + h.resolutionTime, 0) / mockHistory.length)
+    avgResolutionTime: Math.round(mockHistory.reduce((sum, h) => sum + h.resolutionTime, 0) / (mockHistory.length || 1))
   }), [mockHistory]);
 
   const statusColors = {
@@ -236,13 +237,13 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[record.assetCategory]}`}>
-                    {(record.assetCategory ?? '').charAt(0).toUpperCase() + record.assetCategory.slice(1)}
+                    {(record.assetCategory ?? '').charAt(0).toUpperCase() + (record.assetCategory ?? '').slice(1)}
                   </span>
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[record.priority]}`}>
-                    {(record.priority ?? '').charAt(0).toUpperCase() + record.priority.slice(1)}
+                    {(record.priority ?? '').charAt(0).toUpperCase() + (record.priority ?? '').slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[record.status]}`}>
-                    {(record.status ?? '').charAt(0).toUpperCase() + record.status.slice(1)}
+                    {(record.status ?? '').charAt(0).toUpperCase() + (record.status ?? '').slice(1)}
                   </span>
                 </div>
               </div>
@@ -301,9 +302,9 @@ export default function Page() {
 
             <div className="flex items-center justify-between pt-4 border-t border-gray-200">
               <div className="text-sm text-gray-600">
-                <span className="font-medium">Reported:</span> {new Date(record.reportedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                <span className="font-medium">Reported:</span> {dateText(record.reportedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 <span className="mx-2">→</span>
-                <span className="font-medium">Completed:</span> {new Date(record.completionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                <span className="font-medium">Completed:</span> {dateText(record.completionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
               </div>
             </div>
 

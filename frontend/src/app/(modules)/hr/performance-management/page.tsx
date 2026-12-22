@@ -48,7 +48,7 @@ function PerformanceReportsSection({
   const rated = reviews.filter((r) => r.finalRating != null);
   const total = reviews.length;
   const avgRating = rated.length
-    ? rated.reduce((s, r) => s + Number(r.finalRating || 0), 0) / rated.length
+    ? rated.reduce((s, r) => s + Number(r.finalRating || 0), 0) / (rated.length || 1)
     : 0;
 
   // Rating distribution (rounded to nearest whole 1-5)
@@ -296,7 +296,7 @@ export default function PerformanceManagementPage() {
   const tiles = [
     { icon: Target, tone: 'text-blue-400', value: goals.length, label: 'Goals', sub: `${goals.filter((g) => g.status === 'completed').length} completed` },
     { icon: Calendar, tone: 'text-yellow-400', value: cycles.filter((c) => c.status === 'active').length, label: 'Active cycles', sub: `${openReviews.length} reviews open` },
-    { icon: Star, tone: 'text-green-400', value: rated.length ? (rated.reduce((s, r) => s + num(r.finalRating), 0) / rated.length).toFixed(2) : '-', label: 'Average rating', sub: `${rated.length} finalised` },
+    { icon: Star, tone: 'text-green-400', value: rated.length ? (rated.reduce((s, r) => s + num(r.finalRating), 0) / (rated.length || 1)).toFixed(2) : '-', label: 'Average rating', sub: `${rated.length} finalised` },
     { icon: Award, tone: 'text-purple-400', value: recognitions.length, label: 'Recognitions', sub: `${pips.filter((p) => ['active', 'extended'].includes(p.status)).length} open PIPs` },
   ];
 

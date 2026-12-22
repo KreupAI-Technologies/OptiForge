@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   TrendingUp,
@@ -171,7 +172,7 @@ export function ChartTooltip({
 
                 {showPercentage && total && typeof item.value === 'number' && (
                   <span className="text-xs text-gray-400">
-                    ({((item.value / total) * 100).toFixed(1)}%)
+                    ({percentText(item.value, total, 1)}%)
                   </span>
                 )}
 

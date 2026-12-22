@@ -119,7 +119,7 @@ export default function SalesInvoicesBoard({
   const totalDue = rows.reduce((s, i) => s + i.amountDue, 0);
   const collected = rows.reduce((s, i) => s + i.amountPaid, 0);
   const dueSoon = rows.filter((i) => canRemind(i) && daysToDue(i) <= 7).length;
-  const avgOverdue = rows.length ? Math.round(rows.reduce((s, i) => s + Math.max(0, -daysToDue(i)), 0) / rows.length) : 0;
+  const avgOverdue = rows.length ? Math.round(rows.reduce((s, i) => s + Math.max(0, -daysToDue(i)), 0) / (rows.length || 1)) : 0;
   const awaitingApproval = rows.filter((i) => !i.isPosted).length;
 
   const stats: Array<{ label: string; value: string; hint: string }> =

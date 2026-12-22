@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
     ArrowLeftRight,
@@ -242,7 +243,7 @@ export default function ShiftSwapsPage() {
                                             {swap.status}
                                         </span>
                                         <span className="text-sm text-gray-400">
-                                            Requested on {new Date(swap.requestDate).toLocaleDateString()}
+                                            Requested on {dateText(swap.requestDate)}
                                         </span>
                                     </div>
 
@@ -259,7 +260,7 @@ export default function ShiftSwapsPage() {
                                             </div>
                                             <div className="flex items-center gap-2 text-sm">
                                                 <Calendar className="w-4 h-4 text-gray-500" />
-                                                <span className="text-gray-300">{new Date(swap.requesterDate).toLocaleDateString()}</span>
+                                                <span className="text-gray-300">{dateText(swap.requesterDate)}</span>
                                                 <span className="text-blue-400">{swap.requesterShift}</span>
                                             </div>
                                         </div>
@@ -281,7 +282,7 @@ export default function ShiftSwapsPage() {
                                             </div>
                                             <div className="flex items-center gap-2 text-sm">
                                                 <Calendar className="w-4 h-4 text-gray-500" />
-                                                <span className="text-gray-300">{new Date(swap.targetDate).toLocaleDateString()}</span>
+                                                <span className="text-gray-300">{dateText(swap.targetDate)}</span>
                                                 <span className="text-green-400">{swap.targetShift}</span>
                                             </div>
                                         </div>
@@ -299,7 +300,7 @@ export default function ShiftSwapsPage() {
                                         <div className="mt-2 flex items-center gap-2 text-sm">
                                             <User className="w-4 h-4 text-gray-500" />
                                             <span className="text-gray-400">
-                                                {swap.status === 'Approved' ? 'Approved' : 'Rejected'} by {swap.approvedBy} on {new Date(swap.approvedDate!).toLocaleDateString()}
+                                                {swap.status === 'Approved' ? 'Approved' : 'Rejected'} by {swap.approvedBy} on {dateText(swap.approvedDate!)}
                                             </span>
                                         </div>
                                     )}

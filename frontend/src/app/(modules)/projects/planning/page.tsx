@@ -333,12 +333,12 @@ export default function ProjectPlanningPage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${riskLevelColors[project.riskLevel]}`}>
-                      {(project.riskLevel ?? '').charAt(0).toUpperCase() + project.riskLevel.slice(1)}
+                      {(project.riskLevel ?? '').charAt(0).toUpperCase() + (project.riskLevel ?? '').slice(1)}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${priorityColors[project.priority]}`}>
-                      {(project.priority ?? '').charAt(0).toUpperCase() + project.priority.slice(1)}
+                      {(project.priority ?? '').charAt(0).toUpperCase() + (project.priority ?? '').slice(1)}
                     </span>
                   </td>
                   <td className="px-4 py-3">

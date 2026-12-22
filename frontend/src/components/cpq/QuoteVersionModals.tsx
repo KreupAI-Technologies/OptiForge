@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, percentText } from '@/lib/date-text';
 import { X, GitBranch, TrendingUp, TrendingDown, FileText, AlertCircle, Eye, Copy, Clock } from 'lucide-react'
 import { useState } from 'react'
 
@@ -110,7 +111,7 @@ export function ViewVersionModal({ isOpen, onClose, version, onCompare, onCreate
             <div>
               <label className="block text-sm font-medium text-gray-500 mb-1">Created Date</label>
               <p className="text-gray-900">
-                {new Date(version.createdDate).toLocaleDateString('en-IN', {
+                {dateText(version.createdDate, 'en-IN', {
                   day: '2-digit',
                   month: 'long',
                   year: 'numeric'
@@ -192,7 +193,7 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
   if (!isOpen || !version1 || !version2) return null
 
   const valueDiff = version2.value - version1.value
-  const percentChange = ((valueDiff / version1.value) * 100).toFixed(2)
+  const percentChange = percentText(valueDiff, version1.value, 2)
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -267,7 +268,7 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
                 <div>
                   <label className="block text-xs font-medium text-gray-500 mb-1">Date</label>
                   <p className="text-sm text-gray-900">
-                    {new Date(version1.createdDate).toLocaleDateString('en-IN')}
+                    {dateText(version1.createdDate, 'en-IN')}
                   </p>
                 </div>
                 <div>
@@ -309,7 +310,7 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
                 <div>
                   <label className="block text-xs font-medium text-blue-700 mb-1">Date</label>
                   <p className="text-sm text-blue-900">
-                    {new Date(version2.createdDate).toLocaleDateString('en-IN')}
+                    {dateText(version2.createdDate, 'en-IN')}
                   </p>
                 </div>
                 <div>
@@ -393,7 +394,7 @@ export function VersionTimelineModal({ isOpen, onClose, quoteNumber, versions }:
                       <div>
                         <h3 className="text-base font-semibold text-gray-900">{version.version}</h3>
                         <p className="text-xs text-gray-500">
-                          {new Date(version.createdDate).toLocaleDateString('en-IN', {
+                          {dateText(version.createdDate, 'en-IN', {
                             day: '2-digit',
                             month: 'long',
                             year: 'numeric'

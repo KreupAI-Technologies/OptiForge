@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { TrendingUp, Search, Filter, Plus, ArrowRight, Award, Building2, Calendar, CheckCircle, Clock, XCircle } from 'lucide-react';
 import DataTable, { Column } from '@/components/DataTable';
@@ -127,7 +128,7 @@ export default function TransfersPromotionsPage() {
     const pending = transfersPromotions.filter(tp => tp.status === 'pending').length;
     const withIncrement = transfersPromotions.filter(tp => tp.salaryIncrement);
     const avgIncrement = withIncrement.length
-      ? Math.round(withIncrement.reduce((sum, tp) => sum + (tp.salaryIncrement || 0), 0) / withIncrement.length)
+      ? Math.round(withIncrement.reduce((sum, tp) => sum + (tp.salaryIncrement || 0), 0) / (withIncrement.length || 1))
       : 0;
     return { total: transfersPromotions.length, promotions, transfers, pending, avgIncrement };
   }, [transfersPromotions]);
@@ -170,7 +171,7 @@ export default function TransfersPromotionsPage() {
       render: (v: string) => (
         <div className="flex items-center gap-2 text-sm text-gray-700">
           <Calendar className="w-4 h-4 text-gray-400" />
-          {new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+          {dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
         </div>
       )
     },

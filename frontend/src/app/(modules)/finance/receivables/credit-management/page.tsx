@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -105,7 +106,7 @@ export default function CreditManagementPage() {
     return {
       limit,
       used,
-      pct: limit > 0 ? Math.round((used / limit) * 100) : 0,
+      pct: limit > 0 ? percentOf(used, limit) : 0,
       overdue: rows.reduce((s, c) => s + c.overdue, 0),
       atRisk: rows.filter((c) => c.position === 'critical' || c.position === 'blocked').length,
     };

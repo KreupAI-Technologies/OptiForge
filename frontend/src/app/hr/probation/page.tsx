@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { UserCheck, Clock, AlertCircle, Calendar, TrendingUp, Users, FileText, MessageSquare, Award, XCircle, Eye, Play } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -50,7 +51,7 @@ export default function Page() {
     overdue: rows.filter(e => e.probationStatus === 'overdue').length,
     avgRating: (() => {
       const rated = rows.filter(e => e.overallRating > 0);
-      return rated.length ? (rated.reduce((sum, e) => sum + e.overallRating, 0) / rated.length).toFixed(1) : '—';
+      return rated.length ? (rated.reduce((sum, e) => sum + e.overallRating, 0) / (rated.length || 1)).toFixed(1) : '—';
     })(),
     pendingReviews: rows.reduce((sum, e) => sum + (e.reviewsRequired - e.reviewsCompleted), 0)
   };
@@ -128,7 +129,7 @@ export default function Page() {
       ) : (
         <div>
           <div className="text-sm text-gray-900">
-            {new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+            {dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
           </div>
           <div className={`text-xs ${row.daysRemaining <= 7 && row.daysRemaining >= 0 ? 'text-orange-600 font-semibold' : row.daysRemaining < 0 ? 'text-red-600' : 'text-gray-500'}`}>
             {row.daysRemaining >= 0 ? `${row.daysRemaining} days left` : `${Math.abs(row.daysRemaining)} days overdue`}
@@ -436,13 +437,13 @@ export default function Page() {
                   <div>
                     <p className="text-sm text-gray-600">Joining Date</p>
                     <p className="font-semibold text-gray-900">
-                      {new Date(selectedEmployee.joiningDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      {dateText(selectedEmployee.joiningDate, 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
                     </p>
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Probation End Date</p>
                     <p className="font-semibold text-gray-900">
-                      {selectedEmployee.probationEndDate ? new Date(selectedEmployee.probationEndDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Not set (no joining date)'}
+                      {selectedEmployee.probationEndDate ? dateText(selectedEmployee.probationEndDate, 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Not set (no joining date)'}
                     </p>
                   </div>
                   <div>
@@ -496,7 +497,7 @@ export default function Page() {
                     <p className="text-sm text-gray-600">Next Review Date</p>
                     <p className="font-semibold text-gray-900">
                       {selectedEmployee.nextReviewDate ?
-                        new Date(selectedEmployee.nextReviewDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) :
+                        dateText(selectedEmployee.nextReviewDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) :
                         'Not scheduled'
                       }
                     </p>

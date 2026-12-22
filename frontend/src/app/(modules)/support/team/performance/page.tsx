@@ -66,13 +66,13 @@ export default function TeamPerformance() {
             team: r.team ?? '',
             avatar: r.avatar ?? (name ? name.split(' ').map((p: string) => p[0]).join('').slice(0, 2).toUpperCase() : '?'),
             metrics: {
-              ticketsResolved: m.ticketsResolved ?? r.ticketsResolved ?? 0,
+              ticketsResolved: Number(m.ticketsResolved ?? r.ticketsResolved ?? 0) || 0,
               avgResolutionTime: m.avgResolutionTime ?? r.avgResolutionTime ?? '',
               firstResponseTime: m.firstResponseTime ?? r.firstResponseTime ?? '',
-              customerSatisfaction: m.customerSatisfaction ?? r.customerSatisfaction ?? 0,
-              slaCompliance: m.slaCompliance ?? r.slaCompliance ?? 0,
-              reopenRate: m.reopenRate ?? r.reopenRate ?? 0,
-              productivityScore: m.productivityScore ?? r.productivityScore ?? 0,
+              customerSatisfaction: Number(m.customerSatisfaction ?? r.customerSatisfaction ?? 0) || 0,
+              slaCompliance: Number(m.slaCompliance ?? r.slaCompliance ?? 0) || 0,
+              reopenRate: Number(m.reopenRate ?? r.reopenRate ?? 0) || 0,
+              productivityScore: Number(m.productivityScore ?? r.productivityScore ?? 0) || 0,
             },
             thisMonth: {
               resolved: r.thisMonth?.resolved ?? 0,
@@ -102,26 +102,37 @@ export default function TeamPerformance() {
     return () => { cancelled = true }
   }, [])
 
-  const teamComparison: TeamComparison[] = [
-    { teamName: 'Network', agents: 2, avgResolutionTime: '1.5h', avgCSAT: 4.8, slaCompliance: 97.3, totalResolved: 145, rank: 1 },
-    { teamName: 'Security', agents: 1, avgResolutionTime: '1.8h', avgCSAT: 5.0, slaCompliance: 99.8, totalResolved: 82, rank: 2 },
-    { teamName: 'Infrastructure', agents: 2, avgResolutionTime: '2.5h', avgCSAT: 4.8, slaCompliance: 97.4, totalResolved: 246, rank: 3 },
-    { teamName: 'Application Support', agents: 2, avgResolutionTime: '2.7h', avgCSAT: 4.8, slaCompliance: 96.5, totalResolved: 232, rank: 4 },
-    { teamName: 'Desktop Support', agents: 1, avgResolutionTime: '2.8h', avgCSAT: 4.6, slaCompliance: 93.1, totalResolved: 112, rank: 5 },
-    { teamName: 'Database', agents: 1, avgResolutionTime: '4.2h', avgCSAT: 4.9, slaCompliance: 96.8, totalResolved: 56, rank: 6 }
-  ]
+  // One row per team, from the agents above; best SLA compliance first.
+  const mean = (values: number[]) =>
+    values.length ? Math.round((values.reduce((a, b) => a + b, 0) / (values.length || 1)) * 10) / 10 : 0
+  const teamComparison: TeamComparison[] = [...new Set(performanceData.map((a) => a.team || 'No team'))]
+    .map((teamName) => {
+      const agents = performanceData.filter((a) => (a.team || 'No team') === teamName)
+      const hours = agents.map((a) => parseFloat(a.metrics.avgResolutionTime)).filter(Number.isFinite)
+      return {
+        teamName,
+        agents: agents.length,
+        avgResolutionTime: hours.length ? `${mean(hours)}h` : '—',
+        avgCSAT: mean(agents.map((a) => a.metrics.customerSatisfaction)),
+        slaCompliance: mean(agents.map((a) => a.metrics.slaCompliance)),
+        totalResolved: agents.reduce((n, a) => n + a.metrics.ticketsResolved, 0),
+        rank: 0,
+      }
+    })
+    .sort((a, b) => b.slaCompliance - a.slaCompliance)
+    .map((t, i) => ({ ...t, rank: i + 1 }))
 
   const hasPerf = performanceData.length > 0
   const overallStats = {
     totalResolved: performanceData.reduce((sum, agent) => sum + agent.metrics.ticketsResolved, 0),
-    avgCSAT: hasPerf ? (performanceData.reduce((sum, agent) => sum + agent.metrics.customerSatisfaction, 0) / performanceData.length).toFixed(1) : '0.0',
-    avgSLA: hasPerf ? (performanceData.reduce((sum, agent) => sum + agent.metrics.slaCompliance, 0) / performanceData.length).toFixed(1) : '0.0',
+    avgCSAT: hasPerf ? (performanceData.reduce((sum, agent) => sum + agent.metrics.customerSatisfaction, 0) / (performanceData.length || 1)).toFixed(1) : '0.0',
+    avgSLA: hasPerf ? (performanceData.reduce((sum, agent) => sum + agent.metrics.slaCompliance, 0) / (performanceData.length || 1)).toFixed(1) : '0.0',
     topPerformer: hasPerf
       ? performanceData.reduce((prev, current) =>
           current.metrics.productivityScore > prev.metrics.productivityScore ? current : prev
         )
       : null,
-    avgProductivity: hasPerf ? (performanceData.reduce((sum, agent) => sum + agent.metrics.productivityScore, 0) / performanceData.length).toFixed(0) : '0'
+    avgProductivity: hasPerf ? (performanceData.reduce((sum, agent) => sum + agent.metrics.productivityScore, 0) / (performanceData.length || 1)).toFixed(0) : '0'
   }
 
   const filteredData = selectedTeam === 'All'

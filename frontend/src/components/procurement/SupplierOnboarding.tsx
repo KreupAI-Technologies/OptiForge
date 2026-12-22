@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
@@ -85,7 +86,7 @@ const progressOf = (a: OnboardingApplication): number => {
   if (a.status === 'approved') return 100
   if (a.status === 'rejected') return 0
   const idx = ONBOARDING_STAGES.indexOf(a.status)
-  return Math.round((idx / (ONBOARDING_STAGES.length - 1)) * 100)
+  return percentOf(idx, ONBOARDING_STAGES.length - 1)
 }
 
 const day = (v?: string | null) => (v ? String(v).slice(0, 10) : '—')
@@ -253,8 +254,8 @@ export default function SupplierOnboarding() {
       urgent: applications.filter((a) => a.priority === 'high' && !['approved', 'rejected'].includes(a.status)).length,
       approved: approved.length,
       rejected,
-      avgTime: days.length ? Math.round((days.reduce((s, d) => s + d, 0) / days.length) * 10) / 10 : null,
-      successRate: decided ? Math.round((approved.length / decided) * 100) : null,
+      avgTime: days.length ? Math.round((days.reduce((s, d) => s + d, 0) / (days.length || 1)) * 10) / 10 : null,
+      successRate: decided ? percentOf(approved.length, decided) : null,
     }
   }, [applications])
 

@@ -94,7 +94,7 @@ function ARAgingBucketDetailContent() {
                 <Card>
                     <CardContent className="pt-6">
                         <p className="text-sm text-gray-600">Avg Age</p>
-                        <p className="text-2xl font-bold text-orange-600">{invoicesData.length ? Math.round(invoicesData.reduce((s, i) => s + i.age, 0) / invoicesData.length) : 0} days</p>
+                        <p className="text-2xl font-bold text-orange-600">{invoicesData.length ? Math.round(invoicesData.reduce((s, i) => s + i.age, 0) / (invoicesData.length || 1)) : 0} days</p>
                     </CardContent>
                 </Card>
                 <Card>

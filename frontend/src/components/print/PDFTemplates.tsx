@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { ReactNode } from 'react';
 
 // ============================================================================
@@ -639,7 +640,7 @@ export function POTemplate({
         <div>
           <div className="mb-2">
             <h3 className="text-xs font-semibold text-gray-500 uppercase mb-2">Delivery Details</h3>
-            <p className="text-xs text-gray-700 font-medium">Expected: {expectedDelivery ? new Date(expectedDelivery).toLocaleDateString() : 'N/A'}</p>
+            <p className="text-xs text-gray-700 font-medium">Expected: {expectedDelivery ? dateText(expectedDelivery) : 'N/A'}</p>
             <p className="text-xs text-gray-600 mt-1">Address: {deliveryAddress}</p>
             <p className="text-xs text-gray-600">Terms: {deliveryTerms}</p>
           </div>

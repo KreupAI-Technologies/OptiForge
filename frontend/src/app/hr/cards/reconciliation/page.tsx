@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { CheckCircle, XCircle, AlertCircle, Calendar, CreditCard, TrendingUp, FileText, Check, X } from 'lucide-react';
 import Link from 'next/link';
@@ -114,7 +115,7 @@ export default function Page() {
   };
 
   const getReconciliationProgress = (reconciled: number, total: number) => {
-    return total > 0 ? Math.round((reconciled / total) * 100) : 100;
+    return total > 0 ? percentOf(reconciled, total) : 100;
   };
 
   return (
@@ -296,7 +297,7 @@ export default function Page() {
                     {item.month}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[item.status]}`}>
-                    {item.status === 'in_progress' ? 'In Progress' : (item.status ?? '').charAt(0).toUpperCase() + item.status.slice(1)}
+                    {item.status === 'in_progress' ? 'In Progress' : (item.status ?? '').charAt(0).toUpperCase() + (item.status ?? '').slice(1)}
                   </span>
                 </div>
               </div>
@@ -379,7 +380,7 @@ export default function Page() {
 
             {item.lastReconciledDate && (
               <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
-                <span>Last reconciled: {new Date(item.lastReconciledDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                <span>Last reconciled: {dateText(item.lastReconciledDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                 {item.reconciledBy && (
                   <>
                     <span className="text-gray-400">•</span>

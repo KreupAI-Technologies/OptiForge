@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, AlertTriangle, Clock, TrendingDown, Activity, Wrench, Zap } from 'lucide-react';
@@ -479,22 +480,22 @@ export default function DowntimeDashboardPage() {
           <div className="p-4 bg-red-50 rounded-lg">
             <p className="text-sm text-red-600">Breakdown</p>
             <p className="text-2xl font-bold text-red-900">{downtimeSummary.breakdownHours}h</p>
-            <p className="text-xs text-gray-600">{downtimeSummary.totalDowntime > 0 ? ((downtimeSummary.breakdownHours / downtimeSummary.totalDowntime) * 100).toFixed(1) : '0.0'}% of total</p>
+            <p className="text-xs text-gray-600">{downtimeSummary.totalDowntime > 0 ? percentText(downtimeSummary.breakdownHours, downtimeSummary.totalDowntime, 1) : '0.0'}% of total</p>
           </div>
           <div className="p-4 bg-blue-50 rounded-lg">
             <p className="text-sm text-blue-600">Maintenance</p>
             <p className="text-2xl font-bold text-blue-900">{downtimeSummary.maintenanceHours}h</p>
-            <p className="text-xs text-gray-600">{downtimeSummary.totalDowntime > 0 ? ((downtimeSummary.maintenanceHours / downtimeSummary.totalDowntime) * 100).toFixed(1) : '0.0'}% of total</p>
+            <p className="text-xs text-gray-600">{downtimeSummary.totalDowntime > 0 ? percentText(downtimeSummary.maintenanceHours, downtimeSummary.totalDowntime, 1) : '0.0'}% of total</p>
           </div>
           <div className="p-4 bg-green-50 rounded-lg">
             <p className="text-sm text-green-600">Changeover</p>
             <p className="text-2xl font-bold text-green-900">{downtimeSummary.changeoverHours}h</p>
-            <p className="text-xs text-gray-600">{downtimeSummary.totalDowntime > 0 ? ((downtimeSummary.changeoverHours / downtimeSummary.totalDowntime) * 100).toFixed(1) : '0.0'}% of total</p>
+            <p className="text-xs text-gray-600">{downtimeSummary.totalDowntime > 0 ? percentText(downtimeSummary.changeoverHours, downtimeSummary.totalDowntime, 1) : '0.0'}% of total</p>
           </div>
           <div className="p-4 bg-yellow-50 rounded-lg">
             <p className="text-sm text-yellow-600">Other</p>
             <p className="text-2xl font-bold text-yellow-900">{downtimeSummary.otherHours}h</p>
-            <p className="text-xs text-gray-600">{downtimeSummary.totalDowntime > 0 ? ((downtimeSummary.otherHours / downtimeSummary.totalDowntime) * 100).toFixed(1) : '0.0'}% of total</p>
+            <p className="text-xs text-gray-600">{downtimeSummary.totalDowntime > 0 ? percentText(downtimeSummary.otherHours, downtimeSummary.totalDowntime, 1) : '0.0'}% of total</p>
           </div>
         </div>
       </div>

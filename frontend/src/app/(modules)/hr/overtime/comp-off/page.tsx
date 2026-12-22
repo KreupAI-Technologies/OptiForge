@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
     CalendarCheck,
@@ -272,7 +273,7 @@ export default function CompOffPage() {
                                             )}
                                         </td>
                                         <td className="p-4 text-gray-300">
-                                            {balance.expiryDate ? new Date(balance.expiryDate).toLocaleDateString() : '-'}
+                                            {balance.expiryDate ? dateText(balance.expiryDate) : '-'}
                                         </td>
                                     </tr>
                                 ))}
@@ -298,7 +299,7 @@ export default function CompOffPage() {
                                             <div className="mt-3 flex flex-wrap gap-4 text-sm">
                                                 <div className="flex items-center gap-1 text-gray-300">
                                                     <Calendar className="w-4 h-4 text-gray-500" />
-                                                    Comp-Off: {new Date(request.compOffDate).toLocaleDateString()}
+                                                    Comp-Off: {dateText(request.compOffDate)}
                                                 </div>
                                                 <div className="flex items-center gap-1 text-gray-300">
                                                     <Clock className="w-4 h-4 text-gray-500" />
@@ -314,7 +315,7 @@ export default function CompOffPage() {
                                             {request.status}
                                         </span>
                                         <p className="text-xs text-gray-500">
-                                            Requested: {new Date(request.requestDate).toLocaleDateString()}
+                                            Requested: {dateText(request.requestDate)}
                                         </p>
                                         {request.approvedBy && (
                                             <p className="text-xs text-gray-500">Approved by {request.approvedBy}</p>

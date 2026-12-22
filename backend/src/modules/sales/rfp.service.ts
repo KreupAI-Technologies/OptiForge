@@ -1,3 +1,4 @@
+import { actorOr } from '../../common/tenancy/tenant-context';
 import {
   BadRequestException,
   Inject,
@@ -38,6 +39,7 @@ export class RFPService {
   }
 
   async create(createRFPDto: CreateRFPDto): Promise<RFP> {
+    const createdBy = actorOr(createRFPDto.createdBy);
     const rfpNumber = await this.generateRFPNumber();
     const now = new Date().toISOString();
 
@@ -45,6 +47,7 @@ export class RFPService {
       id: uuidv4(),
       rfpNumber,
       ...createRFPDto,
+      createdBy,
       // A new RFP is a draft or submitted for review; approval is its own action.
       status: createRFPDto.status === RFPStatus.SUBMITTED ? RFPStatus.SUBMITTED : RFPStatus.DRAFT,
       currency: createRFPDto.currency || 'USD',
@@ -61,7 +64,7 @@ export class RFPService {
       attachments: [],
       createdAt: now,
       updatedAt: now,
-      updatedBy: createRFPDto.createdBy,
+      updatedBy: createdBy,
     };
 
     await this.rfps.insert(rfp);

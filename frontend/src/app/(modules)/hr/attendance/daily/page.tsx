@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
     Calendar as CalendarIcon,
@@ -220,7 +221,7 @@ export default function DailyAttendancePage() {
                             <div>
                                 <p className="text-gray-400 text-sm">Present Today</p>
                                 <h3 className="text-2xl font-bold text-green-400 mt-1">{presentCount}</h3>
-                                <p className="text-xs text-gray-500 mt-1">{((presentCount / totalEmployees) * 100).toFixed(0)}% Attendance</p>
+                                <p className="text-xs text-gray-500 mt-1">{percentText(presentCount, totalEmployees, 0)}% Attendance</p>
                             </div>
                             <div className="p-2 bg-green-500/20 rounded-lg">
                                 <UserCheck className="w-5 h-5 text-green-400" />

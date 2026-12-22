@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { exportToCsv, printCurrentView } from '@/lib/export';
@@ -740,7 +741,7 @@ const GRNViewPage = () => {
               </div>
               <p className="text-2xl font-bold text-green-900">{(grnData.total_accepted_qty ?? 0).toLocaleString()}</p>
               <p className="text-xs text-green-600 mt-1">
-                {((grnData.total_accepted_qty / grnData.total_received_qty) * 100).toFixed(1)}% of received
+                {percentText(grnData.total_accepted_qty, grnData.total_received_qty, 1)}% of received
               </p>
             </div>
             <div className="bg-red-50 rounded-lg p-3 border border-red-200">
@@ -750,7 +751,7 @@ const GRNViewPage = () => {
               </div>
               <p className="text-2xl font-bold text-red-900">{(grnData.total_rejected_qty ?? 0).toLocaleString()}</p>
               <p className="text-xs text-red-600 mt-1">
-                {((grnData.total_rejected_qty / grnData.total_received_qty) * 100).toFixed(1)}% of received
+                {percentText(grnData.total_rejected_qty, grnData.total_received_qty, 1)}% of received
               </p>
             </div>
           </div>
@@ -808,7 +809,7 @@ const GRNViewPage = () => {
                     <p className="text-sm font-medium text-yellow-800">Quantity Variance</p>
                     <p className="text-xs text-yellow-700">
                       Received quantity is {Math.abs(grnData.qty_variance)} units less than ordered.
-                      Variance: {((grnData.qty_variance / grnData.total_ordered_qty) * 100).toFixed(2)}%
+                      Variance: {percentText(grnData.qty_variance, grnData.total_ordered_qty, 2)}%
                     </p>
                   </div>
                 </div>
@@ -820,7 +821,7 @@ const GRNViewPage = () => {
                     <p className="text-sm font-medium text-red-800">Quality Issues Detected</p>
                     <p className="text-xs text-red-700">
                       {grnData.total_rejected_qty} units rejected due to quality issues.
-                      Rejection rate: {((grnData.total_rejected_qty / grnData.total_received_qty) * 100).toFixed(2)}%
+                      Rejection rate: {percentText(grnData.total_rejected_qty, grnData.total_received_qty, 2)}%
                     </p>
                   </div>
                 </div>
@@ -1356,13 +1357,13 @@ const GRNViewPage = () => {
                       <label className="text-xs font-medium text-blue-700">Variance Percentage</label>
                       <p className={`text-lg font-bold ${grnData.qty_variance < 0 ? 'text-red-600' : 'text-green-600'
                         }`}>
-                        {((grnData.qty_variance / grnData.total_ordered_qty) * 100).toFixed(2)}%
+                        {percentText(grnData.qty_variance, grnData.total_ordered_qty, 2)}%
                       </p>
                     </div>
                     <div>
                       <label className="text-xs font-medium text-blue-700">Acceptance Rate</label>
                       <p className="text-lg font-bold text-green-600">
-                        {((grnData.total_accepted_qty / grnData.total_received_qty) * 100).toFixed(2)}%
+                        {percentText(grnData.total_accepted_qty, grnData.total_received_qty, 2)}%
                       </p>
                     </div>
                   </div>

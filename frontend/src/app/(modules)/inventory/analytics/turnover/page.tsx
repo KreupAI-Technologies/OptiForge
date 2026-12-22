@@ -88,8 +88,8 @@ export default function InventoryTurnoverPage() {
     return 'Slow Moving';
   };
 
-  const avgTurnoverRatio = (turnoverData.length ? turnoverData.reduce((sum, item) => sum + item.turnoverRatio, 0) / turnoverData.length : 0).toFixed(1);
-  const avgTurnoverDays = turnoverData.length ? Math.round(turnoverData.reduce((sum, item) => sum + item.turnoverDays, 0) / turnoverData.length) : 0;
+  const avgTurnoverRatio = (turnoverData.length ? turnoverData.reduce((sum, item) => sum + item.turnoverRatio, 0) / (turnoverData.length || 1) : 0).toFixed(1);
+  const avgTurnoverDays = turnoverData.length ? Math.round(turnoverData.reduce((sum, item) => sum + item.turnoverDays, 0) / (turnoverData.length || 1)) : 0;
   const fastMovingCount = turnoverData.filter(item => item.turnoverRatio >= 8).length;
   const slowMovingCount = turnoverData.filter(item => item.turnoverRatio < 4).length;
 

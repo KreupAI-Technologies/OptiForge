@@ -303,7 +303,7 @@ export default function CabBookingPage() {
                   <p className="text-sm text-gray-600 capitalize">{booking.provider} • {booking.bookingNumber}</p>
                 </div>
                 <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(booking.bookingStatus)}`}>
-                  {(booking.bookingStatus ?? '').charAt(0).toUpperCase() + booking.bookingStatus.slice(1)}
+                  {(booking.bookingStatus ?? '').charAt(0).toUpperCase() + (booking.bookingStatus ?? '').slice(1)}
                 </span>
                 <span className={`px-3 py-1 text-xs font-medium rounded ${getCabTypeColor(booking.cabType)}`}>
                   {(booking.cabType ?? '').toUpperCase()}

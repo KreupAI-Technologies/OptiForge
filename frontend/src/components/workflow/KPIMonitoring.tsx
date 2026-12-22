@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { BarChart3, CheckCircle, Clock, RefreshCw, TrendingDown, TrendingUp, Activity, XCircle, Zap } from 'lucide-react'
 import apiClient from '@/lib/api-client'
 import { useLoader } from '@/components/ui/LiveTabShell'
@@ -178,7 +179,7 @@ export default function KPIMonitoring() {
                       </td>
                       <td className={`px-3 py-2 whitespace-nowrap font-medium ${rateColor(kpi.slaComplianceRate)}`}>{pct(kpi.slaComplianceRate)}</td>
                       <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
-                        {kpi.lastStartedAt ? new Date(kpi.lastStartedAt).toLocaleString() : dash}
+                        {kpi.lastStartedAt ? dateTimeText(kpi.lastStartedAt) : dash}
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
                         <div className="flex items-center gap-1 text-sm text-gray-700">

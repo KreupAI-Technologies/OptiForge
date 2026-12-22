@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   DollarSign, TrendingUp, Target, Zap, BarChart3, Plus, Edit, Trash2, Download, RefreshCw, CheckCircle, AlertCircle, FileText, Star, Activity
@@ -58,7 +59,7 @@ const ProcurementSavings: React.FC = () => {
           owner: i.owner ?? '',
           startDate: i.startDate ?? '',
           endDate: i.endDate ?? '',
-          progress: t > 0 ? Math.min(Math.round((a / t) * 100), 100) : 0,
+          progress: t > 0 ? Math.min(percentOf(a, t), 100) : 0,
           projectedSavings: Number(i.projectedSavings ?? 0),
           updatedAt: String(i.updatedAt ?? ''),
         };
@@ -140,7 +141,7 @@ const ProcurementSavings: React.FC = () => {
   const best = live
     .filter((i) => i.targetSavings > 0)
     .sort((a, b) => b.actualSavings / b.targetSavings - a.actualSavings / a.targetSavings)[0];
-  const achievementPct = totalTargetSavings ? Math.round((totalActualSavings / totalTargetSavings) * 100) : null;
+  const achievementPct = totalTargetSavings ? percentOf(totalActualSavings, totalTargetSavings) : null;
 
   const [calculating, setCalculating] = useState(false);
   const [baselinesOpen, setBaselinesOpen] = useState(false);
@@ -190,7 +191,7 @@ const ProcurementSavings: React.FC = () => {
         type: i.type,
         targetSavings: i.targetSavings,
         actualSavings: i.actualSavings,
-        achievementPct: i.targetSavings ? ((i.actualSavings / i.targetSavings) * 100).toFixed(1) : '0',
+        achievementPct: i.targetSavings ? percentText(i.actualSavings, i.targetSavings, 1) : '0',
         progress: i.progress,
         owner: i.owner,
         startDate: i.startDate,
@@ -389,7 +390,7 @@ const ProcurementSavings: React.FC = () => {
           <div className="flex items-start gap-2">
             <Star className="w-4 h-4 text-purple-500 mt-0.5" />
             {best
-              ? `Best against target: ${best.name} at ${Math.round((best.actualSavings / best.targetSavings) * 100)}%`
+              ? `Best against target: ${best.name} at ${percentOf(best.actualSavings, best.targetSavings)}%`
               : 'No initiative has a target yet.'}
           </div>
           <div className="flex items-start gap-2">
@@ -491,7 +492,7 @@ const ProcurementSavings: React.FC = () => {
                       <div className={`text-sm font-medium ${
                         initiative.actualSavings >= initiative.targetSavings ? 'text-green-600' : 'text-orange-600'
                       }`}>
-                        {initiative.targetSavings ? `${((initiative.actualSavings / initiative.targetSavings) * 100).toFixed(0)}%` : '—'}
+                        {initiative.targetSavings ? `${percentText(initiative.actualSavings, initiative.targetSavings, 0)}%` : '—'}
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
@@ -606,7 +607,7 @@ const ProcurementSavings: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-3">
             <h4 className="font-semibold mb-2">Target Achievement by Category</h4>
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={savingsByCategory} layout="horizontal">
+              <BarChart data={savingsByCategory} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis type="number" domain={[0, 120]} />
                 <YAxis dataKey="category" type="category" width={120} />
@@ -653,7 +654,7 @@ const ProcurementSavings: React.FC = () => {
                       <div className={`text-sm ${
                         initiative.actualSavings >= initiative.targetSavings ? 'text-green-600' : 'text-orange-600'
                       }`}>
-                        {((initiative.actualSavings / initiative.targetSavings) * 100).toFixed(0)}% achieved
+                        {percentText(initiative.actualSavings, initiative.targetSavings, 0)}% achieved
                       </div>
                     </div>
                   </div>
@@ -693,7 +694,7 @@ const ProcurementSavings: React.FC = () => {
                     </div>
                     <div className="text-right">
                       <p className="text-sm font-bold text-green-600">{money(init.actualSavings)}</p>
-                      <p className="text-xs text-gray-500">{((init.actualSavings / init.targetSavings) * 100).toFixed(0)}%</p>
+                      <p className="text-xs text-gray-500">{percentText(init.actualSavings, init.targetSavings, 0)}%</p>
                     </div>
                   </div>
                 ))}
@@ -758,7 +759,7 @@ const ProcurementSavings: React.FC = () => {
                         </div>
                       </div>
                       <span className="text-sm text-green-600 font-medium">
-                        {((init.actualSavings / init.targetSavings) * 100).toFixed(0)}%
+                        {percentText(init.actualSavings, init.targetSavings, 0)}%
                       </span>
                     </div>
                   ))}

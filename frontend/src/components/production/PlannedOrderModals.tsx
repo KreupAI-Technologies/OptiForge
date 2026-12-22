@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { dateText } from '@/lib/date-text';
+import { useEffect, useState } from 'react'
+import { bomService, type BomItemOption } from '@/services/bom.service'
 import { X, Plus, Eye, CheckCircle, FileText, Calendar, Package, DollarSign, Truck, AlertCircle, Clock, ShoppingCart } from 'lucide-react'
 
 // Interfaces
@@ -24,7 +26,8 @@ export interface PlannedOrder {
   notes: string
 }
 
-interface CreatePlannedOrderData {
+export interface CreatePlannedOrderData {
+  materialId: string
   materialCode: string
   materialName: string
   orderType: 'purchase' | 'production' | 'transfer'
@@ -48,10 +51,13 @@ interface CreatePlannedOrderModalProps {
   isOpen: boolean
   onClose: () => void
   onCreate: (data: CreatePlannedOrderData) => void
+  /** Vendors to choose from (value = vendor id). */
+  vendors: { id: string; name: string }[]
 }
 
-export function CreatePlannedOrderModal({ isOpen, onClose, onCreate }: CreatePlannedOrderModalProps) {
+export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: CreatePlannedOrderModalProps) {
   const [formData, setFormData] = useState<CreatePlannedOrderData>({
+    materialId: '',
     materialCode: '',
     materialName: '',
     orderType: 'purchase',
@@ -65,6 +71,16 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate }: CreatePla
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [materials, setMaterials] = useState<BomItemOption[]>([])
+
+  useEffect(() => {
+    if (!isOpen) return
+    let cancelled = false
+    bomService.searchItems()
+      .then((rows) => { if (!cancelled) setMaterials(rows) })
+      .catch(() => { if (!cancelled) setErrors((e) => ({ ...e, materialCode: 'Could not load the item list' })) })
+    return () => { cancelled = true }
+  }, [isOpen])
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {}
@@ -75,7 +91,6 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate }: CreatePla
     if (!formData.uom) newErrors.uom = 'UOM is required'
     if (!formData.plannedReleaseDate) newErrors.plannedReleaseDate = 'Planned release date is required'
     if (!formData.plannedReceiptDate) newErrors.plannedReceiptDate = 'Planned receipt date is required'
-    if (!formData.supplier) newErrors.supplier = 'Supplier/Source is required'
 
     // Date validation
     if (formData.plannedReleaseDate && formData.plannedReceiptDate) {
@@ -97,6 +112,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate }: CreatePla
 
   const handleClose = () => {
     setFormData({
+      materialId: '',
       materialCode: '',
       materialName: '',
       orderType: 'purchase',
@@ -113,26 +129,6 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate }: CreatePla
   }
 
   if (!isOpen) return null
-
-  // Mock materials list (in real app, this would come from API)
-  const materials = [
-    { code: 'RM-SS304-001', name: 'Stainless Steel 304 Sheet (2mm)', uom: 'kg' },
-    { code: 'RM-BRASS-002', name: 'Brass Rod (25mm diameter)', uom: 'meter' },
-    { code: 'CP-HANDLE-005', name: 'Chrome Plated Lever Handle', uom: 'pcs' },
-    { code: 'RM-GRANITE-004', name: 'Granite Slab - Black Galaxy', uom: 'sq.ft' },
-    { code: 'CP-GASKET-007', name: 'Silicone Gasket (Food Grade)', uom: 'pcs' },
-  ]
-
-  const suppliers = [
-    'Steel India Pvt Ltd',
-    'Metal Works Limited',
-    'Indian Granite Suppliers',
-    'Silicone Tech India',
-    'Premium Wood Industries',
-    'Electric Motors Pvt Ltd',
-    'Internal Production',
-    'Warehouse Transfer'
-  ]
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
@@ -167,20 +163,21 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate }: CreatePla
                 <select
                   value={formData.materialCode}
                   onChange={(e) => {
-                    const selected = materials.find(m => m.code === e.target.value)
+                    const selected = materials.find(m => m.itemCode === e.target.value)
                     setFormData({
                       ...formData,
+                      materialId: selected?.id || '',
                       materialCode: e.target.value,
-                      materialName: selected?.name || '',
-                      uom: selected?.uom || ''
+                      materialName: selected?.itemName || '',
+                      uom: selected?.baseUOM || ''
                     })
                   }}
                   className={`w-full px-3 py-2 border ${errors.materialCode ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500`}
                 >
                   <option value="">Select Material</option>
                   {materials.map(mat => (
-                    <option key={mat.code} value={mat.code}>
-                      {mat.code} - {mat.name}
+                    <option key={mat.id} value={mat.itemCode}>
+                      {mat.itemCode} - {mat.itemName}
                     </option>
                   ))}
                 </select>
@@ -282,16 +279,16 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate }: CreatePla
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Supplier / Source <span className="text-red-500">*</span>
+                  Supplier
                 </label>
                 <select
                   value={formData.supplier}
                   onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
                   className={`w-full px-3 py-2 border ${errors.supplier ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500`}
                 >
-                  <option value="">Select Supplier/Source</option>
-                  {suppliers.map(sup => (
-                    <option key={sup} value={sup}>{sup}</option>
+                  <option value="">Not decided yet</option>
+                  {vendors.map(v => (
+                    <option key={v.id} value={v.id}>{v.name}</option>
                   ))}
                 </select>
                 {errors.supplier && <p className="text-xs text-red-500 mt-1">{errors.supplier}</p>}
@@ -816,7 +813,7 @@ export function ConvertToPOModal({ isOpen, onClose, order, onConvert }: ConvertT
             <div className="text-gray-500">Quantity</div>
             <div className="text-gray-900">{order.quantity} {order.uom}</div>
             <div className="text-gray-500">Needed by</div>
-            <div className="text-gray-900">{order.plannedReceiptDate ? new Date(order.plannedReceiptDate).toLocaleDateString('en-IN') : '—'}</div>
+            <div className="text-gray-900">{order.plannedReceiptDate ? dateText(order.plannedReceiptDate, 'en-IN') : '—'}</div>
           </div>
           {target ? (
             <p className="text-gray-700">Releasing creates {target}, linked to this planned order.</p>

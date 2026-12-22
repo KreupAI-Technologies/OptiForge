@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import {
@@ -369,7 +370,7 @@ export default function DriverCompliancePage() {
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(driver.licenseStatus)}`}>
                       {(driver.licenseStatus ?? '').replace('-', ' ').toUpperCase()}
                     </span>
-                    <div className="text-xs text-gray-600 mt-1">Expires: {new Date(driver.licenseExpiryDate).toLocaleDateString()}</div>
+                    <div className="text-xs text-gray-600 mt-1">Expires: {dateText(driver.licenseExpiryDate)}</div>
                     <div className="text-xs text-gray-500">{driver.licenseDaysToExpiry} days left</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -405,7 +406,7 @@ export default function DriverCompliancePage() {
                     )}
                     <div className="text-xs text-gray-600">Minor: {driver.minorViolations}</div>
                     {driver.lastViolationDate && (
-                      <div className="text-xs text-gray-500">Last: {new Date(driver.lastViolationDate).toLocaleDateString()}</div>
+                      <div className="text-xs text-gray-500">Last: {dateText(driver.lastViolationDate)}</div>
                     )}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-center">

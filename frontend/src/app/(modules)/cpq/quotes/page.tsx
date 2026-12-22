@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FileText, Search, Filter, Download, Plus, Eye, Edit, Copy, Send, CheckCircle, AlertCircle } from 'lucide-react'
@@ -80,7 +81,7 @@ export default function CPQQuotesPage() {
   const won = quotes.filter((q) => q.status === 'Accepted' || q.status === 'Converted to Order')
   const decided = quotes.filter((q) => ['Accepted', 'Converted to Order', 'Declined', 'Expired'].includes(q.status))
   const wonValue = won.reduce((sum, q) => sum + Number(q.totalAmount || 0), 0)
-  const winRate = decided.length > 0 ? Math.round((won.length / decided.length) * 100) : 0
+  const winRate = decided.length > 0 ? percentOf(won.length, decided.length) : 0
 
   const exportCsv = () =>
     exportToCsv(

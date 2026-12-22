@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   Clock,
@@ -302,18 +303,18 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
                         </div>
                         <div className="flex items-center text-sm text-gray-600">
                           <Calendar className="h-4 w-4 mr-2" />
-                          {new Date(version.createdAt).toLocaleString()}
+                          {dateTimeText(version.createdAt)}
                         </div>
                         {version.scheduledFor && (
                           <div className="flex items-center text-sm text-blue-600">
                             <Clock className="h-4 w-4 mr-2" />
-                            Scheduled: {new Date(version.scheduledFor).toLocaleString()}
+                            Scheduled: {dateTimeText(version.scheduledFor)}
                           </div>
                         )}
                         {version.activatedAt && (
                           <div className="flex items-center text-sm text-green-600">
                             <CheckCircle className="h-4 w-4 mr-2" />
-                            Activated: {new Date(version.activatedAt).toLocaleString()}
+                            Activated: {dateTimeText(version.activatedAt)}
                           </div>
                         )}
                       </div>
@@ -366,7 +367,7 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
                         <div className="flex items-center text-sm text-green-600">
                           <CheckCircle className="h-4 w-4 mr-2" />
                           Approved by {version.approvedBy} on{' '}
-                          {version.approvedAt && new Date(version.approvedAt).toLocaleDateString()}
+                          {version.approvedAt && dateText(version.approvedAt)}
                         </div>
                       )}
 

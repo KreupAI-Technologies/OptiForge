@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import {
   Search,
@@ -189,7 +190,7 @@ export default function LogisticsShippingPage() {
     delayed: shipmentOrders.filter(s => s.status === 'delayed').length,
     totalShipments: shipmentOrders.length,
     totalValue: shipmentOrders.reduce((sum, s) => sum + s.shipping_cost, 0),
-    avgWeight: (shipmentOrders.reduce((sum, s) => sum + s.weight_kg, 0) / shipmentOrders.length).toFixed(1)
+    avgWeight: (shipmentOrders.reduce((sum, s) => sum + s.weight_kg, 0) / (shipmentOrders.length || 1)).toFixed(1)
   };
 
   // Get unique destinations for filter
@@ -1124,7 +1125,7 @@ export default function LogisticsShippingPage() {
                           <div className="flex-1 pb-3">
                             <p className={`font-semibold ${m.reached ? 'text-gray-900' : 'text-gray-400'}`}>{m.label}</p>
                             <p className="text-sm text-gray-600">
-                              {m.at ? `${m.expected ? 'Expected ' : ''}${new Date(m.at).toLocaleString()}` : m.reached ? '' : 'Not yet'}
+                              {m.at ? `${m.expected ? 'Expected ' : ''}${dateTimeText(m.at)}` : m.reached ? '' : 'Not yet'}
                               {m.location ? ` · ${m.location}` : ''}
                             </p>
                             {m.detail && <p className="text-xs text-gray-500">{m.detail}</p>}
@@ -1134,7 +1135,7 @@ export default function LogisticsShippingPage() {
                     </div>
                     <div className="mt-3 text-xs text-gray-500">
                       {tracking.currentLocation ? `Last known location: ${tracking.currentLocation}. ` : ''}
-                      {tracking.lastUpdate ? `Last update ${new Date(tracking.lastUpdate).toLocaleString()}.` : 'No tracking events recorded yet.'}
+                      {tracking.lastUpdate ? `Last update ${dateTimeText(tracking.lastUpdate)}.` : 'No tracking events recorded yet.'}
                       {tracking.openExceptions > 0 ? ` ${tracking.openExceptions} open exception(s).` : ''}
                     </div>
                     {(tracking.events ?? []).length > 0 && (
@@ -1143,7 +1144,7 @@ export default function LogisticsShippingPage() {
                           <div key={i} className={`px-3 py-2 text-sm ${e.isException ? 'bg-red-50' : ''}`}>
                             <div className="flex justify-between gap-2">
                               <span className="font-medium text-gray-900">{e.eventType}</span>
-                              <span className="text-xs text-gray-500">{new Date(e.eventTimestamp).toLocaleString()}</span>
+                              <span className="text-xs text-gray-500">{dateTimeText(e.eventTimestamp)}</span>
                             </div>
                             <p className="text-xs text-gray-600">
                               {[e.locationName, e.description, e.vehicleNumber, e.recordedBy].filter(Boolean).join(' · ')}

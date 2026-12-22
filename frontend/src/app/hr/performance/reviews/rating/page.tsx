@@ -90,7 +90,7 @@ export default function ReviewRatingPage() {
 
   const stats = useMemo(() => {
     const rated = reviews.filter((r) => r.finalRating != null);
-    const avg = rated.length > 0 ? rated.reduce((s, r) => s + (r.finalRating as number), 0) / rated.length : 0;
+    const avg = rated.length > 0 ? rated.reduce((s, r) => s + (r.finalRating as number), 0) / (rated.length || 1) : 0;
     return {
       total: reviews.length,
       rated: rated.length,

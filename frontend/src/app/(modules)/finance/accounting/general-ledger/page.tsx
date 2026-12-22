@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { FinanceService, Account } from '@/services/finance.service';
 import { exportToCsv, printCurrentView } from '@/lib/export';
@@ -266,7 +267,7 @@ export default function GeneralLedgerPage() {
                 <div className="text-right">
                   <div className="text-sm opacity-90 mb-1">Period</div>
                   <div className="text-xl font-bold">
-                    {new Date(startDate).toLocaleDateString()} - {new Date(endDate).toLocaleDateString()}
+                    {dateText(startDate)} - {dateText(endDate)}
                   </div>
                 </div>
               </div>
@@ -281,7 +282,7 @@ export default function GeneralLedgerPage() {
                 </div>
                 <div className="text-2xl font-bold mb-1">{formatCurrency(ledgerData.openingBalance)}</div>
                 <div className="text-blue-100 text-sm">Opening Balance</div>
-                <div className="mt-2 text-xs text-blue-100">As on {new Date(startDate).toLocaleDateString()}</div>
+                <div className="mt-2 text-xs text-blue-100">As on {dateText(startDate)}</div>
               </div>
 
               <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-3 text-white shadow-lg">
@@ -321,7 +322,7 @@ export default function GeneralLedgerPage() {
                 </div>
                 <div className="text-2xl font-bold mb-1">{formatCurrency(ledgerData.closingBalance)}</div>
                 <div className="text-orange-100 text-sm">Closing Balance</div>
-                <div className="mt-2 text-xs text-orange-100">As on {new Date(endDate).toLocaleDateString()}</div>
+                <div className="mt-2 text-xs text-orange-100">As on {dateText(endDate)}</div>
               </div>
             </div>
 
@@ -434,7 +435,7 @@ export default function GeneralLedgerPage() {
                   <tbody>
                     {/* Opening Balance Row */}
                     <tr className="bg-blue-900/20 border-b-2 border-blue-600">
-                      <td className="px-3 py-2 text-blue-400 font-medium">{new Date(startDate).toLocaleDateString()}</td>
+                      <td className="px-3 py-2 text-blue-400 font-medium">{dateText(startDate)}</td>
                       <td className="px-3 py-2 text-blue-400 font-medium" colSpan={2}>Opening Balance</td>
                       <td className="px-3 py-2 text-right text-gray-400">-</td>
                       <td className="px-3 py-2 text-right text-gray-400">-</td>
@@ -448,7 +449,7 @@ export default function GeneralLedgerPage() {
                       <React.Fragment key={entry.id}>
                         <tr className="border-b border-gray-700 hover:bg-gray-800/50 transition-colors">
                           <td className="px-3 py-2 text-white text-sm">
-                            {new Date(entry.date).toLocaleDateString()}
+                            {dateText(entry.date)}
                           </td>
                           <td className="px-3 py-2">
                             <div>
@@ -533,7 +534,7 @@ export default function GeneralLedgerPage() {
                                 </div>
                                 <div>
                                   <span className="text-gray-400">Date:</span>
-                                  <span className="text-white ml-2">{new Date(entry.date).toLocaleDateString()}</span>
+                                  <span className="text-white ml-2">{dateText(entry.date)}</span>
                                 </div>
                                 {entry.costCenter && (
                                   <div>
@@ -562,7 +563,7 @@ export default function GeneralLedgerPage() {
 
                     {/* Closing Balance Row */}
                     <tr className="bg-orange-900/20 border-t-2 border-orange-600">
-                      <td className="px-3 py-2 text-orange-400 font-medium">{new Date(endDate).toLocaleDateString()}</td>
+                      <td className="px-3 py-2 text-orange-400 font-medium">{dateText(endDate)}</td>
                       <td className="px-3 py-2 text-orange-400 font-medium" colSpan={2}>Closing Balance</td>
                       <td className="px-3 py-2 text-right text-green-400 font-bold">{formatCurrency(totalDebit)}</td>
                       <td className="px-3 py-2 text-right text-red-400 font-bold">{formatCurrency(totalCredit)}</td>

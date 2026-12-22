@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   MessageSquare,
@@ -92,7 +93,7 @@ export default function FeedbackPage() {
   const avgSatisfaction = React.useMemo(() => {
     const rated = reviews.filter((r) => r.rating > 0);
     if (rated.length === 0) return 0;
-    return rated.reduce((s, r) => s + r.rating, 0) / rated.length;
+    return rated.reduce((s, r) => s + r.rating, 0) / (rated.length || 1);
   }, [reviews]);
 
   const sentimentBreakdown = React.useMemo(() => {
@@ -102,9 +103,9 @@ export default function FeedbackPage() {
     const neutral = rated.filter((r) => r.rating === 3).length;
     const negative = rated.filter((r) => r.rating <= 2).length;
     return {
-      positive: Math.round((positive / total) * 100),
-      neutral: Math.round((neutral / total) * 100),
-      negative: Math.round((negative / total) * 100),
+      positive: percentOf(positive, total),
+      neutral: percentOf(neutral, total),
+      negative: percentOf(negative, total),
     };
   }, [reviews]);
 

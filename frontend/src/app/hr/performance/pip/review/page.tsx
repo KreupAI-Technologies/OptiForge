@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { PerformanceManagementService } from '@/services/performance-management.service';
 import { CheckCircle, AlertTriangle, FileText, XCircle, Clock } from 'lucide-react';
@@ -94,7 +95,7 @@ export default function PIPReviewPage() {
     {
       key: 'endDate',
       label: 'End Date',
-      render: (v: string) => new Date(v).toLocaleDateString()
+      render: (v: string) => dateText(v)
     },
     {
       key: 'status',
@@ -163,11 +164,11 @@ export default function PIPReviewPage() {
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-500 block">Start Date</span>
-                    <span className="font-medium text-gray-900">{new Date(selectedReview.startDate).toLocaleDateString()}</span>
+                    <span className="font-medium text-gray-900">{dateText(selectedReview.startDate)}</span>
                   </div>
                   <div>
                     <span className="text-gray-500 block">End Date</span>
-                    <span className="font-medium text-gray-900">{new Date(selectedReview.endDate).toLocaleDateString()}</span>
+                    <span className="font-medium text-gray-900">{dateText(selectedReview.endDate)}</span>
                   </div>
                 </div>
               </div>

@@ -98,7 +98,7 @@ export function PhaseProgressVisualization({
 
   // Calculate overall progress
   const overallProgress = Math.round(
-    phases.reduce((sum, p) => sum + p.progress, 0) / phases.length
+    phases.reduce((sum, p) => sum + p.progress, 0) / (phases.length || 1)
   );
 
   // Get status icon

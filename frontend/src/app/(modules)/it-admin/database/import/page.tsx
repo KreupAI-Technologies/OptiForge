@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, CheckCircle, Download, FileText, Upload, XCircle } from 'lucide-react';
@@ -326,7 +327,7 @@ export default function DatabaseImportPage() {
                   <td className="py-1">{h.name}</td>
                   <td className={`py-1 ${h.status === 'completed' ? 'text-green-700' : 'text-red-700'}`}>{h.status}</td>
                   <td className="py-1">{h.size ?? ''}</td>
-                  <td className="py-1">{h.completedAt ? new Date(h.completedAt).toLocaleString() : ''}</td>
+                  <td className="py-1">{h.completedAt ? dateTimeText(h.completedAt) : ''}</td>
                 </tr>
               ))}
             </tbody>

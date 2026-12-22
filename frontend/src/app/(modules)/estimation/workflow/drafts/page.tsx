@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { costEstimateService, CostEstimate } from '@/services/estimation-cost-estimate.service'
@@ -47,8 +48,8 @@ function mapEstimateToDraft(est: CostEstimate): DraftEstimate {
     estimatedValue: est.totalCost || 0,
     items: 0,
     createdBy: est.submittedBy || '',
-    createdDate: est.createdAt ? new Date(est.createdAt).toLocaleDateString() : '',
-    lastModified: est.updatedAt ? new Date(est.updatedAt).toLocaleString() : '',
+    createdDate: est.createdAt ? dateText(est.createdAt) : '',
+    lastModified: est.updatedAt ? dateTimeText(est.updatedAt) : '',
     completionPercent: 100,
     notes: est.description || '',
   }

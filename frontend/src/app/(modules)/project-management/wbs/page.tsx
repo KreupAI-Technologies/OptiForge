@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { apiError, pmPlanningService, ProjectOption, WbsNode, wbsService } from '@/services/pm-planning.service';
@@ -221,7 +222,7 @@ export default function WBSPage() {
   inProgress: flat.filter((n) => n.status === 'In Progress').length,
   notStarted: flat.filter((n) => n.status === 'Not Started').length,
  };
- const pct = (n: number) => (stats.total ? Math.round((n / stats.total) * 100) : 0);
+ const pct = (n: number) => (stats.total ? percentOf(n, stats.total) : 0);
  const matches = (n: WBSNode): boolean =>
   !searchTerm ||
   [n.name, n.code, n.assignedTo].some((v) => String(v ?? '').toLowerCase().includes(searchTerm.toLowerCase())) ||
@@ -348,7 +349,7 @@ export default function WBSPage() {
        {node.actualHours}h / {node.estimatedHours}h
       </p>
       <p className="text-xs text-gray-500">
-       {node.estimatedHours > 0 ? Math.round((node.actualHours / node.estimatedHours) * 100) : 0}%
+       {node.estimatedHours > 0 ? percentOf(node.actualHours, node.estimatedHours) : 0}%
       </p>
      </div>
 

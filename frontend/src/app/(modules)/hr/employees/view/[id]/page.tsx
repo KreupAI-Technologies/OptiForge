@@ -1,4 +1,5 @@
 'use client';
+import { dateText, percentOf, timeText } from '@/lib/date-text';
 import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
@@ -104,6 +105,12 @@ interface LeaveRecord {
   reason: string;
 }
 
+/** Education is kept as a list of qualifications; older records hold plain text. */
+const educationText = (v: unknown): string =>
+  Array.isArray(v)
+    ? v.map((q) => [q?.degree, q?.institution, q?.yearOfPassing].filter(Boolean).join(', ')).join('; ')
+    : typeof v === 'string' ? v : '';
+
 export default function ViewEmployeePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
   const router = useRouter();
@@ -177,14 +184,14 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
           emergencyContactName: e.emergencyContactName ?? '',
           emergencyContactPhone: e.emergencyContactPhone ?? '',
           emergencyContactRelation: e.emergencyContactRelation ?? '',
-          education: e.education ?? '',
+          education: educationText(e.education),
           previousExperience: Number(e.previousExperience ?? 0),
           skills: Array.isArray(e.skills) ? e.skills : [],
           createdDate: e.createdAt ? new Date(e.createdAt).toISOString().slice(0, 10) : '',
           lastUpdated: e.updatedAt ? new Date(e.updatedAt).toISOString().slice(0, 10) : '',
         };
         const fmtTime = (v: any) =>
-          v ? new Date(v).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '-';
+          v ? timeText(v, 'en-GB', { hour: '2-digit', minute: '2-digit' }) : '-';
         const attMapped: AttendanceRecord[] = (attRaw as any[]).map((a) => ({
           date: (a?.date ? new Date(a.date).toISOString().slice(0, 10) : '') ?? '',
           checkIn: fmtTime(a?.checkInTime),
@@ -452,7 +459,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
           </div>
           <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 p-3 rounded-xl text-white">
             <Target className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{Math.round((employee.totalLeave - employee.usedLeave) / employee.totalLeave * 100)}%</div>
+            <div className="text-3xl font-bold mb-1">{percentOf(employee.totalLeave - employee.usedLeave, employee.totalLeave)}%</div>
             <div className="text-indigo-100 text-sm">Attendance Rate</div>
           </div>
         </div>
@@ -528,7 +535,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                     <div className="p-4 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Date of Birth</div>
                       <div className="font-semibold text-gray-900">
-                        {new Date(employee.dateOfBirth).toLocaleDateString('en-IN', {
+                        {dateText(employee.dateOfBirth, 'en-IN', {
                           day: 'numeric',
                           month: 'long',
                           year: 'numeric',
@@ -617,13 +624,13 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                     <div className="p-4 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Join Date</div>
                       <div className="font-semibold text-gray-900">
-                        {new Date(employee.joinDate).toLocaleDateString('en-IN')}
+                        {dateText(employee.joinDate, 'en-IN')}
                       </div>
                     </div>
                     <div className="p-4 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Confirmation Date</div>
                       <div className="font-semibold text-gray-900">
-                        {new Date(employee.confirmationDate).toLocaleDateString('en-IN')}
+                        {dateText(employee.confirmationDate, 'en-IN')}
                       </div>
                     </div>
                     <div className="p-4 bg-gray-50 rounded-lg">
@@ -807,7 +814,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                         return (
                           <tr key={index} className="hover:bg-gray-50">
                             <td className="px-4 py-4 font-semibold text-gray-900">
-                              {new Date(record.date).toLocaleDateString('en-IN')}
+                              {dateText(record.date, 'en-IN')}
                             </td>
                             <td className="px-4 py-4 text-gray-600">{record.checkIn}</td>
                             <td className="px-4 py-4 text-gray-600">{record.checkOut}</td>
@@ -841,7 +848,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                           <div>
                             <div className="font-bold text-gray-900">{leave.leaveType}</div>
                             <div className="text-sm text-gray-600 mt-1">
-                              {new Date(leave.startDate).toLocaleDateString('en-IN')} - {new Date(leave.endDate).toLocaleDateString('en-IN')}
+                              {dateText(leave.startDate, 'en-IN')} - {dateText(leave.endDate, 'en-IN')}
                             </div>
                           </div>
                           <div className="text-right">
@@ -940,7 +947,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                         </div>
                         <div className="flex-1 pb-4">
                           <div className="text-sm text-gray-600 mb-1">
-                            {new Date(item.date).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
+                            {dateText(item.date, 'en-IN', { month: 'short', year: 'numeric' })}
                           </div>
                           <div className="font-semibold text-gray-900">{item.role}</div>
                           <div className="text-sm text-purple-600 capitalize">{item.type}</div>

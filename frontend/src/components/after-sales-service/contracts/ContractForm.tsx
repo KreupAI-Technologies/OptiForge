@@ -24,7 +24,7 @@ export function ContractForm({ existing }: { existing?: ServiceContract }) {
   const [f, setF] = useState({
     customerId: '',
     customerName: '',
-    contractType: existing?.contractType ?? 'amc',
+    contractType: existing?.contractType?.toLowerCase() ?? 'amc',
     coverageType: existing?.coverageType ?? 'comprehensive',
     startDate: existing?.startDate.slice(0, 10) ?? isoDay(),
     durationMonths: String(existing?.durationMonths ?? 12),

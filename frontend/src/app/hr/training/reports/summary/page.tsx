@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { FileText, Users, BookOpen, Award, TrendingUp, Clock, Calendar, BarChart3, IndianRupee, AlertCircle } from 'lucide-react';
 import DataTable from '@/components/DataTable';
@@ -75,7 +76,7 @@ export default function TrainingSummaryPage() {
         const deptRows = Array.from(byDept.values()).map((r) => ({
           ...r,
           avgCompletion: r.employees > 0
-            ? Math.round((r.certifications / r.employees) * 100)
+            ? percentOf(r.certifications, r.employees)
             : 0,
         }));
 
@@ -88,7 +89,7 @@ export default function TrainingSummaryPage() {
               program: p.title ?? p.code ?? '',
               enrollments,
               completions,
-              completionRate: enrollments > 0 ? Math.round((completions / enrollments) * 100) : 0,
+              completionRate: enrollments > 0 ? percentOf(completions, enrollments) : 0,
             };
           })
           .sort((a, b) => b.enrollments - a.enrollments)
@@ -121,7 +122,7 @@ export default function TrainingSummaryPage() {
     totalHours: mockDepartmentData.reduce((sum, d) => sum + d.totalHours, 0),
     totalCertifications: mockDepartmentData.reduce((sum, d) => sum + d.certifications, 0),
     avgCompletion: mockDepartmentData.length > 0
-      ? Math.round(mockDepartmentData.reduce((sum, d) => sum + d.avgCompletion, 0) / mockDepartmentData.length)
+      ? Math.round(mockDepartmentData.reduce((sum, d) => sum + d.avgCompletion, 0) / (mockDepartmentData.length || 1))
       : 0,
     totalBudgetSpent: mockDepartmentData.reduce((sum, d) => sum + d.budgetSpent, 0),
     totalBudget: mockDepartmentData.reduce((sum, d) => sum + d.budgetTotal, 0)
@@ -131,7 +132,7 @@ export default function TrainingSummaryPage() {
     ? Math.round(overallStats.totalHours / overallStats.totalEmployees)
     : 0;
   const budgetUtilPct = overallStats.totalBudget > 0
-    ? Math.round((overallStats.totalBudgetSpent / overallStats.totalBudget) * 100)
+    ? percentOf(overallStats.totalBudgetSpent, overallStats.totalBudget)
     : 0;
   const costPerEmployee = overallStats.totalEmployees > 0
     ? Math.round(overallStats.totalBudgetSpent / overallStats.totalEmployees)

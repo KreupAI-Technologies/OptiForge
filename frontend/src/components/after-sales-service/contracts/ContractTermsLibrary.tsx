@@ -23,7 +23,7 @@ export function ContractTermsLibrary() {
       const k = `${c.contractType}|${c.coverageType}`;
       m.set(k, [...(m.get(k) ?? []), c]);
     }
-    const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((s, x) => s + x, 0) / xs.length) : null);
+    const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((s, x) => s + x, 0) / (xs.length || 1)) : null);
     return [...m.entries()].map(([k, list]) => {
       const [type, coverage] = k.split('|');
       const count = (key: 'inclusions' | 'exclusions') => {

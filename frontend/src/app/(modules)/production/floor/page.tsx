@@ -1,5 +1,6 @@
 'use client'
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, Filter, Download, Eye, Edit2, Pause, Users, Activity, Package, TrendingUp } from 'lucide-react'
@@ -120,7 +121,7 @@ const ProductionFloorPage = () => {
   const workersPresent = new Set(activities.map(a => a.employee_id)).size
   const currentOutput = activities.filter(a => a.status === 'active').reduce((sum, a) => sum + a.output_qty, 0)
   const totalTarget = activities.filter(a => a.status === 'active').reduce((sum, a) => sum + a.target_qty, 0)
-  const overallEfficiency = totalTarget > 0 ? ((currentOutput / totalTarget) * 100).toFixed(1) : '0.0'
+  const overallEfficiency = totalTarget > 0 ? percentText(currentOutput, totalTarget, 1) : '0.0'
 
   const handleExport = () => {
     exportToCsv('production-floor', filteredActivities as unknown as Record<string, unknown>[])

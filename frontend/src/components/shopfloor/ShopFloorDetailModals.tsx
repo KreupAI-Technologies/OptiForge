@@ -1146,7 +1146,7 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
                       <p className="text-sm text-gray-500">{material.materialCode}</p>
                     </div>
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getMaterialStatusBadge(material.status)}`}>
-                      {(material.status ?? '').charAt(0).toUpperCase() + material.status.slice(1)}
+                      {(material.status ?? '').charAt(0).toUpperCase() + (material.status ?? '').slice(1)}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">

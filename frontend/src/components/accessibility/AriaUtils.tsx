@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import type { JSX } from 'react';
 import React, {
   createContext,
@@ -310,7 +311,7 @@ export function AccessibleProgress({
   size = 'md',
   className = '',
 }: AccessibleProgressProps) {
-  const percentage = Math.round((value / max) * 100);
+  const percentage = percentOf(value, max);
 
   const sizeClasses = {
     sm: 'h-1',

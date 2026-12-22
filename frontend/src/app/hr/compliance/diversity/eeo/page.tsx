@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Users, Download, TrendingUp, CheckCircle, AlertCircle } from 'lucide-react';
 import {
@@ -129,7 +130,7 @@ export default function Page() {
     const catHeaders = ['Category', 'Total', 'Male', 'Female', 'Other', 'Female %', 'Target Female %', 'Target Met'];
     const catRows = eeoCategories.map(c => [
       c.category, String(c.total), String(c.male), String(c.female), String(c.other),
-      ((c.female / c.total) * 100).toFixed(1) + '%', c.targetFemale + '%', c.targetMet ? 'Yes' : 'No'
+      percentOf(c.female, c.total) + '%', c.targetFemale + '%', c.targetMet ? 'Yes' : 'No'
     ]);
     const hiringHeaders = ['Year', 'Quarter', 'Total Applications', 'Male Applicants', 'Female Applicants', 'Diverse Applicants', 'Total Hired', 'Male Hired', 'Female Hired', 'Diverse Hired', 'Selection Rate'];
     const hiringRows = hiringData2025.map(d => [
@@ -182,7 +183,7 @@ export default function Page() {
   const totalMale = eeoCategories.reduce((sum, cat) => sum + cat.male, 0);
   const totalFemale = eeoCategories.reduce((sum, cat) => sum + cat.female, 0);
   const totalOther = eeoCategories.reduce((sum, cat) => sum + cat.other, 0);
-  const femalePercentage = ((totalFemale / totalEmployees) * 100).toFixed(1);
+  const femalePercentage = percentOf(totalFemale, totalEmployees);
   const categoriesMeetingTarget = eeoCategories.filter(c => c.targetMet).length;
 
   return (
@@ -293,7 +294,7 @@ export default function Page() {
             </thead>
             <tbody>
               {filteredCategories.map((cat, index) => {
-                const femalePercent = ((cat.female / cat.total) * 100).toFixed(1);
+                const femalePercent = percentOf(cat.female, cat.total);
                 return (
                   <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="px-4 py-3 text-sm font-medium text-gray-900">{cat.category}</td>
@@ -358,17 +359,17 @@ export default function Page() {
                     <div>
                       <p className="text-xs text-gray-600 mb-1">Male Hired</p>
                       <p className="text-lg font-bold text-blue-700">{data.maleHired}</p>
-                      <p className="text-xs text-blue-600">{((data.maleHired / data.totalHired) * 100).toFixed(1)}%</p>
+                      <p className="text-xs text-blue-600">{percentText(data.maleHired, data.totalHired, 1)}%</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-600 mb-1">Female Hired</p>
                       <p className="text-lg font-bold text-pink-700">{data.femaleHired}</p>
-                      <p className="text-xs text-pink-600">{((data.femaleHired / data.totalHired) * 100).toFixed(1)}%</p>
+                      <p className="text-xs text-pink-600">{percentText(data.femaleHired, data.totalHired, 1)}%</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-600 mb-1">Diverse Hired</p>
                       <p className="text-lg font-bold text-green-700">{data.diverseHired}</p>
-                      <p className="text-xs text-green-600">{((data.diverseHired / data.totalHired) * 100).toFixed(1)}%</p>
+                      <p className="text-xs text-green-600">{percentText(data.diverseHired, data.totalHired, 1)}%</p>
                     </div>
                   </div>
                 </div>
@@ -478,7 +479,7 @@ export default function Page() {
                 </span>
               </div>
               <p className="text-xs text-green-700 mt-2">
-                {((trainingData.diversityTrainingCompleted / trainingData.diversityTrainingTarget) * 100).toFixed(1)}% employees completed
+                {percentText(trainingData.diversityTrainingCompleted, trainingData.diversityTrainingTarget, 1)}% employees completed
               </p>
             </div>
           </div>

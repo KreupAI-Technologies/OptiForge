@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
@@ -160,7 +161,7 @@ export default function PurchaseOrdersPage() {
         // Calculate delivery status percentage
         const totalQty = (po.items ?? []).reduce((sum, item) => sum + item.quantity, 0)
         const receivedQty = (po.items ?? []).reduce((sum, item) => sum + (item.receivedQuantity || 0), 0)
-        const deliveryStatus = totalQty > 0 ? Math.round((receivedQty / totalQty) * 100) : 0
+        const deliveryStatus = totalQty > 0 ? percentOf(receivedQty, totalQty) : 0
 
         return {
           id: po.id,

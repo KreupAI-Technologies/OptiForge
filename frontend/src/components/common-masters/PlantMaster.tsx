@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Factory, Plus, Search, Filter, Edit2, Trash2, MoreVertical,
@@ -350,7 +351,7 @@ export default function PlantMaster() {
   };
 
   const getCapacityUtilization = (capacity: any) => {
-    const utilization = (capacity.utilized / capacity.installed) * 100;
+    const utilization = percentOf(capacity.utilized, capacity.installed);
     const color = utilization > 90 ? 'bg-red-500' : utilization > 70 ? 'bg-yellow-500' : 'bg-green-500';
     return (
       <div className="w-full">

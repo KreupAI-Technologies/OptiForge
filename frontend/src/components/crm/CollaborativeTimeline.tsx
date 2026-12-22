@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, timeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   Clock,
@@ -231,7 +232,7 @@ const ActivityItem: React.FC<{
                 </div>
                 <div className="flex items-center space-x-2 text-xs text-gray-500">
                   <Clock className="h-3 w-3" />
-                  <span>{new Date(activity.timestamp).toLocaleString()}</span>
+                  <span>{dateTimeText(activity.timestamp)}</span>
                 </div>
               </div>
 
@@ -346,7 +347,7 @@ const ActivityItem: React.FC<{
                       <div className="flex items-center justify-between mb-1">
                         <p className="text-xs font-semibold text-gray-900">{comment.user.name}</p>
                         <span className="text-xs text-gray-500">
-                          {new Date(comment.timestamp).toLocaleTimeString()}
+                          {timeText(comment.timestamp)}
                         </span>
                       </div>
                       <p className="text-sm text-gray-700">{comment.text}</p>

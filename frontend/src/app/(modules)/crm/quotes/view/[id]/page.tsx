@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Edit, Trash2, Download, Send, Copy, FileText, DollarSign, Calendar, User, Building2, CheckCircle, XCircle, Clock, Package, Mail, Phone, MapPin, AlertCircle } from 'lucide-react';
@@ -224,7 +225,7 @@ export default function QuoteViewPage() {
     return daysUntilExpiry <= 7 && daysUntilExpiry > 0;
   };
 
-  const discountPercentage = quote.amount > 0 ? ((quote.discount / quote.amount) * 100).toFixed(0) : '0';
+  const discountPercentage = quote.amount > 0 ? percentText(quote.discount, quote.amount, 0) : '0';
 
   return (
     <div className="p-8">
@@ -244,7 +245,7 @@ export default function QuoteViewPage() {
               <h1 className="text-3xl font-bold text-gray-900">{quote.quoteNumber}</h1>
               <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm border ${getStatusColor(quote.status)}`}>
                 {getStatusIcon(quote.status)}
-                {(quote.status ?? '').charAt(0).toUpperCase() + quote.status.slice(1)}
+                {(quote.status ?? '').charAt(0).toUpperCase() + (quote.status ?? '').slice(1)}
               </span>
               {isExpiringSoon(quote.validUntil) && quote.status === 'sent' && (
                 <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm font-medium">
@@ -404,7 +405,7 @@ export default function QuoteViewPage() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-gray-400 mt-1">•</span>
-                <span>This quote is valid until {new Date(quote.validUntil).toLocaleDateString()}</span>
+                <span>This quote is valid until {dateText(quote.validUntil)}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-gray-400 mt-1">•</span>
@@ -438,33 +439,33 @@ export default function QuoteViewPage() {
                 <p className="text-sm text-gray-500 mb-1">Status</p>
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm border ${getStatusColor(quote.status)}`}>
                   {getStatusIcon(quote.status)}
-                  {(quote.status ?? '').charAt(0).toUpperCase() + quote.status.slice(1)}
+                  {(quote.status ?? '').charAt(0).toUpperCase() + (quote.status ?? '').slice(1)}
                 </span>
               </div>
 
               <div>
                 <p className="text-sm text-gray-500 mb-1">Created Date</p>
-                <p className="text-sm font-medium text-gray-900">{new Date(quote.createdDate).toLocaleDateString()}</p>
+                <p className="text-sm font-medium text-gray-900">{dateText(quote.createdDate)}</p>
               </div>
 
               {quote.sentDate && (
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Sent Date</p>
-                  <p className="text-sm font-medium text-gray-900">{new Date(quote.sentDate).toLocaleDateString()}</p>
+                  <p className="text-sm font-medium text-gray-900">{dateText(quote.sentDate)}</p>
                 </div>
               )}
 
               {quote.acceptedDate && (
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Accepted Date</p>
-                  <p className="text-sm font-medium text-green-600">{new Date(quote.acceptedDate).toLocaleDateString()}</p>
+                  <p className="text-sm font-medium text-green-600">{dateText(quote.acceptedDate)}</p>
                 </div>
               )}
 
               <div>
                 <p className="text-sm text-gray-500 mb-1">Valid Until</p>
                 <p className={`text-sm font-medium ${isExpiringSoon(quote.validUntil) ? 'text-orange-600' : 'text-gray-900'}`}>
-                  {new Date(quote.validUntil).toLocaleDateString()}
+                  {dateText(quote.validUntil)}
                 </p>
               </div>
 

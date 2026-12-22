@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   CheckCircle,
@@ -255,7 +256,7 @@ const TaskCard: React.FC<{
             }`}
           >
             <Calendar className="h-3.5 w-3.5" />
-            <span>{new Date(task.dueDate).toLocaleDateString()}</span>
+            <span>{dateText(task.dueDate)}</span>
           </div>
         )}
       </div>

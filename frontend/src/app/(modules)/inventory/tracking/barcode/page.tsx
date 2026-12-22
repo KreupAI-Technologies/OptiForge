@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, QrCode, Scan, Package, MapPin, Calendar, Download, Upload, Printer, CheckCircle } from 'lucide-react';
@@ -533,7 +534,7 @@ export default function BarcodeTrackingPage() {
                   <td className="px-4 py-3 text-sm text-gray-600">
                     <div className="flex items-center gap-1">
                       <Calendar className="w-3 h-3 text-gray-400" />
-                      {new Date(item.lastScanned).toLocaleDateString()}
+                      {dateText(item.lastScanned)}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-900 text-right font-semibold">

@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { bomService, BomItemOption } from '@/services/bom.service'
 import { X, Plus, Edit, Copy, Eye, Package, Calendar, DollarSign, Users, CheckCircle, AlertTriangle, FileText, Layers } from 'lucide-react'
@@ -957,26 +958,26 @@ export function ViewBOMDetailsModal({ isOpen, onClose, bom }: ViewBOMDetailsModa
               </div>
               <div>
                 <p className="text-sm text-gray-600">Created Date</p>
-                <p className="font-semibold text-gray-900">{new Date(bom.createdAt).toLocaleDateString()}</p>
+                <p className="font-semibold text-gray-900">{dateText(bom.createdAt)}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Modified Date</p>
-                <p className="font-semibold text-gray-900">{new Date(bom.modifiedAt).toLocaleDateString()}</p>
+                <p className="font-semibold text-gray-900">{dateText(bom.modifiedAt)}</p>
               </div>
               {bom.approvedAt && (
                 <div>
                   <p className="text-sm text-gray-600">Approved Date</p>
-                  <p className="font-semibold text-gray-900">{new Date(bom.approvedAt).toLocaleDateString()}</p>
+                  <p className="font-semibold text-gray-900">{dateText(bom.approvedAt)}</p>
                 </div>
               )}
               <div>
                 <p className="text-sm text-gray-600">Effective From</p>
-                <p className="font-semibold text-gray-900">{new Date(bom.effectiveDateFrom).toLocaleDateString()}</p>
+                <p className="font-semibold text-gray-900">{dateText(bom.effectiveDateFrom)}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Effective To</p>
                 <p className="font-semibold text-gray-900">
-                  {bom.effectiveDateTo ? new Date(bom.effectiveDateTo).toLocaleDateString() : 'No end date'}
+                  {bom.effectiveDateTo ? dateText(bom.effectiveDateTo) : 'No end date'}
                 </p>
               </div>
             </div>
@@ -1083,7 +1084,7 @@ export function ViewBOMDetailsModal({ isOpen, onClose, bom }: ViewBOMDetailsModa
               </div>
               <div>
                 <p className="text-sm text-gray-600">Created At</p>
-                <p className="font-semibold text-gray-900">{new Date(bom.createdAt).toLocaleString()}</p>
+                <p className="font-semibold text-gray-900">{dateTimeText(bom.createdAt)}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Modified By</p>
@@ -1091,7 +1092,7 @@ export function ViewBOMDetailsModal({ isOpen, onClose, bom }: ViewBOMDetailsModa
               </div>
               <div>
                 <p className="text-sm text-gray-600">Modified At</p>
-                <p className="font-semibold text-gray-900">{new Date(bom.modifiedAt).toLocaleString()}</p>
+                <p className="font-semibold text-gray-900">{dateTimeText(bom.modifiedAt)}</p>
               </div>
               {bom.approvedBy && (
                 <>
@@ -1101,7 +1102,7 @@ export function ViewBOMDetailsModal({ isOpen, onClose, bom }: ViewBOMDetailsModa
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Approved At</p>
-                    <p className="font-semibold text-gray-900">{bom.approvedAt ? new Date(bom.approvedAt).toLocaleString() : '-'}</p>
+                    <p className="font-semibold text-gray-900">{bom.approvedAt ? dateTimeText(bom.approvedAt) : '-'}</p>
                   </div>
                 </>
               )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import React, { useState, useMemo, useEffect } from 'react';
 import { History, Search, Filter, Download, X, AlertCircle } from 'lucide-react';
@@ -109,7 +110,7 @@ export default function LeaveHistoryPage() {
       render: (v, row) => (
         <div className="text-sm">
           <div className="font-medium text-gray-900">
-            {new Date(v).toLocaleDateString()} - {new Date(row.toDate).toLocaleDateString()}
+            {dateText(v)} - {dateText(row.toDate)}
           </div>
           <div className="text-xs text-gray-500">{row.days} {row.days === 1 ? 'day' : 'days'}</div>
         </div>
@@ -127,7 +128,7 @@ export default function LeaveHistoryPage() {
       header: 'Applied On',
       accessor: 'appliedOn',
       sortable: true,
-      render: (v) => <div className="text-sm text-gray-600">{new Date(v).toLocaleDateString()}</div>
+      render: (v) => <div className="text-sm text-gray-600">{dateText(v)}</div>
     },
     {
       id: 'approver',
@@ -137,7 +138,7 @@ export default function LeaveHistoryPage() {
       render: (v, row) => (
         <div className="text-xs">
           {v && <div className="text-gray-900">{v}</div>}
-          {row.approvedOn && <div className="text-gray-500">{new Date(row.approvedOn).toLocaleDateString()}</div>}
+          {row.approvedOn && <div className="text-gray-500">{dateText(row.approvedOn)}</div>}
         </div>
       )
     },

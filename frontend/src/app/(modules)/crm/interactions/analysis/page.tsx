@@ -169,7 +169,7 @@ export default function InteractionsAnalysisPage() {
               </div>
             </div>
             <div className="text-3xl font-bold text-gray-900 mb-1">
-              {(interactionMetrics.length ? interactionMetrics.reduce((sum, m) => sum + m.successRate, 0) / interactionMetrics.length : 0).toFixed(1)}%
+              {(interactionMetrics.length ? interactionMetrics.reduce((sum, m) => sum + m.successRate, 0) / (interactionMetrics.length || 1) : 0).toFixed(1)}%
             </div>
             <div className="text-sm text-gray-600">Avg Success Rate</div>
           </div>

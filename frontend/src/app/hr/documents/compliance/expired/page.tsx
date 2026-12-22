@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { XCircle, AlertTriangle, Upload, FileText, X } from 'lucide-react';
 import { DocumentManagementService } from '@/services/document-management.service';
@@ -291,7 +292,7 @@ export default function ExpiredDocumentsPage() {
                 <XCircle className="h-5 w-5 text-red-600 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-red-900">
-                    Expired {doc.daysExpired} days ago on {new Date(doc.expiryDate).toLocaleDateString('en-IN')}
+                    Expired {doc.daysExpired} days ago on {dateText(doc.expiryDate, 'en-IN')}
                   </p>
                   <p className="text-xs text-red-700 mt-1">
                     {doc.severity === 'critical' && 'URGENT: Immediate renewal required for compliance'}
@@ -315,14 +316,14 @@ export default function ExpiredDocumentsPage() {
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Originally Uploaded</p>
                 <p className="text-sm font-semibold text-gray-900">
-                  {new Date(doc.uploadedOn).toLocaleDateString('en-IN')}
+                  {dateText(doc.uploadedOn, 'en-IN')}
                 </p>
               </div>
               {doc.lastReminderSent && (
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Reminder</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(doc.lastReminderSent).toLocaleDateString('en-IN')}
+                    {dateText(doc.lastReminderSent, 'en-IN')}
                   </p>
                 </div>
               )}
@@ -411,7 +412,7 @@ export default function ExpiredDocumentsPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Expired On</p>
-                  <p className="font-semibold text-red-700">{new Date(viewDoc.expiryDate).toLocaleDateString('en-IN')}</p>
+                  <p className="font-semibold text-red-700">{dateText(viewDoc.expiryDate, 'en-IN')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Severity</p>

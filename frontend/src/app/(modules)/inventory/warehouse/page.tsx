@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
 import {
   Search,
@@ -128,7 +129,7 @@ const InventoryWarehousePage = () => {
           currentStockValue: Number(summary?.totalValue ?? 0),
           utilizationPercent: capacity
             ? Math.round(capacity.utilizationPercentage)
-            : wh.totalCapacity > 0 ? Math.round((wh.usedCapacity / wh.totalCapacity) * 100) : 0,
+            : wh.totalCapacity > 0 ? percentOf(wh.usedCapacity, wh.totalCapacity) : 0,
           manager: wh.managerName || wh.contactPerson || 'Unassigned',
           status: statusMapping[wh.status] || 'inactive',
           address: wh.address.street,
@@ -152,7 +153,7 @@ const InventoryWarehousePage = () => {
   const activeWarehouses = warehouses.filter(wh => wh.status === 'active').length
   const totalStockValue = warehouses.reduce((sum, wh) => sum + wh.currentStockValue, 0)
   const usedCapacity = warehouses.reduce((sum, wh) => sum + (wh.capacity * wh.utilizationPercent / 100), 0)
-  const avgUtilization = totalCapacity > 0 ? Math.round((usedCapacity / totalCapacity) * 100) : 0
+  const avgUtilization = totalCapacity > 0 ? percentOf(usedCapacity, totalCapacity) : 0
 
   const stats = [
     {
@@ -589,7 +590,7 @@ const InventoryWarehousePage = () => {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${getTypeColor(warehouse.type)}`}>
-                        {(warehouse.type ?? '').charAt(0).toUpperCase() + warehouse.type.slice(1)}
+                        {(warehouse.type ?? '').charAt(0).toUpperCase() + (warehouse.type ?? '').slice(1)}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
@@ -614,7 +615,7 @@ const InventoryWarehousePage = () => {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(warehouse.status)}`}>
-                        {(warehouse.status ?? '').charAt(0).toUpperCase() + warehouse.status.slice(1)}
+                        {(warehouse.status ?? '').charAt(0).toUpperCase() + (warehouse.status ?? '').slice(1)}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>

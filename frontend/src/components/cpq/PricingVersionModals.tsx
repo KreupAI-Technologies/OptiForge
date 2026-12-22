@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { useRef, useState } from 'react'
 import { AttachmentsService } from '@/services/attachments.service'
 import { priceChangesFromRows } from './price-change-import'
@@ -145,7 +146,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
 
     const validChanges = priceChanges.filter(c => c.productName && c.productId)
     const avgChange = validChanges.length > 0
-      ? validChanges.reduce((sum, c) => sum + c.changePercent, 0) / validChanges.length
+      ? validChanges.reduce((sum, c) => sum + c.changePercent, 0) / (validChanges.length || 1)
       : 0
 
     const newVersion: Partial<PricingVersion> = {
@@ -404,7 +405,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                 <span className="text-blue-700">Avg Change:</span>
                 <span className="font-bold text-blue-900 ml-2">
                   {priceChanges.length > 0
-                    ? (priceChanges.reduce((sum, c) => sum + c.changePercent, 0) / priceChanges.length).toFixed(1)
+                    ? (priceChanges.reduce((sum, c) => sum + c.changePercent, 0) / (priceChanges.length || 1)).toFixed(1)
                     : '0.0'}%
                 </span>
               </div>
@@ -548,7 +549,7 @@ export const ViewVersionModal: React.FC<ViewVersionModalProps> = ({ isOpen, onCl
                 <CheckCircle className="h-5 w-5" />
                 <span className="font-semibold">Approved by {version.approvedBy}</span>
                 {version.approvedAt && (
-                  <span className="text-sm">on {new Date(version.approvedAt).toLocaleString()}</span>
+                  <span className="text-sm">on {dateTimeText(version.approvedAt)}</span>
                 )}
               </div>
             </div>

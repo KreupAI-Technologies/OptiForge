@@ -264,16 +264,16 @@ const VendorMaster: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
-                        <div className="text-sm text-gray-900">On-time: {vendor.performance.onTimeDelivery}%</div>
-                        <div className="text-sm text-gray-500">Quality: {vendor.performance.qualityScore}/5</div>
-                        <span className={getRatingBadge(vendor.qualifications.qualityRating)}>
-                          {vendor.qualifications.qualityRating}
+                        <div className="text-sm text-gray-900">On-time: {vendor.performance?.onTimeDelivery ?? 0}%</div>
+                        <div className="text-sm text-gray-500">Quality: {vendor.performance?.qualityScore ?? 0}/5</div>
+                        <span className={getRatingBadge(vendor.qualifications?.qualityRating)}>
+                          {vendor.qualifications?.qualityRating}
                         </span>
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
-                        <div className="text-sm text-gray-900">Lead: {vendor.supplierInfo.leadTime} days</div>
-                        <div className="text-sm text-gray-500">Min: ${(vendor.supplierInfo.minimumOrderValue ?? 0).toLocaleString()}</div>
-                        <div className="text-sm text-gray-500">{(vendor.supplierInfo.suppliedCategories ?? []).length} categories</div>
+                        <div className="text-sm text-gray-900">Lead: {vendor.supplierInfo?.leadTime ?? 0} days</div>
+                        <div className="text-sm text-gray-500">Min: ${(vendor.supplierInfo?.minimumOrderValue ?? 0).toLocaleString()}</div>
+                        <div className="text-sm text-gray-500">{(vendor.supplierInfo?.suppliedCategories ?? []).length} categories</div>
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
                         <span className={getStatusBadge(vendor.status)}>
@@ -348,15 +348,15 @@ const VendorMaster: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <Package className="w-4 h-4" />
-                    Lead: {vendor.supplierInfo.leadTime} days
+                    Lead: {vendor.supplierInfo?.leadTime ?? 0} days
                   </div>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className={getStatusBadge(vendor.status)}>
                     {(vendor.status ?? '').replace('_', ' ')}
                   </span>
-                  <span className={getRatingBadge(vendor.qualifications.qualityRating)}>
-                    {vendor.qualifications.qualityRating}
+                  <span className={getRatingBadge(vendor.qualifications?.qualityRating)}>
+                    {vendor.qualifications?.qualityRating}
                   </span>
                 </div>
               </div>

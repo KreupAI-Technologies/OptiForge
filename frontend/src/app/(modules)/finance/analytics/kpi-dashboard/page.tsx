@@ -1,5 +1,6 @@
 'use client'
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import {
   TrendingUp,
@@ -177,7 +178,7 @@ export default function KPIDashboardPage() {
                       </div>
                       <span className="font-medium text-gray-900">{kpi.label}</span>
                     </div>
-                    <span className="text-green-700 font-semibold">{((kpi.actual / kpi.target) * 100).toFixed(0)}%</span>
+                    <span className="text-green-700 font-semibold">{percentText(kpi.actual, kpi.target, 0)}%</span>
                   </div>
                 ))}
             </div>
@@ -197,7 +198,7 @@ export default function KPIDashboardPage() {
                       </div>
                       <span className="font-medium text-gray-900">{kpi.label}</span>
                     </div>
-                    <span className="text-orange-700 font-semibold">{((kpi.actual / kpi.target) * 100).toFixed(0)}%</span>
+                    <span className="text-orange-700 font-semibold">{percentText(kpi.actual, kpi.target, 0)}%</span>
                   </div>
                 ))}
             </div>

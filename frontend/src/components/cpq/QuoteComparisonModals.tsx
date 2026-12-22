@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState } from 'react'
 import { X, Plus, Download, Eye, CheckCircle, TrendingUp, TrendingDown, Minus, Package, DollarSign, Calendar } from 'lucide-react'
 
@@ -113,7 +114,7 @@ export function AddQuoteModal({ isOpen, onClose, availableQuotes, selectedQuotes
                         <span>•</span>
                         <span>{quote.items} items</span>
                         <span>•</span>
-                        <span>{new Date(quote.createdDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
+                        <span>{dateText(quote.createdDate, 'en-IN', { day: '2-digit', month: 'short' })}</span>
                       </div>
                     </div>
                     <Plus className="h-5 w-5 text-blue-600" />
@@ -216,7 +217,7 @@ export function ViewQuoteDetailsModal({ isOpen, onClose, quote }: ViewQuoteDetai
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-700">Created Date</span>
                 <span className="text-sm font-bold text-gray-900">
-                  {new Date(quote.createdDate).toLocaleDateString('en-IN', {
+                  {dateText(quote.createdDate, 'en-IN', {
                     day: '2-digit',
                     month: 'short',
                     year: 'numeric'

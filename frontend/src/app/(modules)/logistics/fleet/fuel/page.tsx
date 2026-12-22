@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Fuel,
@@ -343,7 +344,7 @@ export default function FleetFuelPage() {
                     <div className="text-xs text-gray-600 mt-1">{record.fuelStation}</div>
                     <div className="flex items-center space-x-1 text-xs text-gray-500 mt-1">
                       <Calendar className="w-3 h-3" />
-                      <span>{new Date(record.filledDate).toLocaleDateString()} {record.filledTime}</span>
+                      <span>{dateText(record.filledDate)} {record.filledTime}</span>
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-center">

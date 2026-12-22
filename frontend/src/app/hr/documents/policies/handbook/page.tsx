@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Book, Download, Eye, FileText, CheckCircle, AlertCircle, Send } from 'lucide-react';
 import { DocumentManagementService, PolicyCategory } from '@/services/document-management.service';
@@ -143,7 +144,7 @@ export default function EmployeeHandbookPage() {
                 <h3 className="font-semibold text-gray-900">{section.title}</h3>
                 <p className="text-sm text-gray-600 mt-1">
                   {section.description}
-                  {section.lastUpdated && ` • Last updated: ${new Date(section.lastUpdated).toLocaleDateString('en-IN')}`}
+                  {section.lastUpdated && ` • Last updated: ${dateText(section.lastUpdated, 'en-IN')}`}
                 </p>
               </div>
               <div className="flex gap-2 ml-4">

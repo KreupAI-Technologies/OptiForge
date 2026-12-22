@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -136,7 +137,7 @@ export default function HRDashboardPage() {
           type: 'leave' as const,
           title: leave.leaveTypeName || 'Leave Request',
           description: `${leave.employeeName} requested ${leave.totalDays} day(s) leave`,
-          timestamp: leave.appliedAt ? new Date(leave.appliedAt).toLocaleDateString() : '',
+          timestamp: leave.appliedAt ? dateText(leave.appliedAt) : '',
           status: isLeaveAwaitingDecision(leave.status) ? 'pending' :
                  leave.status === LeaveApplicationStatus.APPROVED ? 'approved' :
                  leave.status === LeaveApplicationStatus.REJECTED ? 'rejected' : 'completed'
@@ -242,7 +243,7 @@ export default function HRDashboardPage() {
                 value={stats.onLeaveToday}
                 icon={Clock}
                 color="green"
-                description={`${((stats.onLeaveToday / stats.totalEmployees) * 100).toFixed(1)}% of workforce`}
+                description={`${percentText(stats.onLeaveToday, stats.totalEmployees, 1)}% of workforce`}
                 onClick={() => router.push('/hr/attendance')}
               />
               <KPICard
@@ -307,7 +308,7 @@ export default function HRDashboardPage() {
                 </div>
                 <div>
                   <div className="text-2xl font-bold text-white">
-                    {((stats.activeEmployees / stats.totalEmployees) * 100).toFixed(1)}%
+                    {percentText(stats.activeEmployees, stats.totalEmployees, 1)}%
                   </div>
                   <div className="text-sm text-gray-400">Active Rate</div>
                 </div>
@@ -339,7 +340,7 @@ export default function HRDashboardPage() {
                     />
                   </div>
                   <div className="text-xs text-gray-500">
-                    {((dept.count / stats.totalEmployees) * 100).toFixed(1)}% of total
+                    {percentText(dept.count, stats.totalEmployees, 1)}% of total
                   </div>
                 </div>
               ))}
@@ -429,7 +430,7 @@ export default function HRDashboardPage() {
                 className="p-4 bg-gray-900/50 rounded-lg border border-gray-700 hover:border-indigo-500/50 transition-colors"
               >
                 <div className="text-indigo-400 text-xs font-medium mb-2">
-                  {new Date(event.date).toLocaleDateString()}
+                  {dateText(event.date)}
                 </div>
                 <h4 className="text-white font-medium mb-1">{event.title}</h4>
                 <div className="text-gray-400 text-xs capitalize">{event.type}</div>

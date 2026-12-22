@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Users,
@@ -323,7 +324,7 @@ export default function TeamsPage() {
     },
     {
       label: 'Avg Quota Attainment',
-      value: (teams.length ? Math.round(teams.reduce((sum, t) => sum + t.performance.quotaAttainment, 0) / teams.length) : 0) + '%',
+      value: (teams.length ? Math.round(teams.reduce((sum, t) => sum + t.performance.quotaAttainment, 0) / (teams.length || 1)) : 0) + '%',
       subtitle: `${members.filter(m => m.performance.quotaAttainment >= 100).length} over quota`,
       icon: Target,
       color: 'from-orange-500 to-orange-600'
@@ -727,7 +728,7 @@ export default function TeamsPage() {
                     {/* Actions */}
                     <div className="flex items-center justify-between pt-4 border-t border-gray-200">
                       <div className="text-xs text-gray-500">
-                        Joined {new Date(member.hireDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                        Joined {dateText(member.hireDate, 'en-US', { month: 'short', year: 'numeric' })}
                       </div>
                       <div className="flex items-center gap-2">
                         <button onClick={() => setMemberDialog({ mode: 'view', member })} title="View member" className="p-2 hover:bg-blue-50 rounded-lg transition-colors">

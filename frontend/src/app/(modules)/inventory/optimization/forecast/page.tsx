@@ -131,7 +131,7 @@ export default function ForecastOptimizationPage() {
 
   const getAvgAccuracy = () => {
     if (forecastData.length === 0) return '0.0';
-    return (forecastData.reduce((sum, item) => sum + item.accuracy, 0) / forecastData.length).toFixed(1);
+    return (forecastData.reduce((sum, item) => sum + item.accuracy, 0) / (forecastData.length || 1)).toFixed(1);
   };
 
   return (
@@ -219,7 +219,7 @@ export default function ForecastOptimizationPage() {
             <div>
               <p className="text-sm font-medium text-orange-600">Avg MAPE</p>
               <p className="text-3xl font-bold text-orange-900 mt-1">
-                {(forecastData.length === 0 ? 0 : forecastData.reduce((sum, item) => sum + item.mape, 0) / forecastData.length).toFixed(1)}%
+                {(forecastData.length === 0 ? 0 : forecastData.reduce((sum, item) => sum + item.mape, 0) / (forecastData.length || 1)).toFixed(1)}%
               </p>
               <p className="text-xs text-orange-600 mt-1">Mean Abs % Error</p>
             </div>

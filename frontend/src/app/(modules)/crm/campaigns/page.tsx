@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Mail, Users, TrendingUp, Target, Search, Plus, Calendar, BarChart3, Play, Pause, CheckCircle, XCircle, Clock, Eye, Edit, Copy, Trash2, ArrowRight, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -358,8 +359,8 @@ export default function CampaignsPage() {
                   <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
                     <div className="flex items-center gap-1">
                       <Calendar className="w-4 h-4" />
-                      {new Date(campaign.startDate).toLocaleDateString()}
-                      {campaign.endDate && ` - ${new Date(campaign.endDate).toLocaleDateString()}`}
+                      {dateText(campaign.startDate)}
+                      {campaign.endDate && ` - ${dateText(campaign.endDate)}`}
                     </div>
                     <div>Owner: <span className="font-medium">{campaign.owner}</span></div>
                   </div>

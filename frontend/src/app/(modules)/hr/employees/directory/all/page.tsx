@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
@@ -230,7 +231,7 @@ export default function EmployeeDirectoryPage() {
                                     </div>
                                     <div className="flex items-center gap-3 text-sm text-gray-300">
                                         <Calendar className="w-4 h-4 text-gray-500" />
-                                        Joined: {new Date(employee.joiningDate).toLocaleDateString()}
+                                        Joined: {dateText(employee.joiningDate)}
                                     </div>
                                 </div>
 

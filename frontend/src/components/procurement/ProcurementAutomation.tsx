@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText, percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react'
 import {
   Activity,
@@ -285,7 +286,7 @@ export default function ProcurementAutomation() {
                   {stages.map((s) => {
                     const delta =
                       s.currentDays !== null && s.previousDays !== null && s.previousDays > 0
-                        ? Math.round(((s.currentDays - s.previousDays) / s.previousDays) * 100)
+                        ? percentOf(s.currentDays - s.previousDays, s.previousDays)
                         : null
                     return (
                       <div key={s.stage} className="bg-white border border-gray-200 rounded-lg p-3">
@@ -368,7 +369,7 @@ export default function ProcurementAutomation() {
                         </div>
                         <div>
                           <div className="text-xs text-gray-500">Last run</div>
-                          {rule.stats?.lastRunAt ? new Date(rule.stats.lastRunAt).toLocaleString() : 'never'}
+                          {rule.stats?.lastRunAt ? dateTimeText(rule.stats.lastRunAt) : 'never'}
                         </div>
                       </div>
                     </div>

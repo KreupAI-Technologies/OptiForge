@@ -229,7 +229,7 @@ export default function AnalyticsPage() {
   const calculateTrend = (data: number[]): string => {
     if (data.length < 2) return 'stable';
     const recent = data.slice(-3);
-    const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
+    const avg = recent.reduce((a, b) => a + b, 0) / (recent.length || 1);
     const prevAvg = data.slice(-6, -3).reduce((a, b) => a + b, 0) / 3;
     if (avg > prevAvg * 1.05) return 'increasing';
     if (avg < prevAvg * 0.95) return 'decreasing';

@@ -253,43 +253,43 @@ export default function TaxMaster() {
                         </div>
                       ))}
                       <div className="text-xs text-gray-500">
-                        {tax.calculation.method}
+                        {tax.calculation?.method ?? 'exclusive'}
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
-                        {tax.applicability.applicableOn}
+                        {tax.applicability?.applicableOn ?? 'both'}
                       </div>
                       <div className="text-sm text-gray-500">
-                        {(tax.applicability.territory ?? []).join(', ')}
+                        {(tax.applicability?.territory ?? []).join(', ')}
                       </div>
-                      {tax.validity.isDefault && (
+                      {tax.validity?.isDefault && (
                         <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
                           Default
                         </span>
                       )}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      {tax.compliance.reportingRequired && (
+                      {tax.compliance?.reportingRequired && (
                         <div className="text-sm text-gray-900">
-                          Filing: {tax.compliance.filingFrequency}
+                          Filing: {tax.compliance?.filingFrequency}
                         </div>
                       )}
-                      {tax.compliance.taxRegistrationNumber && (
+                      {tax.compliance?.taxRegistrationNumber && (
                         <div className="text-xs text-gray-500">
-                          {tax.compliance.taxRegistrationNumber}
+                          {tax.compliance?.taxRegistrationNumber}
                         </div>
                       )}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
-                        {tax.statistics.totalTransactions} txns
+                        {tax.statistics?.totalTransactions ?? 0} txns
                       </div>
                       <div className="text-sm text-gray-500">
-                        Collected: {formatCurrency(tax.statistics.totalTaxCollected)}
+                        Collected: {formatCurrency(tax.statistics?.totalTaxCollected ?? 0)}
                       </div>
                       <div className="text-sm text-gray-500">
-                        Paid: {formatCurrency(tax.statistics.totalTaxPaid)}
+                        Paid: {formatCurrency(tax.statistics?.totalTaxPaid ?? 0)}
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
@@ -361,22 +361,22 @@ export default function TaxMaster() {
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Method:</span>
-                  <span className="font-medium">{tax.calculation.method}</span>
+                  <span className="font-medium">{tax.calculation?.method ?? 'exclusive'}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Territory:</span>
-                  <span className="font-medium">{tax.applicability.territory[0]}</span>
+                  <span className="font-medium">{tax.applicability?.territory?.[0] ?? 'All'}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Transactions:</span>
-                  <span className="font-medium">{tax.statistics.totalTransactions}</span>
+                  <span className="font-medium">{tax.statistics?.totalTransactions ?? 0}</span>
                 </div>
               </div>
               <div className="flex justify-between items-center">
                 <span className={getStatusBadge(tax.status)}>
                   {tax.status}
                 </span>
-                {tax.validity.isDefault && (
+                {tax.validity?.isDefault && (
                   <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
                     Default
                   </span>

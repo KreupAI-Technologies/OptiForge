@@ -165,7 +165,7 @@ export default function AddPerformancePage() {
     ];
     const validRatings = ratings.filter((r) => r > 0);
     if (validRatings.length === 0) return 0;
-    return validRatings.reduce((sum, r) => sum + r, 0) / validRatings.length;
+    return validRatings.reduce((sum, r) => sum + r, 0) / (validRatings.length || 1);
   };
 
   const addAchievement = () => {

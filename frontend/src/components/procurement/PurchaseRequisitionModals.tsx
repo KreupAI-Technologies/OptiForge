@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react'
 import RecordAttachments from './RecordAttachments'
 import { exportToCsv } from '@/lib/export'
@@ -1276,7 +1277,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
                           <div>
                             <h4 className="font-semibold text-gray-900">{event.action}</h4>
                           </div>
-                          <span className="text-xs text-gray-500">{new Date(event.at).toLocaleString('en-IN')}</span>
+                          <span className="text-xs text-gray-500">{dateTimeText(event.at, 'en-IN')}</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-gray-600 mt-2">
                           <User className="w-4 h-4" />
@@ -1326,7 +1327,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
           <div className="text-sm text-gray-600">
-            Last updated: {source?.updatedAt ? new Date(source.updatedAt).toLocaleString('en-IN') : '—'}
+            Last updated: {source?.updatedAt ? dateTimeText(source.updatedAt, 'en-IN') : '—'}
           </div>
           <button
             onClick={onClose}

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, Download, Filter, X, DollarSign, TrendingUp, RefreshCw, Clock, AlertTriangle, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -7,6 +8,28 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { commonMastersService } from '@/services/common-masters.service';
 import { ExchangeRate, getExchangeRateStats } from '@/data/common-masters/exchange-rates';
 import { exportToCsv } from '@/lib/export';
+
+/** The API sends each currency as a record and one rate; the table reads flat names. */
+const toRate = (r: any) => {
+  const rate = Number(r.exchangeRate ?? r.rate ?? 0);
+  return {
+    ...r,
+    fromCurrency: r.fromCurrency?.name ?? '',
+    fromCurrencyCode: r.fromCurrency?.code ?? '',
+    fromCurrencySymbol: r.fromCurrency?.symbol ?? '',
+    toCurrency: r.toCurrency?.name ?? '',
+    toCurrencyCode: r.toCurrency?.code ?? '',
+    toCurrencySymbol: r.toCurrency?.symbol ?? '',
+    exchangeRate: rate,
+    inverseRate: rate ? 1 / rate : 0,
+    midRate: rate,
+    effectiveFrom: r.effectiveDate,
+    effectiveTo: null,
+    lastUpdated: r.updatedAt,
+    source: r.source ?? 'manual',
+    isActive: r.isActive ?? true,
+  };
+};
 
 export default function ExchangeRateMasterPage() {
   const [exchangeRates, setExchangeRates] = useState<any[]>([]);
@@ -20,7 +43,7 @@ export default function ExchangeRateMasterPage() {
     try {
       setLoading(true);
       const data = await commonMastersService.getAllExchangeRates();
-      setExchangeRates(data);
+      setExchangeRates(data.map(toRate));
     } catch (error) {
       console.error('Failed to load exchange rates:', error);
     } finally {
@@ -329,7 +352,7 @@ export default function ExchangeRateMasterPage() {
               {getTimeSinceUpdate(value)}
               {isStale && <AlertTriangle className="w-3 h-3" />}
             </div>
-            <div className="text-gray-500">{new Date(value).toLocaleDateString()}</div>
+            <div className="text-gray-500">{dateText(value)}</div>
             {row.updateFrequency && (
               <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize mt-1 ${getUpdateFrequencyColor(row.updateFrequency)}`}>
                 {row.updateFrequency}
@@ -346,9 +369,9 @@ export default function ExchangeRateMasterPage() {
       sortable: true,
       render: (value, row) => (
         <div className="text-xs">
-          <div className="text-gray-900">From: {new Date(value).toLocaleDateString()}</div>
+          <div className="text-gray-900">From: {dateText(value)}</div>
           <div className={row.effectiveTo ? 'text-red-600' : 'text-green-600'}>
-            {row.effectiveTo ? `To: ${new Date(row.effectiveTo).toLocaleDateString()}` : 'Current'}
+            {row.effectiveTo ? `To: ${dateText(row.effectiveTo)}` : 'Current'}
           </div>
         </div>
       )
@@ -362,7 +385,7 @@ export default function ExchangeRateMasterPage() {
         <div className="text-xs">
           <div className="font-medium text-gray-900">{value} transactions</div>
           <div className="text-gray-500">₹{(row.totalAmountConverted / 1000000).toFixed(2)}M</div>
-          <div className="text-gray-400">Last: {new Date(row.lastUsedDate).toLocaleDateString()}</div>
+          <div className="text-gray-400">Last: {dateText(row.lastUsedDate)}</div>
         </div>
       )
     },

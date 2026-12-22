@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -271,7 +272,7 @@ export default function ViewWorkOrderPage() {
       cancelled = true;
     };
   }, [workOrderId, reloadKey]);
-  const day = (v?: string | null) => (v ? new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+  const day = (v?: string | null) => (v ? dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
   const DOWNTIME_REASON: Record<string, DowntimeRecord['reason']> = {
     breakdown: 'breakdown',
     material_shortage: 'material_shortage',
@@ -335,7 +336,7 @@ export default function ViewWorkOrderPage() {
   const activityLog: ActivityLog[] = (exec?.activity ?? []).map((a: any, i: number) => ({
     id: String(i),
     date: day(a.at),
-    time: new Date(a.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+    time: timeText(a.at, 'en-IN', { hour: '2-digit', minute: '2-digit' }),
     action: a.action,
     performedBy: a.by || 'system',
     details: a.details,

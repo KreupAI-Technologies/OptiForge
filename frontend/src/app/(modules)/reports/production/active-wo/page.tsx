@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, Factory, Loader2, AlertCircle } from 'lucide-react';
@@ -102,7 +103,7 @@ export default function ActiveWorkOrdersReport() {
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600">{r.status || '—'}</td>
                     <td className="px-4 py-3 text-sm text-gray-600">
-                      {r.dueDate ? new Date(r.dueDate).toLocaleDateString('en-IN') : '—'}
+                      {r.dueDate ? dateText(r.dueDate, 'en-IN') : '—'}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600">{r.workcenter || '—'}</td>
                   </tr>

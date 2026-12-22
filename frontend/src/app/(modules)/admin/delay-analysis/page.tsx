@@ -129,7 +129,7 @@ export default function DelayAnalysisPage() {
     const totalDelays = delayData.reduce((sum, d) => sum + d.delayCount, 0)
     const avgDelayAcrossAll =
         delayData.length > 0
-            ? delayData.reduce((sum, d) => sum + d.avgDelay, 0) / delayData.length
+            ? delayData.reduce((sum, d) => sum + d.avgDelay, 0) / (delayData.length || 1)
             : 0
     const maxDelayAcrossAll = Math.max(...delayData.map((d) => d.maxDelay), 0)
 

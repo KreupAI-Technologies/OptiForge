@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { costEstimateService } from '@/services/estimation-cost-estimate.service'
@@ -49,7 +50,7 @@ export default function EstimateCommentsPage() {
           author: c.authorName || 'Unknown',
           role: '',
           message: c.message,
-          timestamp: c.createdAt ? new Date(c.createdAt).toLocaleString() : '',
+          timestamp: c.createdAt ? dateTimeText(c.createdAt) : '',
           type,
         }
       })
@@ -211,7 +212,7 @@ export default function EstimateCommentsPage() {
                         </div>
                       </div>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCommentTypeBadge(comment.type)}`}>
-                        {(comment.type ?? '').charAt(0).toUpperCase() + comment.type.slice(1)}
+                        {(comment.type ?? '').charAt(0).toUpperCase() + (comment.type ?? '').slice(1)}
                       </span>
                     </div>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Navigation, TrendingDown, MapPin, RefreshCw } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
@@ -111,7 +112,7 @@ export default function RouteOptimization() {
                         </h3>
                         <p className="text-sm text-gray-600">
                           {route.stops?.length ?? route.numberOfStops ?? 0} stops · {Number(route.totalDistance ?? 0)} km
-                          {route.lastOptimizedAt ? ` · optimised ${new Date(route.lastOptimizedAt).toLocaleDateString()}` : ''}
+                          {route.lastOptimizedAt ? ` · optimised ${dateText(route.lastOptimizedAt)}` : ''}
                         </p>
                       </div>
                     </div>

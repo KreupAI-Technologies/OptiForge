@@ -53,7 +53,7 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
             category: i.category || '',
             subcategory: i.subcategory || '',
             reportedBy: i.reportedBy || '',
-            assignedTeam: i.assignedTeam || '',
+            assignedTeam: i.assignedTeam || i.assignedGroup || '',
             assignedTo: i.assignedTo || '',
             resolutionNotes: i.resolutionNotes || '',
           });
@@ -89,7 +89,7 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
         category: form.category || undefined,
         subcategory: form.subcategory || undefined,
         reportedBy: form.reportedBy || undefined,
-        assignedTeam: form.assignedTeam || undefined,
+        assignedGroup: form.assignedTeam || undefined,
         assignedTo: form.assignedTo || undefined,
         resolutionNotes: form.resolutionNotes || undefined,
         companyId: COMPANY_ID,

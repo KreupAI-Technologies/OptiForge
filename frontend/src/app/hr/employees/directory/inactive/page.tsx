@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
@@ -167,8 +168,8 @@ export default function InactiveEmployeesPage() {
       sortable: true,
       render: (v, row) => (
         <div className="text-xs">
-          <div className="text-gray-700">Joined: {new Date(v).toLocaleDateString()}</div>
-          <div className="text-gray-700">Left: {new Date(row.separationDate).toLocaleDateString()}</div>
+          <div className="text-gray-700">Joined: {dateText(v)}</div>
+          <div className="text-gray-700">Left: {dateText(row.separationDate)}</div>
           <div className="text-blue-600 font-medium mt-1">{row.yearsOfService} years</div>
         </div>
       )
@@ -182,7 +183,7 @@ export default function InactiveEmployeesPage() {
         <div>
           {getSeparationTypeBadge(v)}
           <div className="text-xs text-gray-600 mt-1">{row.separationReason}</div>
-          <div className="text-xs text-gray-500 mt-1">LWD: {new Date(row.lastWorkingDay).toLocaleDateString()}</div>
+          <div className="text-xs text-gray-500 mt-1">LWD: {dateText(row.lastWorkingDay)}</div>
         </div>
       )
     },

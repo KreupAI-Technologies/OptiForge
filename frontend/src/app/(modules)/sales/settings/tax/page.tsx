@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, Edit, Percent, FileText, CheckCircle, AlertCircle, Package } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -309,7 +310,7 @@ export default function TaxSettingsPage() {
               <div className="grid grid-cols-2 gap-3 mb-2">
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <p className="text-xs text-blue-700 mb-1">Effective Date</p>
-                  <p className="font-semibold text-blue-900">{new Date(taxRate.effectiveDate).toLocaleDateString('en-IN')}</p>
+                  <p className="font-semibold text-blue-900">{dateText(taxRate.effectiveDate, 'en-IN')}</p>
                 </div>
                 <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
                   <p className="text-xs text-orange-700 mb-1">Usage Count</p>

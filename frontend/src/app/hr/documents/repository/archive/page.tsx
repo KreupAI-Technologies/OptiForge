@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Archive, File, Download, RotateCcw, AlertCircle } from 'lucide-react';
 import { DocumentManagementService } from '@/services/document-management.service';
@@ -116,7 +117,7 @@ export default function ArchiveRepositoryPage() {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-gray-900 truncate">{doc.name}</h3>
                   <p className="text-sm text-gray-600">
-                    Archived on {new Date(doc.archivedOn).toLocaleDateString('en-IN')} by {doc.archivedBy} • {doc.size}
+                    Archived on {dateText(doc.archivedOn, 'en-IN')} by {doc.archivedBy} • {doc.size}
                   </p>
                 </div>
               </div>

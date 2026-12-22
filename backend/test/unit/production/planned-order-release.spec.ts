@@ -99,3 +99,10 @@ describe('planned order release', () => {
     await expect(service.release('po-1')).rejects.toThrow('stock transfers');
   });
 });
+
+describe('planned order create', () => {
+  it('names the missing field when no item was picked', async () => {
+    const { service } = setup({ ...base });
+    await expect(service.create({ quantity: 5 })).rejects.toThrow(/item/i);
+  });
+});

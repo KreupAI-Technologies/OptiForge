@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
@@ -236,7 +237,7 @@ export default function FinishMaster() {
     total: finishes.length,
     active: finishes.filter(f => f.status === 'Active').length,
     categories: new Set(finishes.map(f => f.category)).size,
-    avgPrice: Math.round(finishes.reduce((sum, f) => sum + f.pricePerUnit, 0) / finishes.length)
+    avgPrice: Math.round(finishes.reduce((sum, f) => sum + f.pricePerUnit, 0) / (finishes.length || 1))
   };
 
   return (
@@ -943,7 +944,7 @@ export default function FinishMaster() {
                     <CheckCircle2 className="w-5 h-5 text-green-600" />
                   </div>
                   <div className="text-3xl font-bold text-green-900">{stats.active}</div>
-                  <div className="text-xs text-green-600 mt-1">{Math.round((stats.active / stats.total) * 100)}% of total</div>
+                  <div className="text-xs text-green-600 mt-1">{percentOf(stats.active, stats.total)}% of total</div>
                 </div>
 
                 <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-3 border-2 border-purple-200">

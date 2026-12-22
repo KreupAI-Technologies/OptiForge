@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { List, Users, Mail, Phone, Filter as FilterIcon, TrendingUp, Target, Calendar, Search, Plus, Edit, Trash2, Eye, Download, Upload, CheckCircle, XCircle, Clock, BarChart3, Send, UserPlus, Copy, Archive } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
@@ -30,6 +31,14 @@ interface ContactList {
 }
 
 
+/** One criterion's value: a plain value, one of several, or bounds such as { gte: 12 }. */
+const criterionText = (v: unknown): string =>
+  Array.isArray(v)
+    ? v.join(', ')
+    : v && typeof v === 'object'
+      ? Object.entries(v).map(([op, x]) => `${{ gte: 'at least', lte: 'at most', gt: 'over', lt: 'under' }[op] ?? op} ${x}`).join(', ')
+      : String(v);
+
 const toList = (r: any): ContactList => ({
   id: String(r.id ?? ''),
   name: r.name ?? '',
@@ -42,7 +51,7 @@ const toList = (r: any): ContactList => ({
     : Array.isArray(r.criteria)
       ? r.criteria
       : r.criteria
-        ? Object.entries(r.criteria).map(([k, v]) => `${k}: ${v}`)
+        ? Object.entries(r.criteria).map(([k, v]) => `${k}: ${criterionText(v)}`)
         : [],
   emailsSent: r.emailsSent ?? 0,
   openRate: r.openRate ?? 0,
@@ -63,7 +72,7 @@ const criteriaToText = (c: any): string => {
     return (c.conditions ?? []).map((x: any) => `${x.field} ${x.operator} ${x.value ?? ''}`.trim()).join('\n');
   }
   return Object.entries(c)
-    .map(([k, v]) => `${k} = ${Array.isArray(v) ? v.join(', ') : v}`)
+    .map(([k, v]) => `${k} = ${criterionText(v)}`)
     .join('\n');
 };
 
@@ -257,10 +266,10 @@ export default function ContactListsPage() {
   const stats = {
     totalLists: lists.filter(l => l.status === 'active').length,
     totalContacts: lists.reduce((sum, l) => sum + l.contactCount, 0),
-    avgOpenRate: sentLists.length ? sentLists.reduce((sum, l) => sum + l.openRate, 0) / sentLists.length : 0,
-    avgClickRate: sentLists.length ? sentLists.reduce((sum, l) => sum + l.clickRate, 0) / sentLists.length : 0,
+    avgOpenRate: sentLists.length ? sentLists.reduce((sum, l) => sum + l.openRate, 0) / (sentLists.length || 1) : 0,
+    avgClickRate: sentLists.length ? sentLists.reduce((sum, l) => sum + l.clickRate, 0) / (sentLists.length || 1) : 0,
     totalEmailsSent: lists.reduce((sum, l) => sum + l.emailsSent, 0),
-    avgUnsubscribeRate: sentLists.length ? sentLists.reduce((sum, l) => sum + l.unsubscribeRate, 0) / sentLists.length : 0,
+    avgUnsubscribeRate: sentLists.length ? sentLists.reduce((sum, l) => sum + l.unsubscribeRate, 0) / (sentLists.length || 1) : 0,
   };
 
   const getTypeColor = (type: string) => {
@@ -601,7 +610,7 @@ export default function ContactListsPage() {
                     Updated
                   </div>
                   <div className="text-sm font-bold text-purple-900">
-                    {new Date(list.lastUpdated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    {dateText(list.lastUpdated, 'en-US', { month: 'short', day: 'numeric' })}
                   </div>
                 </div>
               </div>
@@ -647,7 +656,7 @@ export default function ContactListsPage() {
               {/* Metadata */}
               <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center text-xs text-gray-500">
                 <span>Owner: {list.owner}</span>
-                <span>Created: {new Date(list.createdDate).toLocaleDateString()}</span>
+                <span>Created: {dateText(list.createdDate)}</span>
               </div>
             </div>
           </div>
@@ -711,7 +720,7 @@ export default function ContactListsPage() {
                             {contact.title ? ` • ${contact.title}` : ''}
                           </div>
                           <div>
-                            Last contact: {contact.lastEngagement ? new Date(contact.lastEngagement).toLocaleDateString() : 'never'}
+                            Last contact: {contact.lastEngagement ? dateText(contact.lastEngagement) : 'never'}
                           </div>
                         </div>
                       </div>

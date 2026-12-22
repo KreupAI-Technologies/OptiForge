@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { downloadCaseStudyPdf } from '@/lib/crm/document-pdf';
 import { useRouter } from 'next/navigation';
@@ -95,16 +96,16 @@ export default function WonOpportunitiesPage() {
   const stats = {
     totalWon: opportunities.length,
     totalRevenue: opportunities.reduce((sum, opp) => sum + opp.value, 0),
-    avgDealSize: opportunities.reduce((sum, opp) => sum + opp.value, 0) / opportunities.length,
+    avgDealSize: opportunities.reduce((sum, opp) => sum + opp.value, 0) / (opportunities.length || 1),
     avgDaysToClose: Math.round(
-      opportunities.reduce((sum, opp) => sum + opp.daysToClose, 0) / opportunities.length
+      opportunities.reduce((sum, opp) => sum + opp.daysToClose, 0) / (opportunities.length || 1)
     ),
     totalDiscount: opportunities.reduce(
       (sum, opp) => sum + (opp.initialValue - opp.finalValue),
       0
     ),
     avgDiscountPercent: (
-      opportunities.reduce((sum, opp) => sum + opp.discountPercent, 0) / opportunities.length
+      opportunities.reduce((sum, opp) => sum + opp.discountPercent, 0) / (opportunities.length || 1)
     ).toFixed(1),
   };
 
@@ -280,7 +281,7 @@ export default function WonOpportunitiesPage() {
                   </div>
                 </div>
                 <span className="ml-4 text-sm font-semibold text-gray-700">
-                  {count} ({((count / opportunities.length) * 100).toFixed(0)}%)
+                  {count} ({percentText(count, opportunities.length, 0)}%)
                 </span>
               </div>
             ))}
@@ -355,7 +356,7 @@ export default function WonOpportunitiesPage() {
                   </div>
                   <div className="flex items-center text-gray-600">
                     <Calendar className="h-4 w-4 mr-2" />
-                    <span>Closed: {new Date(opp.closeDate).toLocaleDateString()}</span>
+                    <span>Closed: {dateText(opp.closeDate)}</span>
                   </div>
                   <div className="flex items-center text-gray-600">
                     <Clock className="h-4 w-4 mr-2" />

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -203,7 +204,7 @@ export default function ProjectClosureDashboard() {
                                             </div>
                                             <div>
                                                 <p className="text-xs font-bold">Certificate #{certificate.id.substring(0, 8).toUpperCase()}</p>
-                                                <p className="text-[10px] text-slate-400 uppercase tracking-tighter">Generated {new Date(certificate.createdAt).toLocaleDateString()}</p>
+                                                <p className="text-[10px] text-slate-400 uppercase tracking-tighter">Generated {dateText(certificate.createdAt)}</p>
                                             </div>
                                         </div>
 

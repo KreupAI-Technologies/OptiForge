@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   FileText,
@@ -526,14 +527,14 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
                               </div>
                               <div className="flex items-center">
                                 <Calendar className="h-4 w-4 mr-2" />
-                                {new Date(doc.createdAt).toLocaleDateString()}
+                                {dateText(doc.createdAt)}
                               </div>
                             </div>
 
                             {doc.expiresAt && (
                               <p className="text-xs text-orange-600">
                                 <Clock className="h-3 w-3 inline mr-1" />
-                                Expires: {new Date(doc.expiresAt).toLocaleDateString()}
+                                Expires: {dateText(doc.expiresAt)}
                               </p>
                             )}
                           </div>
@@ -584,10 +585,10 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
                             <div>
                               <h4 className="text-sm font-semibold text-gray-900 mb-2">Timeline</h4>
                               <div className="space-y-2 text-sm text-gray-600">
-                                <p>Created: {new Date(doc.createdAt).toLocaleString()}</p>
-                                {doc.sentAt && <p>Sent: {new Date(doc.sentAt).toLocaleString()}</p>}
-                                {doc.viewedAt && <p>Viewed: {new Date(doc.viewedAt).toLocaleString()}</p>}
-                                {doc.signedAt && <p>Signed: {new Date(doc.signedAt).toLocaleString()}</p>}
+                                <p>Created: {dateTimeText(doc.createdAt)}</p>
+                                {doc.sentAt && <p>Sent: {dateTimeText(doc.sentAt)}</p>}
+                                {doc.viewedAt && <p>Viewed: {dateTimeText(doc.viewedAt)}</p>}
+                                {doc.signedAt && <p>Signed: {dateTimeText(doc.signedAt)}</p>}
                               </div>
                             </div>
                             <div>

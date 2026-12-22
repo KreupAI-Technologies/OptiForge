@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle, Circle, ArrowRight, Play, FileText, Users, Settings, Database, Shield, Loader2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -52,7 +53,7 @@ export default function OnboardingPage() {
     };
 
     const completedCount = tasks.filter(t => t.status === 'completed').length;
-    const progress = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
+    const progress = tasks.length > 0 ? percentOf(completedCount, tasks.length) : 0;
 
     return (
         <div className="w-full min-h-screen bg-gray-50 p-3">

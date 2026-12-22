@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Plus, RefreshCw, Search, X } from 'lucide-react';
@@ -29,7 +30,7 @@ const FILTERS: Array<{ id: string; label: string; status?: string }> = [
   { id: 'all', label: 'All' },
 ];
 const typeLabel = (t: string) => IR_TYPES.find((x) => x.value === t)?.label ?? t;
-const day = (v: string | null) => (v ? new Date(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-');
+const day = (v: string | null) => (v ? dateText(v, 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-');
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 
 type Action = 'assign' | 'await' | 'respond' | 'close' | 'reopen' | 'cancel';
@@ -183,7 +184,7 @@ function Detail({ request, onClose, onChanged }: { request: InformationRequest; 
             <ul className="space-y-1">
               {[...request.history].reverse().map((h, i) => (
                 <li key={i} className="text-xs text-gray-600">
-                  <span className="text-gray-400">{new Date(h.at).toLocaleString('en-IN')}</span> · {h.by} · {(h.action ?? '').replace(/_/g, ' ')}
+                  <span className="text-gray-400">{dateTimeText(h.at, 'en-IN')}</span> · {h.by} · {(h.action ?? '').replace(/_/g, ' ')}
                   {h.note ? `: ${h.note}` : ''}
                 </li>
               ))}

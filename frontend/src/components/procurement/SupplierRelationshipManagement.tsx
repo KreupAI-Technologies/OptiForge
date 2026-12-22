@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import {
@@ -136,7 +137,7 @@ const ALERT_STYLE = {
   excellence: { icon: Star, iconClass: 'text-green-500', title: 'Excellent performance', href: '/procurement/supplier-scorecard', link: 'View scorecard', linkClass: 'text-green-600 hover:text-green-700' },
 } as const
 
-const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0)
+const pct = (n: number, d: number) => (d ? percentOf(n, d) : 0)
 const scoreText = (n: number | null) => (n === null ? '—' : String(n))
 
 export default function SupplierRelationshipManagement() {

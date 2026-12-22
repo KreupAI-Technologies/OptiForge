@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState } from 'react'
 import {
   X,
@@ -735,7 +736,7 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
                         <div>
                           <p className="font-semibold text-gray-900">{historyItem.action}</p>
                           <p className="text-sm text-gray-600 mt-1">
-                            by {historyItem.performedBy} on {new Date(historyItem.performedAt).toLocaleString()}
+                            by {historyItem.performedBy} on {dateTimeText(historyItem.performedAt)}
                           </p>
                           {historyItem.comments && (
                             <p className="text-sm text-gray-700 mt-2 italic">"{historyItem.comments}"</p>

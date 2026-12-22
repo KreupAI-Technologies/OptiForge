@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react'
 import { GitBranch, Plus, Trash2, Settings, Play, Check, X } from 'lucide-react'
 import { Shell } from '@/components/sales/DialogShell'
@@ -211,7 +212,7 @@ export default function ConditionalBranching() {
                 {rule.description && <p className="text-sm text-gray-600 mt-1">{rule.description}</p>}
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-sm text-gray-600">Modified: {new Date(rule.updatedAt).toLocaleDateString()}</span>
+                <span className="text-sm text-gray-600">Modified: {dateText(rule.updatedAt)}</span>
                 <select
                   value={rule.status}
                   onChange={(e) => setStatus(rule, e.target.value)}

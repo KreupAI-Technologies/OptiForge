@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { PieChart, TrendingUp, TrendingDown, Download, Calendar, AlertCircle } from 'lucide-react';
 import * as XLSX from '@/lib/xlsx-export';
@@ -42,7 +43,7 @@ export default function BudgetReportPage() {
           const pending = Number(b.pendingAmount ?? 0);
           const available = Number(b.availableAmount ?? budget - spent - pending);
           const util = Number(
-            b.utilizationPercent ?? (budget > 0 ? Math.round((spent / budget) * 100) : 0),
+            b.utilizationPercent ?? (budget > 0 ? percentOf(spent, budget) : 0),
           );
           const breakdown = Array.isArray(b.categoryBreakdown)
             ? (b.categoryBreakdown ?? []).map((c: any) => ({
@@ -97,7 +98,7 @@ export default function BudgetReportPage() {
   }, [filteredData]);
 
   const overallUtilization = totals.budget > 0
-    ? Math.round(((totals.spent + totals.pending) / totals.budget) * 100)
+    ? percentOf(totals.spent + totals.pending, totals.budget)
     : 0;
 
   const getUtilizationColor = (percent: number) => {
@@ -136,7 +137,7 @@ export default function BudgetReportPage() {
             'Budget': cat.budget,
             'Spent': cat.spent,
             'Available': cat.budget - cat.spent,
-            'Utilization %': Math.round((cat.spent / cat.budget) * 100)
+            'Utilization %': percentOf(cat.spent, cat.budget)
           });
         });
       });
@@ -220,7 +221,7 @@ export default function BudgetReportPage() {
             <TrendingDown className="h-8 w-8 text-blue-400" />
           </div>
           <p className="text-2xl font-bold text-blue-900">₹{(totals.spent / 100000).toFixed(1)}L</p>
-          <p className="text-xs text-blue-600 mt-1">{Math.round((totals.spent / totals.budget) * 100)}% of budget</p>
+          <p className="text-xs text-blue-600 mt-1">{percentOf(totals.spent, totals.budget)}% of budget</p>
         </div>
 
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg shadow-sm border border-orange-200 p-3">
@@ -229,7 +230,7 @@ export default function BudgetReportPage() {
             <AlertCircle className="h-8 w-8 text-orange-400" />
           </div>
           <p className="text-2xl font-bold text-orange-900">₹{(totals.pending / 100000).toFixed(1)}L</p>
-          <p className="text-xs text-orange-600 mt-1">{Math.round((totals.pending / totals.budget) * 100)}% of budget</p>
+          <p className="text-xs text-orange-600 mt-1">{percentOf(totals.pending, totals.budget)}% of budget</p>
         </div>
 
         <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
@@ -238,7 +239,7 @@ export default function BudgetReportPage() {
             <TrendingUp className="h-8 w-8 text-green-400" />
           </div>
           <p className="text-2xl font-bold text-green-900">₹{(totals.available / 100000).toFixed(1)}L</p>
-          <p className="text-xs text-green-600 mt-1">{Math.round((totals.available / totals.budget) * 100)}% remaining</p>
+          <p className="text-xs text-green-600 mt-1">{percentOf(totals.available, totals.budget)}% remaining</p>
         </div>
 
         <div className={`bg-gradient-to-br rounded-lg shadow-sm border p-3 ${getUtilizationBgColor(overallUtilization)}`}>
@@ -354,7 +355,7 @@ export default function BudgetReportPage() {
               <h4 className="text-sm font-semibold text-gray-700 mb-3">Category Breakdown</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {(dept.categoryBreakdown ?? []).map((cat) => {
-                  const catUtilization = Math.round((cat.spent / cat.budget) * 100);
+                  const catUtilization = percentOf(cat.spent, cat.budget);
                   return (
                     <div key={cat.category} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                       <div className="flex justify-between items-start mb-2">

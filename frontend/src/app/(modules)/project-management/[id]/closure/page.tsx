@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
     Flag,
@@ -221,7 +222,7 @@ export default function ProjectClosureDashboard() {
                                 </button>
                                 {cert?.signedAt && (
                                     <p className="text-[8px] font-black text-emerald-100 uppercase">
-                                        Signed {new Date(cert.signedAt).toLocaleString()} by {cert.clientSignatory}, {cert.signatoryTitle}
+                                        Signed {dateTimeText(cert.signedAt)} by {cert.clientSignatory}, {cert.signatoryTitle}
                                     </p>
                                 )}
                             </div>

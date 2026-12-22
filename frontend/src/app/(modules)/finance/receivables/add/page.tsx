@@ -392,7 +392,7 @@ export default function AddReceivablePage() {
                   formData.creditInfo.riskRating === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                   'bg-red-100 text-red-700'
                 }`}>
-                  {(formData.creditInfo.riskRating ?? '').charAt(0).toUpperCase() + formData.creditInfo.riskRating.slice(1)} Risk
+                  {(formData.creditInfo.riskRating ?? '').charAt(0).toUpperCase() + (formData.creditInfo.riskRating ?? '').slice(1)} Risk
                 </span>
               </div>
               <div className="bg-gray-50 rounded p-3">

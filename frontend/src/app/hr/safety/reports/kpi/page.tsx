@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Target,
@@ -175,7 +176,7 @@ export default function SafetyKPIsPage() {
               current,
               target,
               unit: row.unit ?? '',
-              progress: meta.progress ?? (target > 0 ? Math.round((current / target) * 100) : 0),
+              progress: meta.progress ?? (target > 0 ? percentOf(current, target) : 0),
             });
           }
         });

@@ -1,4 +1,5 @@
 'use client';
+import { percentText } from '@/lib/date-text';
 import { exportTemplatesJson, importTemplatesJson } from '@/components/project-management/template-transfer';
 import { use } from 'react';
 
@@ -274,7 +275,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
     const contract = parseFloat(formData.contractValue) || 0;
     if (contract > 0 && budget > 0) {
       const profit = contract - budget;
-      const percentage = ((profit / contract) * 100).toFixed(2);
+      const percentage = percentText(profit, contract, 2);
       return { profit, percentage };
     }
     return null;

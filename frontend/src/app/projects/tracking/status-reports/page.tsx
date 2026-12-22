@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
 import { FileText, Search, Filter, PlusCircle, Download, Calendar, User, CheckCircle2, Clock, AlertTriangle, TrendingUp, Eye } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -515,7 +516,7 @@ export default function StatusReportsPage() {
               <dt className="text-gray-500">Period</dt><dd>{viewing.period}</dd>
               <dt className="text-gray-500">Status</dt><dd>{viewing.status}</dd>
               <dt className="text-gray-500">Author</dt><dd>{viewing.author}</dd>
-              <dt className="text-gray-500">Created</dt><dd>{viewing.createdDate ? new Date(viewing.createdDate).toLocaleDateString('en-IN') : '-'}</dd>
+              <dt className="text-gray-500">Created</dt><dd>{viewing.createdDate ? dateText(viewing.createdDate, 'en-IN') : '-'}</dd>
             </dl>
             {viewing.summary && <p className="mt-3 text-gray-700 whitespace-pre-wrap">{viewing.summary}</p>}
             <div className="mt-4 flex justify-end">

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, withNumbers } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -62,7 +63,7 @@ export default function MRPPage() {
 
  const reloadMaterials = async () => {
   const rows = await projectManagementService.listMrpMaterials();
-  setMaterials(Array.isArray(rows) ? (rows as unknown as Material[]) : []);
+  setMaterials(Array.isArray(rows) ? withNumbers(rows as unknown as Material[], ['requiredQuantity', 'availableStock', 'unitCost', 'totalCost']) : []);
  };
 
  useEffect(() => {
@@ -139,7 +140,7 @@ export default function MRPPage() {
  };
 
  const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString('en-IN', {
+  return dateText(dateString, 'en-IN', {
    day: '2-digit',
    month: 'short',
    year: 'numeric',

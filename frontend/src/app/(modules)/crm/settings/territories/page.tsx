@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
@@ -179,7 +180,7 @@ export default function TerritoriesPage() {
     },
     {
       label: 'Avg Quota Attainment',
-      value: (territories.length ? Math.round(territories.reduce((sum, t) => sum + t.performance.quotaAttainment, 0) / territories.length) : 0) + '%',
+      value: (territories.length ? Math.round(territories.reduce((sum, t) => sum + t.performance.quotaAttainment, 0) / (territories.length || 1)) : 0) + '%',
       change: territories.filter(t => t.performance.quotaAttainment >= 100).length + ' over quota',
       icon: Target,
       color: 'from-orange-500 to-orange-600'
@@ -617,9 +618,9 @@ export default function TerritoriesPage() {
                 <div className="flex items-center gap-2 text-xs text-gray-600">
                   <span>Region: <strong className="text-gray-900">{territory.region}</strong></span>
                   <span>•</span>
-                  <span>Created: {new Date(territory.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                  <span>Created: {dateText(territory.createdAt, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                   <span>•</span>
-                  <span>Last Modified: {new Date(territory.lastModified).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                  <span>Last Modified: {dateText(territory.lastModified, 'en-US', { month: 'short', day: 'numeric' })}</span>
                 </div>
               </div>
             </div>

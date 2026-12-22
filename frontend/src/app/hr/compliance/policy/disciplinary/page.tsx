@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Scale, Search, FileText, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { HrComplianceDocsService, DisciplinaryAction as DisciplinaryActionDto } from '@/services/hr-compliance-docs.service';
@@ -302,13 +303,13 @@ export default function Page() {
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600 uppercase font-medium mb-1">Incident Date</p>
                 <p className="text-sm font-bold text-gray-900">
-                  {new Date(action.incidentDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(action.incidentDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600 uppercase font-medium mb-1">Action Date</p>
                 <p className="text-sm font-bold text-gray-900">
-                  {new Date(action.actionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(action.actionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
@@ -335,7 +336,7 @@ export default function Page() {
                   <div>
                     <p className="text-xs text-orange-600 font-medium">Period</p>
                     <p className="text-sm text-orange-900 font-bold">
-                      {action.suspensionStartDate && new Date(action.suspensionStartDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} - {action.suspensionEndDate && new Date(action.suspensionEndDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {action.suspensionStartDate && dateText(action.suspensionStartDate, 'en-IN', { day: 'numeric', month: 'short' })} - {action.suspensionEndDate && dateText(action.suspensionEndDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div>
@@ -372,7 +373,7 @@ export default function Page() {
                   <div className="text-right">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Appeal Deadline</p>
                     <p className="text-sm text-gray-900 font-bold">
-                      {new Date(action.appealDeadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(action.appealDeadline, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                 )}
@@ -381,7 +382,7 @@ export default function Page() {
                 <div className="mt-3 pt-3 border-t border-gray-200">
                   <p className="text-xs text-gray-600 uppercase font-medium mb-1">Appeal Filed</p>
                   <p className="text-sm text-gray-900">
-                    {new Date(action.appealFiledDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(action.appealFiledDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
               )}
@@ -397,7 +398,7 @@ export default function Page() {
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
                 <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Effective Until</p>
                 <p className="text-sm text-yellow-900 font-bold">
-                  {new Date(action.effectiveUntil).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(action.effectiveUntil, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
             )}

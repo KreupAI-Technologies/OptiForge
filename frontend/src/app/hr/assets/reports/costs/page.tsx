@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import { useState, useMemo, useEffect } from 'react';
 import { IndianRupee, TrendingDown, TrendingUp } from 'lucide-react';
@@ -161,12 +162,12 @@ export default function Page() {
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-xs text-blue-600 uppercase font-medium mb-1">Purchase Cost</p>
                 <p className="text-lg font-bold text-blue-700">₹{(item.purchaseCost / 100000).toFixed(2)}L</p>
-                <p className="text-xs text-blue-600 mt-1">{((item.purchaseCost / item.totalCost) * 100).toFixed(1)}%</p>
+                <p className="text-xs text-blue-600 mt-1">{percentText(item.purchaseCost, item.totalCost, 1)}%</p>
               </div>
               <div className="bg-orange-50 rounded-lg p-3">
                 <p className="text-xs text-orange-600 uppercase font-medium mb-1">Maintenance</p>
                 <p className="text-lg font-bold text-orange-700">₹{(item.maintenanceCost ?? 0).toLocaleString('en-IN')}</p>
-                <p className="text-xs text-orange-600 mt-1">{((item.maintenanceCost / item.totalCost) * 100).toFixed(1)}%</p>
+                <p className="text-xs text-orange-600 mt-1">{percentText(item.maintenanceCost, item.totalCost, 1)}%</p>
               </div>
               <div className="bg-green-50 rounded-lg p-3">
                 <p className="text-xs text-green-600 uppercase font-medium mb-1">Monthly Avg</p>
@@ -183,12 +184,12 @@ export default function Page() {
                 <div
                   className="bg-blue-500"
                   style={{ width: `${(item.purchaseCost / item.totalCost) * 100}%` }}
-                  title={`Purchase: ${((item.purchaseCost / item.totalCost) * 100).toFixed(1)}%`}
+                  title={`Purchase: ${percentText(item.purchaseCost, item.totalCost, 1)}%`}
                 ></div>
                 <div
                   className="bg-orange-500"
                   style={{ width: `${(item.maintenanceCost / item.totalCost) * 100}%` }}
-                  title={`Maintenance: ${((item.maintenanceCost / item.totalCost) * 100).toFixed(1)}%`}
+                  title={`Maintenance: ${percentText(item.maintenanceCost, item.totalCost, 1)}%`}
                 ></div>
               </div>
             </div>

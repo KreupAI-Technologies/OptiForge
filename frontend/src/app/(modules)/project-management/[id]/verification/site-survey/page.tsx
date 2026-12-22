@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -199,7 +200,7 @@ export default function SiteAssessmentPage() {
                         <label className="text-[8px] font-black text-gray-400 uppercase tracking-widest block">Survey Date</label>
                         <div className="flex items-center gap-2">
                             <Calendar className="w-3.5 h-3.5 text-blue-500" />
-                            <span className="text-xs font-bold text-gray-700">{survey?.date ? new Date(survey.date).toLocaleDateString() : 'Today'}</span>
+                            <span className="text-xs font-bold text-gray-700">{survey?.date ? dateText(survey.date) : 'Today'}</span>
                         </div>
                     </div>
                 </div>

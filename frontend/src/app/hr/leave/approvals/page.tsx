@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { CheckCircle, XCircle, Search, Filter, X, Calendar, AlertCircle, User, FileText, Clock } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -191,11 +192,11 @@ export default function LeaveApprovalsPage() {
       render: (_, row) => (
         <div>
           <div className="text-sm text-gray-900">
-            {new Date(row.fromDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+            {dateText(row.fromDate, 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
             {row.fromDate !== row.toDate && (
               <>
                 <br />
-                to {new Date(row.toDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                to {dateText(row.toDate, 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
               </>
             )}
           </div>
@@ -549,7 +550,7 @@ export default function LeaveApprovalsPage() {
                 <div>
                   <div className="text-xs text-gray-500 mb-1">From</div>
                   <div className="font-medium">
-                    {new Date(selectedApplication.fromDate).toLocaleDateString('en-GB', {
+                    {dateText(selectedApplication.fromDate, 'en-GB', {
                       weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
                     })}
                   </div>
@@ -557,7 +558,7 @@ export default function LeaveApprovalsPage() {
                 <div>
                   <div className="text-xs text-gray-500 mb-1">To</div>
                   <div className="font-medium">
-                    {new Date(selectedApplication.toDate).toLocaleDateString('en-GB', {
+                    {dateText(selectedApplication.toDate, 'en-GB', {
                       weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
                     })}
                   </div>

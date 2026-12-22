@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Edit, Download, User, Building2, Calendar, Star, Target, Award, AlertCircle, ThumbsUp, MessageSquare, Clock, Workflow } from 'lucide-react';
@@ -270,7 +271,7 @@ export default function ViewPerformancePage({ params: paramsPromise }: { params:
                         <p className="text-sm font-medium text-gray-900">{a.action}</p>
                         {a.details && <p className="text-xs text-gray-600">{a.details}</p>}
                       </div>
-                      <span className="text-xs text-gray-500">{new Date(a.at).toLocaleString('en-IN')}</span>
+                      <span className="text-xs text-gray-500">{dateTimeText(a.at, 'en-IN')}</span>
                     </li>
                   ))}
                 </ul>

@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, FileText, Plus, Edit, Trash2, Eye, CheckCircle, Clock } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -262,11 +263,11 @@ export default function TermsSettingsPage() {
               <div className="mb-2 grid grid-cols-2 gap-3 text-sm">
                 <div>
                   <p className="text-gray-600">Created</p>
-                  <p className="font-medium text-gray-900">{new Date(template.createdDate).toLocaleDateString('en-IN')}</p>
+                  <p className="font-medium text-gray-900">{dateText(template.createdDate, 'en-IN')}</p>
                 </div>
                 <div>
                   <p className="text-gray-600">Last Modified</p>
-                  <p className="font-medium text-gray-900">{new Date(template.lastModified).toLocaleDateString('en-IN')}</p>
+                  <p className="font-medium text-gray-900">{dateText(template.lastModified, 'en-IN')}</p>
                 </div>
               </div>
 

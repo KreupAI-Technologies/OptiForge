@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText, percentOf } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { Plus, Play, Pause, Edit2, Trash2, Zap, Filter, Search, Copy, BarChart, AlertCircle, FlaskConical, Loader2, X } from 'lucide-react'
 import {
@@ -93,9 +94,9 @@ export default function AutomationRules() {
   const active = rules.filter(r => r.active).length
   const stats = [
     { label: 'Total Rules', value: rules.length, change: `${active} active`, icon: Zap, color: 'bg-blue-500' },
-    { label: 'Active Rules', value: active, change: rules.length ? `${Math.round((active / rules.length) * 100)}% of total` : '—', icon: Play, color: 'bg-green-500' },
+    { label: 'Active Rules', value: active, change: rules.length ? `${percentOf(active, rules.length)}% of total` : '—', icon: Play, color: 'bg-green-500' },
     { label: 'Total Executions', value: rules.reduce((s, r) => s + r.executionCount, 0).toLocaleString(), change: 'All time', icon: BarChart, color: 'bg-purple-500' },
-    { label: 'Avg Success Rate', value: executed.length ? `${(executed.reduce((s, r) => s + rate(r), 0) / executed.length).toFixed(1)}%` : '—', change: 'Rules that ran', icon: BarChart, color: 'bg-green-500' },
+    { label: 'Avg Success Rate', value: executed.length ? `${(executed.reduce((s, r) => s + rate(r), 0) / (executed.length || 1)).toFixed(1)}%` : '—', change: 'Rules that ran', icon: BarChart, color: 'bg-green-500' },
     { label: 'Categories', value: new Set(rules.map(r => r.category).filter(Boolean)).size, change: 'Rule categories', icon: Filter, color: 'bg-orange-500' },
     { label: 'Inactive Rules', value: rules.length - active, change: 'Paused', icon: Pause, color: 'bg-gray-500' },
   ]
@@ -302,7 +303,7 @@ export default function AutomationRules() {
                   <div className="flex items-center gap-3 text-sm">
                     <div><span className="text-gray-500">Executions:</span><span className="ml-1 font-semibold text-gray-900">{rule.executionCount}</span></div>
                     <div><span className="text-gray-500">Success Rate:</span><span className="ml-1 font-semibold">{rule.executionCount ? `${rate(rule)}%` : '—'}</span></div>
-                    {rule.lastExecuted && <div><span className="text-gray-500">Last Run:</span><span className="ml-1 font-medium text-gray-900">{new Date(rule.lastExecuted).toLocaleString()}</span></div>}
+                    {rule.lastExecuted && <div><span className="text-gray-500">Last Run:</span><span className="ml-1 font-medium text-gray-900">{dateTimeText(rule.lastExecuted)}</span></div>}
                   </div>
                   <div className="flex gap-2">
                     <button

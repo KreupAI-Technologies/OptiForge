@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
@@ -410,7 +411,7 @@ export default function CustomReportsPage() {
                 <div className="text-center">
                   <p className="text-xs text-gray-500">Last Run</p>
                   <p className="text-sm font-medium text-gray-900">
-                    {report.lastRun ? new Date(report.lastRun).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Never'}
+                    {report.lastRun ? dateText(report.lastRun, 'en-US', { month: 'short', day: 'numeric' }) : 'Never'}
                   </p>
                 </div>
                 <div className="text-center">
@@ -540,7 +541,7 @@ export default function CustomReportsPage() {
               </dd>
               <dt className="text-gray-500">Created</dt>
               <dd className="col-span-2">
-                {details.createdBy || '—'} · {details.createdAt ? new Date(details.createdAt).toLocaleString() : ''}
+                {details.createdBy || '—'} · {details.createdAt ? dateTimeText(details.createdAt) : ''}
               </dd>
             </dl>
           </div>

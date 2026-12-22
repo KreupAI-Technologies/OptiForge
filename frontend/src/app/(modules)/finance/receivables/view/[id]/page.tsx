@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { FinanceService } from '@/services/finance.service';
@@ -512,13 +513,13 @@ export default function ViewReceivablePage() {
                       receivable.riskRating === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-red-100 text-red-700'
                     }`}>
-                    {(receivable.riskRating ?? '').charAt(0).toUpperCase() + receivable.riskRating.slice(1)} Risk
+                    {(receivable.riskRating ?? '').charAt(0).toUpperCase() + (receivable.riskRating ?? '').slice(1)} Risk
                   </span>
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full ${receivable.collectionPriority === 'high' ? 'bg-red-100 text-red-700' :
                       receivable.collectionPriority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-green-100 text-green-700'
                     }`}>
-                    {(receivable.collectionPriority ?? '').charAt(0).toUpperCase() + receivable.collectionPriority.slice(1)} Priority
+                    {(receivable.collectionPriority ?? '').charAt(0).toUpperCase() + (receivable.collectionPriority ?? '').slice(1)} Priority
                   </span>
                   <span className="px-3 py-1 text-sm font-semibold rounded-full bg-purple-100 text-purple-700 capitalize">
                     {receivable.customerCategory}
@@ -580,7 +581,7 @@ export default function ViewReceivablePage() {
                 <p className="text-xs font-medium text-orange-600 uppercase">Overdue Amount</p>
               </div>
               <p className="text-2xl font-bold text-orange-900">{formatLakhsCrores(receivable.overdueAmount)}</p>
-              <p className="text-xs text-orange-600 mt-1">{receivable.totalOutstanding ? ((receivable.overdueAmount / receivable.totalOutstanding) * 100).toFixed(1) : '0.0'}% of total</p>
+              <p className="text-xs text-orange-600 mt-1">{receivable.totalOutstanding ? percentText(receivable.overdueAmount, receivable.totalOutstanding, 1) : '0.0'}% of total</p>
             </div>
 
             <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
@@ -732,7 +733,7 @@ export default function ViewReceivablePage() {
                       ></div>
                     </div>
                     <p className="text-xs text-gray-600 text-right mt-1">
-                      {receivable.creditLimit ? ((receivable.creditUsed / receivable.creditLimit) * 100).toFixed(1) : '0.0'}% utilized
+                      {receivable.creditLimit ? percentText(receivable.creditUsed, receivable.creditLimit, 1) : '0.0'}% utilized
                     </p>
                   </div>
                   <div className="border-t border-gray-200 pt-3">
@@ -808,7 +809,7 @@ export default function ViewReceivablePage() {
                         receivable.collectionPriority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                           'bg-green-100 text-green-700'
                       }`}>
-                      {(receivable.collectionPriority ?? '').charAt(0).toUpperCase() + receivable.collectionPriority.slice(1)} Priority
+                      {(receivable.collectionPriority ?? '').charAt(0).toUpperCase() + (receivable.collectionPriority ?? '').slice(1)} Priority
                     </span>
                   </div>
                   <div>

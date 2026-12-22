@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
     BarChart3,
@@ -73,7 +74,7 @@ export default function TimesheetReportsPage() {
         billableHours: filteredReports.reduce((sum, r) => sum + r.billableHours, 0),
         nonBillableHours: filteredReports.reduce((sum, r) => sum + r.nonBillableHours, 0),
         overtime: filteredReports.reduce((sum, r) => sum + r.overtime, 0),
-        avgUtilization: filteredReports.length ? Math.round(filteredReports.reduce((sum, r) => sum + r.utilizationRate, 0) / filteredReports.length) : 0
+        avgUtilization: filteredReports.length ? Math.round(filteredReports.reduce((sum, r) => sum + r.utilizationRate, 0) / (filteredReports.length || 1)) : 0
     };
 
     const departmentStats = departments.map(dept => {
@@ -83,7 +84,7 @@ export default function TimesheetReportsPage() {
             employees: deptReports.length,
             totalHours: deptReports.reduce((sum, r) => sum + r.totalHours, 0),
             billableHours: deptReports.reduce((sum, r) => sum + r.billableHours, 0),
-            avgUtilization: Math.round(deptReports.reduce((sum, r) => sum + r.utilizationRate, 0) / deptReports.length)
+            avgUtilization: Math.round(deptReports.reduce((sum, r) => sum + r.utilizationRate, 0) / (deptReports.length || 1))
         };
     });
 
@@ -316,7 +317,7 @@ export default function TimesheetReportsPage() {
                                 <div>
                                     <div className="flex justify-between text-sm mb-1">
                                         <span className="text-gray-400">Billable Hours</span>
-                                        <span className="text-green-400 font-medium">{totalStats.billableHours}h ({Math.round((totalStats.billableHours / totalStats.totalHours) * 100)}%)</span>
+                                        <span className="text-green-400 font-medium">{totalStats.billableHours}h ({percentOf(totalStats.billableHours, totalStats.totalHours)}%)</span>
                                     </div>
                                     <div className="w-full h-3 bg-gray-700 rounded-full overflow-hidden">
                                         <div className="h-full bg-green-500" style={{ width: `${(totalStats.billableHours / totalStats.totalHours) * 100}%` }}></div>
@@ -325,7 +326,7 @@ export default function TimesheetReportsPage() {
                                 <div>
                                     <div className="flex justify-between text-sm mb-1">
                                         <span className="text-gray-400">Non-Billable Hours</span>
-                                        <span className="text-gray-300 font-medium">{totalStats.nonBillableHours}h ({Math.round((totalStats.nonBillableHours / totalStats.totalHours) * 100)}%)</span>
+                                        <span className="text-gray-300 font-medium">{totalStats.nonBillableHours}h ({percentOf(totalStats.nonBillableHours, totalStats.totalHours)}%)</span>
                                     </div>
                                     <div className="w-full h-3 bg-gray-700 rounded-full overflow-hidden">
                                         <div className="h-full bg-gray-500" style={{ width: `${(totalStats.nonBillableHours / totalStats.totalHours) * 100}%` }}></div>

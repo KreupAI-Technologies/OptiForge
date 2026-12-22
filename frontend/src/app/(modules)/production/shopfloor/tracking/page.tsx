@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, percentOf, timeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, RefreshCw, Filter, Activity, Clock, CheckCircle, AlertTriangle, Package, Users } from 'lucide-react';
@@ -101,18 +102,18 @@ export default function ShopFloorTrackingPage() {
             currentWO: running || e.status === 'Paused' ? e.workOrderNumber : null,
             currentProduct: running || e.status === 'Paused' ? e.itemName : null,
             operator: e.operatorName ?? null,
-            startTime: e.startTime ? new Date(e.startTime).toLocaleTimeString() : null,
+            startTime: e.startTime ? timeText(e.startTime) : null,
             plannedQuantity: e.targetQuantity,
             completedQuantity: e.completedQuantity,
             rejectedQuantity: e.rejectedQuantity,
-            completionPercentage: e.targetQuantity ? Math.round((e.completedQuantity / e.targetQuantity) * 100) : 0,
+            completionPercentage: e.targetQuantity ? percentOf(e.completedQuantity, e.targetQuantity) : 0,
             cycleTime: e.completedQuantity && e.durationMinutes ? Math.round((e.durationMinutes / e.completedQuantity) * 10) / 10 : 0,
             targetCycleTime: 0,
             efficiency: e.efficiencyPercentage,
             utilizationPercent: e.efficiencyPercentage,
-            lastUpdate: e.endTime ? new Date(e.endTime).toLocaleString() : e.startTime ? new Date(e.startTime).toLocaleString() : '',
+            lastUpdate: e.endTime ? dateTimeText(e.endTime) : e.startTime ? dateTimeText(e.startTime) : '',
             downtimeTodayMinutes: t?.down ?? 0,
-            availabilityToday: t && t.run + t.down > 0 ? Math.round((t.run / (t.run + t.down)) * 100) : null,
+            availabilityToday: t && t.run + t.down > 0 ? percentOf(t.run, t.run + t.down) : null,
           };
         });
         const now = Date.now();
@@ -121,7 +122,7 @@ export default function ShopFloorTrackingPage() {
           .map((w) => {
             const total = Number(w.plannedQuantity) || 0;
             const done = Number(w.producedQuantity) || 0;
-            const pct = total ? Math.round((done / total) * 100) : 0;
+            const pct = total ? percentOf(done, total) : 0;
             const due = w.plannedEndDate ? new Date(w.plannedEndDate).getTime() : NaN;
             const operators = Array.from(new Set(entries.filter((e) => e.workOrderId === w.id && e.operatorName).map((e) => e.operatorName as string)));
             const status: ActiveWorkOrder['status'] =
@@ -135,8 +136,8 @@ export default function ShopFloorTrackingPage() {
               completedQuantity: done,
               currentStation: w.workCenterName || w.workCenterCode || '—',
               assignedOperators: operators,
-              startTime: w.actualStartDate ? new Date(w.actualStartDate).toLocaleString() : '—',
-              expectedCompletion: w.plannedEndDate ? new Date(w.plannedEndDate).toLocaleString() : '—',
+              startTime: w.actualStartDate ? dateTimeText(w.actualStartDate) : '—',
+              expectedCompletion: w.plannedEndDate ? dateTimeText(w.plannedEndDate) : '—',
               status,
               completionPercentage: pct,
             };
@@ -158,7 +159,7 @@ export default function ShopFloorTrackingPage() {
   const runningStations = workStations.filter(s => s.status === 'running').length;
   const idleStations = workStations.filter(s => s.status === 'idle').length;
   const avgEfficiency = workStations.filter(s => s.status === 'running').reduce((sum, s) => sum + s.efficiency, 0) / runningStations || 0;
-  const avgUtilization = workStations.reduce((sum, s) => sum + s.utilizationPercent, 0) / workStations.length;
+  const avgUtilization = workStations.reduce((sum, s) => sum + s.utilizationPercent, 0) / (workStations.length || 1);
 
   const getStatusColor = (status: string) => {
     switch (status) {

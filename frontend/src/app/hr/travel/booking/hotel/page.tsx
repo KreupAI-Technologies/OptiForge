@@ -288,7 +288,7 @@ export default function HotelBookingPage() {
                   {(booking.bookingStatus ?? '').split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                 </span>
                 <span className={`px-3 py-1 text-xs font-medium rounded ${getRoomTypeColor(booking.roomType)}`}>
-                  {(booking.roomType ?? '').charAt(0).toUpperCase() + booking.roomType.slice(1)}
+                  {(booking.roomType ?? '').charAt(0).toUpperCase() + (booking.roomType ?? '').slice(1)}
                 </span>
               </div>
               <div className="text-right">

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { analyseLoss } from '@/components/crm/loss-analysis';
 import { useRouter } from 'next/navigation';
@@ -115,9 +116,9 @@ export default function LostOpportunitiesPage() {
   const stats = {
     totalLost: opportunities.length,
     totalValue: opportunities.reduce((sum, opp) => sum + opp.value, 0),
-    avgDealSize: opportunities.reduce((sum, opp) => sum + opp.value, 0) / opportunities.length,
+    avgDealSize: opportunities.reduce((sum, opp) => sum + opp.value, 0) / (opportunities.length || 1),
     avgDaysInPipeline: Math.round(
-      opportunities.reduce((sum, opp) => sum + opp.daysInPipeline, 0) / opportunities.length
+      opportunities.reduce((sum, opp) => sum + opp.daysInPipeline, 0) / (opportunities.length || 1)
     ),
     canReopenCount: opportunities.filter((opp) => opp.canReopen).length,
     priceLosses: opportunities.filter((opp) => opp.lostReason === 'Price too high').length,
@@ -271,7 +272,7 @@ export default function LostOpportunitiesPage() {
                   </div>
                 </div>
                 <span className="ml-4 text-sm font-semibold text-gray-700">
-                  {count} ({((count / opportunities.length) * 100).toFixed(0)}%)
+                  {count} ({percentText(count, opportunities.length, 0)}%)
                 </span>
               </div>
             ))}
@@ -379,7 +380,7 @@ export default function LostOpportunitiesPage() {
                   </div>
                   <div className="flex items-center text-gray-600">
                     <Calendar className="h-4 w-4 mr-2" />
-                    <span>Lost: {new Date(opp.lostDate).toLocaleDateString()}</span>
+                    <span>Lost: {dateText(opp.lostDate)}</span>
                   </div>
                   <div className="flex items-center text-gray-600">
                     <Clock className="h-4 w-4 mr-2" />
@@ -426,7 +427,7 @@ export default function LostOpportunitiesPage() {
                     <div>
                       <span className="text-gray-500">Follow-up: </span>
                       <span className="font-semibold text-green-700">
-                        {new Date(opp.followUpDate).toLocaleDateString()}
+                        {dateText(opp.followUpDate)}
                       </span>
                     </div>
                   )}
@@ -453,7 +454,7 @@ export default function LostOpportunitiesPage() {
                         <p className="text-sm text-gray-600">Difference</p>
                         <p className="text-lg font-bold text-amber-700">
                           ${((opp.ourPrice - opp.competitorPrice) / 1000).toFixed(0)}K (
-                          {(((opp.ourPrice - opp.competitorPrice) / opp.ourPrice) * 100).toFixed(1)}
+                          {percentText(opp.ourPrice - opp.competitorPrice, opp.ourPrice, 1)}
                           %)
                         </p>
                       </div>

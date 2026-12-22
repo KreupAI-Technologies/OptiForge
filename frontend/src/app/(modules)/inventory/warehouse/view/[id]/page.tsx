@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { use, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -347,7 +348,7 @@ export default function WarehouseViewPage({ params: paramsPromise }: { params: P
               <tbody className="divide-y divide-gray-100">
                 {(insights.activity ?? []).map((a) => (
                   <tr key={a.entryId}>
-                    <td className="px-4 py-2 text-gray-600">{new Date(a.at).toLocaleString()}</td>
+                    <td className="px-4 py-2 text-gray-600">{dateTimeText(a.at)}</td>
                     <td className="px-4 py-2">
                       <Link href={`/inventory/movements/view/${a.entryId}`} className="font-mono text-blue-600 hover:underline">{a.entryNumber}</Link>
                     </td>

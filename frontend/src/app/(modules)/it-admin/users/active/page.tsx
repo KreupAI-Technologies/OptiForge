@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, Search, Plus, Download, Filter, UserX, CheckCircle, Mail, Trash2, Eye, Lock } from 'lucide-react';
@@ -194,7 +195,7 @@ export default function ActiveUsersPage() {
                   <span className="font-medium">Department:</span> {user.department}
                 </p>
                 <p className="text-sm text-slate-600">
-                  <span className="font-medium">Joined:</span> {new Date(user.joinDate).toLocaleDateString('en-IN')}
+                  <span className="font-medium">Joined:</span> {dateText(user.joinDate, 'en-IN')}
                 </p>
               </div>
 

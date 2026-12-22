@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Clock, Phone, Mail, Users, MessageSquare, FileText, Calendar, DollarSign, CheckCircle, AlertCircle, User, Building2, Search, Filter, Download } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
@@ -177,7 +178,7 @@ export default function InteractionsTimelinePage() {
   const groupEventsByDate = (events: TimelineEvent[]) => {
     const groups: { [key: string]: TimelineEvent[] } = {};
     events.forEach(event => {
-      const date = new Date(event.timestamp).toLocaleDateString('en-US', {
+      const date = dateText(event.timestamp, 'en-US', {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
@@ -426,7 +427,7 @@ export default function InteractionsTimelinePage() {
                       </div>
 
                       <div className="text-xs text-gray-500">
-                        {new Date(event.timestamp).toLocaleTimeString('en-US', {
+                        {timeText(event.timestamp, 'en-US', {
                           hour: 'numeric',
                           minute: '2-digit',
                         })}

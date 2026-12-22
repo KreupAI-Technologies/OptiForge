@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   DollarSign,
@@ -150,7 +151,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
             <h2 className="text-2xl font-bold text-gray-900 mb-1">{data.estimateName}</h2>
             <p className="text-sm text-gray-600">
               Estimate ID: {data.estimateId} • Updated by {data.updatedBy} on{' '}
-              {new Date(data.lastUpdated).toLocaleString()}
+              {dateTimeText(data.lastUpdated)}
             </p>
           </div>
           <div className="flex items-center space-x-2">

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { File, Search, Download, CheckCircle, Clock, AlertCircle, FileText, User, Calendar, X, Mail, Printer, Eye, Send } from 'lucide-react';
 import { HrPayrollService } from '@/services/hr-payroll.service';
@@ -370,8 +371,8 @@ export default function Form16Page() {
                     <span>PAN: {record.pan}</span>
                     <span>TAN: {record.tanNumber}</span>
                     <span>FY: {record.financialYear}</span>
-                    {record.generatedDate && <span>Generated: {new Date(record.generatedDate).toLocaleDateString('en-IN')}</span>}
-                    {record.issuedDate && <span>Issued: {new Date(record.issuedDate).toLocaleDateString('en-IN')}</span>}
+                    {record.generatedDate && <span>Generated: {dateText(record.generatedDate, 'en-IN')}</span>}
+                    {record.issuedDate && <span>Issued: {dateText(record.issuedDate, 'en-IN')}</span>}
                   </div>
                 </div>
                 <div className="text-right">
@@ -618,14 +619,14 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
               <div>
                 <p className="text-xs text-blue-700">Generated Date</p>
                 <p className="font-semibold text-blue-900">
-                  {record.generatedDate && new Date(record.generatedDate).toLocaleDateString('en-IN')}
+                  {record.generatedDate && dateText(record.generatedDate, 'en-IN')}
                 </p>
               </div>
               {record.issuedDate && (
                 <div>
                   <p className="text-xs text-blue-700">Issued Date</p>
                   <p className="font-semibold text-blue-900">
-                    {new Date(record.issuedDate).toLocaleDateString('en-IN')}
+                    {dateText(record.issuedDate, 'en-IN')}
                   </p>
                 </div>
               )}

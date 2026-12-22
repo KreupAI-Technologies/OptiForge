@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   ChevronRight,
@@ -300,7 +301,7 @@ function DataTable({ data, onRowClick, canDrill }: DataTableProps) {
                 {(point.value ?? 0).toLocaleString()}
               </td>
               <td className="py-3 px-4 text-right text-gray-500">
-                {total > 0 ? ((point.value / total) * 100).toFixed(1) : 0}%
+                {total > 0 ? percentText(point.value, total, 1) : 0}%
               </td>
               {canDrill && (
                 <td className="py-3 px-4 text-center">

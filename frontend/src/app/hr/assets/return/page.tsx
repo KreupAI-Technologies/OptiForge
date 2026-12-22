@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { CornerUpLeft, User, Calendar, CheckCircle, AlertTriangle, XCircle, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -319,7 +320,7 @@ export default function Page() {
                       {(returnItem.status ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${conditionColors[returnItem.condition]}`}>
-                      {(returnItem.condition ?? '').charAt(0).toUpperCase() + returnItem.condition.slice(1)} Condition
+                      {(returnItem.condition ?? '').charAt(0).toUpperCase() + (returnItem.condition ?? '').slice(1)} Condition
                     </span>
                     <span className="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                       {reasonLabels[returnItem.returnReason]}
@@ -347,13 +348,13 @@ export default function Page() {
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Assigned Date</p>
                   <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                     <Calendar className="h-4 w-4 text-gray-500" />
-                    {new Date(returnItem.assignedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(returnItem.assignedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Return Date</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(returnItem.returnDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(returnItem.returnDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div>
@@ -421,7 +422,7 @@ export default function Page() {
                   </p>
                   {returnItem.inspectedBy && returnItem.inspectionDate && (
                     <p className="text-xs text-gray-600">
-                      Inspected by {returnItem.inspectedBy} on {new Date(returnItem.inspectionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      Inspected by {returnItem.inspectedBy} on {dateText(returnItem.inspectionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   )}
                 </div>
@@ -504,7 +505,7 @@ export default function Page() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase">Condition</p>
-                  <p className="font-semibold text-gray-900">{(detailReturn.condition ?? '').charAt(0).toUpperCase() + detailReturn.condition.slice(1)}</p>
+                  <p className="font-semibold text-gray-900">{(detailReturn.condition ?? '').charAt(0).toUpperCase() + (detailReturn.condition ?? '').slice(1)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase">Status</p>

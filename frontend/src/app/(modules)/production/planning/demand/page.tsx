@@ -14,7 +14,7 @@ const methodLabel = (m: string) => DEMAND_METHODS.find((x) => x.value === m)?.la
 /** Average MAPE of the last forecast run (one row per item), or null if never run. */
 const lastMape = (p: DemandPlanRow) => {
   const rows = (p.forecastAccuracy ?? []).filter((a) => a.mape != null);
-  return rows.length ? Math.round((rows.reduce((s, a) => s + Number(a.mape), 0) / rows.length) * 10) / 10 : null;
+  return rows.length ? Math.round((rows.reduce((s, a) => s + Number(a.mape), 0) / (rows.length || 1)) * 10) / 10 : null;
 };
 
 const itemCount = (p: DemandPlanRow) => new Set((p.demandItems ?? []).map((i) => i.itemId)).size;
@@ -96,7 +96,7 @@ export default function DemandPlanningPage() {
         <StatCard label="Plans" value={all.length} />
         <StatCard label="Items covered" value={new Set(all.flatMap((p) => (p.demandItems ?? []).map((i) => i.itemId))).size} />
         <StatCard label="Plans forecast at least once" value={runs.length} />
-        <StatCard label="Average error of last runs (MAPE)" value={runs.length ? `${Math.round((runs.reduce((s, x) => s + x, 0) / runs.length) * 10) / 10}%` : '—'} />
+        <StatCard label="Average error of last runs (MAPE)" value={runs.length ? `${Math.round((runs.reduce((s, x) => s + x, 0) / (runs.length || 1)) * 10) / 10}%` : '—'} />
       </div>
 
       <div className="flex items-center gap-2">

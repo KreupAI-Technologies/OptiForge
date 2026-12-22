@@ -1,5 +1,6 @@
 'use client'
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, BarChart3, PieChart, TrendingUp, TrendingDown, DollarSign, Percent, Package, FileText, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -194,12 +195,12 @@ export default function BOQAnalysisPage() {
           <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
             <p className="text-sm text-green-700 mb-1">Material Cost</p>
             <p className="text-2xl font-bold text-green-900">₹{(selectedProjectData.materialCost / 100000).toFixed(2)}L</p>
-            <p className="text-xs text-green-700 mt-1">{((selectedProjectData.materialCost / selectedProjectData.totalValue) * 100).toFixed(1)}% of total</p>
+            <p className="text-xs text-green-700 mt-1">{percentText(selectedProjectData.materialCost, selectedProjectData.totalValue, 1)}% of total</p>
           </div>
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
             <p className="text-sm text-purple-700 mb-1">Labor Cost</p>
             <p className="text-2xl font-bold text-purple-900">₹{(selectedProjectData.laborCost / 100000).toFixed(2)}L</p>
-            <p className="text-xs text-purple-700 mt-1">{((selectedProjectData.laborCost / selectedProjectData.totalValue) * 100).toFixed(1)}% of total</p>
+            <p className="text-xs text-purple-700 mt-1">{percentText(selectedProjectData.laborCost, selectedProjectData.totalValue, 1)}% of total</p>
           </div>
           <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
             <p className="text-sm text-orange-700 mb-1">Profit Margin</p>
@@ -323,7 +324,7 @@ export default function BOQAnalysisPage() {
           </div>
           <p className="text-3xl font-bold text-orange-900 mb-2">₹{(selectedProjectData.contingency / 1000).toFixed(0)}K</p>
           <div className="space-y-1 text-sm">
-            <p className="text-orange-700">Contingency: {((selectedProjectData.contingency / selectedProjectData.totalValue) * 100).toFixed(1)}%</p>
+            <p className="text-orange-700">Contingency: {percentText(selectedProjectData.contingency, selectedProjectData.totalValue, 1)}%</p>
             <p className="text-orange-700">Overhead: ₹{(selectedProjectData.overheadCost / 1000).toFixed(0)}K</p>
           </div>
         </div>

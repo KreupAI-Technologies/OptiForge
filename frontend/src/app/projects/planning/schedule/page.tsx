@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useState, useMemo } from 'react';
 import { Calendar, Search, Filter, Download, Clock, AlertTriangle, CheckCircle, Circle, AlertCircle } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -395,13 +396,13 @@ export default function ProjectSchedulePage() {
                   <td className="px-4 py-3 text-sm text-gray-700">{activity.duration} days</td>
                   <td className="px-4 py-3">
                     <div className="text-sm text-gray-700">
-                      <div>{new Date(activity.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</div>
+                      <div>{dateText(activity.startDate, 'en-IN', { day: 'numeric', month: 'short' })}</div>
                       <div className="text-xs text-gray-500">
-                        to {new Date(activity.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                        to {dateText(activity.endDate, 'en-IN', { day: 'numeric', month: 'short' })}
                       </div>
                       {activity.actualEnd && (
                         <div className={`text-xs mt-1 ${getScheduleVariance(activity) > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                          Actual: {new Date(activity.actualEnd).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                          Actual: {dateText(activity.actualEnd, 'en-IN', { day: 'numeric', month: 'short' })}
                           {getScheduleVariance(activity) !== 0 && (
                             <span className="ml-1">({getScheduleVariance(activity) > 0 ? '+' : ''}{getScheduleVariance(activity)}d)</span>
                           )}

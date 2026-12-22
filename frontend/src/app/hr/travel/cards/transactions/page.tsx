@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, timeText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { CreditCard, Calendar, MapPin, CheckCircle, XCircle, AlertTriangle, Download, Link as LinkIcon, Search } from 'lucide-react';
 import DataTable from '@/components/DataTable';
@@ -108,9 +109,9 @@ export default function Page() {
     if (!mounted) return <span>{date}</span>;
 
     if (type === 'time') {
-      return <span>{new Date(date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>;
+      return <span>{timeText(date, 'en-IN', { hour: '2-digit', minute: '2-digit' })}</span>;
     }
-    return <span>{new Date(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>;
+    return <span>{dateText(date, 'en-IN', { day: 'numeric', month: 'short' })}</span>;
   };
 
   const filteredTransactions = useMemo(() => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { AlertCircle, Upload, FileText, User, X } from 'lucide-react';
 import { DocumentManagementService } from '@/services/document-management.service';
@@ -278,14 +279,14 @@ export default function MissingDocumentsPage() {
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Requested On</p>
                 <p className="text-sm font-semibold text-gray-900">
-                  {new Date(doc.requestedOn).toLocaleDateString('en-IN')}
+                  {dateText(doc.requestedOn, 'en-IN')}
                 </p>
               </div>
               {doc.lastReminder && (
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Reminder</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(doc.lastReminder).toLocaleDateString('en-IN')}
+                    {dateText(doc.lastReminder, 'en-IN')}
                   </p>
                 </div>
               )}
@@ -390,13 +391,13 @@ export default function MissingDocumentsPage() {
               {profileDoc.requestedOn && (
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Requested On</p>
-                  <p className="font-semibold text-gray-900">{new Date(profileDoc.requestedOn).toLocaleDateString('en-IN')}</p>
+                  <p className="font-semibold text-gray-900">{dateText(profileDoc.requestedOn, 'en-IN')}</p>
                 </div>
               )}
               {profileDoc.lastReminder && (
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Reminder</p>
-                  <p className="font-semibold text-gray-900">{new Date(profileDoc.lastReminder).toLocaleDateString('en-IN')}</p>
+                  <p className="font-semibold text-gray-900">{dateText(profileDoc.lastReminder, 'en-IN')}</p>
                 </div>
               )}
             </div>

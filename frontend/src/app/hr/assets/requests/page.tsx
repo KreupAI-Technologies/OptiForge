@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { ShoppingCart, Clock, CheckCircle, XCircle, AlertCircle, X, Eye, Package, User, Calendar as CalendarIcon } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
@@ -373,13 +374,13 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[request.assetCategory]}`}>
-                    {(request.assetCategory ?? '').charAt(0).toUpperCase() + request.assetCategory.slice(1)}
+                    {(request.assetCategory ?? '').charAt(0).toUpperCase() + (request.assetCategory ?? '').slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
-                    {(request.status ?? '').charAt(0).toUpperCase() + request.status.slice(1)}
+                    {(request.status ?? '').charAt(0).toUpperCase() + (request.status ?? '').slice(1)}
                   </span>
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[request.priority]}`}>
-                    {(request.priority ?? '').charAt(0).toUpperCase() + request.priority.slice(1)} Priority
+                    {(request.priority ?? '').charAt(0).toUpperCase() + (request.priority ?? '').slice(1)} Priority
                   </span>
                 </div>
               </div>
@@ -403,13 +404,13 @@ export default function Page() {
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request Date</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <Clock className="h-4 w-4 text-gray-500" />
-                  {new Date(request.requestDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(request.requestDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Required By</p>
                 <p className="text-sm font-semibold text-gray-900">
-                  {new Date(request.requiredBy).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(request.requiredBy, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
             </div>
@@ -426,7 +427,7 @@ export default function Page() {
                   <p className="text-xs text-blue-700 uppercase font-medium">Approved</p>
                 </div>
                 <p className="text-sm text-blue-900">
-                  Approved by {request.approvedBy} on {new Date(request.approvalDate!).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  Approved by {request.approvedBy} on {dateText(request.approvalDate!, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
             )}
@@ -438,7 +439,7 @@ export default function Page() {
                   <p className="text-xs text-green-700 uppercase font-medium">Fulfilled</p>
                 </div>
                 <p className="text-sm text-green-900 mb-2">
-                  Fulfilled on {new Date(request.fulfilledDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  Fulfilled on {dateText(request.fulfilledDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
                 {request.assignedAssets && (request.assignedAssets ?? []).length > 0 && (
                   <div>
@@ -600,13 +601,13 @@ export default function Page() {
                   <div>
                     <p className="text-xs text-gray-500">Request Date</p>
                     <p className="font-medium text-gray-900">
-                      {new Date(selectedRequest.requestDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(selectedRequest.requestDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">Required By</p>
                     <p className="font-medium text-gray-900">
-                      {new Date(selectedRequest.requiredBy).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(selectedRequest.requiredBy, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div>
@@ -630,7 +631,7 @@ export default function Page() {
                     Approval Information
                   </h4>
                   <p className="text-sm text-green-800">
-                    Approved by {selectedRequest.approvedBy} on {selectedRequest.approvalDate && new Date(selectedRequest.approvalDate).toLocaleDateString('en-IN')}
+                    Approved by {selectedRequest.approvedBy} on {selectedRequest.approvalDate && dateText(selectedRequest.approvalDate, 'en-IN')}
                   </p>
                 </div>
               )}

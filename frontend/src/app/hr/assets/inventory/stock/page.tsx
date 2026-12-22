@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Package, AlertTriangle, TrendingUp, TrendingDown, IndianRupee, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -308,7 +309,7 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[item.category]}`}>
-                    {(item.category ?? '').charAt(0).toUpperCase() + item.category.slice(1)}
+                    {(item.category ?? '').charAt(0).toUpperCase() + (item.category ?? '').slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[item.status]}`}>
                     {item.status === 'in_stock' ? 'In Stock' : item.status === 'low_stock' ? 'Low Stock' : item.status === 'out_of_stock' ? 'Out of Stock' : 'Reorder Required'}
@@ -372,7 +373,7 @@ export default function Page() {
                       style={{ width: `${(item.available / item.totalQuantity) * 100}%` }}
                     ></div>
                   </div>
-                  <span className="text-xs font-semibold text-gray-900">{Math.round((item.available / item.totalQuantity) * 100)}%</span>
+                  <span className="text-xs font-semibold text-gray-900">{percentOf(item.available, item.totalQuantity)}%</span>
                 </div>
               </div>
               <div className="flex gap-2">

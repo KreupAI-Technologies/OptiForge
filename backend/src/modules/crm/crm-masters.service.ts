@@ -863,7 +863,13 @@ export class CrmMastersService {
   }
 
   async createSla(data: any) {
-    return this.prisma.crmSla.create({ data });
+    const slaCode =
+      data.slaCode ||
+      (await nextDocumentNumberPrisma(this.prisma, 'CrmSla', 'slaCode', {
+        companyId: data.companyId,
+        format: (next) => this.generateNumber('SLA', next),
+      }));
+    return this.prisma.crmSla.create({ data: { ...data, slaCode } });
   }
 
   async updateSla(id: string, data: any) {
@@ -1003,6 +1009,10 @@ export class CrmMastersService {
 
   async createInteraction(data: any) {
     return this.prisma.crmInteraction.create({ data });
+  }
+
+  findInteraction(id: string) {
+    return this.findByIdOrThrow(this.prisma.crmInteraction, id, 'Interaction');
   }
 
   async updateInteraction(id: string, data: any) {

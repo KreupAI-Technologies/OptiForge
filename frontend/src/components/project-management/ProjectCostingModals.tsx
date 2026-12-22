@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   X,
@@ -370,7 +371,7 @@ export function CostVarianceModal({ isOpen, onClose, project }: CostVarianceModa
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Budget Utilization:</span>
                 <span className="font-semibold text-gray-900">
-                  {((project.actualCost / project.totalBudget) * 100).toFixed(1)}%
+                  {percentText(project.actualCost, project.totalBudget, 1)}%
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -730,7 +731,7 @@ export function ResourceCostModal({ isOpen, onClose, project }: ResourceCostModa
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Utilization:</span>
-                    <span className="font-medium">{((item.actual / item.budgeted) * 100).toFixed(1)}%</span>
+                    <span className="font-medium">{percentText(item.actual, item.budgeted, 1)}%</span>
                   </div>
                 </div>
               </div>

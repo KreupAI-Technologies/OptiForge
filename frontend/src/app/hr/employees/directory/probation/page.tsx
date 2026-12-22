@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Clock, Search, Filter, AlertCircle, CheckCircle, XCircle, Calendar, TrendingUp, Users } from 'lucide-react';
@@ -137,7 +138,7 @@ export default function ProbationEmployeesPage() {
       key: 'probationEndDate', label: 'Probation Period', sortable: true,
       render: (v: string, row: ProbationEmployee) => (
         <div className="text-sm">
-          <div className="font-medium text-gray-900">{new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+          <div className="font-medium text-gray-900">{dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
           <div className="text-xs text-gray-500">{row.probationPeriod} months</div>
           {row.daysRemaining > 0 && row.daysRemaining <= 30 && (
             <div className="text-xs text-orange-600 flex items-center gap-1 mt-1"><Clock className="w-3 h-3" />{row.daysRemaining} days left</div>

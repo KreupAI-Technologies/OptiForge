@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { Clock, Search, Filter, Download, User, Shield, AlertCircle, FileText } from 'lucide-react';
 import { AuditLogService } from '@/services/audit-log.service';
@@ -40,7 +41,7 @@ export default function AuditLogsPage() {
                 };
                 const mapped: AuditLogRow[] = raw.map((l, i) => {
                     const ts = l.timestamp ?? l.createdAt ?? l.time;
-                    const time = ts ? new Date(ts).toLocaleString() : '';
+                    const time = ts ? dateTimeText(ts) : '';
                     return {
                         id: String(l.id ?? `LOG-${i}`),
                         action: String(l.action ?? l.description ?? 'Event'),

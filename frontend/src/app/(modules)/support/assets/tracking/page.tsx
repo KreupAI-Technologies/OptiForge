@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { MapPin, Package, User, Calendar, CheckCircle, Clock, AlertCircle, Truck, Eye, Search, Plus, History, Loader2, ArrowRight } from 'lucide-react'
 import {
@@ -24,7 +25,7 @@ const getStatusColor = (status: string) => {
   }
 }
 
-const fmt = (d: string | null | undefined) => (d ? new Date(d).toLocaleString() : '—')
+const fmt = (d: string | null | undefined) => (d ? dateTimeText(d) : '—')
 
 export default function AssetTracking() {
   const [selectedType, setSelectedType] = useState<string>('All')

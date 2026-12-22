@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Bell, Calendar, FileText, AlertCircle, X, Mail } from 'lucide-react';
 import { DocumentManagementService } from '@/services/document-management.service';
@@ -118,7 +119,7 @@ export default function RenewalRemindersPage() {
 
   const handleContactEmployee = (renewal: RenewalReminder) => {
     if (renewal.email) {
-      window.location.href = `mailto:${renewal.email}?subject=Document%20Renewal%20Required%3A%20${encodeURIComponent(renewal.documentType)}&body=Dear%20${encodeURIComponent(renewal.employeeName)}%2C%0A%0AYour%20document%20%22${encodeURIComponent(renewal.documentType)}%22%20expires%20on%20${encodeURIComponent(new Date(renewal.expiryDate).toLocaleDateString('en-IN'))}.%20Please%20initiate%20the%20renewal%20process.%0A%0AThank%20you.`;
+      window.location.href = `mailto:${renewal.email}?subject=Document%20Renewal%20Required%3A%20${encodeURIComponent(renewal.documentType)}&body=Dear%20${encodeURIComponent(renewal.employeeName)}%2C%0A%0AYour%20document%20%22${encodeURIComponent(renewal.documentType)}%22%20expires%20on%20${encodeURIComponent(dateText(renewal.expiryDate, 'en-IN'))}.%20Please%20initiate%20the%20renewal%20process.%0A%0AThank%20you.`;
     } else {
       setContactRenewal(renewal);
     }
@@ -287,7 +288,7 @@ export default function RenewalRemindersPage() {
                     renewal.urgency === 'soon' ? 'text-yellow-900' :
                     'text-blue-900'
                   }`}>
-                    Expires in {renewal.daysUntilExpiry} days on {new Date(renewal.expiryDate).toLocaleDateString('en-IN')}
+                    Expires in {renewal.daysUntilExpiry} days on {dateText(renewal.expiryDate, 'en-IN')}
                   </p>
                   <p className={`text-xs mt-1 ${
                     renewal.urgency === 'urgent' ? 'text-red-700' :
@@ -315,7 +316,7 @@ export default function RenewalRemindersPage() {
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Originally Uploaded</p>
                 <p className="text-sm font-semibold text-gray-900">
-                  {new Date(renewal.uploadedOn).toLocaleDateString('en-IN')}
+                  {dateText(renewal.uploadedOn, 'en-IN')}
                 </p>
               </div>
               <div>
@@ -326,7 +327,7 @@ export default function RenewalRemindersPage() {
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Reminder</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(renewal.lastReminderDate).toLocaleDateString('en-IN')}
+                    {dateText(renewal.lastReminderDate, 'en-IN')}
                   </p>
                 </div>
               )}
@@ -400,7 +401,7 @@ export default function RenewalRemindersPage() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Expiry Date</p>
-                <p className="font-semibold text-gray-900">{new Date(viewRenewal.expiryDate).toLocaleDateString('en-IN')}</p>
+                <p className="font-semibold text-gray-900">{dateText(viewRenewal.expiryDate, 'en-IN')}</p>
               </div>
             </div>
             <p className="text-xs text-gray-500 mt-3">No file is stored for this document — the employee must upload the renewed copy.</p>
@@ -431,7 +432,7 @@ export default function RenewalRemindersPage() {
                 Please contact <strong>{contactRenewal.employeeName}</strong> ({contactRenewal.employeeId}) in the{' '}
                 <strong>{contactRenewal.department}</strong> department regarding the renewal of{' '}
                 <strong>{contactRenewal.documentType}</strong>, which expires on{' '}
-                <strong>{new Date(contactRenewal.expiryDate).toLocaleDateString('en-IN')}</strong>.
+                <strong>{dateText(contactRenewal.expiryDate, 'en-IN')}</strong>.
               </p>
               <p className="text-xs text-gray-500">No email address is stored for this employee. Reach out through internal channels or send a manual reminder.</p>
             </div>

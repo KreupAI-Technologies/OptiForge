@@ -7,6 +7,7 @@ import {
   Users, Wrench, DollarSign, TrendingUp, ArrowRight,
   ArrowDown, Layers, FileText, Calendar
 } from 'lucide-react';
+import { ItemOptions } from '@/components/ui/MasterOptions';
 import { manufacturingMastersService, Routing as BackendRouting, RoutingStep as BackendRoutingStep } from '../../services/manufacturing-masters.service';
 import { lookup } from '@/lib/lookup';
 
@@ -29,6 +30,7 @@ interface Routing {
   name: string;
   item: string;
   itemCode: string;
+  itemId: string;
   version: string;
   effectiveFrom: Date;
   effectiveTo?: Date;
@@ -68,6 +70,7 @@ export default function RoutingMaster() {
         name: r.name,
         item: r.item?.name || 'N/A',
         itemCode: r.item?.code || 'N/A',
+        itemId: r.itemId ?? r.item?.id ?? '',
         version: 'V1.0',
         effectiveFrom: new Date(),
         steps: r.steps?.map((s: BackendRoutingStep) => ({
@@ -113,7 +116,7 @@ export default function RoutingMaster() {
   const [form, setForm] = useState({
     code: '',
     name: '',
-    itemCode: '',
+    itemId: '',
     version: 'V1.0',
     status: 'Draft',
     defaultRouting: false,
@@ -126,7 +129,7 @@ export default function RoutingMaster() {
     setForm({
       code: '',
       name: '',
-      itemCode: '',
+      itemId: '',
       version: 'V1.0',
       status: 'Draft',
       defaultRouting: false,
@@ -141,7 +144,7 @@ export default function RoutingMaster() {
     setForm({
       code: routing.code,
       name: routing.name,
-      itemCode: routing.itemCode,
+      itemId: routing.itemId,
       version: routing.version,
       status: routing.status,
       defaultRouting: routing.defaultRouting,
@@ -151,8 +154,8 @@ export default function RoutingMaster() {
   };
 
   const handleSave = async () => {
-    if (!form.code.trim() || !form.name.trim()) {
-      setFormError('Routing Code and Routing Name are required.');
+    if (!form.code.trim() || !form.name.trim() || !form.itemId) {
+      setFormError('Routing Code, Routing Name and Item are required.');
       return;
     }
     try {
@@ -161,6 +164,7 @@ export default function RoutingMaster() {
       const payload = {
         code: form.code,
         name: form.name,
+        itemId: form.itemId,
         isDefault: form.defaultRouting,
         companyId: '1'
       };
@@ -205,6 +209,7 @@ export default function RoutingMaster() {
       await manufacturingMastersService.createRouting({
         code: newRouting.code,
         name: newRouting.name,
+        itemId: routing.itemId,
         isDefault: false,
         companyId: '1'
       });
@@ -491,15 +496,16 @@ export default function RoutingMaster() {
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Item Code *
+                      Item *
                     </label>
-                    <input
-                      type="text"
-                      value={form.itemCode}
-                      onChange={(e) => setForm({ ...form, itemCode: e.target.value })}
+                    <select
+                      value={form.itemId}
+                      onChange={(e) => setForm({ ...form, itemId: e.target.value })}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                      placeholder="Select item"
-                    />
+                    >
+                      <option value="">Select item</option>
+                      <ItemOptions />
+                    </select>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">

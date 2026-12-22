@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Download, RefreshCw, Search } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -47,7 +48,7 @@ export function StatusPill({ status }: { status: OrderStatus }) {
 
 export function StageBar({ status }: { status: OrderStatus }) {
   const i = stageIndex(status);
-  const pct = status === 'cancelled' ? 0 : Math.round(((i + 1) / STAGES.length) * 100);
+  const pct = status === 'cancelled' ? 0 : percentOf(i + 1, STAGES.length);
   return (
     <div className="w-full bg-gray-100 rounded-full h-1.5" title={`${STATUS_LABEL[status]} (${pct}%)`}>
       <div

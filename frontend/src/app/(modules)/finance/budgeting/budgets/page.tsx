@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Target,
@@ -253,7 +254,7 @@ export default function BudgetsPage() {
         budget.approvedBy || 'N/A',
         budget.approvedDate || 'N/A',
         budget.revisions,
-        ((budget.spent / budget.totalBudget) * 100).toFixed(2)
+        percentText(budget.spent, budget.totalBudget, 2)
       ].join(','));
 
       const csvContent = [csvHeaders, ...csvRows].join('\n');
@@ -441,7 +442,7 @@ export default function BudgetsPage() {
   };
 
   const getUtilizationPercentage = (spent: number, total: number) => {
-    return ((spent / total) * 100).toFixed(1);
+    return percentText(spent, total, 1);
   };
 
   const getUtilizationColor = (spent: number, total: number) => {
@@ -517,7 +518,7 @@ export default function BudgetsPage() {
             <div className="text-2xl font-bold mb-1">{formatCurrency(totalSpent)}</div>
             <div className="text-orange-100 text-sm">Total Spent</div>
             <div className="mt-2 text-xs text-orange-100">
-              {((totalSpent / totalBudgeted) * 100).toFixed(1)}% utilized
+              {percentText(totalSpent, totalBudgeted, 1)}% utilized
             </div>
           </div>
 
@@ -653,7 +654,7 @@ export default function BudgetsPage() {
                           <div className="font-medium text-white">{budget.budgetName}</div>
                           <div className="text-sm text-gray-400 font-mono">{budget.budgetCode}</div>
                           <div className="text-xs text-gray-500 mt-1">
-                            {new Date(budget.startDate).toLocaleDateString()} - {new Date(budget.endDate).toLocaleDateString()}
+                            {dateText(budget.startDate)} - {dateText(budget.endDate)}
                           </div>
                         </div>
                       </td>
@@ -954,7 +955,7 @@ export default function BudgetsPage() {
                 ['Spent', formatCurrency(viewBudget.spent)],
                 ['Remaining', formatCurrency(viewBudget.remaining)],
                 ['Variance', `${formatCurrency(viewBudget.variance)} (${viewBudget.variancePercent}%)`],
-                ['Period', `${viewBudget.startDate ? new Date(viewBudget.startDate).toLocaleDateString() : '-'} – ${viewBudget.endDate ? new Date(viewBudget.endDate).toLocaleDateString() : '-'}`],
+                ['Period', `${viewBudget.startDate ? dateText(viewBudget.startDate) : '-'} – ${viewBudget.endDate ? dateText(viewBudget.endDate) : '-'}`],
                 ['Approved By', viewBudget.approvedBy || 'Pending'],
               ].map(([label, value]) => (
                 <div key={label}>

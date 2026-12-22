@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { ArrowLeftRight, User, Calendar, CheckCircle, Clock, XCircle, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -313,7 +314,7 @@ export default function Page() {
                     {reasonLabels[transfer.transferReason]}
                   </span>
                   <span className="px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">
-                    {(transfer.condition ?? '').charAt(0).toUpperCase() + transfer.condition.slice(1)} Condition
+                    {(transfer.condition ?? '').charAt(0).toUpperCase() + (transfer.condition ?? '').slice(1)} Condition
                   </span>
                 </div>
               </div>
@@ -366,14 +367,14 @@ export default function Page() {
                   Initiated Date
                 </p>
                 <p className="text-sm font-semibold text-gray-900">
-                  {new Date(transfer.initiatedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(transfer.initiatedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               {transfer.completionDate && (
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Completion Date</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(transfer.completionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(transfer.completionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
               )}
@@ -386,7 +387,7 @@ export default function Page() {
                   <p className="text-xs text-blue-700 uppercase font-medium">Approved</p>
                 </div>
                 <p className="text-sm text-blue-900">
-                  Approved by {transfer.approvedBy} on {new Date(transfer.approvalDate!).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  Approved by {transfer.approvedBy} on {dateText(transfer.approvalDate!, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
             )}
@@ -412,7 +413,7 @@ export default function Page() {
                 <p className="text-sm text-green-900 mb-2">{transfer.handoverNotes}</p>
                 {transfer.completionDate && (
                   <p className="text-xs text-green-600">
-                    Completed on {new Date(transfer.completionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    Completed on {dateText(transfer.completionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 )}
               </div>
@@ -531,7 +532,7 @@ export default function Page() {
                 <div>
                   <p className="text-xs text-gray-500 uppercase">Condition</p>
                   <p className="font-medium text-gray-900">
-                    {(detailTransfer.condition ?? '').charAt(0).toUpperCase() + detailTransfer.condition.slice(1)}
+                    {(detailTransfer.condition ?? '').charAt(0).toUpperCase() + (detailTransfer.condition ?? '').slice(1)}
                   </p>
                 </div>
                 {detailTransfer.handoverNotes && (

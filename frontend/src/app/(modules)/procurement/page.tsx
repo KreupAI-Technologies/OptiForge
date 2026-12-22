@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import Link from 'next/link'
 import {
@@ -167,7 +168,7 @@ export default function ProcurementDashboard() {
       totalPOs: orders.length,
       periodSpend: committed.filter(o => inPeriod(o.orderDate)).reduce((s, o) => s + o.totalAmount, 0),
       activeVendors: new Set(orders.filter(o => OPEN_STATUSES.has(o.status)).map(o => o.vendorId || o.vendorName)).size,
-      avgLeadTime: leadTimes.length ? Math.round(leadTimes.reduce((a, b) => a + b, 0) / leadTimes.length) : null,
+      avgLeadTime: leadTimes.length ? Math.round(leadTimes.reduce((a, b) => a + b, 0) / (leadTimes.length || 1)) : null,
       awaitingReceipt: orders.filter(o => OPEN_STATUSES.has(o.status) && (o.receivedPercentage ?? 0) < 100).length,
       completedInPeriod: orders.filter(
         o => ['Fully Received', 'Closed'].includes(o.status) && inPeriod(o.closedAt || o.updatedAt),
@@ -216,7 +217,7 @@ export default function ProcurementDashboard() {
       .map(([category, value]) => ({
         category,
         value,
-        percentage: sum ? Math.round((value / sum) * 100) : 0,
+        percentage: sum ? percentOf(value, sum) : 0,
       }))
       .sort((a, b) => b.value - a.value)
   }, [orders])

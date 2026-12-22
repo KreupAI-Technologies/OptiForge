@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { logisticsInsightsService, type DockDoorRow, type YardVehicleRow } from '@/services/logistics-insights.service';
 import { LiveTabShell, StatCard, useLoader } from '@/components/ui/LiveTabShell';
 import { dockSummary } from './logistics-insights';
@@ -69,7 +70,7 @@ export default function DockScheduling() {
                   <tr key={v.id}>
                     <td className="py-1.5 font-medium text-gray-900">{v.vehicleNo}{v.appointmentNo ? <span className="text-xs text-gray-500"> · {v.appointmentNo}</span> : null}</td>
                     <td className="py-1.5">{v.carrierName ?? '—'}</td>
-                    <td className="py-1.5">{v.checkInTime ? new Date(v.checkInTime).toLocaleString() : '—'}</td>
+                    <td className="py-1.5">{v.checkInTime ? dateTimeText(v.checkInTime) : '—'}</td>
                     <td className="py-1.5 text-right">{Number(v.waitTime) ? `${v.waitTime} min` : '—'}</td>
                   </tr>
                 ))}

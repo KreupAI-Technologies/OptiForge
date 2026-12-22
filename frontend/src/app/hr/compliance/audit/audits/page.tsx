@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { ClipboardCheck, Calendar, Search, Users, CheckCircle, Clock, AlertCircle, Plus } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceAudit as ComplianceAuditDto } from '@/services/hr-compliance-docs.service';
@@ -57,7 +58,7 @@ export default function Page() {
         status: (r.status as ComplianceAudit['status']) || 'scheduled',
         findings: r.findings || 0,
         criticalFindings: r.criticalFindings || 0,
-        complianceScore: r.complianceScore,
+        complianceScore: r.complianceScore == null ? undefined : Number(r.complianceScore),
         nextAuditDue: r.nextAuditDue,
       }));
       setItems(mapped);
@@ -120,7 +121,7 @@ export default function Page() {
     total: sourceAudits.length,
     scheduled: sourceAudits.filter(a => a.status === 'scheduled').length,
     completed: sourceAudits.filter(a => a.status === 'completed').length,
-    avgCompliance: Math.round(sourceAudits.filter(a => a.complianceScore).reduce((sum, a) => sum + (a.complianceScore || 0), 0) / sourceAudits.filter(a => a.complianceScore).length)
+    avgCompliance: Math.round(sourceAudits.filter(a => a.complianceScore).reduce((sum, a) => sum + (a.complianceScore || 0), 0) / (sourceAudits.filter(a => a.complianceScore).length || 1))
   };
 
   const typeColors = {
@@ -280,14 +281,14 @@ export default function Page() {
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                 <p className="text-xs text-blue-600 uppercase font-medium mb-1">Scheduled Date</p>
                 <p className="text-sm font-bold text-blue-900">
-                  {new Date(audit.scheduledDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(audit.scheduledDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               {audit.completedDate && (
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-xs text-green-600 uppercase font-medium mb-1">Completed Date</p>
                   <p className="text-sm font-bold text-green-900">
-                    {new Date(audit.completedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(audit.completedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
               )}
@@ -305,7 +306,7 @@ export default function Page() {
                 <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
                   <p className="text-xs text-purple-600 uppercase font-medium mb-1">Next Audit Due</p>
                   <p className="text-sm font-bold text-purple-900">
-                    {new Date(audit.nextAuditDue).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(audit.nextAuditDue, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
               )}

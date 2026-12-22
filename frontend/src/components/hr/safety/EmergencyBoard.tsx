@@ -76,7 +76,7 @@ export default function EmergencyBoard({ view, title, subtitle }: { view: Emerge
     if (view === 'drills') {
       const done = rows.filter((r) => r.status === 'completed');
       const year = String(new Date().getFullYear());
-      const avg = done.length ? Math.round((done.reduce((t, r) => t + Number(r.meta?.evacuationMinutes ?? 0), 0) / done.length) * 10) / 10 : 0;
+      const avg = done.length ? Math.round((done.reduce((t, r) => t + Number(r.meta?.evacuationMinutes ?? 0), 0) / (done.length || 1)) * 10) / 10 : 0;
       const openObs = rows.reduce((t, r) => t + (r.meta?.observations ?? []).filter((o: any) => !o.done).length, 0);
       return [
         ['Drills this year', done.filter((r) => (r.conductedDate ?? '').startsWith(year)).length],

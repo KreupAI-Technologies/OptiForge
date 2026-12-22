@@ -8,6 +8,8 @@
 #   DB_CATCH_UP=fresh  for a new, empty database: run the migrations, load the
 #                      demo seed (prisma/demo-seed) once the app has provisioned
 #                      the demo company. Seed files are idempotent.
+#   DB_CATCH_UP=seed   run only the demo seed files named in DB_SEED_FILES (space
+#                      separated, for example 47_all_screens.sql), then start
 #
 # DATABASE_NAME points the app at another database on the DATABASE_URL server,
 # created when missing (the original database is left as it is). Remove
@@ -82,6 +84,13 @@ case "${DB_CATCH_UP:-}" in
       || echo "[db-catch-up] fresh: demo seed failed (the app keeps running)"
     wait "$APP_PID"
     exit $?
+    ;;
+  seed)
+    for f in ${DB_SEED_FILES:-}; do
+      node scripts/db/run-sql-files.js "$SEED_DIR/$(basename "$f")" \
+        || echo "[db-catch-up] seed: $f failed, nothing of it was kept (the app still starts)"
+    done
+    echo "[db-catch-up] seed finished"
     ;;
   *) echo "[db-catch-up] unknown DB_CATCH_UP='${DB_CATCH_UP}', skipping" ;;
 esac

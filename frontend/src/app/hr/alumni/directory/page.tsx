@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Search, MapPin, Briefcase, Calendar, Mail, Phone, Linkedin, Award, Building2, Users, TrendingUp, Download, Filter, X, Eye, MessageCircle, UserCheck, AlertCircle } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
@@ -112,7 +113,7 @@ export default function Page() {
       ? (rows.reduce((sum, m) => {
           const years = parseFloat((m.tenure ?? '').split(' ')[0]);
           return sum + (Number.isFinite(years) ? years : 0);
-        }, 0) / rows.length).toFixed(1)
+        }, 0) / (rows.length || 1)).toFixed(1)
       : '0.0'
   }), [rows]);
 
@@ -493,7 +494,7 @@ export default function Page() {
                       <div>
                         <p className="text-xs text-gray-500">Join Date</p>
                         <p className="font-medium text-gray-900">
-                          {new Date(selectedMember.joinDate).toLocaleDateString('en-IN', {
+                          {dateText(selectedMember.joinDate, 'en-IN', {
                             day: 'numeric',
                             month: 'short',
                             year: 'numeric'
@@ -503,7 +504,7 @@ export default function Page() {
                       <div>
                         <p className="text-xs text-gray-500">Exit Date</p>
                         <p className="font-medium text-gray-900">
-                          {new Date(selectedMember.exitDate).toLocaleDateString('en-IN', {
+                          {dateText(selectedMember.exitDate, 'en-IN', {
                             day: 'numeric',
                             month: 'short',
                             year: 'numeric'
@@ -548,7 +549,7 @@ export default function Page() {
                       <div>
                         <p className="text-xs text-blue-600">Last Contact</p>
                         <p className="font-medium text-blue-900">
-                          {new Date(selectedMember.lastContactDate).toLocaleDateString('en-IN', {
+                          {dateText(selectedMember.lastContactDate, 'en-IN', {
                             day: 'numeric',
                             month: 'long',
                             year: 'numeric'

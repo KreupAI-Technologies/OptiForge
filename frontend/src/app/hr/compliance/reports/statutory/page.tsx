@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { FileText, Download, AlertCircle } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
@@ -88,7 +89,7 @@ export default function Page() {
                 <h3 className="font-bold text-gray-900 mb-1">{r.title}</h3>
                 <div className="flex items-center gap-3 text-sm">
                   <span className="text-gray-600">Type: {r.type}</span>
-                  <span className="text-gray-600">Due: {new Date(r.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                  <span className="text-gray-600">Due: {dateText(r.dueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                   <span className={`px-2 py-1 text-xs rounded ${r.status === 'submitted' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
                     {(r.status ?? '').toUpperCase()}
                   </span>

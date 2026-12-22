@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { FileText, Calendar, AlertCircle, CheckCircle, Building, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -416,10 +417,10 @@ export default function Page() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[contract.assetCategory]}`}>
-                      {(contract.assetCategory ?? '').charAt(0).toUpperCase() + contract.assetCategory.slice(1)}
+                      {(contract.assetCategory ?? '').charAt(0).toUpperCase() + (contract.assetCategory ?? '').slice(1)}
                     </span>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[contract.status]}`}>
-                      {contract.status === 'expiring_soon' ? 'Expiring Soon' : contract.status === 'pending_renewal' ? 'Pending Renewal' : (contract.status ?? '').charAt(0).toUpperCase() + contract.status.slice(1)}
+                      {contract.status === 'expiring_soon' ? 'Expiring Soon' : contract.status === 'pending_renewal' ? 'Pending Renewal' : (contract.status ?? '').charAt(0).toUpperCase() + (contract.status ?? '').slice(1)}
                     </span>
                     {contract.status === 'active' && daysLeft <= 90 && (
                       <span className="px-2 py-1 text-xs font-semibold rounded bg-yellow-50 text-yellow-700 flex items-center gap-1">
@@ -472,12 +473,12 @@ export default function Page() {
                   <Calendar className="h-4 w-4 text-gray-500" />
                   <div>
                     <p className="text-xs text-gray-500">Start Date</p>
-                    <p className="text-sm font-semibold text-gray-900">{new Date(contract.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                    <p className="text-sm font-semibold text-gray-900">{dateText(contract.startDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
                   <span className="text-gray-400 mx-2">→</span>
                   <div>
                     <p className="text-xs text-gray-500">End Date</p>
-                    <p className="text-sm font-semibold text-gray-900">{new Date(contract.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                    <p className="text-sm font-semibold text-gray-900">{dateText(contract.endDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">

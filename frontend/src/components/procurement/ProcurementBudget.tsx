@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf, percentText } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import { procurementOperationsService } from '@/services/procurement-operations.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
@@ -67,7 +68,7 @@ const ProcurementBudget: React.FC = () => {
           const spentAmount = Number(b.spentAmount ?? b.spent ?? 0);
           const committedAmount = Number(b.committedAmount ?? b.committed ?? 0);
           const availableAmount = Number(b.availableAmount ?? b.available ?? (budgetAmount - spentAmount - committedAmount));
-          const utilizationPercent = budgetAmount ? Math.round(((spentAmount + committedAmount) / budgetAmount) * 100) : 0;
+          const utilizationPercent = budgetAmount ? percentOf(spentAmount + committedAmount, budgetAmount) : 0;
           const variance = budgetAmount - spentAmount - committedAmount;
           return {
             id: b.id ?? `BDG${idx + 1}`,
@@ -79,7 +80,7 @@ const ProcurementBudget: React.FC = () => {
             availableAmount,
             utilizationPercent,
             variance,
-            variancePercent: budgetAmount ? Math.round((variance / budgetAmount) * 100) : 0,
+            variancePercent: budgetAmount ? percentOf(variance, budgetAmount) : 0,
             period: b.period ?? b.fiscalYear ?? '—',
             owner: b.owner ?? '—',
             status: utilizationPercent > 100 ? 'overspent' : utilizationPercent >= 90 ? 'critical' : utilizationPercent >= 75 ? 'warning' : 'healthy',
@@ -354,7 +355,7 @@ const ProcurementBudget: React.FC = () => {
             <Target className="h-8 w-8 text-purple-500" />
             <span className="text-sm text-gray-500">Used</span>
           </div>
-          <p className="text-2xl font-bold">{totalBudget ? `${((totalSpent / totalBudget) * 100).toFixed(1)}%` : '—'}</p>
+          <p className="text-2xl font-bold">{totalBudget ? `${percentText(totalSpent, totalBudget, 1)}%` : '—'}</p>
           <p className="text-sm text-gray-600">Budget Utilization</p>
         </div>
         <div className="bg-white rounded-lg shadow p-3">
@@ -575,7 +576,7 @@ const ProcurementBudget: React.FC = () => {
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
-                    {totalBudget ? `${((totalSpent / totalBudget) * 100).toFixed(1)}%` : '—'}
+                    {totalBudget ? `${percentText(totalSpent, totalBudget, 1)}%` : '—'}
                   </td>
                   <td colSpan={3}></td>
                 </tr>

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   FileText,
@@ -799,7 +800,7 @@ export default function GSTManagementPage() {
                     {filteredTransactions.map((txn) => (
                       <tr key={txn.id} className="border-b border-gray-700 hover:bg-gray-800/50 transition-colors">
                         <td className="px-3 py-2 text-white text-sm">
-                          {new Date(txn.date).toLocaleDateString()}
+                          {dateText(txn.date)}
                         </td>
                         <td className="px-3 py-2">
                           <div className="font-medium text-white text-sm">{txn.invoiceNumber}</div>
@@ -898,10 +899,10 @@ export default function GSTManagementPage() {
                       </td>
                       <td className="px-3 py-2 text-white text-sm">{ret.period}</td>
                       <td className="px-3 py-2">
-                        <div className="text-white text-sm">{new Date(ret.dueDate).toLocaleDateString()}</div>
+                        <div className="text-white text-sm">{dateText(ret.dueDate)}</div>
                         {ret.filedDate && (
                           <div className="text-xs text-green-400 mt-1">
-                            Filed: {new Date(ret.filedDate).toLocaleDateString()}
+                            Filed: {dateText(ret.filedDate)}
                           </div>
                         )}
                       </td>

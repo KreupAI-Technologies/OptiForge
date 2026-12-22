@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { Wrench, CheckCircle, Clock, AlertCircle, Plus, Eye, X } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
@@ -164,7 +165,7 @@ export default function Page() {
             <div className="grid grid-cols-3 gap-2 text-sm mb-3">
               <div><span className="text-gray-600">Action:</span> <span className="font-medium">{p.action}</span></div>
               <div><span className="text-gray-600">Owner:</span> <span className="font-medium">{p.owner}</span></div>
-              <div><span className="text-gray-600">Due:</span> <span className="font-medium">{p.due ? new Date(p.due).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</span></div>
+              <div><span className="text-gray-600">Due:</span> <span className="font-medium">{p.due ? dateText(p.due, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</span></div>
             </div>
             {/* Per-card actions */}
             <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
@@ -225,7 +226,7 @@ export default function Page() {
               </div>
               <div>
                 <dt className="text-xs font-semibold text-gray-500 uppercase">Due Date</dt>
-                <dd className="mt-1 text-gray-700">{viewPlan.due ? new Date(viewPlan.due).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'}</dd>
+                <dd className="mt-1 text-gray-700">{viewPlan.due ? dateText(viewPlan.due, 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'}</dd>
               </div>
               <div>
                 <dt className="text-xs font-semibold text-gray-500 uppercase">Status</dt>

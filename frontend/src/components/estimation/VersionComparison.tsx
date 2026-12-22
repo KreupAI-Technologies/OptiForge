@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   GitBranch,
@@ -332,7 +333,7 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
                               </span>
                               <span className="flex items-center">
                                 <Calendar className="h-3 w-3 mr-1" />
-                                {new Date(version.createdAt).toLocaleString()}
+                                {dateTimeText(version.createdAt)}
                               </span>
                             </div>
 
@@ -340,7 +341,7 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
                             {version.approvedBy && (
                               <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded text-sm text-green-800">
                                 <strong>Approved by:</strong> {version.approvedBy} on{' '}
-                                {version.approvedAt && new Date(version.approvedAt).toLocaleDateString()}
+                                {version.approvedAt && dateText(version.approvedAt)}
                               </div>
                             )}
 

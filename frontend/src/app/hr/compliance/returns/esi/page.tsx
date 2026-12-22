@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { Heart, Download, Upload, CheckCircle, AlertCircle, Clock, FileText } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
@@ -323,14 +324,14 @@ export default function Page() {
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Due Date</p>
                     <p className="text-sm font-bold text-gray-900">
-                      {new Date(esiReturn.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(esiReturn.dueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   {esiReturn.filingDate && (
                     <div className="bg-gray-50 rounded-lg p-3">
                       <p className="text-xs text-gray-600 uppercase font-medium mb-1">Filing Date</p>
                       <p className="text-sm font-bold text-gray-900">
-                        {new Date(esiReturn.filingDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {dateText(esiReturn.filingDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                     </div>
                   )}
@@ -370,7 +371,7 @@ export default function Page() {
                       <p className="text-sm font-bold text-gray-900">{esiReturn.challanNumber}</p>
                       {esiReturn.challanDate && (
                         <p className="text-xs text-gray-600 mt-1">
-                          Date: {new Date(esiReturn.challanDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          Date: {dateText(esiReturn.challanDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </p>
                       )}
                     </div>
@@ -381,7 +382,7 @@ export default function Page() {
                   <p className="text-xs text-pink-600 uppercase font-medium mb-2">Coverage Ratio</p>
                   <div className="flex items-center justify-between">
                     <p className="text-lg font-bold text-pink-900">{esiReturn.coveredEmployees} / {esiReturn.totalEmployees}</p>
-                    <p className="text-sm font-semibold text-pink-700">{Math.round((esiReturn.coveredEmployees / esiReturn.totalEmployees) * 100)}%</p>
+                    <p className="text-sm font-semibold text-pink-700">{percentOf(esiReturn.coveredEmployees, esiReturn.totalEmployees)}%</p>
                   </div>
                   <div className="bg-pink-200 rounded-full h-2 mt-2">
                     <div className="bg-pink-600 rounded-full h-2" style={{ width: `${(esiReturn.coveredEmployees / esiReturn.totalEmployees) * 100}%` }}></div>

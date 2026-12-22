@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -408,7 +409,7 @@ export default function WorkflowDesignerPage() {
                     <dt className="text-gray-500">Updated</dt>
                     <dd className="text-gray-900 font-medium">
                       {selected.updatedAt
-                        ? new Date(selected.updatedAt).toLocaleDateString()
+                        ? dateText(selected.updatedAt)
                         : '—'}
                     </dd>
                   </div>

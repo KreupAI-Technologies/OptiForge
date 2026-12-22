@@ -332,7 +332,7 @@ export default function SalesOrdersPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${priorityColors[order.priority]}`}>
-                      {(order.priority ?? '').charAt(0).toUpperCase() + order.priority.slice(1)}
+                      {(order.priority ?? '').charAt(0).toUpperCase() + (order.priority ?? '').slice(1)}
                     </span>
                   </td>
                   <td className="px-3 py-2">

@@ -65,7 +65,7 @@ export default function Page() {
   const submitted = rows.filter(f => f.status === 'submitted');
   const stats = {
     total: rows.length,
-    avgRating: submitted.length ? (submitted.reduce((sum, f) => sum + f.overallRating, 0) / submitted.length).toFixed(1) : '—',
+    avgRating: submitted.length ? (submitted.reduce((sum, f) => sum + f.overallRating, 0) / (submitted.length || 1)).toFixed(1) : '—',
     confirmRecommendations: rows.filter(f => f.recommendation === 'confirm').length,
     extendRecommendations: rows.filter(f => f.recommendation === 'extend').length
   };

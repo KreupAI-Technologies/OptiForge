@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
@@ -170,7 +171,7 @@ function SurveyDetail({ id, onClose }: { id: string; onClose: () => void }) {
         {s?.responseList?.map((r) => (
           <li key={r.id} className="py-2 text-sm">
             <p className="font-medium">
-              {r.customerName} · {r.score}/5 <span className="text-xs text-gray-500">{new Date(r.date).toLocaleString()}</span>
+              {r.customerName} · {r.score}/5 <span className="text-xs text-gray-500">{dateTimeText(r.date)}</span>
             </p>
             <ul className="text-xs text-gray-700">
               {(s.questions ?? []).map((q, i) => (

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { loadWorkOrders, WorkOrderRow } from '../_lib/work-order-api';
@@ -116,7 +117,7 @@ export default function WorkOrderTrackingPage() {
         ),
         step('completed', wo.rawStatus === 'Closed' ? 'Closed' : 'Completed', done, false, wo.completionDate, wo.completionDate, ''),
       ],
-      lastUpdate: wo.updatedAt ? new Date(wo.updatedAt).toLocaleString() : '',
+      lastUpdate: wo.updatedAt ? dateTimeText(wo.updatedAt) : '',
       priority: wo.priority,
       rawStatus: wo.rawStatus,
       producedQuantity: wo.producedQuantity,

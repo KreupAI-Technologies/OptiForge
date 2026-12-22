@@ -495,6 +495,16 @@ class InventoryService {
         return data ?? null;
     }
 
+    /** Planning levels of an item (reorder level and quantity, safety and maximum stock). */
+    async getItemPlanning(itemId: string): Promise<any> {
+        const response = await apiClient.get<any>(`/core/items/${itemId}`);
+        return (response as any)?.data ?? response;
+    }
+
+    async updateItemPlanning(itemId: string, levels: Record<string, number>): Promise<void> {
+        await apiClient.put(`/core/items/${itemId}`, levels);
+    }
+
     async getAdjustmentReasons(filters?: { status?: string; reasonType?: string; search?: string }): Promise<AdjustmentReason[]> {
         const params = new URLSearchParams();
         if (filters?.status) params.append('status', filters.status);

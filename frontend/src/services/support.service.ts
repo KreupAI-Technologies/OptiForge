@@ -305,6 +305,7 @@ export interface ITILIncident {
   reportedBy?: string;
   assignedTo?: string;
   assignedTeam?: string;
+  assignedGroup?: string;
   relatedTicketId?: string;
   relatedProblemId?: string;
   resolutionCode?: string;
@@ -331,6 +332,7 @@ export interface ITILProblem {
   affectedCI?: string;
   assignedTo?: string;
   assignedTeam?: string;
+  assignedGroup?: string;
   resolvedAt?: Date;
   closedAt?: Date;
   companyId: string;

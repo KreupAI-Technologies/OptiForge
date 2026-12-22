@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Clock, MapPin, CheckCircle, RefreshCw } from 'lucide-react';
 import { gpsTrackingService, type TrackingException } from '@/services/gps-tracking.service';
@@ -143,7 +144,7 @@ export default function ExceptionHandling() {
                   </div>
                   <div className="flex items-center gap-2 text-gray-600">
                     <Clock className="w-4 h-4" />
-                    {new Date(exception.eventTimestamp).toLocaleString()}
+                    {dateTimeText(exception.eventTimestamp)}
                   </div>
                   {(exception.escalatedTo || exception.acknowledgedBy) && (
                     <div className="text-gray-600">

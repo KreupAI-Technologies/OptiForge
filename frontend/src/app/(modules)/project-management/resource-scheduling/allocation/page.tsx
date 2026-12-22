@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
@@ -218,7 +219,7 @@ export default function AllocationMatrixPage() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-IN', {
+    return dateText(dateString, 'en-IN', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',

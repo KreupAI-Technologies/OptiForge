@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Plus, Search, Eye, Edit, Download, FileText, DollarSign, Calendar, AlertCircle, CheckCircle, Clock, TrendingUp, User, Building2, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -376,10 +377,10 @@ export default function ContractsPage() {
                     <span className="text-xs font-medium">Period</span>
                   </div>
                   <div className="text-sm font-bold text-blue-900">
-                    {new Date(contract.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                    {dateText(contract.startDate, 'en-US', { month: 'short', year: 'numeric' })}
                   </div>
                   <div className="text-xs text-blue-700">
-                    to {new Date(contract.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                    to {dateText(contract.endDate, 'en-US', { month: 'short', year: 'numeric' })}
                   </div>
                 </div>
 
@@ -393,7 +394,7 @@ export default function ContractsPage() {
                     ${(contract.totalInvoiced / 1000).toFixed(0)}K
                   </div>
                   <div className="text-xs text-purple-700">
-                    {((contract.totalInvoiced / contract.value) * 100).toFixed(0)}% of total
+                    {percentText(contract.totalInvoiced, contract.value, 0)}% of total
                   </div>
                 </div>
 
@@ -429,7 +430,7 @@ export default function ContractsPage() {
                   </div>
                   <div className="text-sm font-bold text-orange-900">
                     {contract.nextInvoiceDate
-                      ? new Date(contract.nextInvoiceDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                      ? dateText(contract.nextInvoiceDate, 'en-US', { month: 'short', day: 'numeric' })
                       : 'N/A'}
                   </div>
                   <div className="text-xs text-orange-700 capitalize">
@@ -461,7 +462,7 @@ export default function ContractsPage() {
                 <div>
                   <div className="text-xs text-gray-600 mb-1">Signed Date</div>
                   <div className="text-sm font-medium text-gray-900">
-                    {contract.signedDate ? new Date(contract.signedDate).toLocaleDateString() : 'Not signed'}
+                    {contract.signedDate ? dateText(contract.signedDate) : 'Not signed'}
                   </div>
                 </div>
               </div>
@@ -495,15 +496,15 @@ export default function ContractsPage() {
                     ></div>
                   </div>
                   <div className="flex justify-between mt-2 text-xs text-gray-600">
-                    <span>{new Date(contract.startDate).toLocaleDateString()}</span>
+                    <span>{dateText(contract.startDate)}</span>
                     <span>{daysUntilEnd > 0 ? `${daysUntilEnd} days remaining` : 'Expired'}</span>
-                    <span>{new Date(contract.endDate).toLocaleDateString()}</span>
+                    <span>{dateText(contract.endDate)}</span>
                   </div>
                 </div>
               )}
 
               <div className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
-                Created: {new Date(contract.createdDate).toLocaleDateString()}
+                Created: {dateText(contract.createdDate)}
               </div>
             </div>
           );

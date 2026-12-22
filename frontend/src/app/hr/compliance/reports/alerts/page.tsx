@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bell, AlertCircle, Clock, RefreshCw } from 'lucide-react';
@@ -98,7 +99,7 @@ export default function Page() {
                   {a.dueDate && (
                     <p className="text-xs text-gray-600 flex items-center gap-1">
                       <Clock className="h-3 w-3" />
-                      {new Date(a.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(a.dueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   )}
                 </div>

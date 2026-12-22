@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
 import { AlertTriangle, Bell, Clock, Wrench, X, Upload, CheckCircle2 } from 'lucide-react'
 
@@ -1151,7 +1152,7 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
                   <div className="flex justify-between">
                     <span className="text-gray-600">Start Time:</span>
                     <span className="font-semibold text-gray-900">
-                      {new Date(formData.startTime).toLocaleString()}
+                      {dateTimeText(formData.startTime)}
                     </span>
                   </div>
                   {(formData.immediateActions ?? []).length > 0 && (

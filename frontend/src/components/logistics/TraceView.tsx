@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, percentOf } from '@/lib/date-text';
 import React from 'react';
 import { CheckCircle2, Clock, MapPin, Navigation, Truck, User, AlertTriangle } from 'lucide-react';
 import GeoMap, { GeoMarker } from '@/components/logistics/GeoMap';
@@ -8,7 +9,7 @@ import { osmUrl, toNum, Trace } from '@/services/gps-tracking.service';
 /** Matches the backend default (GPS_ARRIVAL_RADIUS_METERS). */
 export const ARRIVAL_RADIUS_METERS = 300;
 
-export const fmt = (v?: string | null) => (v ? new Date(v).toLocaleString() : '-');
+export const fmt = (v?: string | null) => (v ? dateTimeText(v) : '-');
 
 export function traceMarkers(trace: Trace): GeoMarker[] {
   const m: GeoMarker[] = [];
@@ -47,7 +48,7 @@ export default function TraceView({ trace, mapHeight = 380 }: { trace: Trace; ma
       : undefined;
   const total =
     trace.distanceRemainingKm != null ? trace.distanceTravelledKm + trace.distanceRemainingKm : null;
-  const pct = trace.arrivedAt ? 100 : total ? Math.round((trace.distanceTravelledKm / total) * 100) : null;
+  const pct = trace.arrivedAt ? 100 : total ? percentOf(trace.distanceTravelledKm, total) : null;
   const overdue = !trace.arrivedAt && trace.plannedArrival && new Date(trace.plannedArrival) < new Date();
 
   return (

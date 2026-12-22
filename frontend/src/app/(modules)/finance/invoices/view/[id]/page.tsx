@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Invoice as ApiInvoice, InvoiceService, InvoiceStatus } from '@/services/invoice.service';
@@ -736,7 +737,7 @@ export default function ViewInvoicePage() {
               <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
                 <p className="text-xs font-medium text-green-600 uppercase mb-1">Amount Paid</p>
                 <p className="text-2xl font-bold text-green-900">₹{(invoice.paidAmount ?? 0).toLocaleString('en-IN')}</p>
-                <p className="text-xs text-green-600 mt-1">{((invoice.paidAmount / invoice.total) * 100).toFixed(1)}% paid</p>
+                <p className="text-xs text-green-600 mt-1">{percentText(invoice.paidAmount, invoice.total, 1)}% paid</p>
               </div>
               <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
                 <p className="text-xs font-medium text-orange-600 uppercase mb-1">Balance Due</p>

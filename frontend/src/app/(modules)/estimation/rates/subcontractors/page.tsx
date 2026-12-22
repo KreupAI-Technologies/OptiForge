@@ -115,7 +115,7 @@ export default function SubcontractorsRatesPage() {
             rateType: 'fixed',
             rate: firstService?.rate ?? 0,
             unit: firstService?.unit || '',
-            rating: s?.performanceRating ?? 0,
+            rating: Number(s?.performanceRating) || 0,
             projectsCompleted: 0,
             contactPerson: s?.contactPerson || '',
             phone: s?.phone || '',

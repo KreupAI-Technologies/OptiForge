@@ -30,7 +30,7 @@ const n = (v: unknown) => {
 const pct = (v: number | null) => (v == null ? '—' : `${v.toFixed(1)}%`);
 const mean = (xs: unknown[]) => {
   const v = xs.map(Number).filter(Number.isFinite);
-  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  return v.length ? v.reduce((a, b) => a + b, 0) / (v.length || 1) : null;
 };
 const JOB_STATUS: Record<string, JobStatus> = {
   'In Progress': 'in_progress',
@@ -78,7 +78,7 @@ function buildDashboards(workOrders: any[], oee: any[], maintenance: any[], ncrs
     byMachine.set(k, [...(byMachine.get(k) ?? []), n(r.oee)]);
   }
   const lowest = Array.from(byMachine.entries())
-    .map(([k, v]) => ({ label: k, value: v.reduce((a, b) => a + b, 0) / v.length }))
+    .map(([k, v]) => ({ label: k, value: v.reduce((a, b) => a + b, 0) / (v.length || 1) }))
     .sort((a, b) => a.value - b.value)
     .slice(0, 5);
   const staffed = stations.filter((s) => s.currentOperatorId);

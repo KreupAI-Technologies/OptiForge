@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react';
 import { Bug, CheckCircle2, Download, RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -17,7 +18,7 @@ const statusClass: Record<string, string> = {
 };
 
 function when(iso?: string | null): string {
-  return iso ? new Date(iso).toLocaleString() : '-';
+  return iso ? dateTimeText(iso) : '-';
 }
 
 function message(e: unknown, fallback: string): string {

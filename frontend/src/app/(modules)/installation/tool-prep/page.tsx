@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -89,7 +90,7 @@ function ToolPrepPageContent() {
                 category: t.category as Tool['category'],
                 status: TOOL_STATUS[t.status] ?? 'Available',
                 condition: t.condition as Tool['condition'],
-                lastChecked: t.lastCheckedAt ? new Date(t.lastCheckedAt).toLocaleDateString() : '—',
+                lastChecked: t.lastCheckedAt ? dateText(t.lastCheckedAt) : '—',
             })));
             setSelectedTools([]);
         } catch (error) {

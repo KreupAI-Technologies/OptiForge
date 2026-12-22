@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Edit, Trash2, ToggleLeft, ToggleRight, Percent, DollarSign, Users, Package, Calendar, TrendingUp, AlertCircle, CheckCircle } from 'lucide-react';
@@ -355,10 +356,10 @@ export default function PricingRulesPage() {
                   <span className="text-xs font-medium">Valid From</span>
                 </div>
                 <div className="text-lg font-bold text-orange-900">
-                  {new Date(rule.validFrom).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  {dateText(rule.validFrom, 'en-US', { month: 'short', day: 'numeric' })}
                 </div>
                 <div className="text-xs text-orange-700 mt-1">
-                  {rule.validUntil ? `Until ${new Date(rule.validUntil).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : 'No End Date'}
+                  {rule.validUntil ? `Until ${dateText(rule.validUntil, 'en-US', { month: 'short', day: 'numeric' })}` : 'No End Date'}
                 </div>
               </div>
             </div>
@@ -407,7 +408,7 @@ export default function PricingRulesPage() {
             </div>
 
             <div className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
-              Created: {new Date(rule.createdDate).toLocaleDateString()}
+              Created: {dateText(rule.createdDate)}
             </div>
           </div>
         ))}

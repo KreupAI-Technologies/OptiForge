@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
 import {
@@ -66,7 +67,7 @@ export default function StockValuationPage() {
               fifoValue: cat.fifoValue ?? value,
               lifoValue: cat.lifoValue ?? value,
               wavgValue: cat.wavgValue ?? value,
-              percentOfTotal: cat.percentage ?? cat.percentOfTotal ?? (total > 0 ? Number(((value / total) * 100).toFixed(1)) : 0)
+              percentOfTotal: cat.percentage ?? cat.percentOfTotal ?? (total > 0 ? Number(percentText(value, total, 1)) : 0)
             };
           }));
         }
@@ -104,7 +105,7 @@ export default function StockValuationPage() {
             return {
               category: cat.category ?? cat.name ?? '',
               value,
-              percentage: cat.percentage ?? cat.percentOfTotal ?? (total > 0 ? Number(((value / total) * 100).toFixed(1)) : 0)
+              percentage: cat.percentage ?? cat.percentOfTotal ?? (total > 0 ? Number(percentText(value, total, 1)) : 0)
             };
           })
         : categoryData.map(cat => ({

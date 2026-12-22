@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useState, useMemo } from 'react';
 import { DollarSign, Search, Filter, PlusCircle, Download, TrendingUp, TrendingDown, AlertCircle, CheckCircle, Package, Users, Clock, Wrench } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -447,12 +448,12 @@ export default function ProjectBudgetPage() {
               <div className="flex items-center justify-between text-sm">
                 <span className="text-gray-600">Duration:</span>
                 <span className="font-medium text-gray-900">
-                  {new Date(item.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} - {new Date(item.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(item.startDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} - {dateText(item.endDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </span>
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-gray-600">Approved By:</span>
-                <span className="font-medium text-gray-900">{item.approvedBy} • {new Date(item.approvedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                <span className="font-medium text-gray-900">{item.approvedBy} • {dateText(item.approvedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
               </div>
             </div>
 

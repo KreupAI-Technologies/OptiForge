@@ -141,7 +141,7 @@ export default function EstimationAnalyticsPerformancePage() {
   ).toFixed(1)
   const measured = estimatorPerformance.filter((e) => e.accuracy !== null)
   const avgAccuracy = measured.length
-    ? (measured.reduce((sum, e) => sum + (e.accuracy ?? 0), 0) / measured.length).toFixed(1)
+    ? (measured.reduce((sum, e) => sum + (e.accuracy ?? 0), 0) / (measured.length || 1)).toFixed(1)
     : '—'
 
   const handleExport = () => {

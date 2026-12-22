@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { MessageSquare, Search, Clock, CheckCircle, AlertCircle, Eye } from 'lucide-react';
 import { HrComplianceDocsService, HrGrievance as HrGrievanceDto } from '@/services/hr-compliance-docs.service';
@@ -292,14 +293,14 @@ export default function Page() {
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600 uppercase font-medium mb-1">Filed Date</p>
                 <p className="text-sm font-bold text-gray-900">
-                  {new Date(grievance.filedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(grievance.filedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               {grievance.targetResolutionDate && (
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 uppercase font-medium mb-1">Target Resolution</p>
                   <p className="text-sm font-bold text-gray-900">
-                    {new Date(grievance.targetResolutionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(grievance.targetResolutionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
               )}
@@ -329,7 +330,7 @@ export default function Page() {
                 <p className="text-sm text-green-900">{grievance.resolutionDetails}</p>
                 {grievance.actualResolutionDate && (
                   <p className="text-xs text-green-700 mt-2">
-                    Resolved on: {new Date(grievance.actualResolutionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    Resolved on: {dateText(grievance.actualResolutionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 )}
               </div>

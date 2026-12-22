@@ -255,6 +255,8 @@ export class CreateRFPDto {
   @IsOptional()
   approvers?: string[];
 
+  /** Set from the signed-in user. */
   @IsString()
-  createdBy: string;
+  @IsOptional()
+  createdBy?: string;
 }

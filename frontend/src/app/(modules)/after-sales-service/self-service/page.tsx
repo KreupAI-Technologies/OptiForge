@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import {
@@ -142,7 +143,7 @@ export default function CustomerSelfServicePortal() {
     const customer = customers.find((c) => c.id === customerId);
     const activeRequests = requests.filter((r) => OPEN_STATES.includes(r.status));
     const coveredCount = warranties.filter((w) => w.state === 'active' || w.state === 'expiring').length;
-    const coverage = warranties.length ? Math.round((coveredCount / warranties.length) * 100) : 0;
+    const coverage = warranties.length ? percentOf(coveredCount, warranties.length) : 0;
 
     const helpShown = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
@@ -335,7 +336,7 @@ export default function CustomerSelfServicePortal() {
                                                     <span className={`px-3 py-1 rounded-full text-xs font-bold ${SR_STATUS_TONE[sr.status]}`}>{SR_STATUS_LABEL[sr.status]}</span>
                                                     <span className="flex items-center gap-1.5 text-xs text-gray-500 font-medium whitespace-nowrap">
                                                         <Clock className="h-3.5 w-3.5" />
-                                                        Updated {new Date(sr.updatedAt).toLocaleDateString('en-IN')}
+                                                        Updated {dateText(sr.updatedAt, 'en-IN')}
                                                     </span>
                                                 </div>
                                             </div>

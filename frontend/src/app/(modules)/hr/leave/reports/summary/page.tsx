@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import React, { useState, useEffect } from 'react';
 import {
@@ -50,8 +51,8 @@ export default function LeaveSummaryPage() {
                 // Derive summary rows grouped by leave type
                 const byType: Record<string, { used: number; pending: number; total: number; emps: Set<string> }> = {};
                 apps.forEach((a: any) => {
-                    const type = a?.leaveTypeName ?? a?.leaveType ?? 'Other';
-                    const days = a?.totalDays ?? 0;
+                    const type = a?.leaveTypeName ?? a?.leaveType?.name ?? 'Other';
+                    const days = Number(a?.totalDays) || 0;
                     const status = String(a?.status ?? '').toUpperCase();
                     if (!byType[type]) byType[type] = { used: 0, pending: 0, total: 0, emps: new Set() };
                     byType[type].total += days;
@@ -64,7 +65,7 @@ export default function LeaveSummaryPage() {
                     totalDays: v.total,
                     usedDays: v.used,
                     pendingDays: v.pending,
-                    utilizationRate: v.total > 0 ? Math.round((v.used / v.total) * 100) : 0,
+                    utilizationRate: v.total > 0 ? percentOf(v.used, v.total) : 0,
                     employeesUsed: v.emps.size,
                 }));
 
@@ -76,8 +77,8 @@ export default function LeaveSummaryPage() {
                     if (!d || isNaN(d.getTime())) return;
                     const m = monthNames[d.getMonth()];
                     if (!byMonth[m]) byMonth[m] = { month: m, annual: 0, sick: 0, casual: 0, other: 0 };
-                    const code = String(a?.leaveTypeCode ?? a?.leaveTypeName ?? '').toUpperCase();
-                    const days = a?.totalDays ?? 0;
+                    const code = String(a?.leaveTypeCode ?? a?.leaveType?.code ?? a?.leaveTypeName ?? '').toUpperCase();
+                    const days = Number(a?.totalDays) || 0;
                     if (code.includes('ANNUAL')) byMonth[m].annual += days;
                     else if (code.includes('SICK')) byMonth[m].sick += days;
                     else if (code.includes('CASUAL')) byMonth[m].casual += days;
@@ -97,7 +98,7 @@ export default function LeaveSummaryPage() {
 
     const totalUsed = leaveSummary.reduce((sum, l) => sum + l.usedDays, 0);
     const totalPending = leaveSummary.reduce((sum, l) => sum + l.pendingDays, 0);
-    const avgUtilization = leaveSummary.length ? Math.round(leaveSummary.reduce((sum, l) => sum + l.utilizationRate, 0) / leaveSummary.length) : 0;
+    const avgUtilization = leaveSummary.length ? Math.round(leaveSummary.reduce((sum, l) => sum + l.utilizationRate, 0) / (leaveSummary.length || 1)) : 0;
 
     const getUtilizationColor = (rate: number) => {
         if (rate >= 50) return 'text-green-400 bg-green-500';

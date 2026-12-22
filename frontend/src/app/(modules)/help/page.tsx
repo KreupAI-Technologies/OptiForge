@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { HelpCircle, BookOpen, Video, MessageCircle, Search, FileText, Loader2, AlertCircle } from 'lucide-react';
+import { HelpCircle, BookOpen, MessageCircle, Search, FileText, Loader2, AlertCircle } from 'lucide-react';
 import { supportPagesService } from '@/services/support-pages.service';
 
 interface Faq {
@@ -101,12 +101,6 @@ export default function HelpPage() {
                         <BookOpen className="w-12 h-12 text-blue-600 mb-3" />
                         <h3 className="font-semibold text-gray-900 mb-2">Documentation</h3>
                         <p className="text-sm text-gray-600">Complete system documentation and user guides</p>
-                    </Link>
-
-                    <Link href="/help" className="bg-white rounded-lg shadow border border-gray-200 p-3 hover:shadow-lg transition-all text-center">
-                        <Video className="w-12 h-12 text-red-600 mb-3" />
-                        <h3 className="font-semibold text-gray-900 mb-2">Video Tutorials</h3>
-                        <p className="text-sm text-gray-600">Step-by-step video guides and walkthroughs</p>
                     </Link>
 
                     <Link href="/support/incidents" className="bg-white rounded-lg shadow border border-gray-200 p-3 hover:shadow-lg transition-all text-center">

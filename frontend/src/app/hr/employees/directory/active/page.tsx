@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { Users, Search, Filter, Download, CheckCircle, Mail, Phone, Calendar, Building2, Award, AlertCircle } from 'lucide-react';
@@ -144,7 +145,7 @@ export default function ActiveEmployeesPage() {
     },
     { key: 'joiningDate', label: 'Joining Date', sortable: true,
       render: (v: string, row: ActiveEmployee) => (
-        <div className="text-sm"><div className="font-medium text-gray-900">{new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+        <div className="text-sm"><div className="font-medium text-gray-900">{dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
         <div className="text-xs text-gray-500">{row.yearsOfService} year{row.yearsOfService !== 1 ? 's' : ''}</div></div>
       )
     },

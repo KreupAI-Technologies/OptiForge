@@ -152,7 +152,7 @@ export default function ResourceCapacityPage() {
     overallocated: resources.filter((r) => calculateUtilization(r) > 100).length,
     avgUtilization: resources.length
       ? Math.round(
-        resources.reduce((sum, r) => sum + calculateUtilization(r), 0) / resources.length
+        resources.reduce((sum, r) => sum + calculateUtilization(r), 0) / (resources.length || 1)
       )
       : 0,
   }

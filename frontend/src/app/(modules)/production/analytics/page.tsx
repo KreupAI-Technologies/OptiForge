@@ -183,7 +183,7 @@ export default function ProductionAnalyticsPage() {
       const k = r.workCenterName || r.machineName || '';
       if (k) groups.set(k, [...(groups.get(k) ?? []), r]);
     });
-    const avg = (xs: number[]) => (xs.length ? r1(xs.reduce((x, y) => x + y, 0) / xs.length) : 0);
+    const avg = (xs: number[]) => (xs.length ? r1(xs.reduce((x, y) => x + y, 0) / (xs.length || 1)) : 0);
     return Array.from(groups.entries()).map(([workCenter, rows]) => ({
       workCenter,
       shifts: {
@@ -240,7 +240,7 @@ export default function ProductionAnalyticsPage() {
       const k = String((r as any).shiftId || 'Unassigned shift');
       groups.set(k, [...(groups.get(k) ?? []), r]);
     });
-    const avg = (xs: number[]) => (xs.length ? r1(xs.reduce((x, y) => x + y, 0) / xs.length) : 0);
+    const avg = (xs: number[]) => (xs.length ? r1(xs.reduce((x, y) => x + y, 0) / (xs.length || 1)) : 0);
     return Array.from(groups.entries()).map(([shift, rows]) => {
       const good = rows.reduce((x, r) => x + r.goodCount, 0);
       const total = rows.reduce((x, r) => x + r.totalCount, 0);

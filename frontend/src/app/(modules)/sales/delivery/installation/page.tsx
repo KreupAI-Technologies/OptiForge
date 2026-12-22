@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
@@ -148,7 +149,7 @@ export default function InstallationPage() {
   const inProgress = installations.filter(i => i.status === 'in_progress').length;
   const ratedInstallations = installations.filter(i => i.rating);
   const avgRating = ratedInstallations.length > 0
-    ? ratedInstallations.reduce((sum, i) => sum + (i.rating || 0), 0) / ratedInstallations.length
+    ? ratedInstallations.reduce((sum, i) => sum + (i.rating || 0), 0) / (ratedInstallations.length || 1)
     : 0;
 
   const getStatusColor = (status: string) => {
@@ -345,7 +346,7 @@ export default function InstallationPage() {
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <p className="text-purple-700">Date</p>
-                      <p className="font-medium text-purple-900">{new Date(installation.scheduledDate).toLocaleDateString('en-IN')}</p>
+                      <p className="font-medium text-purple-900">{dateText(installation.scheduledDate, 'en-IN')}</p>
                     </div>
                     <div>
                       <p className="text-purple-700">Time</p>

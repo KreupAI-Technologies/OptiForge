@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { FileText, Plus, Search, Edit, Copy, Trash2, CheckCircle, Users, AlertCircle } from 'lucide-react';
 import { PayrollService } from '@/services/payroll.service';
@@ -335,7 +336,7 @@ export default function PayrollTemplatesPage() {
             </div>
 
             <div className="mt-4 pt-4 border-t border-gray-200 text-xs text-gray-500">
-              <p>Created by: {template.createdBy} on {new Date(template.createdOn).toLocaleDateString('en-IN')}</p>
+              <p>Created by: {template.createdBy} on {dateText(template.createdOn, 'en-IN')}</p>
             </div>
           </div>
         ))}

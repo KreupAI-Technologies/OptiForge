@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { AfterSalesPartsService, WarehouseOption } from '@/services/after-sales-parts.service';
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
@@ -503,10 +504,10 @@ export default function PartsRequisitionPage() {
                     <div className="space-y-1">
                       <div className="text-sm font-medium text-gray-900">{requisition.requisitionNumber}</div>
                       <div className="text-xs text-gray-500">
-                        Requested: {new Date(requisition.requestDate).toLocaleDateString()}
+                        Requested: {dateText(requisition.requestDate)}
                       </div>
                       <div className="text-xs text-gray-500">
-                        Required: {new Date(requisition.requiredDate).toLocaleDateString()}
+                        Required: {dateText(requisition.requiredDate)}
                       </div>
                       {requisition.serviceRequestId && (
                         <div className="text-xs text-blue-600">SR: {requisition.serviceRequestId}</div>
@@ -551,7 +552,7 @@ export default function PartsRequisitionPage() {
                     <div className="space-y-1">
                       {requisition.expectedDelivery && (
                         <div className="text-sm text-gray-900">
-                          Expected: {new Date(requisition.expectedDelivery).toLocaleDateString()}
+                          Expected: {dateText(requisition.expectedDelivery)}
                         </div>
                       )}
                       <div className="flex items-center text-xs text-gray-500">
@@ -560,7 +561,7 @@ export default function PartsRequisitionPage() {
                       </div>
                       {requisition.deliveredDate && (
                         <div className="text-xs text-green-600">
-                          Delivered: {new Date(requisition.deliveredDate).toLocaleDateString()}
+                          Delivered: {dateText(requisition.deliveredDate)}
                         </div>
                       )}
                     </div>
@@ -700,28 +701,28 @@ export default function PartsRequisitionPage() {
                 <div className="bg-gray-50 p-3 rounded-lg space-y-3">
                   <div className="flex justify-between">
                     <span className="text-gray-600">Request Date:</span>
-                    <span className="font-medium">{new Date(selectedRequisition.requestDate).toLocaleDateString()}</span>
+                    <span className="font-medium">{dateText(selectedRequisition.requestDate)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Required Date:</span>
-                    <span className="font-medium">{new Date(selectedRequisition.requiredDate).toLocaleDateString()}</span>
+                    <span className="font-medium">{dateText(selectedRequisition.requiredDate)}</span>
                   </div>
                   {selectedRequisition.approvalDate && (
                     <div className="flex justify-between">
                       <span className="text-gray-600">Approved Date:</span>
-                      <span className="font-medium">{new Date(selectedRequisition.approvalDate).toLocaleDateString()}</span>
+                      <span className="font-medium">{dateText(selectedRequisition.approvalDate)}</span>
                     </div>
                   )}
                   {selectedRequisition.expectedDelivery && (
                     <div className="flex justify-between">
                       <span className="text-gray-600">Expected Delivery:</span>
-                      <span className="font-medium">{new Date(selectedRequisition.expectedDelivery).toLocaleDateString()}</span>
+                      <span className="font-medium">{dateText(selectedRequisition.expectedDelivery)}</span>
                     </div>
                   )}
                   {selectedRequisition.deliveredDate && (
                     <div className="flex justify-between">
                       <span className="text-gray-600">Delivered Date:</span>
-                      <span className="font-medium">{new Date(selectedRequisition.deliveredDate).toLocaleDateString()}</span>
+                      <span className="font-medium">{dateText(selectedRequisition.deliveredDate)}</span>
                     </div>
                   )}
                 </div>

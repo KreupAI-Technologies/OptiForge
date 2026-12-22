@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { dateTimeText, percentOf } from '@/lib/date-text';
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -56,7 +57,7 @@ const STATUS_STYLE: Record<string, string> = {
   Cancelled: 'bg-red-100 text-red-800',
   Returned: 'bg-yellow-100 text-yellow-800',
 };
-const fmt = (v?: string | null) => (v ? new Date(v).toLocaleString() : '-');
+const fmt = (v?: string | null) => (v ? dateTimeText(v) : '-');
 const eta = (s: LogisticsShipment) => s.estimatedDeliveryDate || s.plannedDeliveryDate || null;
 const isLate = (s: LogisticsShipment) =>
   !['Delivered', 'Cancelled', 'Returned'].includes(s.status) && !s.arrivedAt && !!eta(s) && new Date(eta(s)!) < new Date();
@@ -147,7 +148,7 @@ function LogisticsTracking() {
     onTime: (() => {
       const done = shipments.filter((s) => s.status === 'Delivered' && s.actualDeliveryDate && eta(s));
       if (!done.length) return null;
-      return Math.round((done.filter((s) => new Date(s.actualDeliveryDate!) <= new Date(eta(s)!)).length / done.length) * 100);
+      return percentOf(done.filter((s) => new Date(s.actualDeliveryDate!) <= new Date(eta(s)!)).length, done.length);
     })(),
   };
 

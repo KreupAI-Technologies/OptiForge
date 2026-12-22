@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, Clock, Loader2, AlertCircle } from 'lucide-react';
@@ -105,7 +106,7 @@ export default function PendingApprovalsReport() {
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600">{r.currentApprover}</td>
                     <td className="px-4 py-3 text-sm text-gray-600">
-                      {r.dueDate ? new Date(r.dueDate).toLocaleDateString('en-IN') : '—'}
+                      {r.dueDate ? dateText(r.dueDate, 'en-IN') : '—'}
                     </td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${slaColor(r.slaStatus)}`}>

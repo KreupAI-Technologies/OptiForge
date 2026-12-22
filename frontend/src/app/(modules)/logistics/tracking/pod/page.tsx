@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,7 +11,7 @@ import { currentPosition, gpsTrackingService, LogisticsShipment, osmUrl, toNum }
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 const fileUrl = (u?: string | null) => (u ? (u.startsWith('http') ? u : `${API}${u}`) : '');
-const fmt = (v?: string | null) => (v ? new Date(v).toLocaleString() : '-');
+const fmt = (v?: string | null) => (v ? dateTimeText(v) : '-');
 
 interface Capture {
   shipment: LogisticsShipment;

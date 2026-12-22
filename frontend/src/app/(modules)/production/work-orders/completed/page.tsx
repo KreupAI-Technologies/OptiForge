@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
@@ -220,7 +221,7 @@ export default function CompletedWorkOrdersPage() {
             <Clock className="h-5 w-5 text-purple-600" />
           </div>
           <div className="text-2xl font-bold text-purple-900">{onTimeDelivery}</div>
-          <div className="text-xs text-purple-700 mt-1">{((onTimeDelivery / totalCompleted) * 100).toFixed(0)}% of orders</div>
+          <div className="text-xs text-purple-700 mt-1">{percentText(onTimeDelivery, totalCompleted, 0)}% of orders</div>
         </div>
 
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3">
@@ -229,7 +230,7 @@ export default function CompletedWorkOrdersPage() {
             <TrendingUp className="h-5 w-5 text-orange-600" />
           </div>
           <div className="text-2xl font-bold text-orange-900">{underBudget}</div>
-          <div className="text-xs text-orange-700 mt-1">{((underBudget / totalCompleted) * 100).toFixed(0)}% of orders</div>
+          <div className="text-xs text-orange-700 mt-1">{percentText(underBudget, totalCompleted, 0)}% of orders</div>
         </div>
       </div>
 
@@ -363,7 +364,7 @@ export default function CompletedWorkOrdersPage() {
                         {order.costVariance <= 0 ? '-' : '+'}₹{Math.abs(order.costVariance).toLocaleString()}
                       </div>
                       <div className="text-xs text-gray-500">
-                        {((Math.abs(order.costVariance) / order.plannedCost) * 100).toFixed(1)}%
+                        {percentText(Math.abs(order.costVariance), order.plannedCost, 1)}%
                       </div>
                     </td>
                     <td className="px-4 py-4">

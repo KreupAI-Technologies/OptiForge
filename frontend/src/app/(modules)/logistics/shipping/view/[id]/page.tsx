@@ -1,4 +1,5 @@
 'use client';
+import { dateTimeText } from '@/lib/date-text';
 import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
@@ -53,7 +54,7 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
         setTrackingEvents(
           [...tracking.events].reverse().map((e, i) => ({
             id: `${e.eventTimestamp}-${i}`,
-            timestamp: new Date(e.eventTimestamp).toLocaleString(),
+            timestamp: dateTimeText(e.eventTimestamp),
             location: e.locationName ?? '',
             status: EVENT_STATUS[e.eventType] ?? e.eventType,
             description: e.description || e.eventType,

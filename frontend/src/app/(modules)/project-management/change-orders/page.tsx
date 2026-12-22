@@ -85,7 +85,7 @@ export default function ChangeOrdersPage() {
   rejected: changeOrders.filter(o => o.status === 'Rejected').length,
   totalCostImpact: changeOrders.reduce((sum, o) => sum + o.impactOnCost, 0),
   avgScheduleImpact: (changeOrders.length > 0
-   ? changeOrders.reduce((sum, o) => sum + Math.abs(o.impactOnSchedule), 0) / changeOrders.length
+   ? changeOrders.reduce((sum, o) => sum + Math.abs(o.impactOnSchedule), 0) / (changeOrders.length || 1)
    : 0).toFixed(1),
  };
 

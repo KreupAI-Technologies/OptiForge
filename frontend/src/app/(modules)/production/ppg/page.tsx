@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, Factory, Calendar, Package, TrendingUp, Activity, CheckCircle, AlertTriangle, ChevronLeft, ChevronRight, Download } from 'lucide-react';
@@ -406,7 +407,7 @@ export default function PPGPage() {
                           {plan.usedCapacity}/{plan.totalCapacity} {plan.capacityUnit}
                         </span>
                         <span className="font-bold text-blue-600">
-                          {(plan.totalCapacity > 0 ? Math.round((plan.usedCapacity / plan.totalCapacity) * 100) : 0)}%
+                          {(plan.totalCapacity > 0 ? percentOf(plan.usedCapacity, plan.totalCapacity) : 0)}%
                         </span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
@@ -425,7 +426,7 @@ export default function PPGPage() {
                       </span>
                     </div>
                     <div className="text-xs text-gray-500 mt-0.5">
-                      {(plan.materialsRequired > 0 ? Math.round((plan.materialsReady / plan.materialsRequired) * 100) : 0)}% Ready
+                      {(plan.materialsRequired > 0 ? percentOf(plan.materialsReady, plan.materialsRequired) : 0)}% Ready
                     </div>
                   </td>
                   <td className="px-3 py-2">
@@ -433,7 +434,7 @@ export default function PPGPage() {
                       {plan.workOrdersCompleted}/{plan.workOrdersTotal}
                     </div>
                     <div className="text-xs text-gray-500">
-                      {(plan.workOrdersTotal > 0 ? Math.round((plan.workOrdersCompleted / plan.workOrdersTotal) * 100) : 0)}% Complete
+                      {(plan.workOrdersTotal > 0 ? percentOf(plan.workOrdersCompleted, plan.workOrdersTotal) : 0)}% Complete
                     </div>
                   </td>
                   <td className="px-3 py-2">

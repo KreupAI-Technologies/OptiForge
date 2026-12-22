@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Building2, ChevronDown, ChevronRight, Users, DollarSign, Package, MapPin, Phone, Mail, Globe, Plus, Edit, Trash2, Eye, Network, ArrowRight } from 'lucide-react';
@@ -97,7 +98,7 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
                     <h3 className="text-xl font-semibold text-gray-900">{node.name}</h3>
                     <div className="flex items-center gap-2 mt-1">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getTypeColor(node.type)}`}>
-                        {(node.type ?? '').charAt(0).toUpperCase() + node.type.slice(1)}
+                        {(node.type ?? '').charAt(0).toUpperCase() + (node.type ?? '').slice(1)}
                       </span>
                       <span className="text-gray-600 text-sm">{node.industry}</span>
                     </div>
@@ -207,7 +208,7 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
 
               {/* Relationship Info */}
               <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center text-sm text-gray-600">
-                <span>Customer since: {new Date(node.relationshipStart).toLocaleDateString()}</span>
+                <span>Customer since: {dateText(node.relationshipStart)}</span>
                 <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                   node.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
                 }`}>

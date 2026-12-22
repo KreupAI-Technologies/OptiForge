@@ -244,11 +244,11 @@ export default function CampaignViewPage() {
                 {campaign.status === 'active' && <CheckCircle className="w-4 h-4" />}
                 {campaign.status === 'paused' && <Pause className="w-4 h-4" />}
                 {campaign.status === 'scheduled' && <Clock className="w-4 h-4" />}
-                {(campaign.status ?? '').charAt(0).toUpperCase() + campaign.status.slice(1)}
+                {(campaign.status ?? '').charAt(0).toUpperCase() + (campaign.status ?? '').slice(1)}
               </span>
               <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm ${getTypeColor(campaign.type)}`}>
                 {getTypeIcon(campaign.type)}
-                {(campaign.type ?? '').charAt(0).toUpperCase() + campaign.type.slice(1)}
+                {(campaign.type ?? '').charAt(0).toUpperCase() + (campaign.type ?? '').slice(1)}
               </span>
             </div>
             <p className="text-gray-600">{campaign.description}</p>
@@ -457,14 +457,14 @@ export default function CampaignViewPage() {
                 <p className="text-sm text-gray-500 mb-1">Campaign Type</p>
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-sm ${getTypeColor(campaign.type)}`}>
                   {getTypeIcon(campaign.type)}
-                  {(campaign.type ?? '').charAt(0).toUpperCase() + campaign.type.slice(1)}
+                  {(campaign.type ?? '').charAt(0).toUpperCase() + (campaign.type ?? '').slice(1)}
                 </span>
               </div>
 
               <div>
                 <p className="text-sm text-gray-500 mb-1">Status</p>
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm border ${getStatusColor(campaign.status)}`}>
-                  {(campaign.status ?? '').charAt(0).toUpperCase() + campaign.status.slice(1)}
+                  {(campaign.status ?? '').charAt(0).toUpperCase() + (campaign.status ?? '').slice(1)}
                 </span>
               </div>
 

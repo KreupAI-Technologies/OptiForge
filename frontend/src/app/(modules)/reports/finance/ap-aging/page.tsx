@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -78,7 +79,7 @@ export default function APAgingReport() {
                     title="Overdue Amount"
                     value={`₹${(data.overdueAmount / 100000).toFixed(1)}L`}
                     color="red"
-                    description={`${((data.overdueAmount / data.totalAP) * 100).toFixed(0)}% of total`}
+                    description={`${percentText(data.overdueAmount, data.totalAP, 0)}% of total`}
                 />
                 <ClickableKPICard
                     title="Vendors with Balance"

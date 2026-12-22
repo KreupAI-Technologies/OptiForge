@@ -330,7 +330,7 @@ export default function PaymentTermsMasterPage() {
       totalTransactions: activeTerms.reduce((sum, t) => sum + t.transactionsCount, 0),
       totalAmount: activeTerms.reduce((sum, t) => sum + t.totalAmount, 0),
       avgCreditPeriod: activeTerms.length
-        ? Math.round(activeTerms.reduce((sum, t) => sum + t.creditPeriod, 0) / activeTerms.length)
+        ? Math.round(activeTerms.reduce((sum, t) => sum + t.creditPeriod, 0) / (activeTerms.length || 1))
         : 0,
     };
   }, [terms]);

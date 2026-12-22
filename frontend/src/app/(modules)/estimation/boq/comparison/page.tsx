@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, GitCompare, TrendingUp, TrendingDown, CheckCircle, AlertTriangle, DollarSign, Percent } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -262,7 +263,7 @@ export default function BOQComparisonPage() {
             <Percent className="h-6 w-6 text-orange-600" />
             <h3 className="font-semibold text-orange-900">Cost Range</h3>
           </div>
-          <p className="text-2xl font-bold text-orange-900 mb-1">{(((getHighestCost() - getLowestCost()) / getLowestCost()) * 100).toFixed(1)}%</p>
+          <p className="text-2xl font-bold text-orange-900 mb-1">{percentText(getHighestCost() - getLowestCost(), getLowestCost(), 1)}%</p>
           <p className="text-sm text-orange-700">Price Variation</p>
           <p className="text-xs text-orange-600 mt-1">₹{((getHighestCost() - getLowestCost()) / 1000).toFixed(0)}K difference</p>
         </div>
@@ -321,7 +322,7 @@ export default function BOQComparisonPage() {
                 {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
                     <p className="text-gray-900">₹{(version.materialCost / 100000).toFixed(2)}L</p>
-                    <p className="text-xs text-gray-600">{((version.materialCost / version.totalCost) * 100).toFixed(0)}%</p>
+                    <p className="text-xs text-gray-600">{percentText(version.materialCost, version.totalCost, 0)}%</p>
                   </td>
                 ))}
               </tr>
@@ -332,7 +333,7 @@ export default function BOQComparisonPage() {
                 {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
                     <p className="text-gray-900">₹{(version.laborCost / 100000).toFixed(2)}L</p>
-                    <p className="text-xs text-gray-600">{((version.laborCost / version.totalCost) * 100).toFixed(0)}%</p>
+                    <p className="text-xs text-gray-600">{percentText(version.laborCost, version.totalCost, 0)}%</p>
                   </td>
                 ))}
               </tr>
@@ -383,7 +384,7 @@ export default function BOQComparisonPage() {
                 {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="py-3 px-4 text-center">
                     <p className="text-sm text-gray-900">{version.submittedBy}</p>
-                    <p className="text-xs text-gray-600">{new Date(version.submittedDate).toLocaleDateString('en-IN')}</p>
+                    <p className="text-xs text-gray-600">{dateText(version.submittedDate, 'en-IN')}</p>
                   </td>
                 ))}
               </tr>

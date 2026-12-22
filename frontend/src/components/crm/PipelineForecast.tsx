@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   TrendingUp,
@@ -66,7 +67,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
   const totalTarget = periods.reduce((sum, p) => sum + p.target, 0);
   const totalClosed = periods.reduce((sum, p) => sum + p.closed, 0);
   const avgAttainment =
-    periods.reduce((sum, p) => sum + (p.committed + p.closed) / p.target, 0) / periods.length;
+    periods.reduce((sum, p) => sum + (p.committed + p.closed) / p.target, 0) / (periods.length || 1);
 
   const getAttainmentColor = (attainment: number) => {
     if (attainment >= 1) return 'text-green-600';
@@ -114,7 +115,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
             <div
               className={`text-sm font-semibold ${getAttainmentColor(totalCommitted / totalTarget)}`}
             >
-              {((totalCommitted / totalTarget) * 100).toFixed(0)}% of target
+              {percentText(totalCommitted, totalTarget, 0)}% of target
             </div>
           </div>
         </div>
@@ -153,7 +154,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
           </div>
           <p className="text-2xl font-bold text-emerald-900">${(totalClosed / 1000).toFixed(0)}K</p>
           <div className="mt-2 text-sm text-emerald-700">
-            {((totalClosed / totalTarget) * 100).toFixed(0)}% achieved
+            {percentText(totalClosed, totalTarget, 0)}% achieved
           </div>
         </div>
       </div>

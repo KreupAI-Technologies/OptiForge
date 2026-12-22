@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
 import {
@@ -75,7 +76,7 @@ export default function CarryingCostPage() {
   const totalInventoryValue = costData.reduce((sum, item) => sum + item.avgInventoryValue, 0);
   const totalCarryingCost = costData.reduce((sum, item) => sum + item.totalCarryingCost, 0);
   const avgCarryingCostRate = totalInventoryValue > 0
-    ? ((totalCarryingCost / totalInventoryValue) * 100).toFixed(1)
+    ? percentText(totalCarryingCost, totalInventoryValue, 1)
     : '0.0';
   const highestCostItem = costData.length > 0
     ? costData.reduce((max, item) => item.totalCarryingCost > max.totalCarryingCost ? item : max, costData[0])

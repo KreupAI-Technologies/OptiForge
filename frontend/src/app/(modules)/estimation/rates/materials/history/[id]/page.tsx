@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { ArrowLeft, TrendingUp, TrendingDown, Calendar, User, DollarSign, Package, Clock } from 'lucide-react'
@@ -92,7 +93,7 @@ export default function MaterialRateHistoryPage() {
 
   // Calculate statistics (guarded against empty history)
   const avgRate = history.length > 0
-    ? history.reduce((sum, h) => sum + h.rate, 0) / history.length
+    ? history.reduce((sum, h) => sum + h.rate, 0) / (history.length || 1)
     : 0
   const maxRate = history.length > 0 ? Math.max(...history.map(h => h.rate)) : 0
   const minRate = history.length > 0 ? Math.min(...history.map(h => h.rate)) : 0
@@ -252,7 +253,7 @@ export default function MaterialRateHistoryPage() {
                         Effective From
                       </p>
                       <p className="text-sm font-medium text-gray-900">
-                        {new Date(record.effectiveFrom).toLocaleDateString('en-IN', {
+                        {dateText(record.effectiveFrom, 'en-IN', {
                           day: 'numeric',
                           month: 'short',
                           year: 'numeric'
@@ -266,7 +267,7 @@ export default function MaterialRateHistoryPage() {
                       </p>
                       <p className="text-sm font-medium text-gray-900">
                         {record.effectiveTo
-                          ? new Date(record.effectiveTo).toLocaleDateString('en-IN', {
+                          ? dateText(record.effectiveTo, 'en-IN', {
                               day: 'numeric',
                               month: 'short',
                               year: 'numeric'

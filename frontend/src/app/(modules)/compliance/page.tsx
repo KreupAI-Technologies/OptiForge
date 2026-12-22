@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Shield, FileText, Lock, AlertCircle, Clock, ArrowRight, Loader2 } from 'lucide-react';
@@ -53,7 +54,7 @@ export default function CompliancePage() {
     const pending = summary?.pending ?? 0;
     const completed = summary?.completed ?? 0;
     const total = summary?.total ?? 0;
-    const score = total > 0 ? Math.round((completed / total) * 100) : 100;
+    const score = total > 0 ? percentOf(completed, total) : 100;
 
     // Recent alerts derived from the newest open data requests.
     const recentAlerts = [...requests]

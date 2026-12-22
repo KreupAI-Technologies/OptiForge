@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import { Shell } from '@/components/sales/DialogShell';
 import { errorText } from '@/services/cpq/http';
@@ -176,7 +177,7 @@ export const money = (value: number | string | undefined, currency = 'INR') =>
   }).format(Number(value) || 0);
 
 export const day = (v?: string | Date | null) =>
-  v ? new Date(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+  v ? dateText(v, 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
 /**
  * Exports several dashboard tables as one CSV: a `section` column names the

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -10,7 +11,7 @@ export { Shell };
 
 export const errText = (e: unknown, f = 'Something went wrong') => (e instanceof Error ? e.message : f);
 export const day = (s?: string | null) => (s ? String(s).slice(0, 10) : '—');
-export const when = (s?: string | null) => (s ? new Date(s).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+export const when = (s?: string | null) => (s ? dateTimeText(s, 'en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 export const money = (n?: number | string | null) =>
   n === undefined || n === null || n === ''
     ? '—'

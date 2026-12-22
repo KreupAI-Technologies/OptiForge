@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Hash, Search, Edit, CheckCircle, AlertTriangle, UserPlus, Download, X, Save, FileText, ExternalLink, Upload, Mail, User, CreditCard, Users } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -63,7 +64,7 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
               </div>
               <div>
                 <p className="text-blue-700">Date of Joining</p>
-                <p className="font-medium text-blue-900">{new Date(employee.dateOfJoining).toLocaleDateString('en-IN')}</p>
+                <p className="font-medium text-blue-900">{dateText(employee.dateOfJoining, 'en-IN')}</p>
               </div>
             </div>
           </div>
@@ -898,7 +899,7 @@ export default function UANManagementPage() {
                   {employee.designation} • {employee.department}
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
-                  Joined: {new Date(employee.dateOfJoining).toLocaleDateString('en-IN')}
+                  Joined: {dateText(employee.dateOfJoining, 'en-IN')}
                 </p>
               </div>
               <button
@@ -979,7 +980,7 @@ export default function UANManagementPage() {
                   <div>
                     <p className="text-xs text-purple-700 mb-1">Last Updated</p>
                     <p className="text-sm font-medium text-purple-900">
-                      {new Date(employee.lastUpdated).toLocaleDateString('en-IN', {
+                      {dateText(employee.lastUpdated, 'en-IN', {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric'

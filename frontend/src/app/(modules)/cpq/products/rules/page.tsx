@@ -324,7 +324,7 @@ export default function CPQProductsRulesPage() {
             <div>
               <p className="text-sm font-medium text-orange-600">Avg Products</p>
               <p className="text-2xl font-bold text-orange-900 mt-1">
-                {rules.length > 0 ? Math.round(rules.reduce((sum, r) => sum + r.affectedProducts, 0) / rules.length) : 0}
+                {rules.length > 0 ? Math.round(rules.reduce((sum, r) => sum + r.affectedProducts, 0) / (rules.length || 1)) : 0}
               </p>
               <p className="text-xs text-orange-700 mt-1">Per rule</p>
             </div>

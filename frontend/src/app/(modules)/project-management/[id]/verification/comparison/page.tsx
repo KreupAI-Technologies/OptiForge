@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import {
@@ -220,7 +221,7 @@ export default function ComparisonToolsPage() {
                                     <h3 className="text-xs font-bold text-gray-900 leading-relaxed mb-1">{issue.description}</h3>
                                     <div className="text-[10px] text-gray-400 font-bold flex items-center gap-2">
                                         <Split className="w-3 h-3" />
-                                        {issue.type} • {new Date(issue.createdAt).toLocaleDateString()}
+                                        {issue.type} • {dateText(issue.createdAt)}
                                     </div>
 
                                     <div className="mt-4 pt-4 border-t border-gray-100 flex gap-2">

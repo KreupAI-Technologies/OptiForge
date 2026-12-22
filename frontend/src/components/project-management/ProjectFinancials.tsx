@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -271,7 +272,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                             ></div>
                         </div>
                         <p className="text-xs text-gray-500 mt-1">
-                            {((financials.totalExpenditure / financials.budget) * 100).toFixed(1)}% of budget utilized
+                            {percentText(financials.totalExpenditure, financials.budget, 1)}% of budget utilized
                         </p>
                     </CardContent>
                 </Card>
@@ -299,7 +300,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                             ₹{(financials.margin ?? 0).toLocaleString()}
                         </div>
                         <p className="text-xs text-purple-600 mt-1">
-                            {((financials.margin / financials.totalIncome) * 100).toFixed(1)}% Profit Margin
+                            {percentText(financials.margin, financials.totalIncome, 1)}% Profit Margin
                         </p>
                     </CardContent>
                 </Card>

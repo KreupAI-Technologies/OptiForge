@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { FinanceService } from '@/services/finance.service';
 import {
@@ -299,7 +300,7 @@ export default function VendorManagementPage() {
   };
 
   const getCreditUtilization = (outstanding: number, limit: number) => {
-    return ((outstanding / limit) * 100).toFixed(1);
+    return percentText(outstanding, limit, 1);
   };
 
   const filteredVendors = vendors.filter(vendor => {
@@ -385,7 +386,7 @@ export default function VendorManagementPage() {
                 <DollarSign className="h-5 w-5 text-yellow-600" />
               </div>
               <p className="text-2xl font-bold text-yellow-900">₹{(vendorStats.totalOutstanding / 1000000).toFixed(1)}M</p>
-              <p className="text-xs text-yellow-600 mt-1">{vendorStats.totalCreditLimit > 0 ? ((vendorStats.totalOutstanding / vendorStats.totalCreditLimit) * 100).toFixed(1) : '0.0'}% utilized</p>
+              <p className="text-xs text-yellow-600 mt-1">{vendorStats.totalCreditLimit > 0 ? percentText(vendorStats.totalOutstanding, vendorStats.totalCreditLimit, 1) : '0.0'}% utilized</p>
             </div>
 
             <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">

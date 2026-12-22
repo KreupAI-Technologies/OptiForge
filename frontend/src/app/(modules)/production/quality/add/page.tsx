@@ -1,4 +1,5 @@
 "use client";
+import { percentText } from '@/lib/date-text';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 import React, { useState, useEffect } from "react";
@@ -459,7 +460,7 @@ const QualityInspectionAddPage = () => {
   const calculatePassRate = () => {
     const passed = testParameters.filter((p) => p.result === "pass").length;
     return testParameters.length > 0
-      ? ((passed / testParameters.length) * 100).toFixed(1)
+      ? percentText(passed, testParameters.length, 1)
       : "0.0";
   };
 

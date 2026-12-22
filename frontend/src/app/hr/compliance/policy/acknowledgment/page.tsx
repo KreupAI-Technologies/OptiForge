@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { CheckCircle, Search, Clock, AlertCircle, FileText, Download } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
@@ -260,7 +261,7 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc((ack.acknowl
             <div>
               <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">Acknowledged</p>
               <p className="text-3xl font-bold text-green-900 mt-1">{stats.acknowledged}</p>
-              <p className="text-xs text-green-700 mt-1">{stats.total ? Math.round((stats.acknowledged / stats.total) * 100) : 0}% completion</p>
+              <p className="text-xs text-green-700 mt-1">{stats.total ? percentOf(stats.acknowledged, stats.total) : 0}% completion</p>
             </div>
             <CheckCircle className="h-10 w-10 text-green-600 opacity-60" />
           </div>
@@ -373,20 +374,20 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc((ack.acknowl
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Assigned Date</p>
                     <p className="text-sm font-bold text-gray-900">
-                      {new Date(ack.assignedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(ack.assignedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Due Date</p>
                     <p className="text-sm font-bold text-gray-900">
-                      {new Date(ack.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(ack.dueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   {ack.acknowledgmentDate && (
                     <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                       <p className="text-xs text-green-600 uppercase font-medium mb-1">Acknowledged On</p>
                       <p className="text-sm font-bold text-green-900">
-                        {new Date(ack.acknowledgmentDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {dateText(ack.acknowledgmentDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                     </div>
                   )}
@@ -414,7 +415,7 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc((ack.acknowl
                   <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200 mb-2">
                     <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Last Reminder Sent</p>
                     <p className="text-sm text-yellow-900">
-                      {new Date(ack.lastReminderDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(ack.lastReminderDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                 )}

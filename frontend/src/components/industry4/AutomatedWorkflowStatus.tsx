@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState } from 'react';
 import { CheckCircle2, Clock, Pause, Play, Power, Workflow, XCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -76,7 +77,7 @@ export function AutomatedWorkflowStatus({
         </CardTitle>
         <p className="text-xs text-gray-500">
           {workflows.length} defined · {workflows.filter((w) => w.status === 'active').length} active · {runs} recorded run{runs === 1 ? '' : 's'}
-          {runs > 0 ? ` (${Math.round((ok / runs) * 100)}% succeeded)` : ''}
+          {runs > 0 ? ` (${percentOf(ok, runs)}% succeeded)` : ''}
         </p>
       </CardHeader>
       <CardContent className="space-y-2">

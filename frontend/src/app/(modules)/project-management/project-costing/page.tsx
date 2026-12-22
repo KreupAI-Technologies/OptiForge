@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { projectCostingService } from '@/services/project-costing.service';
@@ -477,7 +478,7 @@ export default function ProjectCostingPage() {
          style={{ width: `${Math.min((project.actualCost / project.totalBudget) * 100, 100)}%` }}
         ></div>
         <div className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-gray-700">
-         {((project.actualCost / project.totalBudget) * 100).toFixed(1)}% Utilized
+         {percentText(project.actualCost, project.totalBudget, 1)}% Utilized
         </div>
        </div>
       </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { AfterSalesPagesService, type AfterSalesDashboard } from '@/services/after-sales-pages.service';
 import { useRouter } from 'next/navigation';
@@ -432,7 +433,7 @@ export default function AfterSalesDashboard() {
                   <div className="flex items-center gap-2 ml-4">
                     <div className="text-right">
                       <p className="text-sm font-medium text-blue-600">
-                        {new Date(install.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                        {dateText(install.date, 'en-IN', { day: '2-digit', month: 'short' })}
                       </p>
                     </div>
                     <button
@@ -589,7 +590,7 @@ export default function AfterSalesDashboard() {
                       <div>
                         <h3 className="text-lg font-bold text-blue-900">Scheduled Date</h3>
                         <p className="text-sm text-blue-700">
-                          {new Date(selectedInstallation.date).toLocaleDateString('en-IN', {
+                          {dateText(selectedInstallation.date, 'en-IN', {
                             weekday: 'long',
                             year: 'numeric',
                             month: 'long',
@@ -814,7 +815,7 @@ export default function AfterSalesDashboard() {
                   Close
                 </button>
                 <button
-                  onClick={() => router.push('/after-sales-service/dashboard')}
+                  onClick={() => router.push('/after-sales-service/dashboard/analytics')}
                   className="px-6 py-2 bg-orange-600 text-white rounded-lg font-medium hover:bg-orange-700 transition-colors flex items-center gap-2"
                 >
                   View Full Analytics

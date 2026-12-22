@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { GitBranch, Search, Filter, PlusCircle, Download, AlertTriangle, CheckCircle, Clock, DollarSign, Calendar } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -348,7 +349,7 @@ export default function ChangeRequestsPage() {
                   <span>•</span>
                   <span>Requested by {change.requestedBy}</span>
                   <span>•</span>
-                  <span>{new Date(change.requestDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                  <span>{dateText(change.requestDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                 </div>
               </div>
             </div>
@@ -400,7 +401,7 @@ export default function ChangeRequestsPage() {
                     <CheckCircle className="h-4 w-4" />
                     <p className="text-sm font-medium">
                       {change.status === 'rejected' ? 'Rejected' : 'Approved'} by {change.approvedBy}
-                      {change.approvalDate && ` on ${new Date(change.approvalDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
+                      {change.approvalDate && ` on ${dateText(change.approvalDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
                     </p>
                   </div>
                 )}
@@ -408,7 +409,7 @@ export default function ChangeRequestsPage() {
                   <div className="flex items-center gap-2 mb-2">
                     <Clock className="h-4 w-4" />
                     <p className="text-sm font-medium">
-                      Implemented on {new Date(change.implementationDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      Implemented on {dateText(change.implementationDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                 )}

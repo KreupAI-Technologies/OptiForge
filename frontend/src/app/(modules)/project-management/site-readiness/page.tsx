@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle, XCircle, AlertTriangle, Package, ClipboardCheck } from 'lucide-react';
@@ -293,7 +294,7 @@ export default function SiteReadinessPage() {
                 <div className="text-xs space-y-2">
                   <div className="flex justify-between">
                     <span className="text-gray-500">Last Checked:</span>
-                    <span className="font-medium">{lastChecked ? new Date(lastChecked).toLocaleDateString('en-IN') : 'Never'}</span>
+                    <span className="font-medium">{lastChecked ? dateText(lastChecked, 'en-IN') : 'Never'}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">Project Code:</span>

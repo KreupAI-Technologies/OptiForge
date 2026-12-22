@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -304,7 +305,7 @@ export default function InProgressWorkOrdersPage() {
           const statusInfo = getStatusBadge(order.status);
           const StatusIcon = statusInfo.icon;
           const completedQty = order.produced + order.rejected;
-          const successRate = order.produced > 0 ? ((order.produced / completedQty) * 100).toFixed(1) : '0.0';
+          const successRate = order.produced > 0 ? percentText(order.produced, completedQty, 1) : '0.0';
 
           return (
             <div key={order.id} className="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow">

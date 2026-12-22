@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { LiveTabShell, StatCard, useLoader } from '@/components/ui/LiveTabShell';
 import { talentMetrics } from './talent-analytics';
@@ -18,7 +19,7 @@ function Bars({ title, rows, total, empty }: { title: string; rows: Array<{ labe
             <div key={r.label}>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-700">{r.label}</span>
-                <span className="font-medium text-gray-900">{r.count} <span className="text-gray-400">({Math.round((r.count / total) * 100)}%)</span></span>
+                <span className="font-medium text-gray-900">{r.count} <span className="text-gray-400">({percentOf(r.count, total)}%)</span></span>
               </div>
               <div className="mt-1 h-2 rounded-full bg-gray-100">
                 <div className="h-2 rounded-full bg-indigo-500" style={{ width: `${(r.count / total) * 100}%` }} />

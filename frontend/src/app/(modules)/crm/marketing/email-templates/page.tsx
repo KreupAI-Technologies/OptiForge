@@ -171,9 +171,9 @@ export default function EmailTemplatesPage() {
     totalTemplates: templates.length,
     activeTemplates: templates.filter(t => t.status === 'active').length,
     totalSent: templates.reduce((sum, t) => sum + t.usageCount, 0),
-    avgOpenRate: templates.length ? templates.reduce((sum, t) => sum + t.openRate, 0) / templates.length : 0,
-    avgClickRate: templates.length ? templates.reduce((sum, t) => sum + t.clickRate, 0) / templates.length : 0,
-    avgConversionRate: templates.length ? templates.reduce((sum, t) => sum + t.conversionRate, 0) / templates.length : 0
+    avgOpenRate: templates.length ? templates.reduce((sum, t) => sum + t.openRate, 0) / (templates.length || 1) : 0,
+    avgClickRate: templates.length ? templates.reduce((sum, t) => sum + t.clickRate, 0) / (templates.length || 1) : 0,
+    avgConversionRate: templates.length ? templates.reduce((sum, t) => sum + t.conversionRate, 0) / (templates.length || 1) : 0
   };
 
   const getCategoryColor = (category: string) => {

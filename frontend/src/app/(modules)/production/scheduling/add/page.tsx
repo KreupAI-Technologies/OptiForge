@@ -1,5 +1,6 @@
 "use client";
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ProductionOrphanService } from "@/services/production/production-orphan.service";
@@ -293,7 +294,7 @@ const ProductionSchedulingAddPage = () => {
         });
 
       const allocated = wos.reduce((sum, wo) => sum + wo.estimatedHours, 0);
-      const wcUtil = Math.round((allocated / CAPACITY_HOURS) * 100);
+      const wcUtil = percentOf(allocated, CAPACITY_HOURS);
       if (wcUtil > 90) {
         conflictList.push(`${workCenter} capacity at ${wcUtil}% - approaching limit`);
       }

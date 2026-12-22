@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -61,7 +62,7 @@ function toView(o: FulfilmentOrder): OrderView {
     };
 }
 
-const when = (iso?: string) => (iso ? new Date(iso).toLocaleString() : '');
+const when = (iso?: string) => (iso ? dateTimeText(iso) : '');
 
 /** What was recorded on the order: PO, contact, terms, notes, and who confirmed and approved it. */
 function OrderRecord({ order }: { order: FulfilmentOrder }) {

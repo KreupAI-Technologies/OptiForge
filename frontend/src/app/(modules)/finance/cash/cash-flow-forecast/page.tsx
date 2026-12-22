@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { AlertTriangle, Download, Save, Trash2 } from 'lucide-react'
 import { useLoader } from '@/components/ui/LiveTabShell'
@@ -267,7 +268,7 @@ export default function CashFlowForecastPage() {
                       <div className="h-2 rounded bg-gray-100">
                         <div
                           className={`h-2 rounded ${p.closingBalance < 0 ? 'bg-red-500' : 'bg-cyan-500'}`}
-                          style={{ width: `${Math.round((Math.abs(p.closingBalance) / maxAbs) * 100)}%` }}
+                          style={{ width: `${percentOf(Math.abs(p.closingBalance), maxAbs)}%` }}
                         />
                       </div>
                     </td>

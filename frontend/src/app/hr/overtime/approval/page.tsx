@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { CheckCircle, XCircle, Clock, Check, X, AlertCircle, Search, Filter, Calendar } from 'lucide-react';
 import DataTable from '@/components/DataTable';
@@ -119,7 +120,7 @@ export default function OTApprovalPage() {
         <div>
           <div className="font-semibold text-gray-900">{v}</div>
           <div className="text-xs text-gray-500">
-            {new Date(row.requestDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+            {dateText(row.requestDate, 'en-IN', { day: 'numeric', month: 'short' })}
           </div>
         </div>
       )
@@ -149,7 +150,7 @@ export default function OTApprovalPage() {
       render: (v: string, row: OvertimeApproval) => (
         <div>
           <div className="font-medium text-gray-900">
-            {new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+            {dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
           </div>
           <div className="text-xs text-gray-500">{row.shiftType}</div>
         </div>

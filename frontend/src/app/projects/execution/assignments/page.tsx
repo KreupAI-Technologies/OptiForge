@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
 import { UserPlus, Search, Filter, PlusCircle, Users, Calendar, Clock, AlertTriangle, CheckCircle2, User } from 'lucide-react';
 import { pmPlanningService } from '@/services/pm-planning.service';
@@ -131,7 +132,7 @@ export default function TaskAssignmentsPage() {
   const totalEstimated = assignments.reduce((sum, a) => sum + a.estimatedHours, 0);
   const totalActual = assignments.reduce((sum, a) => sum + a.actualHours, 0);
   const avgUtilization = assignments.length
-    ? Math.round(assignments.reduce((sum, a) => sum + a.utilizationPercent, 0) / assignments.length)
+    ? Math.round(assignments.reduce((sum, a) => sum + a.utilizationPercent, 0) / (assignments.length || 1))
     : 0;
 
   return (
@@ -341,7 +342,7 @@ export default function TaskAssignmentsPage() {
                     <div className="flex flex-col text-sm">
                       <span className="text-gray-900">{a.actualHours}h / {a.estimatedHours}h</span>
                       <span className="text-xs text-gray-500">
-                        {a.estimatedHours > 0 ? Math.round((a.actualHours / a.estimatedHours) * 100) : 0}% complete
+                        {a.estimatedHours > 0 ? percentOf(a.actualHours, a.estimatedHours) : 0}% complete
                       </span>
                     </div>
                   </td>

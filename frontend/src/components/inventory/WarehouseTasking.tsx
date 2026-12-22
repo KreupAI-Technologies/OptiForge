@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle, Loader2, MapPin, Package, Play, RefreshCw, User, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -394,7 +395,7 @@ export default function WarehouseTasking() {
                     <div>
                       <p className="text-gray-600">Due</p>
                       <p className={`font-semibold ${overdue ? 'text-red-600' : 'text-orange-600'}`}>
-                        {task.dueAt ? new Date(task.dueAt).toLocaleString() : '-'}
+                        {task.dueAt ? dateTimeText(task.dueAt) : '-'}
                       </p>
                     </div>
                     <div>
@@ -404,7 +405,7 @@ export default function WarehouseTasking() {
                     {task.completedAt && (
                       <div>
                         <p className="text-gray-600">Completed</p>
-                        <p className="font-semibold text-gray-900">{new Date(task.completedAt).toLocaleString()}</p>
+                        <p className="font-semibold text-gray-900">{dateTimeText(task.completedAt)}</p>
                       </div>
                     )}
                   </div>

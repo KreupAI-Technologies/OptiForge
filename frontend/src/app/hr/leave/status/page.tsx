@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, timeText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Clock, Search, Filter, X, Calendar, CheckCircle, XCircle, AlertCircle, FileText, Download, Trash2 } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -165,11 +166,11 @@ export default function LeaveStatusPage() {
       render: (_, row) => (
         <div>
           <div className="text-sm text-gray-900">
-            {new Date(row.fromDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+            {dateText(row.fromDate, 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
             {row.fromDate !== row.toDate && (
               <>
                 <br />
-                to {new Date(row.toDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                to {dateText(row.toDate, 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
               </>
             )}
           </div>
@@ -200,10 +201,10 @@ export default function LeaveStatusPage() {
       sortable: true,
       render: (value) => (
         <div className="text-sm text-gray-600">
-          {new Date(value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+          {dateText(value, 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
           <br />
           <span className="text-xs text-gray-500">
-            {new Date(value).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+            {timeText(value, 'en-GB', { hour: '2-digit', minute: '2-digit' })}
           </span>
         </div>
       )
@@ -227,7 +228,7 @@ export default function LeaveStatusPage() {
             <div className="text-sm">
               <div className="text-gray-900 font-medium">{row.approvedBy}</div>
               <div className="text-xs text-gray-500">
-                {row.approvedOn && new Date(row.approvedOn).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+                {row.approvedOn && dateText(row.approvedOn, 'en-GB', { day: '2-digit', month: 'short' })}
               </div>
             </div>
           );
@@ -236,7 +237,7 @@ export default function LeaveStatusPage() {
             <div className="text-sm">
               <div className="text-red-900 font-medium">{row.rejectedBy}</div>
               <div className="text-xs text-red-600">
-                {row.rejectedOn && new Date(row.rejectedOn).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+                {row.rejectedOn && dateText(row.rejectedOn, 'en-GB', { day: '2-digit', month: 'short' })}
               </div>
             </div>
           );
@@ -565,7 +566,7 @@ export default function LeaveStatusPage() {
                     <div>
                       <div className="text-xs text-blue-600 mb-1">From</div>
                       <div className="text-sm font-semibold text-blue-900">
-                        {new Date(selectedTransaction.fromDate).toLocaleDateString('en-GB', {
+                        {dateText(selectedTransaction.fromDate, 'en-GB', {
                           weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
                         })}
                       </div>
@@ -574,7 +575,7 @@ export default function LeaveStatusPage() {
                     <div>
                       <div className="text-xs text-blue-600 mb-1">To</div>
                       <div className="text-sm font-semibold text-blue-900">
-                        {new Date(selectedTransaction.toDate).toLocaleDateString('en-GB', {
+                        {dateText(selectedTransaction.toDate, 'en-GB', {
                           weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
                         })}
                       </div>
@@ -613,7 +614,7 @@ export default function LeaveStatusPage() {
                     <div className="flex-1">
                       <div className="text-sm font-medium text-gray-900">Application Submitted</div>
                       <div className="text-xs text-gray-500">
-                        {new Date(selectedTransaction.appliedOn).toLocaleDateString('en-GB', {
+                        {dateText(selectedTransaction.appliedOn, 'en-GB', {
                           day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
                         })}
                       </div>
@@ -626,7 +627,7 @@ export default function LeaveStatusPage() {
                       <div className="flex-1">
                         <div className="text-sm font-medium text-green-900">Approved by {selectedTransaction.approvedBy}</div>
                         <div className="text-xs text-gray-500">
-                          {new Date(selectedTransaction.approvedOn).toLocaleDateString('en-GB', {
+                          {dateText(selectedTransaction.approvedOn, 'en-GB', {
                             day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
                           })}
                         </div>
@@ -640,7 +641,7 @@ export default function LeaveStatusPage() {
                       <div className="flex-1">
                         <div className="text-sm font-medium text-red-900">Rejected by {selectedTransaction.rejectedBy}</div>
                         <div className="text-xs text-gray-500 mb-2">
-                          {new Date(selectedTransaction.rejectedOn).toLocaleDateString('en-GB', {
+                          {dateText(selectedTransaction.rejectedOn, 'en-GB', {
                             day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
                           })}
                         </div>
@@ -659,7 +660,7 @@ export default function LeaveStatusPage() {
                       <div className="flex-1">
                         <div className="text-sm font-medium text-gray-900">Application Withdrawn</div>
                         <div className="text-xs text-gray-500">
-                          {new Date(selectedTransaction.cancelledOn).toLocaleDateString('en-GB', {
+                          {dateText(selectedTransaction.cancelledOn, 'en-GB', {
                             day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
                           })}
                         </div>

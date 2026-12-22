@@ -118,7 +118,7 @@ export default function AddInteractionPage() {
       await crmService.interactions.create(payload);
       addToast({
         title: 'Interaction Logged',
-        message: `${(formData.type ?? '').charAt(0).toUpperCase() + formData.type.slice(1)} with ${formData.customer} has been logged successfully`,
+        message: `${(formData.type ?? '').charAt(0).toUpperCase() + (formData.type ?? '').slice(1)} with ${formData.customer} has been logged successfully`,
         variant: 'success'
       });
       router.push('/crm/interactions');

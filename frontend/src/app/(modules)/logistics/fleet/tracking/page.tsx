@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, Gauge, MapPin, Navigation, Plus, RefreshCw, Search, Truck, X } from 'lucide-react';
@@ -10,7 +11,7 @@ import apiClient from '@/lib/api-client';
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { VEHICLE_FIELDS } from '@/components/logistics/record-fields';
 
-const fmt = (v?: string | null) => (v ? new Date(v).toLocaleString() : '-');
+const fmt = (v?: string | null) => (v ? dateTimeText(v) : '-');
 
 function stateOf(v: FleetVehicle): { label: string; color: string; cls: string } {
   if (v.silent) return { label: 'GPS silent', color: '#dc2626', cls: 'bg-red-100 text-red-700' };

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { FinanceService } from '@/services/finance.service';
@@ -403,7 +404,7 @@ export default function PaymentsPage() {
                       <div className="text-xs text-gray-400 font-mono mt-1">{payment.vendorCode}</div>
                     </td>
                     <td className="px-3 py-2 text-white text-sm">
-                      {new Date(payment.paymentDate).toLocaleDateString()}
+                      {dateText(payment.paymentDate)}
                     </td>
                     <td className="px-3 py-2">
                       {getMethodBadge(payment.paymentMethod)}
@@ -422,7 +423,7 @@ export default function PaymentsPage() {
                       {getStatusBadge(payment.status)}
                       {payment.processedDate && (
                         <div className="text-xs text-gray-400 mt-1">
-                          {new Date(payment.processedDate).toLocaleDateString()}
+                          {dateText(payment.processedDate)}
                         </div>
                       )}
                     </td>

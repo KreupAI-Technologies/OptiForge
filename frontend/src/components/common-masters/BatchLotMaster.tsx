@@ -6,6 +6,7 @@ import {
   XCircle, Calendar, Hash, AlertCircle, Clock,
   MapPin, Thermometer, TrendingDown, Box, FileText
 } from 'lucide-react';
+import { ItemOptions } from '@/components/ui/MasterOptions';
 import { manufacturingMastersService, Batch as BackendBatch } from '../../services/manufacturing-masters.service';
 import { lookup } from '@/lib/lookup';
 
@@ -15,6 +16,7 @@ interface BatchLot {
   lotNumber: string;
   item: string;
   itemCode: string;
+  itemId: string;
   quantity: number;
   uom: string;
   manufacturingDate: Date;
@@ -71,8 +73,9 @@ export default function BatchLotMaster() {
         id: b.id,
         batchNumber: b.batchNumber,
         lotNumber: `LOT-${b.batchNumber.substring((b.batchNumber ?? []).length - 5)}`,
-        item: 'Various Items',
-        itemCode: b.itemId || 'N/A',
+        item: b.item?.name ?? '',
+        itemCode: b.item?.code ?? '',
+        itemId: b.itemId ?? '',
         quantity: b.quantity || 0,
         uom: 'units',
         manufacturingDate: b.manufacturingDate ? new Date(b.manufacturingDate) : new Date(),
@@ -111,7 +114,7 @@ export default function BatchLotMaster() {
   const [form, setForm] = useState({
     batchNumber: '',
     lotNumber: '',
-    itemCode: '',
+    itemId: '',
     quantity: 0,
     uom: 'units',
     warehouse: '',
@@ -127,7 +130,7 @@ export default function BatchLotMaster() {
     setForm({
       batchNumber: '',
       lotNumber: '',
-      itemCode: '',
+      itemId: '',
       quantity: 0,
       uom: 'units',
       warehouse: '',
@@ -145,7 +148,7 @@ export default function BatchLotMaster() {
     setForm({
       batchNumber: batch.batchNumber,
       lotNumber: batch.lotNumber,
-      itemCode: batch.itemCode,
+      itemId: batch.itemId,
       quantity: batch.quantity,
       uom: batch.uom,
       warehouse: batch.warehouse,
@@ -167,7 +170,7 @@ export default function BatchLotMaster() {
       setModalError(null);
       const payload = {
         batchNumber: form.batchNumber,
-        itemId: form.itemCode,
+        itemId: form.itemId,
         quantity: Number(form.quantity) || 0,
         status: form.status,
         companyId: '1'
@@ -490,15 +493,16 @@ export default function BatchLotMaster() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Item Code *
+                      Item *
                     </label>
-                    <input
-                      type="text"
-                      value={form.itemCode}
-                      onChange={(e) => setForm({ ...form, itemCode: e.target.value })}
+                    <select
+                      value={form.itemId}
+                      onChange={(e) => setForm({ ...form, itemId: e.target.value })}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                      placeholder="Select item"
-                    />
+                    >
+                      <option value="">Select item</option>
+                      <ItemOptions />
+                    </select>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>

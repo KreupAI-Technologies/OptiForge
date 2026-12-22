@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -26,7 +27,7 @@ import { LogInteractionDialog } from '@/components/crm/LogInteractionDialog';
 
 const money = (v: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v || 0);
-const day = (v: string | null | undefined) => (v ? new Date(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-');
+const day = (v: string | null | undefined) => (v ? dateText(v, 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-');
 const label = (s: string | null | undefined) => (s ? s.replace(/_/g, ' ') : '-');
 
 const KIND_META: Record<TimelineKind, { label: string; icon: React.ElementType; tone: string }> = {

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText, timeText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
 import { Search, Filter, BarChart3, TrendingUp, CheckCircle, AlertCircle, Calendar, MapPin, Download, X, Eye, Clock, User, Wrench } from 'lucide-react';
@@ -103,9 +104,9 @@ export default function FTFAnalyticsPage() {
     total: mockFTFRecords.length,
     ftf: ftfCount,
     notFtf: mockFTFRecords.filter(r => !r.ftfStatus).length,
-    ftfRate: hasRecords ? ((ftfCount / mockFTFRecords.length) * 100).toFixed(1) : '0.0',
+    ftfRate: hasRecords ? percentText(ftfCount, mockFTFRecords.length, 1) : '0.0',
     avgResolutionTime: hasRecords
-      ? (mockFTFRecords.reduce((sum, r) => sum + r.resolutionTime, 0) / mockFTFRecords.length).toFixed(0)
+      ? (mockFTFRecords.reduce((sum, r) => sum + r.resolutionTime, 0) / (mockFTFRecords.length || 1)).toFixed(0)
       : '0',
     bestPerformer: hasRecords
       ? mockFTFRecords.reduce((best, current) => (current.resolutionTime < best.resolutionTime ? current : best))
@@ -121,7 +122,7 @@ export default function FTFAnalyticsPage() {
       region,
       total: regionRecords.length,
       ftf: ftfCount,
-      rate: ((ftfCount / (regionRecords.length || 1)) * 100).toFixed(1)
+      rate: percentText(ftfCount, regionRecords.length || 1, 1)
     };
   });
 
@@ -365,7 +366,7 @@ export default function FTFAnalyticsPage() {
                   </div>
                   <div className="bg-white bg-opacity-60 p-3 rounded-lg">
                     <p className="text-xs text-gray-600 mb-1">Service Date</p>
-                    <p className="text-sm font-semibold text-gray-900">{new Date(record.serviceDate).toLocaleDateString('en-IN')}</p>
+                    <p className="text-sm font-semibold text-gray-900">{dateText(record.serviceDate, 'en-IN')}</p>
                   </div>
                   <div className="bg-white bg-opacity-60 p-3 rounded-lg">
                     <p className="text-xs text-gray-600 mb-1">Category</p>
@@ -445,7 +446,7 @@ export default function FTFAnalyticsPage() {
                     </div>
                     <div>
                       <p className="text-xs text-blue-700 font-medium">Service Date</p>
-                      <p className="text-sm text-gray-900 font-semibold">{new Date(selectedRecord.serviceDate).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                      <p className="text-sm text-gray-900 font-semibold">{dateText(selectedRecord.serviceDate, 'en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
                     </div>
                   </div>
                 </div>
@@ -489,7 +490,7 @@ export default function FTFAnalyticsPage() {
                     <div className="bg-emerald-600 rounded-full w-3 h-3"></div>
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-gray-900">Service Initiated</p>
-                      <p className="text-xs text-gray-600">{new Date(selectedRecord.serviceDate).toLocaleTimeString('en-IN')} - Technician assigned and dispatched</p>
+                      <p className="text-xs text-gray-600">{timeText(selectedRecord.serviceDate, 'en-IN')} - Technician assigned and dispatched</p>
                     </div>
                   </div>
                   <div className="ml-1.5 border-l-2 border-emerald-300 h-6"></div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
 import { Calendar, Search, Filter, Download, PlusCircle, Users, Clock, AlertTriangle, CheckCircle2, User, Briefcase } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -184,7 +185,7 @@ export default function ResourceCalendarPage() {
   const scheduledEvents = resourceEvents.filter(e => e.status === 'scheduled').length;
   const completedEvents = resourceEvents.filter(e => e.status === 'completed').length;
   const totalBillableHours = resourceEvents.filter(e => e.billable).reduce((sum, e) => sum + e.durationHrs, 0);
-  const avgUtilization = totalEvents > 0 ? Math.round((totalBillableHours / (totalEvents * 8)) * 100) : 0;
+  const avgUtilization = totalEvents > 0 ? percentOf(totalBillableHours, totalEvents * 8) : 0;
   const activeResources = new Set(resourceEvents.map(e => e.resourceName)).size;
 
   return (
