@@ -69,13 +69,14 @@ VALUES
   ('91110cff-5deb-4db7-8292-9211bf8e5798', 'GBP', 'Pound Sterling', '£', '£', 2, 0, now())
 ON CONFLICT DO NOTHING;
 
+-- The currencies may already exist under other ids, so look them up by code.
 INSERT INTO "core_exchange_rates"
   ("id", "companyId", "fromCurrencyId", "toCurrencyId", "rate", "effectiveDate", "updatedAt")
 VALUES
-  ('08299ef7-003a-4c6c-85af-4d9913171ae6', :company, '5bd45d9b-1ff2-48e5-8a33-c6dcc8dfacd4', '3ad91e8d-ce7a-4bf3-8486-791824d46304', 84.35, CURRENT_DATE - 7 + TIME '10:00', now()),
-  ('2780855e-1044-43ce-8666-c5db0aa06d93', :company, 'fa54e636-37dd-4e73-8ff2-c99be0c28dd9', '3ad91e8d-ce7a-4bf3-8486-791824d46304', 91.2, CURRENT_DATE - 7 + TIME '10:00', now()),
-  ('b8933d4a-edc6-4b14-8d8d-d5c356483c95', :company, '729b3256-ac53-4a05-8890-8caaeead686f', '3ad91e8d-ce7a-4bf3-8486-791824d46304', 22.97, CURRENT_DATE - 7 + TIME '10:00', now()),
-  ('34b26df9-e5b3-4705-882d-f426cd21234f', :company, '91110cff-5deb-4db7-8292-9211bf8e5798', '3ad91e8d-ce7a-4bf3-8486-791824d46304', 107.4, CURRENT_DATE - 7 + TIME '10:00', now())
+  ('08299ef7-003a-4c6c-85af-4d9913171ae6', :company, (SELECT "id" FROM "core_currencies" WHERE "code" = 'USD'), (SELECT "id" FROM "core_currencies" WHERE "code" = 'INR'), 84.35, CURRENT_DATE - 7 + TIME '10:00', now()),
+  ('2780855e-1044-43ce-8666-c5db0aa06d93', :company, (SELECT "id" FROM "core_currencies" WHERE "code" = 'EUR'), (SELECT "id" FROM "core_currencies" WHERE "code" = 'INR'), 91.2, CURRENT_DATE - 7 + TIME '10:00', now()),
+  ('b8933d4a-edc6-4b14-8d8d-d5c356483c95', :company, (SELECT "id" FROM "core_currencies" WHERE "code" = 'AED'), (SELECT "id" FROM "core_currencies" WHERE "code" = 'INR'), 22.97, CURRENT_DATE - 7 + TIME '10:00', now()),
+  ('34b26df9-e5b3-4705-882d-f426cd21234f', :company, (SELECT "id" FROM "core_currencies" WHERE "code" = 'GBP'), (SELECT "id" FROM "core_currencies" WHERE "code" = 'INR'), 107.4, CURRENT_DATE - 7 + TIME '10:00', now())
 ON CONFLICT DO NOTHING;
 
 INSERT INTO "core_uoms"

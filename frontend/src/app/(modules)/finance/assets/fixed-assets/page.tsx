@@ -162,9 +162,14 @@ export default function FixedAssetsPage() {
         assetCategory: formAsset.category,
         location: formAsset.location,
         acquisitionDate: formAsset.purchaseDate || new Date().toISOString().slice(0, 10),
-        depreciationStartDate: formAsset.purchaseDate || new Date().toISOString().slice(0, 10),
         acquisitionCost: Number(formAsset.purchaseValue),
-        ...(formMode === 'edit' ? {} : { netBookValue: Number(formAsset.purchaseValue) }),
+        // The form does not show these two, so an edit leaves them as they are.
+        ...(formMode === 'edit'
+          ? {}
+          : {
+              netBookValue: Number(formAsset.purchaseValue),
+              depreciationStartDate: formAsset.purchaseDate || new Date().toISOString().slice(0, 10),
+            }),
         salvageValue: Number(formAsset.salvageValue),
         usefulLifeYears: Number(formAsset.usefulLife),
         depreciationMethod: formAsset.depreciationMethod,

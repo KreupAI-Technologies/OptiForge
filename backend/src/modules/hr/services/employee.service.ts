@@ -30,9 +30,10 @@ export function employeeStatistics(
   };
   const leavers = employees.filter(
     (e) => LEFT.includes(e.status) && since(e.lastWorkingDay ?? e.relievingDate, yearAgo),
-  ).length;
-  const joiners = present.filter((e) => since(e.joiningDate, yearAgo)).length;
-  const average = (present.length + (present.length - joiners + leavers)) / 2;
+  );
+  // Everyone hired in the period, also those who left again within it.
+  const joiners = [...present, ...leavers].filter((e) => since(e.joiningDate, yearAgo)).length;
+  const average = (present.length + (present.length - joiners + leavers.length)) / 2;
 
   return {
     totalEmployees: present.length,
@@ -41,7 +42,7 @@ export function employeeStatistics(
     newHiresThisMonth: present.filter((e) =>
       since(e.joiningDate, new Date(now.getFullYear(), now.getMonth(), 1)),
     ).length,
-    attritionRate: average > 0 ? Math.round((leavers / average) * 1000) / 10 : 0,
+    attritionRate: average > 0 ? Math.round((leavers.length / average) * 1000) / 10 : 0,
     employeesByDepartment: countBy(present.map((e) => e.department?.name ?? 'Unassigned')),
     employeesByStatus: countBy(employees.map((e) => e.status)),
   };
