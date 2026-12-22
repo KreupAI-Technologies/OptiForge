@@ -91,6 +91,9 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # Node otherwise caps the heap at about half the 512 MB instance.
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=448
       # NEXT_PUBLIC_* are baked into the client bundle when GitHub Actions
       # builds the image; these runtime copies only affect server-side fetches.
       - key: NEXT_PUBLIC_API_URL
