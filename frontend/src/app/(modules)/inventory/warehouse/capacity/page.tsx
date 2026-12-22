@@ -73,7 +73,7 @@ export default function WarehouseCapacityPage() {
     exportToCsv(
       'warehouse-capacity',
       rows.flatMap((w) =>
-        w.zones.map((z: CapacitySummary) => ({
+        (w.zones ?? []).map((z: CapacitySummary) => ({
           warehouse: name(w.key),
           zone: z.key,
           locations: z.locations,
@@ -170,7 +170,7 @@ export default function WarehouseCapacityPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                {w.zones.map((z) => (
+                {(w.zones ?? []).map((z) => (
                   <div key={z.key}>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="font-medium text-gray-700">Zone {z.key}</span>

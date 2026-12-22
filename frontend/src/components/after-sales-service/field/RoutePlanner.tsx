@@ -100,7 +100,7 @@ export function RoutePlanner({ initialTechnician, initialDate }: { initialTechni
           {route && (
             <div className="p-4 space-y-3">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
-                <div className="bg-gray-50 rounded p-2"><p className="text-xs text-gray-500">Stops</p><b>{route.stops.length}</b></div>
+                <div className="bg-gray-50 rounded p-2"><p className="text-xs text-gray-500">Stops</p><b>{(route.stops ?? []).length}</b></div>
                 <div className="bg-gray-50 rounded p-2"><p className="text-xs text-gray-500">Distance</p><b>{route.totalKm} km</b></div>
                 <div className="bg-gray-50 rounded p-2"><p className="text-xs text-gray-500">Driving</p><b>{route.travelMinutes} min</b></div>
                 <div className="bg-gray-50 rounded p-2"><p className="text-xs text-gray-500">On site</p><b>{route.workMinutes} min</b></div>
@@ -109,9 +109,9 @@ export function RoutePlanner({ initialTechnician, initialDate }: { initialTechni
                 {route.optimised ? 'Saved route.' : 'Suggested order, not saved yet.'} Starts at {route.start ?? 'an unknown position'}.
                 {route.missingCoordinates > 0 && ` ${route.missingCoordinates} stop(s) have no GPS position and are placed by booking order.`}
               </p>
-              {route.stops.length === 0 && <p className="text-sm text-gray-500">No visits booked that day.</p>}
+              {(route.stops ?? []).length === 0 && <p className="text-sm text-gray-500">No visits booked that day.</p>}
               <ol className="space-y-2">
-                {route.stops.map((s) => (
+                {(route.stops ?? []).map((s) => (
                   <li key={s.job.id} className="flex gap-3 items-start border rounded-lg p-2">
                     <span className="h-7 w-7 rounded-full bg-blue-600 text-white text-sm flex items-center justify-center shrink-0">{s.sequence}</span>
                     <div className="flex-1 text-sm">

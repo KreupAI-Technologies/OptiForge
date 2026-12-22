@@ -92,9 +92,9 @@ export default function Page() {
   const filteredAlumni = useMemo(() => {
     return rows.filter(member => {
       const matchesSearch =
-        member.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        member.designation.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        member.currentCompany.toLowerCase().includes(searchQuery.toLowerCase());
+        (member.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (member.designation ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (member.currentCompany ?? '').toLowerCase().includes(searchQuery.toLowerCase());
       const matchesDept = selectedDepartment === 'all' || member.department === selectedDepartment;
       const matchesLocation = selectedLocation === 'all' || member.location.includes(selectedLocation);
       const matchesStatus = selectedStatus === 'all' || member.status === selectedStatus;
@@ -110,7 +110,7 @@ export default function Page() {
     rehireEligible: rows.filter(m => m.availableForRehire).length,
     avgTenure: rows.length
       ? (rows.reduce((sum, m) => {
-          const years = parseFloat(m.tenure.split(' ')[0]);
+          const years = parseFloat((m.tenure ?? '').split(' ')[0]);
           return sum + (Number.isFinite(years) ? years : 0);
         }, 0) / rows.length).toFixed(1)
       : '0.0'
@@ -329,11 +329,11 @@ export default function Page() {
               </div>
 
               {/* Expertise Tags */}
-              {member.industryExpertise.length > 0 && (
+              {(member.industryExpertise ?? []).length > 0 && (
                 <div className="mb-2">
                   <p className="text-xs text-gray-500 uppercase font-medium mb-2">Expertise</p>
                   <div className="flex flex-wrap gap-2">
-                    {member.industryExpertise.map((skill, idx) => (
+                    {(member.industryExpertise ?? []).map((skill, idx) => (
                       <span key={idx} className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full">
                         {skill}
                       </span>
@@ -410,7 +410,7 @@ export default function Page() {
               <div className="mb-3 flex items-start justify-between">
                 <div className="flex items-start gap-2">
                   <div className="h-24 w-24 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-3xl font-bold">
-                    {selectedMember.name.split(' ').map(n => n[0]).join('')}
+                    {(selectedMember.name ?? '').split(' ').map(n => n[0]).join('')}
                   </div>
                   <div>
                     <h3 className="text-2xl font-bold text-gray-900 mb-1">{selectedMember.name}</h3>
@@ -517,7 +517,7 @@ export default function Page() {
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Reason for Leaving</p>
-                      <p className="font-medium text-gray-900 capitalize">{selectedMember.reasonForLeaving.replace('_', ' ')}</p>
+                      <p className="font-medium text-gray-900 capitalize">{(selectedMember.reasonForLeaving ?? '').replace('_', ' ')}</p>
                     </div>
                   </div>
                 </div>
@@ -561,14 +561,14 @@ export default function Page() {
               </div>
 
               {/* Achievements */}
-              {selectedMember.achievements.length > 0 && (
+              {(selectedMember.achievements ?? []).length > 0 && (
                 <div className="mb-3 bg-green-50 rounded-lg p-5 border border-green-200">
                   <h4 className="font-semibold text-green-900 mb-3 flex items-center gap-2">
                     <Award className="h-5 w-5 text-green-600" />
                     Key Achievements
                   </h4>
                   <ul className="space-y-2">
-                    {selectedMember.achievements.map((achievement, idx) => (
+                    {(selectedMember.achievements ?? []).map((achievement, idx) => (
                       <li key={idx} className="flex items-start gap-2 text-sm text-green-800">
                         <span className="text-green-600 mt-0.5">✓</span>
                         {achievement}
@@ -579,14 +579,14 @@ export default function Page() {
               )}
 
               {/* Industry Expertise */}
-              {selectedMember.industryExpertise.length > 0 && (
+              {(selectedMember.industryExpertise ?? []).length > 0 && (
                 <div className="mb-3">
                   <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
                     <TrendingUp className="h-5 w-5 text-gray-600" />
                     Industry Expertise & Skills
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                    {selectedMember.industryExpertise.map((skill, idx) => (
+                    {(selectedMember.industryExpertise ?? []).map((skill, idx) => (
                       <span key={idx} className="px-3 py-2 bg-blue-100 text-blue-700 text-sm font-medium rounded-lg">
                         {skill}
                       </span>

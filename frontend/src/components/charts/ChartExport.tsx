@@ -12,6 +12,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { escapeHtml as esc } from '@/lib/html';
+import { lookup } from '@/lib/lookup';
 
 // Types
 export type ChartExportFormat = 'png' | 'svg' | 'pdf' | 'jpg';
@@ -444,7 +445,7 @@ export function ChartExport({
           <div className="fixed inset-0 z-40" onClick={() => setShowDropdown(false)} />
           <div className="absolute right-0 top-full mt-1 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-50 py-1">
             {formats.map(format => {
-              const config = formatConfig[format];
+              const config = lookup(formatConfig, format);
               return (
                 <button
                   key={format}

@@ -64,7 +64,7 @@ export default function ReportsPage() {
     setActionError(null)
     try {
       const data = table(await salesConfigService.getSalesReport(report.id))
-      exportToCsv(report.name.replace(/[^A-Za-z0-9-]+/g, '-'), data.rows, data.columns)
+      exportToCsv((report.name ?? '').replace(/[^A-Za-z0-9-]+/g, '-'), data.rows, data.columns)
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not download the report')
     }
@@ -140,7 +140,7 @@ export default function ReportsPage() {
 
   const filteredReports = reports.filter(report => {
     const matchesType = selectedType === 'all' || report.type === selectedType
-    const matchesPeriod = selectedPeriod === 'all' || report.period.toLowerCase().includes(selectedPeriod)
+    const matchesPeriod = selectedPeriod === 'all' || (report.period ?? '').toLowerCase().includes(selectedPeriod)
     return matchesType && matchesPeriod
   })
 
@@ -273,10 +273,10 @@ export default function ReportsPage() {
               {/* Type and Status Badges */}
               <div className="flex gap-2 mb-2">
                 <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(report.type)}`}>
-                  {report.type.toUpperCase()}
+                  {(report.type ?? '').toUpperCase()}
                 </span>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(report.status)}`}>
-                  {report.status.toUpperCase()}
+                  {(report.status ?? '').toUpperCase()}
                 </span>
                 <span className="px-3 py-1 rounded-full text-xs font-medium border bg-gray-100 text-gray-700 border-gray-200">
                   {getFormatIcon(report.format)}
@@ -298,7 +298,7 @@ export default function ReportsPage() {
               <div className="mb-2">
                 <p className="text-xs text-gray-600 mb-3 font-medium">Key Metrics</p>
                 <div className="grid grid-cols-3 gap-2">
-                  {report.keyMetrics.map((metric, index) => (
+                  {(report.keyMetrics ?? []).map((metric, index) => (
                     <div key={index} className="bg-gray-50 rounded-lg p-3">
                       <p className="text-xs text-gray-600 mb-1">{metric.label}</p>
                       <p className="font-semibold text-gray-900 text-sm">{metric.value}</p>
@@ -392,14 +392,14 @@ export default function ReportsPage() {
             <p className="text-gray-500">Loading…</p>
           ) : !preview.full.data ? (
             <p className="text-gray-500">This report was saved without its table; generate it again.</p>
-          ) : preview.full.data.rows.length === 0 ? (
+          ) : (preview.full.data.rows ?? []).length === 0 ? (
             <p className="text-gray-500">No booked orders in this period.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-gray-500">
-                    {preview.full.data.columns.map((c) => (
+                    {(preview.full.data.columns ?? []).map((c) => (
                       <th key={c.key} className="py-1 pr-3">{c.label}</th>
                     ))}
                   </tr>
@@ -416,8 +416,8 @@ export default function ReportsPage() {
                   ))}
                 </tbody>
               </table>
-              {preview.full.data.rows.length > 200 && (
-                <p className="text-xs text-gray-500 mt-2">Showing 200 of {preview.full.data.rows.length} rows; download for all.</p>
+              {(preview.full.data.rows ?? []).length > 200 && (
+                <p className="text-xs text-gray-500 mt-2">Showing 200 of {(preview.full.data.rows ?? []).length} rows; download for all.</p>
               )}
             </div>
           )}

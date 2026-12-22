@@ -18,7 +18,7 @@ import { Badge, Field, ReasonDialog, Shell, day, errText, input } from '../recru
 const STAGES: OnboardingStage[] = ['pre_joining', 'joining', 'orientation'];
 const btn = 'px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-50';
 
-const keyOf = (it: ChecklistItem) => (Object.keys(STEP) as StepKey[]).find((k) => it.itemName.startsWith(STEP[k]));
+const keyOf = (it: ChecklistItem) => (Object.keys(STEP) as StepKey[]).find((k) => (it.itemName ?? '').startsWith(STEP[k]));
 
 function OutcomeDialog({ p, it, onClose, onSaved }: { p: Onboarding; it: ChecklistItem; onClose: () => void; onSaved: (x: Onboarding) => void }) {
   const options = OUTCOMES[keyOf(it)!]!;
@@ -122,7 +122,7 @@ export default function OnboardingDetail({
       )}
 
       {STAGES.map((st) => {
-        const items = p.checklistItems.filter((i) => i.category === st);
+        const items = (p.checklistItems ?? []).filter((i) => i.category === st);
         return (
           <div key={st} className="border rounded p-2">
             <p className="font-medium text-sm mb-1">{STAGE_LABEL[st]}</p>
@@ -156,7 +156,7 @@ export default function OnboardingDetail({
               })}
             </ul>
             {open && (newStep?.category === st ? (
-              <form className="flex gap-1 mt-2" onSubmit={(e) => { e.preventDefault(); if (newStep.itemName.trim()) run(() => api.addItem(p.id, { category: st, itemName: newStep.itemName.trim() })).then(() => setNewStep(null)); }}>
+              <form className="flex gap-1 mt-2" onSubmit={(e) => { e.preventDefault(); if ((newStep.itemName ?? '').trim()) run(() => api.addItem(p.id, { category: st, itemName: (newStep.itemName ?? '').trim() })).then(() => setNewStep(null)); }}>
                 <input className={`${input} py-1 text-xs`} placeholder="New step" value={newStep.itemName} onChange={(e) => setNewStep({ category: st, itemName: e.target.value })} />
                 <button type="submit" className={`${btn} border bg-white`}>Add</button>
               </form>
@@ -171,7 +171,7 @@ export default function OnboardingDetail({
         <div className="border rounded p-2">
           <p className="font-medium text-sm mb-1">Joining documents</p>
           <ul className="space-y-1">
-            {p.documents.map((d) => (
+            {(p.documents ?? []).map((d) => (
               <li key={d.id} className="text-xs">
                 <div className="flex items-center gap-2">
                   <span className="flex-1">{d.documentName}{!d.isMandatory && ' (optional)'} — <Badge value={d.status} />

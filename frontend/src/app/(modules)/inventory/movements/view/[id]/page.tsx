@@ -230,7 +230,7 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
       {tab === 'impact' && (
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           {!e.isPosted ? (
-            <p className="text-sm text-gray-500">Stock moves when the entry is posted. This entry is {e.status.toLowerCase()}.</p>
+            <p className="text-sm text-gray-500">Stock moves when the entry is posted. This entry is {(e.status ?? '').toLowerCase()}.</p>
           ) : (impact.data ?? []).length === 0 ? (
             <p className="text-sm text-gray-500">{impact.loading ? 'Loading…' : impact.error ?? 'No stock movement recorded.'}</p>
           ) : (
@@ -242,9 +242,9 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
                     <tr key={`${r.itemId}-${r.warehouseId}-${r.direction}-${i}`} className="border-b border-gray-100">
                       <td className="py-2">{r.itemName} <span className="text-xs text-gray-500 font-mono">{r.itemCode}</span></td>
                       <td>{r.warehouse}</td>
-                      <td className={r.direction === 'in' ? 'text-green-700' : 'text-red-700'}>{r.direction === 'in' ? '+' : '−'}{r.quantity.toLocaleString()}</td>
-                      <td className="text-right">{r.before.toLocaleString()}</td>
-                      <td className="text-right font-semibold">{r.after.toLocaleString()}</td>
+                      <td className={r.direction === 'in' ? 'text-green-700' : 'text-red-700'}>{r.direction === 'in' ? '+' : '−'}{(r.quantity ?? 0).toLocaleString()}</td>
+                      <td className="text-right">{(r.before ?? 0).toLocaleString()}</td>
+                      <td className="text-right font-semibold">{(r.after ?? 0).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>

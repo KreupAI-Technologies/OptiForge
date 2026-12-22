@@ -28,9 +28,9 @@ function SurveyDialog({ survey, onClose, onSaved }: { survey: Survey | null; onC
     setError(null);
     try {
       await feedbackApi.saveSurvey(survey?.id ?? null, {
-        title: f.title.trim(),
-        description: f.description.trim() || undefined,
-        category: f.category.trim() || undefined,
+        title: (f.title ?? '').trim(),
+        description: (f.description ?? '').trim() || undefined,
+        category: (f.category ?? '').trim() || undefined,
         audience: f.audience,
         ...(draft ? { questions: questions.map((q) => q.trim()).filter(Boolean) } : {}),
         startDate: f.startDate || undefined,
@@ -111,7 +111,7 @@ function SurveyDialog({ survey, onClose, onSaved }: { survey: Survey | null; onC
 
 function ResponseDialog({ survey, onClose, onSaved }: { survey: Survey; onClose: () => void; onSaved: () => void }) {
   const [who, setWho] = useState<PickedCustomer>({ customerId: '', customerName: '' });
-  const [answers, setAnswers] = useState<string[]>(survey.questions.map(() => ''));
+  const [answers, setAnswers] = useState<string[]>((survey.questions ?? []).map(() => ''));
   const [score, setScore] = useState('5');
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState(false);
@@ -131,7 +131,7 @@ function ResponseDialog({ survey, onClose, onSaved }: { survey: Survey; onClose:
   return (
     <Shell title="Record a response" subtitle={survey.title} onClose={onClose} onSubmit={submit} submitLabel="Save response" busy={busy} error={error} wide>
       <CustomerPicker value={who} onChange={setWho} />
-      {survey.questions.map((q, i) => (
+      {(survey.questions ?? []).map((q, i) => (
         <label key={i} className="text-sm block">
           {q}
           <input className={input} value={answers[i]} onChange={(e) => setAnswers((a) => a.map((x, j) => (j === i ? e.target.value : x)))} />
@@ -173,7 +173,7 @@ function SurveyDetail({ id, onClose }: { id: string; onClose: () => void }) {
               {r.customerName} · {r.score}/5 <span className="text-xs text-gray-500">{new Date(r.date).toLocaleString()}</span>
             </p>
             <ul className="text-xs text-gray-700">
-              {s.questions.map((q, i) => (
+              {(s.questions ?? []).map((q, i) => (
                 <li key={i}>
                   <span className="text-gray-500">{q}</span> {r.answers[i] || '—'}
                 </li>
@@ -267,7 +267,7 @@ export function SurveysBoard() {
             </div>
             {s.description && <p className="text-sm text-gray-600">{s.description}</p>}
             <p className="text-sm">
-              {s.questions.length} question(s) · {s.responses} response(s) · average {s.averageScore ?? '—'}/5
+              {(s.questions ?? []).length} question(s) · {s.responses} response(s) · average {s.averageScore ?? '—'}/5
             </p>
             <div className="flex flex-wrap gap-1">
               {s.status !== 'closed' && (

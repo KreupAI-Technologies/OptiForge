@@ -526,7 +526,7 @@ function FindingsDialog({ incident, onClose, onDone }: { incident: Incident; onC
     setBusy(true);
     setError(null);
     try {
-      onDone(await SafetyIncidentsService.findings(incident.id, { rootCause, daysLost, actions: actions.filter((a) => a.action.trim()) }));
+      onDone(await SafetyIncidentsService.findings(incident.id, { rootCause, daysLost, actions: actions.filter((a) => (a.action ?? '').trim()) }));
     } catch (e) {
       setError(apiError(e, 'Could not record the findings'));
     } finally {

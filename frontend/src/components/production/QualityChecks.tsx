@@ -19,11 +19,11 @@ export default function QualityChecks() {
   });
 
   const rows = useMemo(
-    () => inspections.items.filter((i: any) => filter === 'all' || i.status === filter),
+    () => (inspections.items ?? []).filter((i: any) => filter === 'all' || i.status === filter),
     [inspections.items, filter],
   );
   const statuses = useMemo(
-    () => Array.from(new Set(inspections.items.map((i: any) => String(i.status)))).sort(),
+    () => Array.from(new Set((inspections.items ?? []).map((i: any) => String(i.status)))).sort(),
     [inspections.items],
   );
 
@@ -70,7 +70,7 @@ export default function QualityChecks() {
       `NCR raised for ${i.inspectionNumber}.`,
     );
 
-  const avgDefect = avg(inspections.items.map((i: any) => i.defectRate));
+  const avgDefect = avg((inspections.items ?? []).map((i: any) => i.defectRate));
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gradient-to-r from-green-600 to-emerald-600 p-3 text-white shadow-lg">
@@ -94,10 +94,10 @@ export default function QualityChecks() {
       <NoticeBar notice={notice} onClose={() => setNotice(null)} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="Inspections" value={inspections.items.length} />
-        <StatCard label="Awaiting approval" value={inspections.items.filter((i: any) => i.status === 'Completed').length} />
+        <StatCard label="Inspections" value={(inspections.items ?? []).length} />
+        <StatCard label="Awaiting approval" value={(inspections.items ?? []).filter((i: any) => i.status === 'Completed').length} />
         <StatCard label="Avg defect rate" value={avgDefect == null ? '—' : `${fmtNum(avgDefect, 2)}%`} />
-        <StatCard label="Open NCRs" value={ncrs.items.filter((n: any) => n.status !== 'closed').length} />
+        <StatCard label="Open NCRs" value={(ncrs.items ?? []).filter((n: any) => n.status !== 'closed').length} />
       </div>
 
       <div className="flex flex-wrap gap-2">

@@ -253,7 +253,7 @@ export default function RevenueAnalyticsPage() {
                       <span className="font-medium text-gray-900">{segment.segment}</span>
                       <div className="text-right">
                         <span className="font-bold text-gray-900">${(segment.revenue / 1000).toFixed(0)}K</span>
-                        <span className="text-gray-600 ml-2">({segment.percentage.toFixed(1)}%)</span>
+                        <span className="text-gray-600 ml-2">({Number(segment.percentage ?? 0).toFixed(1)}%)</span>
                       </div>
                     </div>
                     <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">

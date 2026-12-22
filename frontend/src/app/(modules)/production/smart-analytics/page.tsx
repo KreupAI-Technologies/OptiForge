@@ -175,7 +175,7 @@ export default function SmartAnalyticsPage() {
 
   // Event handlers
   const handleInsightClick = (insight: MLPrediction) => {
-    const raw = aiInsights.items.find((r: any) => r.id === insight.id);
+    const raw = (aiInsights.items ?? []).find((r: any) => r.id === insight.id);
     if (raw?.status === 'new') {
       run(insight.id, () => api.acknowledgeInsight(insight.id), `Insight "${insight.title}" acknowledged.`);
     }
@@ -185,7 +185,7 @@ export default function SmartAnalyticsPage() {
     run(insightId, () => api.actOnInsight(insightId, action), `Recorded action: ${action}.`);
 
   const handleAnomalyClick = (anomaly: Anomaly) => {
-    setDetail({ title: anomaly.source, text: `${anomaly.description} Value ${anomaly.value} vs expected ${anomaly.expectedValue} (${anomaly.deviationPercent.toFixed(1)}%).` });
+    setDetail({ title: anomaly.source, text: `${anomaly.description} Value ${anomaly.value} vs expected ${anomaly.expectedValue} (${Number(anomaly.deviationPercent ?? 0).toFixed(1)}%).` });
   };
 
   const handleAnomalyAcknowledge = (anomalyId: string) =>
@@ -204,7 +204,7 @@ export default function SmartAnalyticsPage() {
     run(recommendationId, () => api.insightFeedback(recommendationId, helpful), 'Thanks, feedback saved.');
 
   const handleExport = () =>
-    exportToCsv('ai-insights', aiInsights.items.map((r: any) => ({
+    exportToCsv('ai-insights', (aiInsights.items ?? []).map((r: any) => ({
       number: r.insightNumber,
       type: r.insightType,
       category: r.category,

@@ -131,9 +131,9 @@ export default function PricingMarkupPage() {
     if (!q) return markupRules
     return markupRules.filter(
       (r) =>
-        r.ruleName.toLowerCase().includes(q) ||
-        r.ruleCode.toLowerCase().includes(q) ||
-        r.category.toLowerCase().includes(q),
+        (r.ruleName ?? '').toLowerCase().includes(q) ||
+        (r.ruleCode ?? '').toLowerCase().includes(q) ||
+        (r.category ?? '').toLowerCase().includes(q),
     )
   }, [markupRules, searchTerm])
 
@@ -143,7 +143,7 @@ export default function PricingMarkupPage() {
       r.ruleCode,
       r.ruleName,
       r.category,
-      r.markupPercent.toFixed(1),
+      Number(r.markupPercent ?? 0).toFixed(1),
       r.priority,
       r.status,
     ])
@@ -184,7 +184,7 @@ export default function PricingMarkupPage() {
           avgActualMarkup: avg,
         }
       })
-      .sort((a, b) => a.category.localeCompare(b.category))
+      .sort((a, b) => (a.category ?? '').localeCompare(b.category ?? ''))
   }, [markupRules])
 
   const getStatusColor = (status: string) => {
@@ -328,7 +328,7 @@ export default function PricingMarkupPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Default:</span>
-                    <span className="font-semibold text-gray-900">{cat.defaultMarkup.toFixed(1)}%</span>
+                    <span className="font-semibold text-gray-900">{Number(cat.defaultMarkup ?? 0).toFixed(1)}%</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Range:</span>
@@ -342,7 +342,7 @@ export default function PricingMarkupPage() {
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Actual Avg:</span>
-                    <span className="font-semibold text-green-600">{cat.avgActualMarkup.toFixed(1)}%</span>
+                    <span className="font-semibold text-green-600">{Number(cat.avgActualMarkup ?? 0).toFixed(1)}%</span>
                   </div>
                 </div>
               </div>
@@ -404,7 +404,7 @@ export default function PricingMarkupPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getCostBasisColor(rule.costBasis)}`}>
-                      {rule.costBasis.toUpperCase().replace('-', ' ')}
+                      {(rule.costBasis ?? '').toUpperCase().replace('-', ' ')}
                     </span>
                   </td>
                   <td className="px-3 py-2">
@@ -420,7 +420,7 @@ export default function PricingMarkupPage() {
                         <span className="text-sm text-gray-600">%</span>
                       </div>
                     ) : (
-                      <p className="text-sm font-bold text-green-600">{rule.markupPercent.toFixed(1)}%</p>
+                      <p className="text-sm font-bold text-green-600">{Number(rule.markupPercent ?? 0).toFixed(1)}%</p>
                     )}
                   </td>
                   <td className="px-3 py-2">
@@ -434,11 +434,11 @@ export default function PricingMarkupPage() {
                   </td>
                   <td className="px-3 py-2">
                     <p className="text-sm text-gray-900">₹{(rule.avgSellingPrice / 1000).toFixed(1)}K</p>
-                    <p className="text-xs text-green-600">{rule.avgMargin.toFixed(1)}% margin</p>
+                    <p className="text-xs text-green-600">{Number(rule.avgMargin ?? 0).toFixed(1)}% margin</p>
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(rule.status)}`}>
-                      {rule.status.toUpperCase()}
+                      {(rule.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2">

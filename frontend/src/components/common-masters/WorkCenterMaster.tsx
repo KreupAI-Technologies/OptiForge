@@ -8,6 +8,7 @@ import {
   Calendar, DollarSign, Package, Settings, Shield, BarChart2
 } from 'lucide-react';
 import { manufacturingMastersService, WorkCenter as BackendWorkCenter } from '../../services/manufacturing-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface WorkCenter {
   id: string;
@@ -230,7 +231,7 @@ export default function WorkCenterMaster() {
       'Maintenance': { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: Wrench },
       'Breakdown': { bg: 'bg-red-100', text: 'text-red-800', icon: AlertTriangle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -248,7 +249,7 @@ export default function WorkCenterMaster() {
       'Packaging': { bg: 'bg-orange-100', text: 'text-orange-800', icon: Package },
       'Maintenance': { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: Wrench }
     };
-    const config = typeConfig[type as keyof typeof typeConfig];
+    const config = lookup(typeConfig, type);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -275,9 +276,9 @@ export default function WorkCenterMaster() {
 
   const filteredWorkCenters = useMemo(() => {
     return workCenters.filter(wc => {
-      const matchesSearch = wc.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        wc.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        wc.department.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (wc.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (wc.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (wc.department ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = filterType === 'All' || wc.type === filterType;
       const matchesStatus = filterStatus === 'All' || wc.status === filterStatus;
       return matchesSearch && matchesType && matchesStatus;

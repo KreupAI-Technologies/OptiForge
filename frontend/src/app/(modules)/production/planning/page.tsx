@@ -297,7 +297,7 @@ const ProductionPlanningPage = () => {
     const totalPlanned = mpsData.reduce((sum, product) => sum + product.totalPlanned, 0);
     const totalInventory = mpsData.reduce((sum, product) => sum + product.currentInventory, 0);
     const totalATP = mpsData.reduce((sum, product) => {
-      const lastPeriod = product.periods[product.periods.length - 1];
+      const lastPeriod = product.periods[(product.periods ?? []).length - 1];
       return sum + (lastPeriod?.availableToPromise || 0);
     }, 0);
 
@@ -1232,7 +1232,7 @@ const ProductionPlanningPage = () => {
                                 </h4>
 
                                 <div className="grid grid-cols-4 gap-2">
-                                  {product.periods.map((period) => (
+                                  {(product.periods ?? []).map((period) => (
                                     <div
                                       key={period.periodNumber}
                                       className="bg-white p-3 rounded-lg border border-gray-200"
@@ -1527,7 +1527,7 @@ const ProductionPlanningPage = () => {
                                   : 'text-green-600'
                               }`}
                             >
-                              {capacity.utilization.toFixed(1)}%
+                              {Number(capacity.utilization ?? 0).toFixed(1)}%
                             </span>
                           </td>
                           <td className="px-4 py-3 text-right">
@@ -1601,7 +1601,7 @@ const ProductionPlanningPage = () => {
                             style={{ width: `${Math.min(capacity.utilization, 100)}%` }}
                           >
                             <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-gray-900">
-                              {capacity.utilization.toFixed(1)}%
+                              {Number(capacity.utilization ?? 0).toFixed(1)}%
                             </span>
                           </div>
                           {capacity.utilization > 100 && (
@@ -1640,7 +1640,7 @@ const ProductionPlanningPage = () => {
                               </p>
                             </div>
                             <span className="px-2 py-1 bg-red-600 text-white text-xs rounded font-bold">
-                              {capacity.utilization.toFixed(1)}%
+                              {Number(capacity.utilization ?? 0).toFixed(1)}%
                             </span>
                           </div>
                           <div className="space-y-1">
@@ -1750,7 +1750,7 @@ const ProductionPlanningPage = () => {
                             }`}
                           >
                             {item.variancePercent > 0 ? '+' : ''}
-                            {item.variancePercent.toFixed(1)}%
+                            {Number(item.variancePercent ?? 0).toFixed(1)}%
                           </span>
                         </td>
                         <td className="px-4 py-3 text-center">

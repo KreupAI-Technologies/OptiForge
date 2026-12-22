@@ -166,7 +166,7 @@ export default function RealTimeMonitoringPage() {
   const anomalies = useApiList(() => api.getAnomalies());
 
   const selectedLine = useMemo(
-    () => lines.items.find((l: any) => l.id === selectedProductionLine) ?? null,
+    () => (lines.items ?? []).find((l: any) => l.id === selectedProductionLine) ?? null,
     [lines.items, selectedProductionLine],
   );
   const lineName = selectedLine ? (selectedLine.name ?? selectedLine.code ?? 'Line') : 'All lines';
@@ -174,13 +174,13 @@ export default function RealTimeMonitoringPage() {
   const lineCenters = useMemo(() => {
     if (!selectedLine) return workCenters.items;
     const ids = new Set((Array.isArray(selectedLine.workCenters) ? selectedLine.workCenters : []).map((w: any) => w.workCenterId));
-    return workCenters.items.filter((w: any) => ids.has(w.id));
+    return (workCenters.items ?? []).filter((w: any) => ids.has(w.id));
   }, [selectedLine, workCenters.items]);
   const machines = useMemo(
     () => toMachines(lineCenters, workOrders.items, equipmentHealth),
     [lineCenters, workOrders.items, equipmentHealth],
   );
-  const machineAlerts = machines.reduce((n, m) => n + m.alerts.length, 0);
+  const machineAlerts = machines.reduce((n, m) => n + (m.alerts ?? []).length, 0);
   const oee = useMemo(() => oeeView(oeeRecords.items, selectedLine?.id), [oeeRecords.items, selectedLine]);
   // Line flow needs one line: the selected one, else the first line.
   const flowLine = selectedLine ?? lines.items[0] ?? null;
@@ -201,14 +201,14 @@ export default function RealTimeMonitoringPage() {
   // Sensor readings: the machine picked in the grid, else the first machine with readings.
   const sensorMachine = useMemo(() => {
     const pick = (m: { id: string; name: string }) => {
-      const wc = workCenters.items.find((w: any) => w.id === m.id);
+      const wc = (workCenters.items ?? []).find((w: any) => w.id === m.id);
       return { id: m.id, name: m.name, code: wc?.workCenterCode };
     };
     if (selectedMachine) return pick(selectedMachine);
     const withReadings = machines.find((m) => {
-      const wc = workCenters.items.find((w: any) => w.id === m.id);
+      const wc = (workCenters.items ?? []).find((w: any) => w.id === m.id);
       return assessmentsFor(equipmentHealth, { id: m.id, code: wc?.workCenterCode }).some(
-        (a) => Array.isArray(a.sensorReadings) && a.sensorReadings.length > 0,
+        (a) => Array.isArray(a.sensorReadings) && (a.sensorReadings ?? []).length > 0,
       );
     });
     return withReadings ? pick(withReadings) : null;
@@ -229,7 +229,7 @@ export default function RealTimeMonitoringPage() {
   };
 
   const raiseMaintenance = (machineId: string, description: string) => {
-    const wc = workCenters.items.find((w: any) => w.id === machineId);
+    const wc = (workCenters.items ?? []).find((w: any) => w.id === machineId);
     const name = wc?.workCenterName ?? machineId;
     run(
       `mr-${machineId}`,
@@ -272,7 +272,7 @@ export default function RealTimeMonitoringPage() {
       { key: 'assessmentDate', label: 'Assessed' },
     ]);
 
-  const oeeAvg = oee ? oee.oee : avg(oeeRecords.items.map((r: any) => r.oee));
+  const oeeAvg = oee ? oee.oee : avg((oeeRecords.items ?? []).map((r: any) => r.oee));
 
   const renderContent = () => {
     switch (currentView) {
@@ -428,7 +428,7 @@ export default function RealTimeMonitoringPage() {
             className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
           >
             <option value="all">All Lines</option>
-            {lines.items.map((l: any) => (
+            {(lines.items ?? []).map((l: any) => (
               <option key={l.id} value={l.id}>{l.name ?? l.lineName ?? l.code ?? l.id}</option>
             ))}
           </select>
@@ -497,7 +497,7 @@ export default function RealTimeMonitoringPage() {
               </div>
             </div>
             <div className="px-6 pt-4 flex flex-wrap gap-2 items-center">
-              {selectedMachine.alerts.map((a) => (
+              {(selectedMachine.alerts ?? []).map((a) => (
                 <span key={a} className="text-xs rounded bg-red-50 text-red-700 px-2 py-0.5">{a}</span>
               ))}
               <Button

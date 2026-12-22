@@ -127,9 +127,9 @@ export default function BarcodeScanningWorkflows() {
               </div>
               {r.item && (
                 <p className="mt-1 text-sm text-gray-700">
-                  {r.balances.length === 0
+                  {(r.balances ?? []).length === 0
                     ? 'No stock on hand.'
-                    : r.balances.map((b) => `${b.warehouseName}${b.locationName ? ` / ${b.locationName}` : ''}: ${b.availableQuantity} ${b.uom}`).join(' · ')}
+                    : (r.balances ?? []).map((b) => `${b.warehouseName}${b.locationName ? ` / ${b.locationName}` : ''}: ${b.availableQuantity} ${b.uom}`).join(' · ')}
                 </p>
               )}
             </div>

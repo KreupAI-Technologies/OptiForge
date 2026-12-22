@@ -68,7 +68,7 @@ function transformToReceivable(invoice: ServiceInvoice, index: number): Receivab
   const dueDate = new Date(invoice.dueDate);
   return {
     id: `AR-${invoice.id}`,
-    receivableNumber: `AR-${invoice.invoiceNumber.replace('INV-', '')}`,
+    receivableNumber: `AR-${(invoice.invoiceNumber ?? '').replace('INV-', '')}`,
     customerName: invoice.customerName,
     customerId: invoice.customerId || '',
     invoiceNumber: invoice.invoiceNumber,
@@ -79,7 +79,7 @@ function transformToReceivable(invoice: ServiceInvoice, index: number): Receivab
     totalAmount: invoice.totalAmount,
     collectedAmount: invoice.amountPaid,
     status: determineReceivableStatus(invoice),
-    paymentTerms: invoice.paymentTerms.replace('_', ' '),
+    paymentTerms: (invoice.paymentTerms ?? '').replace('_', ' '),
     salesOrder: invoice.poNumber || '',
     agingBucket: calculateAgingBucket(dueDate),
     agingDays: calculateAgingDays(dueDate),
@@ -208,10 +208,10 @@ export default function ReceivablesPage() {
 
   const filteredReceivables = receivables.filter((receivable) => {
     const matchesSearch =
-      receivable.receivableNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      receivable.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      receivable.invoiceNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      receivable.salesOrder.toLowerCase().includes(searchQuery.toLowerCase());
+      (receivable.receivableNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (receivable.customerName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (receivable.invoiceNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (receivable.salesOrder ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || receivable.status === statusFilter;
     const matchesAging = agingFilter === 'all' || receivable.agingBucket === agingFilter;
     return matchesSearch && matchesStatus && matchesAging;
@@ -547,12 +547,12 @@ export default function ReceivablesPage() {
                           </div>
                         </td>
                         <td className="px-3 py-2">
-                          <div className="font-bold text-gray-900">₹{receivable.totalAmount.toLocaleString()}</div>
-                          <div className="text-xs text-gray-500">Base: ₹{receivable.amount.toLocaleString()}</div>
-                          <div className="text-xs text-gray-500">Tax: ₹{receivable.taxAmount.toLocaleString()}</div>
+                          <div className="font-bold text-gray-900">₹{(receivable.totalAmount ?? 0).toLocaleString()}</div>
+                          <div className="text-xs text-gray-500">Base: ₹{(receivable.amount ?? 0).toLocaleString()}</div>
+                          <div className="text-xs text-gray-500">Tax: ₹{(receivable.taxAmount ?? 0).toLocaleString()}</div>
                         </td>
                         <td className="px-3 py-2">
-                          <div className="font-semibold text-green-700">₹{receivable.collectedAmount.toLocaleString()}</div>
+                          <div className="font-semibold text-green-700">₹{(receivable.collectedAmount ?? 0).toLocaleString()}</div>
                           {receivable.collectedAmount > 0 && (
                             <div className="text-xs text-gray-500">
                               {((receivable.collectedAmount / receivable.totalAmount) * 100).toFixed(0)}% collected

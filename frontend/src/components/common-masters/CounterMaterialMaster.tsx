@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import type { CounterMaterial as ApiCounterMaterial } from '@/services/common-masters.service';
+import { lookup } from '@/lib/lookup';
 
 const DEFAULT_COMPANY_ID = 'default-company-id';
 
@@ -196,7 +197,7 @@ export default function CounterMaterialMaster() {
       'Inactive': { bg: 'bg-gray-100', text: 'text-gray-800', icon: XCircle },
       'Discontinued': { bg: 'bg-red-100', text: 'text-red-800', icon: XCircle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -222,9 +223,9 @@ export default function CounterMaterialMaster() {
 
   const filteredMaterials = useMemo(() => {
     return materials.filter(material => {
-      const matchesSearch = material.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           material.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           material.origin.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (material.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (material.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (material.origin ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = filterCategory === 'All' || material.category === filterCategory;
       return matchesSearch && matchesCategory;
     });
@@ -335,7 +336,7 @@ export default function CounterMaterialMaster() {
                     <div className="text-xs space-y-1">
                       <div className="flex items-center gap-1">
                         <Ruler className="h-3 w-3 text-gray-400" />
-                        <span>{material.properties.thickness.join('/')}mm</span>
+                        <span>{(material.properties.thickness ?? []).join('/')}mm</span>
                       </div>
                       <div>Hardness: {material.properties.hardness}</div>
                       <div>Porosity: {material.properties.porosity}</div>

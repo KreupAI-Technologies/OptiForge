@@ -111,10 +111,10 @@ export default function DriverMaster() {
   // Filter drivers
   const filteredDrivers = drivers.filter((driver) => {
     const matchesSearch =
-      driver.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      driver.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (driver.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (driver.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       driver.phone.includes(searchTerm) ||
-      driver.licenseNumber.toLowerCase().includes(searchTerm.toLowerCase());
+      (driver.licenseNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || driver.status === statusFilter;
     const matchesLicenseType = licenseTypeFilter === 'all' || driver.licenseType === licenseTypeFilter;
 

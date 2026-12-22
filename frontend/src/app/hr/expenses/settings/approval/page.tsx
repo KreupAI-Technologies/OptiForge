@@ -90,7 +90,7 @@ export default function ApprovalMatrixPage() {
       category: r.category,
       minAmount: amountOrNull(r.minAmount) ?? 0,
       maxAmount: amountOrNull(r.maxAmount),
-      levels: r.levels.length ? r.levels.map((l) => ({ ...l })) : [{ level: 1, role: '' }],
+      levels: (r.levels ?? []).length ? (r.levels ?? []).map((l) => ({ ...l })) : [{ level: 1, role: '' }],
       requireJustification: r.requireJustification,
       isActive: r.isActive,
     });
@@ -198,7 +198,7 @@ export default function ApprovalMatrixPage() {
                 <td className="px-3 py-2 text-sm text-gray-700">{r.category ?? 'Any'}</td>
                 <td className="px-3 py-2 text-sm text-gray-700">{band(r)}</td>
                 <td className="px-3 py-2 text-sm text-gray-700">
-                  {r.levels.map((l) => `${l.level}. ${l.role}`).join(' → ')}
+                  {(r.levels ?? []).map((l) => `${l.level}. ${l.role}`).join(' → ')}
                 </td>
                 <td className="px-3 py-2 text-sm text-gray-700">{r.requireJustification ? 'Required' : '—'}</td>
                 <td className="px-3 py-2">

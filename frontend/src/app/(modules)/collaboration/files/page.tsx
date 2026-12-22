@@ -97,7 +97,7 @@ export default function FilesPage() {
 
     const q = search.trim().toLowerCase();
     const visibleFiles = files
-        .filter((f) => !q || f.name.toLowerCase().includes(q) || f.owner.toLowerCase().includes(q))
+        .filter((f) => !q || (f.name ?? '').toLowerCase().includes(q) || (f.owner ?? '').toLowerCase().includes(q))
         .filter((f) => quick !== 'starred' || f.starred)
         .filter((f) => quick !== 'shared' || f.shared)
         .sort((a, b) => (quick === 'recent' ? b.updatedAt - a.updatedAt : 0));

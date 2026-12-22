@@ -136,8 +136,8 @@ export default function WonOpportunitiesPage() {
   const filteredOpportunities = opportunities
     .filter((opp) => {
       const matchesSearch =
-        opp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        opp.accountName.toLowerCase().includes(searchQuery.toLowerCase());
+        (opp.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (opp.accountName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
       return matchesSearch;
     })
     .sort((a, b) => {
@@ -364,7 +364,7 @@ export default function WonOpportunitiesPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2 mb-3">
-                  {opp.products.map((product) => (
+                  {(opp.products ?? []).map((product) => (
                     <span
                       key={product}
                       className="px-2 py-1 bg-blue-50 text-blue-700 text-xs font-medium rounded"
@@ -412,7 +412,7 @@ export default function WonOpportunitiesPage() {
                         ${(opp.initialValue / 1000).toFixed(0)}K
                       </p>
                       <p className="text-amber-600 font-semibold">
-                        {opp.discountPercent.toFixed(1)}% discount
+                        {Number(opp.discountPercent ?? 0).toFixed(1)}% discount
                       </p>
                     </div>
                   )}

@@ -101,7 +101,7 @@ export default function RoutingSettingsPage() {
           effectiveFrom: d?.effectiveFrom ?? '',
           effectiveTo: d?.effectiveTo ?? '',
           operations: Array.isArray(d?.operations)
-            ? d.operations.map((op: any) => ({
+            ? (d.operations ?? []).map((op: any) => ({
                 sequence: Number(op?.sequence ?? 0),
                 workCenter: op?.workCenter ?? '',
                 operation: op?.operation ?? '',
@@ -128,10 +128,10 @@ export default function RoutingSettingsPage() {
   }, [reloadKey]);
 
   const filteredRoutings = routings.filter(routing => {
-    const matchesSearch = routing.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         routing.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         routing.productName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         routing.productCode.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (routing.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (routing.code ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (routing.productName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (routing.productCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = filterStatus === 'all' || routing.status === filterStatus;
     return matchesSearch && matchesStatus;
   });
@@ -346,7 +346,7 @@ export default function RoutingSettingsPage() {
                   Operations Sequence
                 </h4>
                 <div className="space-y-2">
-                  {routing.operations.map((op, idx) => (
+                  {(routing.operations ?? []).map((op, idx) => (
                     <div key={idx} className="bg-white p-3 rounded-lg border border-gray-200">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">

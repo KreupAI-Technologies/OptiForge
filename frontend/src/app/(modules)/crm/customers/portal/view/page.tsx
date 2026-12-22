@@ -237,7 +237,7 @@ export default function CustomerPortalViewPage() {
                   : q.status === 'rejected'
                   ? 'cancelled'
                   : 'processing',
-              items: Array.isArray(q.items) ? q.items.length : Number(q.itemCount ?? 0),
+              items: Array.isArray(q.items) ? (q.items ?? []).length : Number(q.itemCount ?? 0),
               total: Number(q.totalAmount ?? q.amount ?? 0),
             })),
           );
@@ -413,7 +413,7 @@ export default function CustomerPortalViewPage() {
         paymentDate: payment.date,
         paymentMethod: payment.method as (typeof PAYMENT_METHODS)[number],
         amount: Number(payment.amount),
-        reference: payment.reference.trim() || undefined,
+        reference: (payment.reference ?? '').trim() || undefined,
       });
       setShowPaymentModal(false);
       setFinanceReload((n) => n + 1);
@@ -446,7 +446,7 @@ export default function CustomerPortalViewPage() {
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
-                {customerInfo.name.split(' ').map(n => n[0]).join('')}
+                {(customerInfo.name ?? '').split(' ').map(n => n[0]).join('')}
               </div>
               <div>
                 <h1 className="text-xl font-bold text-gray-900">{customerInfo.company}</h1>
@@ -598,7 +598,7 @@ export default function CustomerPortalViewPage() {
                   <div className="flex items-center justify-between mb-2">
                     <AlertCircle className={`w-8 h-8 ${customerInfo.currentBalance > 0 ? 'text-orange-600' : 'text-green-600'}`} />
                   </div>
-                  <div className="text-3xl font-bold mb-1">${customerInfo.currentBalance.toLocaleString()}</div>
+                  <div className="text-3xl font-bold mb-1">${(customerInfo.currentBalance ?? 0).toLocaleString()}</div>
                   <div className="text-sm text-gray-600">Current Balance</div>
                 </div>
 
@@ -623,7 +623,7 @@ export default function CustomerPortalViewPage() {
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Credit Limit</p>
-                    <p className="text-lg font-semibold">${customerInfo.creditLimit.toLocaleString()}</p>
+                    <p className="text-lg font-semibold">${(customerInfo.creditLimit ?? 0).toLocaleString()}</p>
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Available Credit</p>
@@ -660,7 +660,7 @@ export default function CustomerPortalViewPage() {
                             </span>
                           </div>
                           <div className="text-sm text-gray-600">
-                            {new Date(order.date).toLocaleDateString()} • {order.items} items • ${order.total.toLocaleString()}
+                            {new Date(order.date).toLocaleDateString()} • {order.items} items • ${(order.total ?? 0).toLocaleString()}
                           </div>
                         </div>
                         <button
@@ -690,7 +690,7 @@ export default function CustomerPortalViewPage() {
                             <div className="text-sm text-gray-600">Due: {new Date(invoice.dueDate).toLocaleDateString()}</div>
                           </div>
                           <div className="text-right">
-                            <div className="font-semibold">${invoice.amount.toLocaleString()}</div>
+                            <div className="font-semibold">${(invoice.amount ?? 0).toLocaleString()}</div>
                             <span className={`px-2 py-1 rounded-full text-xs ${getInvoiceStatusColor(invoice.status)}`}>
                               {invoice.status}
                             </span>
@@ -774,7 +774,7 @@ export default function CustomerPortalViewPage() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-lg font-bold text-gray-900">${order.total.toLocaleString()}</div>
+                          <div className="text-lg font-bold text-gray-900">${(order.total ?? 0).toLocaleString()}</div>
                           <div className="text-sm text-gray-600">{order.items} items</div>
                         </div>
                       </div>
@@ -866,7 +866,7 @@ export default function CustomerPortalViewPage() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-2xl font-bold text-gray-900">${invoice.amount.toLocaleString()}</div>
+                          <div className="text-2xl font-bold text-gray-900">${(invoice.amount ?? 0).toLocaleString()}</div>
                         </div>
                       </div>
 
@@ -949,7 +949,7 @@ export default function CustomerPortalViewPage() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-2xl font-bold text-green-600">${receipt.amount.toLocaleString()}</div>
+                          <div className="text-2xl font-bold text-green-600">${(receipt.amount ?? 0).toLocaleString()}</div>
                         </div>
                       </div>
 
@@ -1106,13 +1106,13 @@ export default function CustomerPortalViewPage() {
                             {transaction.description}
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-red-600 font-medium">
-                            {transaction.debit > 0 ? `$${transaction.debit.toLocaleString()}` : '-'}
+                            {transaction.debit > 0 ? `$${(transaction.debit ?? 0).toLocaleString()}` : '-'}
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-green-600 font-medium">
-                            {transaction.credit > 0 ? `$${transaction.credit.toLocaleString()}` : '-'}
+                            {transaction.credit > 0 ? `$${(transaction.credit ?? 0).toLocaleString()}` : '-'}
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-semibold">
-                            ${transaction.balance.toLocaleString()}
+                            ${(transaction.balance ?? 0).toLocaleString()}
                           </td>
                         </tr>
                       ))}
@@ -1129,7 +1129,7 @@ export default function CustomerPortalViewPage() {
                           ${statementTransactions.reduce((sum, t) => sum + t.credit, 0).toLocaleString()}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-bold">
-                          ${customerInfo.currentBalance.toLocaleString()}
+                          ${(customerInfo.currentBalance ?? 0).toLocaleString()}
                         </td>
                       </tr>
                     </tfoot>
@@ -1287,7 +1287,7 @@ export default function CustomerPortalViewPage() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Total Amount</p>
-                  <p className="text-lg font-bold">${selectedOrder.total.toLocaleString()}</p>
+                  <p className="text-lg font-bold">${(selectedOrder.total ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Items</p>
@@ -1352,7 +1352,7 @@ export default function CustomerPortalViewPage() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Amount Due</p>
-                  <p className="text-2xl font-bold">${selectedInvoice.amount.toLocaleString()}</p>
+                  <p className="text-2xl font-bold">${(selectedInvoice.amount ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Due Date</p>
@@ -1424,7 +1424,7 @@ export default function CustomerPortalViewPage() {
                   <CheckCircle className="w-5 h-5 text-green-600" />
                   <p className="text-sm font-semibold text-green-900">Payment Confirmed</p>
                 </div>
-                <p className="text-3xl font-bold text-green-900">${selectedReceipt.amount.toLocaleString()}</p>
+                <p className="text-3xl font-bold text-green-900">${(selectedReceipt.amount ?? 0).toLocaleString()}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -1546,7 +1546,7 @@ export default function CustomerPortalViewPage() {
             <div className="space-y-2">
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-sm text-blue-600 mb-1">Still owed</p>
-                <p className="text-3xl font-bold text-blue-900">${selectedInvoice.amountDue.toLocaleString()}</p>
+                <p className="text-3xl font-bold text-blue-900">${(selectedInvoice.amountDue ?? 0).toLocaleString()}</p>
               </div>
               <p className="text-xs text-gray-500">
                 Records the payment as a draft receipt in Finance &gt; Payments. It settles the invoice once it is approved and posted there.

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { manufacturingMastersService, KitchenFinish as BackendFinish } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface Finish {
   id: string;
@@ -198,7 +199,7 @@ export default function FinishMaster() {
       'Inactive': { bg: 'bg-gray-100', text: 'text-gray-800', icon: XCircle },
       'Discontinued': { bg: 'bg-red-100', text: 'text-red-800', icon: XCircle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -223,8 +224,8 @@ export default function FinishMaster() {
 
   const filteredFinishes = useMemo(() => {
     return finishes.filter(finish => {
-      const matchesSearch = finish.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        finish.code.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (finish.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (finish.code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = filterCategory === 'All' || finish.category === filterCategory;
       return matchesSearch && matchesCategory;
     });
@@ -762,7 +763,7 @@ export default function FinishMaster() {
                   Available Colors
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  {selectedFinishForDetails.colors.map((color, index) => (
+                  {(selectedFinishForDetails.colors ?? []).map((color, index) => (
                     <span key={index} className="px-3 py-1 bg-white border border-purple-200 rounded-full text-sm text-gray-700">
                       {color}
                     </span>
@@ -780,7 +781,7 @@ export default function FinishMaster() {
                   <div>
                     <div className="text-xs text-orange-600 font-medium mb-2">Application Methods</div>
                     <div className="flex flex-wrap gap-2">
-                      {selectedFinishForDetails.applicationMethod.map((method, index) => (
+                      {(selectedFinishForDetails.applicationMethod ?? []).map((method, index) => (
                         <span key={index} className="px-3 py-1 bg-white border border-orange-200 rounded-full text-sm text-gray-700">
                           {method}
                         </span>
@@ -790,7 +791,7 @@ export default function FinishMaster() {
                   <div>
                     <div className="text-xs text-orange-600 font-medium mb-2">Suitable For</div>
                     <div className="flex flex-wrap gap-2">
-                      {selectedFinishForDetails.suitableFor.map((use, index) => (
+                      {(selectedFinishForDetails.suitableFor ?? []).map((use, index) => (
                         <span key={index} className="px-3 py-1 bg-white border border-orange-200 rounded-full text-sm text-gray-700">
                           {use}
                         </span>
@@ -861,14 +862,14 @@ export default function FinishMaster() {
               </div>
 
               {/* Certifications */}
-              {selectedFinishForDetails.certifications.length > 0 && (
+              {(selectedFinishForDetails.certifications ?? []).length > 0 && (
                 <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg p-5 border border-blue-200">
                   <h3 className="font-semibold text-blue-900 mb-3 flex items-center gap-2">
                     <CheckCircle2 className="w-5 h-5" />
                     Certifications
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                    {selectedFinishForDetails.certifications.map((cert, index) => (
+                    {(selectedFinishForDetails.certifications ?? []).map((cert, index) => (
                       <span key={index} className="px-3 py-1 bg-white border border-blue-200 rounded-full text-sm font-medium text-blue-700">
                         {cert}
                       </span>

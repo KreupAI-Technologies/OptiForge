@@ -70,7 +70,7 @@ export default function EditBOQTemplate() {
         setDescription(raw.description ?? '');
         setUsageCount(Number(raw.usageCount ?? 0));
         const loadedItems: BOQItem[] = Array.isArray(raw.items)
-          ? raw.items.map((it: any, idx: number) => ({
+          ? (raw.items ?? []).map((it: any, idx: number) => ({
               id: it?.id ?? String(idx + 1),
               itemCode: it?.itemCode ?? it?.itemNo ?? '',
               description: it?.description ?? '',
@@ -405,7 +405,7 @@ export default function EditBOQTemplate() {
                           </label>
                           <input
                             type="text"
-                            value={item.amount.toLocaleString()}
+                            value={(item.amount ?? 0).toLocaleString()}
                             disabled
                             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
                           />

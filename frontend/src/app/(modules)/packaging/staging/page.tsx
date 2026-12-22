@@ -158,8 +158,8 @@ export default function DispatchStagingPage() {
     };
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const filteredItems = items.filter((item) => filterStatus === 'all' || item.status === filterStatus);

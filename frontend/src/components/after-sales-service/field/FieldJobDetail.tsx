@@ -130,13 +130,13 @@ export function FieldJobDetail({ id }: { id: string }) {
         <h2 className="font-semibold">Work</h2>
         <p className="text-sm"><span className="text-gray-500">To do: </span>{job.workDescription ?? '-'}</p>
         {job.workPerformed && <p className="text-sm"><span className="text-gray-500">Performed: </span>{job.workPerformed}</p>}
-        {job.partsUsed && job.partsUsed.length > 0 && (
+        {job.partsUsed && (job.partsUsed ?? []).length > 0 && (
           <table className="text-sm min-w-full">
             <thead className="text-left text-gray-500">
               <tr><th>Part</th><th>Description</th><th>Qty</th><th>Unit price</th></tr>
             </thead>
             <tbody>
-              {job.partsUsed.map((p, i) => (
+              {(job.partsUsed ?? []).map((p, i) => (
                 <tr key={i}><td>{p.partNumber ?? '-'}</td><td>{p.description}</td><td>{p.quantity}</td><td>{fmtMoney(p.unitPrice)}</td></tr>
               ))}
             </tbody>

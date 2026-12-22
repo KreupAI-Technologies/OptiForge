@@ -120,7 +120,7 @@ export default function SubcontractorRateHistoryPage({ params: paramsPromise }: 
               <div>
                 <p className="text-xs text-gray-500 uppercase">Rating</p>
                 <p className="text-sm font-medium text-gray-900">
-                  {rate.performanceRating != null ? rate.performanceRating.toFixed(1) : '—'}
+                  {rate.performanceRating != null ? Number(rate.performanceRating ?? 0).toFixed(1) : '—'}
                 </p>
               </div>
               <div>
@@ -134,7 +134,7 @@ export default function SubcontractorRateHistoryPage({ params: paramsPromise }: 
               <div>
                 <p className="text-xs text-gray-500 uppercase">Services</p>
                 <p className="text-sm font-medium text-gray-900">
-                  {Array.isArray(rate.services) ? rate.services.length : 0}
+                  {Array.isArray(rate.services) ? (rate.services ?? []).length : 0}
                 </p>
               </div>
               <div>

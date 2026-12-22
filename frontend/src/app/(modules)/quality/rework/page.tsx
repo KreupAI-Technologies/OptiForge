@@ -166,8 +166,8 @@ export default function ReworkLoopPage() {
     };
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const getStatusColor = (status: ReworkItem['status']) => {

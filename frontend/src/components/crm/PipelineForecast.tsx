@@ -348,7 +348,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                         selectedPeriod.aiPrediction.risk
                       )}`}
                     >
-                      {selectedPeriod.aiPrediction.risk.toUpperCase()} RISK
+                      {(selectedPeriod.aiPrediction.risk ?? '').toUpperCase()} RISK
                     </span>
                   </div>
                 </div>
@@ -357,7 +357,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                 <div>
                   <p className="text-sm font-medium text-gray-700 mb-2">Key Factors</p>
                   <div className="space-y-2">
-                    {selectedPeriod.aiPrediction.factors.map((factor, index) => (
+                    {(selectedPeriod.aiPrediction.factors ?? []).map((factor, index) => (
                       <div
                         key={index}
                         className="flex items-start space-x-2 text-sm bg-white rounded p-2 border border-gray-200"

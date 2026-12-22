@@ -66,10 +66,10 @@ export const MaintenanceLogList: React.FC<MaintenanceLogListProps> = ({ workCent
                 workCenterId,
                 maintenanceType: form.maintenanceType,
                 status: form.status,
-                description: form.description.trim(),
+                description: (form.description ?? '').trim(),
                 scheduledDate: form.scheduledDate,
                 cost: form.cost ? Number(form.cost) : 0,
-                performedBy: form.performedBy.trim() || undefined,
+                performedBy: (form.performedBy ?? '').trim() || undefined,
             });
             setFormOpen(false);
             setForm((f) => ({ ...f, description: '', cost: '', performedBy: '' }));
@@ -147,7 +147,7 @@ export const MaintenanceLogList: React.FC<MaintenanceLogListProps> = ({ workCent
                                     By: <span className="font-semibold text-gray-700">{log.performedBy || 'System'}</span>
                                 </div>
                                 <div className="text-[10px] text-orange-600 font-bold">
-                                    Cost: ₹{log.cost.toLocaleString()}
+                                    Cost: ₹{(log.cost ?? 0).toLocaleString()}
                                 </div>
                             </div>
                             <div className="flex justify-end mt-1 opacity-0 group-hover:opacity-100 transition-opacity">

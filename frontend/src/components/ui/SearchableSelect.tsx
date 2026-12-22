@@ -53,7 +53,7 @@ export function SearchableSelect({
     // Filter options based on search query
     const filteredOptions = useMemo(() => {
         return options.filter((option) =>
-            option.label.toLowerCase().includes(searchQuery.toLowerCase())
+            (option.label ?? '').toLowerCase().includes(searchQuery.toLowerCase())
         );
     }, [options, searchQuery]);
 

@@ -322,7 +322,7 @@ export default function QualityPlansPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-center">
                     <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-700">
-                      {plan.inspectionPoints.length} points
+                      {(plan.inspectionPoints ?? []).length} points
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -401,7 +401,7 @@ export default function QualityPlansPage() {
                     </div>
                     <div className="p-4 bg-purple-50 rounded-lg">
                       <p className="text-sm text-purple-600">Inspection Points</p>
-                      <p className="text-lg font-bold text-purple-900">{plan.inspectionPoints.length}</p>
+                      <p className="text-lg font-bold text-purple-900">{(plan.inspectionPoints ?? []).length}</p>
                     </div>
                     <div className="p-4 bg-orange-50 rounded-lg">
                       <p className="text-sm text-orange-600">Sampling Size</p>
@@ -424,7 +424,7 @@ export default function QualityPlansPage() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-200">
-                          {plan.inspectionPoints.map((point) => (
+                          {(plan.inspectionPoints ?? []).map((point) => (
                             <tr key={point.id} className={point.critical ? 'bg-red-50' : ''}>
                               <td className="px-4 py-2 text-sm font-medium text-gray-900">{point.stage}</td>
                               <td className="px-4 py-2 text-sm text-gray-700">{point.parameter}</td>
@@ -450,7 +450,7 @@ export default function QualityPlansPage() {
                   <div className="mb-3">
                     <h4 className="text-lg font-bold text-gray-900 mb-3">Acceptance Criteria</h4>
                     <ul className="list-disc list-inside space-y-1">
-                      {plan.acceptanceCriteria.map((criteria, idx) => (
+                      {(plan.acceptanceCriteria ?? []).map((criteria, idx) => (
                         <li key={idx} className="text-sm text-gray-700">{criteria}</li>
                       ))}
                     </ul>

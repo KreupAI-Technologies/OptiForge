@@ -38,11 +38,11 @@ export default function DiesToolsManagerPage() {
         setActionError(null);
         try {
             await ProductionPlanningWiring.dieTools.create({
-                assetCode: form.assetCode.trim(),
-                name: form.name.trim(),
-                type: form.type.trim() || 'Tool',
+                assetCode: (form.assetCode ?? '').trim(),
+                name: (form.name ?? '').trim(),
+                type: (form.type ?? '').trim() || 'Tool',
                 maxLife: Number(form.maxLife || 0),
-                location: form.location.trim() || null,
+                location: (form.location ?? '').trim() || null,
                 status: 'Available',
             });
             setForm({ assetCode: '', name: '', type: 'Tool', maxLife: '', location: '' });

@@ -655,7 +655,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
               </div>
               <div>
                 <p className="text-gray-600 text-xs">Level</p>
-                <p className="font-semibold text-gray-900">{formData.level.toUpperCase()}</p>
+                <p className="font-semibold text-gray-900">{(formData.level ?? '').toUpperCase()}</p>
               </div>
               <div>
                 <p className="text-gray-600 text-xs">Grade</p>

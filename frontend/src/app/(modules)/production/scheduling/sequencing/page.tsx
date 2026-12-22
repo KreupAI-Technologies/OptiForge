@@ -62,7 +62,7 @@ export default function ProductionSequencingPage() {
     try {
       const bySeq = new Map<string, SequenceItem[]>();
       for (const item of [...sequences].sort((a, b) => a.sequence - b.sequence)) {
-        const seqId = item.id.split(':')[0];
+        const seqId = (item.id ?? '').split(':')[0];
         if (!bySeq.has(seqId)) bySeq.set(seqId, []);
         bySeq.get(seqId)!.push(item);
       }
@@ -133,8 +133,8 @@ export default function ProductionSequencingPage() {
 
   const filteredSequences = sequences.filter(seq => {
     const matchesSearch =
-      seq.workOrderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      seq.productName.toLowerCase().includes(searchTerm.toLowerCase());
+      (seq.workOrderNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (seq.productName ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStation = filterStation === 'all' || seq.station === filterStation;
 

@@ -150,7 +150,7 @@ export function InstallationDetail({ id }: { id: string }) {
               </tr>
             </thead>
             <tbody>
-              {inst.equipmentItems.map((it, i) => (
+              {(inst.equipmentItems ?? []).map((it, i) => (
                 <tr key={i} className="border-t">
                   <td className="py-1">
                     {it.productName}

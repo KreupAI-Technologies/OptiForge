@@ -63,7 +63,7 @@ export function SupplierRiskUpdateModal({
         likelihood,
         impact,
         status: form.status,
-        mitigationPlan: form.mitigationPlan.trim() || undefined,
+        mitigationPlan: (form.mitigationPlan ?? '').trim() || undefined,
         reviewDate: form.reviewDate || undefined,
       });
       onSaved();

@@ -303,9 +303,9 @@ export default function VendorManagementPage() {
   };
 
   const filteredVendors = vendors.filter(vendor => {
-    const matchesSearch = vendor.vendorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      vendor.vendorId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      vendor.contactPerson.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (vendor.vendorName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (vendor.vendorId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (vendor.contactPerson ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || vendor.vendorCategory === selectedCategory;
     const matchesRisk = selectedRisk === 'all' || vendor.riskRating === selectedRisk;
     const matchesStatus = selectedStatus === 'all' || vendor.status === selectedStatus;
@@ -468,10 +468,10 @@ export default function VendorManagementPage() {
                     </div>
                     <div className="flex gap-2">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(vendor.status)}`}>
-                        {vendor.status.toUpperCase()}
+                        {(vendor.status ?? '').toUpperCase()}
                       </span>
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRiskColor(vendor.riskRating)}`}>
-                        {vendor.riskRating.toUpperCase()}
+                        {(vendor.riskRating ?? '').toUpperCase()}
                       </span>
                     </div>
                   </div>
@@ -599,10 +599,10 @@ export default function VendorManagementPage() {
                     {/* Status & Risk */}
                     <div className="flex gap-2">
                       <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(selectedVendor.status)}`}>
-                        {selectedVendor.status.toUpperCase()}
+                        {(selectedVendor.status ?? '').toUpperCase()}
                       </span>
                       <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getRiskColor(selectedVendor.riskRating)}`}>
-                        {selectedVendor.riskRating.toUpperCase()} RISK
+                        {(selectedVendor.riskRating ?? '').toUpperCase()} RISK
                       </span>
                       <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-600">
                         {selectedVendor.vendorCategory}

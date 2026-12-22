@@ -82,7 +82,7 @@ export default function BOMVerificationPage() {
                     completeness: Number(r.completeness ?? 0),
                     submittedToProcurement: Boolean(r.submittedToProcurement ?? r.submitted_to_procurement ?? false),
                     checks: Array.isArray(r.checks)
-                        ? r.checks.map((c: any, idx: number) => ({
+                        ? (r.checks ?? []).map((c: any, idx: number) => ({
                               id: String(c?.id ?? idx + 1),
                               category: c?.category ?? '',
                               checkName: c?.checkName ?? c?.check_name ?? '',
@@ -283,22 +283,22 @@ export default function BOMVerificationPage() {
                                         </div>
 
                                         <div className="flex items-center gap-2 text-sm">
-                                            {verification.checks.filter((c) => c.status === 'Pass').length > 0 && (
+                                            {(verification.checks ?? []).filter((c) => c.status === 'Pass').length > 0 && (
                                                 <span className="flex items-center gap-1 text-green-600">
                                                     <CheckCircle className="w-4 h-4" />
-                                                    {verification.checks.filter((c) => c.status === 'Pass').length} passed
+                                                    {(verification.checks ?? []).filter((c) => c.status === 'Pass').length} passed
                                                 </span>
                                             )}
-                                            {verification.checks.filter((c) => c.status === 'Warning').length > 0 && (
+                                            {(verification.checks ?? []).filter((c) => c.status === 'Warning').length > 0 && (
                                                 <span className="flex items-center gap-1 text-yellow-600">
                                                     <AlertCircle className="w-4 h-4" />
-                                                    {verification.checks.filter((c) => c.status === 'Warning').length} warnings
+                                                    {(verification.checks ?? []).filter((c) => c.status === 'Warning').length} warnings
                                                 </span>
                                             )}
-                                            {verification.checks.filter((c) => c.status === 'Fail').length > 0 && (
+                                            {(verification.checks ?? []).filter((c) => c.status === 'Fail').length > 0 && (
                                                 <span className="flex items-center gap-1 text-red-600">
                                                     <XCircle className="w-4 h-4" />
-                                                    {verification.checks.filter((c) => c.status === 'Fail').length} failed
+                                                    {(verification.checks ?? []).filter((c) => c.status === 'Fail').length} failed
                                                 </span>
                                             )}
                                         </div>
@@ -357,7 +357,7 @@ export default function BOMVerificationPage() {
                             </div>
 
                             <div className="space-y-3">
-                                {selectedVerification.checks.map((check) => (
+                                {(selectedVerification.checks ?? []).map((check) => (
                                     <div
                                         key={check.id}
                                         className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg"

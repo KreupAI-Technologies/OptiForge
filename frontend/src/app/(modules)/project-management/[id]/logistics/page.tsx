@@ -115,10 +115,10 @@ export default function DispatchControlPage() {
             const created = await gpsTrackingService.createShipment({
                 shipmentNumber: `SHP-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Date.now().toString(36).slice(-5).toUpperCase()}`,
                 projectId,
-                originName: f.originName.trim(),
-                originAddress: f.originAddress.trim(),
-                destinationName: f.destinationName.trim(),
-                destinationAddress: f.destinationAddress.trim(),
+                originName: (f.originName ?? '').trim(),
+                originAddress: (f.originAddress ?? '').trim(),
+                destinationName: (f.destinationName ?? '').trim(),
+                destinationAddress: (f.destinationAddress ?? '').trim(),
             });
             setNewShipment(null);
             setLinking(null);
@@ -254,7 +254,7 @@ export default function DispatchControlPage() {
                             {crates.map((crate) => (
                                 <div key={crate.id} className="flex items-center justify-between p-4 bg-white rounded-2xl border border-gray-100 hover:shadow-lg hover:shadow-slate-50 transition-all">
                                     <div className="flex items-center gap-4">
-                                        <div className="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-black text-[10px]">{(crate.id.split('-')[1] ?? crate.id).slice(0, 3)}</div>
+                                        <div className="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-black text-[10px]">{((crate.id ?? '').split('-')[1] ?? crate.id).slice(0, 3)}</div>
                                         <div>
                                             <div className="text-xs font-black text-slate-900">{crate.desc}</div>
                                             <div className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{crate.id} • {crate.weight}</div>

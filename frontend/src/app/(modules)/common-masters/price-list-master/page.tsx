@@ -172,8 +172,8 @@ export default function PriceListMasterPage() {
     try {
       setIsSaving(true);
       const payload = {
-        priceListCode: form.priceListCode.trim(),
-        priceListName: form.priceListName.trim(),
+        priceListCode: (form.priceListCode ?? '').trim(),
+        priceListName: (form.priceListName ?? '').trim(),
         description: form.description,
         priceListType: form.priceListType,
         currency: form.currency,
@@ -234,9 +234,9 @@ export default function PriceListMasterPage() {
   const filteredData = useMemo(() => {
     return priceLists.filter(priceList => {
       const matchesSearch =
-        priceList.priceListName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        priceList.priceListCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        priceList.description.toLowerCase().includes(searchTerm.toLowerCase());
+        (priceList.priceListName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (priceList.priceListCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (priceList.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesCurrency = filterCurrency === 'all' || priceList.currency === filterCurrency;
 
@@ -384,9 +384,9 @@ export default function PriceListMasterPage() {
             ) : (
               <div className="text-gray-400">All customers</div>
             )}
-            {row.territoryRestrictions && row.territoryRestrictions.length > 0 && (
+            {row.territoryRestrictions && (row.territoryRestrictions ?? []).length > 0 && (
               <div className="text-blue-600">
-                {row.territoryRestrictions.length} territor{row.territoryRestrictions.length > 1 ? 'ies' : 'y'}
+                {(row.territoryRestrictions ?? []).length} territor{(row.territoryRestrictions ?? []).length > 1 ? 'ies' : 'y'}
               </div>
             )}
           </div>
@@ -878,9 +878,9 @@ export default function PriceListMasterPage() {
                 <div className="space-y-2">
                   <div>
                     <div className="text-sm text-orange-600 font-medium mb-2">Customer Categories</div>
-                    {selectedPriceList.applicableCustomerCategories && selectedPriceList.applicableCustomerCategories.length > 0 ? (
+                    {selectedPriceList.applicableCustomerCategories && (selectedPriceList.applicableCustomerCategories ?? []).length > 0 ? (
                       <div className="flex flex-wrap gap-2">
-                        {selectedPriceList.applicableCustomerCategories.map((category, index) => (
+                        {(selectedPriceList.applicableCustomerCategories ?? []).map((category, index) => (
                           <span key={index} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
                             {category}
                           </span>
@@ -890,11 +890,11 @@ export default function PriceListMasterPage() {
                       <div className="text-gray-600 italic">All customer categories</div>
                     )}
                   </div>
-                  {selectedPriceList.territoryRestrictions && selectedPriceList.territoryRestrictions.length > 0 && (
+                  {selectedPriceList.territoryRestrictions && (selectedPriceList.territoryRestrictions ?? []).length > 0 && (
                     <div>
                       <div className="text-sm text-orange-600 font-medium mb-2">Territory Restrictions</div>
                       <div className="flex flex-wrap gap-2">
-                        {selectedPriceList.territoryRestrictions.map((territory, index) => (
+                        {(selectedPriceList.territoryRestrictions ?? []).map((territory, index) => (
                           <span key={index} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                             {territory}
                           </span>
@@ -1172,7 +1172,7 @@ function PriceItemsPanel({ row, showAll = false }: { row: PriceRow; showAll?: bo
                   <span className="font-medium text-gray-900">{i.itemCode}</span>
                   {i.itemName ? <span className="text-gray-500"> · {i.itemName}</span> : null}
                 </td>
-                <td className="py-1 text-right font-semibold text-gray-900">{symbol}{i.price.toLocaleString('en-IN')}</td>
+                <td className="py-1 text-right font-semibold text-gray-900">{symbol}{(i.price ?? 0).toLocaleString('en-IN')}</td>
               </tr>
             ))}
           </tbody>

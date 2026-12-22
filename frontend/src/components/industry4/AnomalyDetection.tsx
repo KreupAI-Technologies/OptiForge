@@ -301,17 +301,17 @@ function AnomalyCard({
           <div className="mt-2 flex items-center gap-2">
             <div>
               <p className="text-xs text-gray-500">Current</p>
-              <p className="text-lg font-bold text-gray-900">{anomaly.value.toFixed(1)}{anomaly.unit}</p>
+              <p className="text-lg font-bold text-gray-900">{Number(anomaly.value ?? 0).toFixed(1)}{anomaly.unit}</p>
             </div>
             <div className={`flex items-center gap-1 ${deviationColor}`}>
               <DeviationIcon className="w-5 h-5" />
               <span className="text-sm font-medium">
-                {anomaly.deviation > 0 ? '+' : ''}{anomaly.deviationPercent.toFixed(1)}%
+                {anomaly.deviation > 0 ? '+' : ''}{Number(anomaly.deviationPercent ?? 0).toFixed(1)}%
               </span>
             </div>
             <div>
               <p className="text-xs text-gray-500">Expected</p>
-              <p className="text-sm font-medium text-gray-600">{anomaly.expectedValue.toFixed(1)}{anomaly.unit}</p>
+              <p className="text-sm font-medium text-gray-600">{Number(anomaly.expectedValue ?? 0).toFixed(1)}{anomaly.unit}</p>
             </div>
           </div>
 

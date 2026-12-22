@@ -227,13 +227,13 @@ export default function Page() {
         </div>
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
           <p className="text-sm font-medium text-purple-600">Total Cost</p>
-          <p className="text-2xl font-bold text-purple-900 mt-1">₹{stats.totalCost.toLocaleString('en-IN')}</p>
+          <p className="text-2xl font-bold text-purple-900 mt-1">₹{(stats.totalCost ?? 0).toLocaleString('en-IN')}</p>
         </div>
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-orange-600">Avg Price/L</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">₹{stats.avgCostPerLiter.toFixed(2)}</p>
+              <p className="text-2xl font-bold text-orange-900 mt-1">₹{Number(stats.avgCostPerLiter ?? 0).toFixed(2)}</p>
             </div>
             <TrendingUp className="h-8 w-8 text-orange-600" />
           </div>
@@ -286,7 +286,7 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${fuelTypeColors[record.fuelType]}`}>
-                    {record.fuelType.charAt(0).toUpperCase() + record.fuelType.slice(1)}
+                    {(record.fuelType ?? '').charAt(0).toUpperCase() + record.fuelType.slice(1)}
                   </span>
                   <span className="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-700 flex items-center gap-1">
                     <Calendar className="h-3 w-3" />
@@ -296,7 +296,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Total Cost</p>
-                <p className="text-2xl font-bold text-blue-600">₹{record.totalCost.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-blue-600">₹{(record.totalCost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -309,12 +309,12 @@ export default function Page() {
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Price/Liter</p>
                 <p className="text-lg font-semibold text-gray-900 flex items-center gap-1">
                   <IndianRupee className="h-4 w-4 text-gray-500" />
-                  {record.pricePerLiter.toFixed(2)}
+                  {Number(record.pricePerLiter ?? 0).toFixed(2)}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Odometer</p>
-                <p className="text-lg font-semibold text-gray-900">{record.odometer.toLocaleString('en-IN')} km</p>
+                <p className="text-lg font-semibold text-gray-900">{(record.odometer ?? 0).toLocaleString('en-IN')} km</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p>
@@ -366,9 +366,9 @@ export default function Page() {
               <div><p className="text-xs text-gray-500 uppercase font-medium">Fuel Date</p><p className="font-semibold text-gray-900">{selected.fuelDate}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Fuel Type</p><p className="font-semibold text-gray-900">{selected.fuelType}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Quantity</p><p className="font-semibold text-gray-900">{selected.quantity} L</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Price/Liter</p><p className="font-semibold text-gray-900">₹{selected.pricePerLiter.toFixed(2)}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Total Cost</p><p className="font-semibold text-gray-900">₹{selected.totalCost.toLocaleString('en-IN')}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Odometer</p><p className="font-semibold text-gray-900">{selected.odometer.toLocaleString('en-IN')} km</p></div>
+              <div><p className="text-xs text-gray-500 uppercase font-medium">Price/Liter</p><p className="font-semibold text-gray-900">₹{Number(selected.pricePerLiter ?? 0).toFixed(2)}</p></div>
+              <div><p className="text-xs text-gray-500 uppercase font-medium">Total Cost</p><p className="font-semibold text-gray-900">₹{(selected.totalCost ?? 0).toLocaleString('en-IN')}</p></div>
+              <div><p className="text-xs text-gray-500 uppercase font-medium">Odometer</p><p className="font-semibold text-gray-900">{(selected.odometer ?? 0).toLocaleString('en-IN')} km</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Fuel Station</p><p className="font-semibold text-gray-900">{selected.fuelStation}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Bill Number</p><p className="font-semibold text-gray-900">{selected.billNumber}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Filled By</p><p className="font-semibold text-gray-900">{selected.filledBy}</p></div>

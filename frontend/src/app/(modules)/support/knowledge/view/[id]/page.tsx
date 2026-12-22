@@ -153,9 +153,9 @@ export default function KnowledgeViewPage({ params: paramsPromise }: { params: P
               <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> Updated {fmtDate(article.updatedAt)}</span>
             </div>
 
-            {Array.isArray(article.tags) && article.tags.length > 0 && (
+            {Array.isArray(article.tags) && (article.tags ?? []).length > 0 && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {article.tags.map((tag, idx) => (
+                {(article.tags ?? []).map((tag, idx) => (
                   <span key={idx} className="flex items-center gap-1 rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
                     <Tag className="h-3 w-3" />
                     {tag}

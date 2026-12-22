@@ -68,7 +68,7 @@ export const ModuleLink = ({ name, description, href, icon: Icon, color, stats }
                 </div>
                 <div className="text-right">
                     <p className="text-[9px] font-black text-gray-300 uppercase tracking-tight leading-none mb-1">{stats?.unit ?? 'TOTAL'}</p>
-                    <p className="text-sm font-black text-gray-900 leading-none">{typeof stats?.total === 'number' ? stats.total.toLocaleString('en-IN') : '—'}</p>
+                    <p className="text-sm font-black text-gray-900 leading-none">{typeof stats?.total === 'number' ? (stats.total ?? 0).toLocaleString('en-IN') : '—'}</p>
                     {typeof stats?.new === 'number' && stats.new > 0 && (
                         <p className="text-[9px] font-bold text-green-600 mt-0.5 leading-none">+{stats.new} NEW</p>
                     )}

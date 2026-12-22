@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { JournalService } from '@/services/journal.service';
+import { lookup } from '@/lib/lookup';
 
 // TypeScript Interfaces
 interface GLEntry {
@@ -97,9 +98,9 @@ export default function JournalEntriesPage() {
   // Filter entries
   const filteredEntries = entries.filter((entry) => {
     const matchesSearch =
-      entry.entryNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      entry.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      entry.referenceNumber.toLowerCase().includes(searchQuery.toLowerCase());
+      (entry.entryNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (entry.description ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (entry.referenceNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = typeFilter === 'all' || entry.entryType === typeFilter;
     const matchesStatus = statusFilter === 'all' || entry.status === statusFilter;
     const matchesDateFrom = !dateFrom || entry.entryDate >= dateFrom;
@@ -401,8 +402,8 @@ export default function JournalEntriesPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-200">
                   {paginatedEntries.map((entry) => {
-                    const StatusIcon = statusConfig[entry.status].icon;
-                    const TypeIcon = entryTypeConfig[entry.entryType].icon;
+                    const StatusIcon = lookup(statusConfig, entry.status).icon;
+                    const TypeIcon = lookup(entryTypeConfig, entry.entryType).icon;
                     const isProcessing = processingEntry === entry.id;
 
                     return (
@@ -428,7 +429,7 @@ export default function JournalEntriesPage() {
                           )}
                         </td>
                         <td className="px-3 py-2">
-                          <span className={`inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full ${entryTypeConfig[entry.entryType].color}`}>
+                          <span className={`inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full ${lookup(entryTypeConfig, entry.entryType).color}`}>
                             <TypeIcon className="h-3 w-3 mr-1" />
                             {entry.entryType}
                           </span>
@@ -440,17 +441,17 @@ export default function JournalEntriesPage() {
                         <td className="px-3 py-2 text-right">
                           <div className="flex items-center justify-end space-x-1">
                             <ArrowUpCircle className="h-4 w-4 text-orange-600" />
-                            <span className="font-bold text-orange-700">₹{entry.totalDebit.toLocaleString()}</span>
+                            <span className="font-bold text-orange-700">₹{(entry.totalDebit ?? 0).toLocaleString()}</span>
                           </div>
                         </td>
                         <td className="px-3 py-2 text-right">
                           <div className="flex items-center justify-end space-x-1">
                             <ArrowDownCircle className="h-4 w-4 text-green-600" />
-                            <span className="font-bold text-green-700">₹{entry.totalCredit.toLocaleString()}</span>
+                            <span className="font-bold text-green-700">₹{(entry.totalCredit ?? 0).toLocaleString()}</span>
                           </div>
                         </td>
                         <td className="px-3 py-2">
-                          <span className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full ${statusConfig[entry.status].color}`}>
+                          <span className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full ${lookup(statusConfig, entry.status).color}`}>
                             <StatusIcon className="h-3 w-3 mr-1" />
                             {entry.status}
                           </span>

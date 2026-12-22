@@ -107,10 +107,10 @@ export default function LaborCostingPage() {
     const q = searchTerm.trim().toLowerCase()
     if (!q) return true
     return (
-      l.skillName.toLowerCase().includes(q) ||
-      l.skillCode.toLowerCase().includes(q) ||
-      l.department.toLowerCase().includes(q) ||
-      l.category.toLowerCase().includes(q)
+      (l.skillName ?? '').toLowerCase().includes(q) ||
+      (l.skillCode ?? '').toLowerCase().includes(q) ||
+      (l.department ?? '').toLowerCase().includes(q) ||
+      (l.category ?? '').toLowerCase().includes(q)
     )
   })
 
@@ -399,7 +399,7 @@ export default function LaborCostingPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getCategoryColor(labor.category)}`}>
-                      {labor.category.toUpperCase()}
+                      {(labor.category ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2">
@@ -412,7 +412,7 @@ export default function LaborCostingPage() {
                   </td>
                   <td className="px-3 py-2">
                     <p className={`text-sm font-semibold ${getVarianceColor(labor.variancePercent)}`}>
-                      {labor.variancePercent > 0 ? '+' : ''}{labor.variancePercent.toFixed(1)}%
+                      {labor.variancePercent > 0 ? '+' : ''}{Number(labor.variancePercent ?? 0).toFixed(1)}%
                     </p>
                     <p className="text-xs text-gray-600">₹{labor.variance > 0 ? '+' : ''}{labor.variance}/hr</p>
                   </td>
@@ -434,7 +434,7 @@ export default function LaborCostingPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(labor.status)}`}>
-                      {labor.status.toUpperCase().replace('-', ' ')}
+                      {(labor.status ?? '').toUpperCase().replace('-', ' ')}
                     </span>
                   </td>
                 </tr>

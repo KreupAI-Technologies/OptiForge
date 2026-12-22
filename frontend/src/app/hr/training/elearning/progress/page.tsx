@@ -149,11 +149,11 @@ export default function ProgressPage() {
 
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
           <h2 className="text-lg font-bold text-gray-900 mb-2">Latest Certified Completions</h2>
-          {summary.achievements.length === 0 ? (
+          {(summary.achievements ?? []).length === 0 ? (
             <p className="text-sm text-gray-500">No certified course has been completed yet.</p>
           ) : (
             <div className="space-y-2">
-              {summary.achievements.map((a) => (
+              {(summary.achievements ?? []).map((a) => (
                 <div key={a.id} className="p-3 border border-green-200 bg-green-50 rounded-xl">
                   <h3 className="text-sm font-bold text-green-900">{a.course}</h3>
                   <p className="text-xs text-green-700">
@@ -189,14 +189,14 @@ export default function ProgressPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {summary.courses.length === 0 && !isLoading && (
+              {(summary.courses ?? []).length === 0 && !isLoading && (
                 <tr>
                   <td colSpan={6} className="px-3 py-6 text-center text-gray-500">
                     Nobody is enrolled in an e-learning course yet.
                   </td>
                 </tr>
               )}
-              {summary.courses.map((course) => (
+              {(summary.courses ?? []).map((course) => (
                 <tr key={course.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-3 py-2 font-medium text-gray-900">{course.name}</td>
                   <td className="px-3 py-2">{course.enrolled}</td>

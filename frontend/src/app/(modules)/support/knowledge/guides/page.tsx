@@ -150,9 +150,9 @@ export default function Guides() {
 
   const q = searchQuery.toLowerCase()
   const filteredGuides = guides.filter(guide => {
-    const matchesSearch = guide.title.toLowerCase().includes(q) ||
-      guide.description.toLowerCase().includes(q) ||
-      guide.tags.some(tag => tag.toLowerCase().includes(q))
+    const matchesSearch = (guide.title ?? '').toLowerCase().includes(q) ||
+      (guide.description ?? '').toLowerCase().includes(q) ||
+      (guide.tags ?? []).some(tag => tag.toLowerCase().includes(q))
     const matchesCategory = categoryFilter === 'all' || guide.category === categoryFilter
     const matchesDifficulty = difficultyFilter === 'all' || guide.difficulty === difficultyFilter
     return matchesSearch && matchesCategory && matchesDifficulty
@@ -214,7 +214,7 @@ export default function Guides() {
       difficulty: g.difficulty,
       readTime: g.readTime,
       author: g.author,
-      tags: g.tags.join(', '),
+      tags: (g.tags ?? []).join(', '),
       featured: g.featured,
       format: g.format,
     })
@@ -229,14 +229,14 @@ export default function Guides() {
     setSaving(true)
     setActionError(null)
     const payload: Partial<SupportGuideRecord> = {
-      title: form.title.trim(),
+      title: (form.title ?? '').trim(),
       description: form.description,
       content: form.content,
       category: form.category,
       difficulty: form.difficulty,
-      readTime: form.readTime.trim() || estimateReadTime(form.content),
+      readTime: (form.readTime ?? '').trim() || estimateReadTime(form.content),
       author: form.author,
-      tags: form.tags.split(',').map(t => t.trim()).filter(Boolean),
+      tags: (form.tags ?? '').split(',').map(t => t.trim()).filter(Boolean),
       featured: form.featured,
       format: form.format,
       sections: countSections(form.content),
@@ -285,8 +285,8 @@ export default function Guides() {
     setActionError(null)
     try {
       const ticket = await supportDesk.create({
-        subject: `Guide request: ${request.topic.trim()}`,
-        description: request.details.trim() || `Please write a user guide on "${request.topic.trim()}".`,
+        subject: `Guide request: ${(request.topic ?? '').trim()}`,
+        description: (request.details ?? '').trim() || `Please write a user guide on "${(request.topic ?? '').trim()}".`,
         ticketType: 'request',
         priority: 'low',
         channel: 'portal',

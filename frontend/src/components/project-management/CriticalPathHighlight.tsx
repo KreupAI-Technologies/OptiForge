@@ -232,7 +232,7 @@ export function CriticalPathHighlight({
                 </div>
                 <div className="flex-1 relative">
                   <div className="flex">
-                    {timelineRange.days.filter((_, i) => i % 7 === 0).map((date, idx) => (
+                    {(timelineRange.days ?? []).filter((_, i) => i % 7 === 0).map((date, idx) => (
                       <div
                         key={idx}
                         className="flex-1 text-center text-xs text-gray-500 py-1 border-l border-gray-100 dark:border-gray-700"
@@ -287,7 +287,7 @@ export function CriticalPathHighlight({
                       <div className="flex-1 relative h-10 px-2">
                         {/* Grid lines */}
                         <div className="absolute inset-0 flex">
-                          {timelineRange.days.filter((_, i) => i % 7 === 0).map((_, idx) => (
+                          {(timelineRange.days ?? []).filter((_, i) => i % 7 === 0).map((_, idx) => (
                             <div key={idx} className="flex-1 border-l border-gray-100 dark:border-gray-700" />
                           ))}
                         </div>
@@ -412,7 +412,7 @@ export function CriticalPathHighlight({
                   task.status === 'delayed' ? 'bg-red-100 text-red-700' :
                   'bg-gray-100 text-gray-700'
                 }`}>
-                  {task.status.replace('-', ' ')}
+                  {(task.status ?? '').replace('-', ' ')}
                 </span>
               </div>
 
@@ -444,11 +444,11 @@ export function CriticalPathHighlight({
                 </p>
               </div>
 
-              {task.dependencies.length > 0 && (
+              {(task.dependencies ?? []).length > 0 && (
                 <div className="mt-3">
                   <p className="text-xs text-gray-500 mb-1">Dependencies</p>
                   <div className="flex gap-2">
-                    {task.dependencies.map(depId => {
+                    {(task.dependencies ?? []).map(depId => {
                       const depTask = tasks.find(t => t.id === depId);
                       return (
                         <span

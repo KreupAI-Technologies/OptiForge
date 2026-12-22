@@ -137,14 +137,14 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
   const handleUpdateCondition = (id: string, updates: Partial<WorkflowCondition>) => {
     setWorkflow({
       ...workflow,
-      conditions: workflow.conditions.map((c) => (c.id === id ? { ...c, ...updates } : c)),
+      conditions: (workflow.conditions ?? []).map((c) => (c.id === id ? { ...c, ...updates } : c)),
     });
   };
 
   const handleRemoveCondition = (id: string) => {
     setWorkflow({
       ...workflow,
-      conditions: workflow.conditions.filter((c) => c.id !== id),
+      conditions: (workflow.conditions ?? []).filter((c) => c.id !== id),
     });
   };
 
@@ -169,14 +169,14 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
   const handleUpdateAction = (id: string, updates: Partial<WorkflowAction>) => {
     setWorkflow({
       ...workflow,
-      actions: workflow.actions.map((a) => (a.id === id ? { ...a, ...updates } : a)),
+      actions: (workflow.actions ?? []).map((a) => (a.id === id ? { ...a, ...updates } : a)),
     });
   };
 
   const handleRemoveAction = (id: string) => {
     setWorkflow({
       ...workflow,
-      actions: workflow.actions.filter((a) => a.id !== id),
+      actions: (workflow.actions ?? []).filter((a) => a.id !== id),
     });
   };
 
@@ -240,7 +240,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                 : 'bg-yellow-100 text-yellow-700'
             }`}
           >
-            {workflow.status.toUpperCase()}
+            {(workflow.status ?? '').toUpperCase()}
           </span>
           <select
             value={workflow.status}
@@ -357,9 +357,9 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
               </button>
             </div>
 
-            {workflow.conditions.length > 0 ? (
+            {(workflow.conditions ?? []).length > 0 ? (
               <div className="ml-12 space-y-3">
-                {workflow.conditions.map((condition, index) => (
+                {(workflow.conditions ?? []).map((condition, index) => (
                   <div key={condition.id}>
                     {index > 0 && (
                       <div className="flex items-center space-x-2 my-2">
@@ -453,9 +453,9 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
               </div>
             </div>
 
-            {workflow.actions.length > 0 ? (
+            {(workflow.actions ?? []).length > 0 ? (
               <div className="ml-12 space-y-3">
-                {workflow.actions.map((action, index) => {
+                {(workflow.actions ?? []).map((action, index) => {
                   const actionType = actionTypes.find((a) => a.value === action.type);
                   const ActionIcon = actionType?.icon || Zap;
 
@@ -620,7 +620,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
               </div>
             )}
 
-            {workflow.actions.length > 0 && showActionPicker && (
+            {(workflow.actions ?? []).length > 0 && showActionPicker && (
               <div className="ml-12 mt-3 flex flex-wrap gap-2">
                 {actionTypes.map((actionType) => (
                   <button
@@ -635,7 +635,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
               </div>
             )}
 
-            {workflow.actions.length > 0 && !showActionPicker && (
+            {(workflow.actions ?? []).length > 0 && !showActionPicker && (
               <div className="ml-12 mt-3">
                 <button
                   onClick={() => setShowActionPicker(true)}

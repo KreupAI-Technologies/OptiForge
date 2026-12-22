@@ -324,7 +324,7 @@ export default function ShiftMasterPage() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-gray-900">{selectedShift.name}</h2>
-                    <p className="text-gray-600">{selectedShift.code} • {selectedShift.type.toUpperCase()}</p>
+                    <p className="text-gray-600">{selectedShift.code} • {(selectedShift.type ?? '').toUpperCase()}</p>
                   </div>
                 </div>
                 <button
@@ -361,7 +361,7 @@ export default function ShiftMasterPage() {
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-3">Applicable Days</h3>
                 <div className="flex flex-wrap gap-2">
-                  {selectedShift.daysApplicable.map(day => (
+                  {(selectedShift.daysApplicable ?? []).map(day => (
                     <span key={day} className="px-3 py-2 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium">
                       {day}
                     </span>

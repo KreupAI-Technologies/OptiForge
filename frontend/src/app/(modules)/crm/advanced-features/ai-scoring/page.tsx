@@ -154,7 +154,7 @@ export default function LeadScoringPage() {
     ...lead.score,
     prediction: {
       ...lead.score.prediction,
-      recommendedActions: lead.score.prediction.recommendedActions.filter((a) => !(dismissed[lead.leadId] ?? []).includes(a)),
+      recommendedActions: (lead.score.prediction.recommendedActions ?? []).filter((a) => !(dismissed[lead.leadId] ?? []).includes(a)),
     },
   });
 

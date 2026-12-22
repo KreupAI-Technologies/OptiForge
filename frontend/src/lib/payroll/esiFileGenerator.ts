@@ -142,10 +142,10 @@ export async function generateESIContributionReturn(data: ESIContributionMonth):
     [''],
     ['SUMMARY'],
     ['Covered Employees:', data.employeeCount],
-    ['Total ESI Wages:', `₹${data.totalWages.toLocaleString('en-IN')}`],
-    ['Employee Contribution (0.75%):', `₹${data.totalEmployeeContribution.toLocaleString('en-IN')}`],
-    ['Employer Contribution (3.0%):', `₹${data.totalEmployerContribution.toLocaleString('en-IN')}`],
-    ['Total Payable:', `₹${data.totalPayable.toLocaleString('en-IN')}`],
+    ['Total ESI Wages:', `₹${(data.totalWages ?? 0).toLocaleString('en-IN')}`],
+    ['Employee Contribution (0.75%):', `₹${(data.totalEmployeeContribution ?? 0).toLocaleString('en-IN')}`],
+    ['Employer Contribution (3.0%):', `₹${(data.totalEmployerContribution ?? 0).toLocaleString('en-IN')}`],
+    ['Total Payable:', `₹${(data.totalPayable ?? 0).toLocaleString('en-IN')}`],
   ];
 
   const summarySheet = XLSX.utils.aoa_to_sheet(summary);
@@ -248,7 +248,7 @@ export async function generateESIChallan(data: ESIReturn | ESIContributionMonth)
 
   const contributionData = [
     ['Description', 'Amount (₹)'],
-    ['Total ESI Wages', data.totalWages.toLocaleString('en-IN')],
+    ['Total ESI Wages', (data.totalWages ?? 0).toLocaleString('en-IN')],
     ['Employee Contribution (0.75%)', ('employeeContribution' in data ? data.employeeContribution : data.totalEmployeeContribution).toLocaleString('en-IN')],
     ['Employer Contribution (3.0%)', ('employerContribution' in data ? data.employerContribution : data.totalEmployerContribution).toLocaleString('en-IN')],
     ['Total Payable', ('totalDue' in data ? data.totalDue : data.totalPayable).toLocaleString('en-IN')],
@@ -335,7 +335,7 @@ export async function generateESIReceipt(data: ESIReturn): Promise<void> {
     ['Return Period', data.returnPeriod],
     ['Period Type', 'Half-Yearly'],
     ['Establishment Code', data.establishmentCode],
-    ['Filing Status', data.status.toUpperCase()],
+    ['Filing Status', (data.status ?? '').toUpperCase()],
     ['Filed On', data.filedOn ? new Date(data.filedOn).toLocaleString('en-IN') : 'Not filed yet'],
     ['Filed By', data.filedBy || '-'],
     ['Due Date', new Date(data.dueDate).toLocaleDateString('en-IN')],
@@ -361,10 +361,10 @@ export async function generateESIReceipt(data: ESIReturn): Promise<void> {
   const summaryData = [
     ['Description', 'Amount (₹)'],
     ['Number of Employees', data.employeeCount.toString()],
-    ['Total Wages', data.totalWages.toLocaleString('en-IN')],
-    ['Employee Contribution', data.employeeContribution.toLocaleString('en-IN')],
-    ['Employer Contribution', data.employerContribution.toLocaleString('en-IN')],
-    ['Total Due', data.totalDue.toLocaleString('en-IN')],
+    ['Total Wages', (data.totalWages ?? 0).toLocaleString('en-IN')],
+    ['Employee Contribution', (data.employeeContribution ?? 0).toLocaleString('en-IN')],
+    ['Employer Contribution', (data.employerContribution ?? 0).toLocaleString('en-IN')],
+    ['Total Due', (data.totalDue ?? 0).toLocaleString('en-IN')],
   ];
 
   autoTable(doc, {
@@ -449,10 +449,10 @@ export async function generateESIDraft(data: ESIReturn): Promise<void> {
   const contributionData = [
     ['Description', 'Count/Amount'],
     ['Total Employees Covered', data.employeeCount.toString()],
-    ['Total Wages (₹)', data.totalWages.toLocaleString('en-IN')],
-    ['Employee Contribution (₹)', data.employeeContribution.toLocaleString('en-IN')],
-    ['Employer Contribution (₹)', data.employerContribution.toLocaleString('en-IN')],
-    ['Total Payable (₹)', data.totalDue.toLocaleString('en-IN')],
+    ['Total Wages (₹)', (data.totalWages ?? 0).toLocaleString('en-IN')],
+    ['Employee Contribution (₹)', (data.employeeContribution ?? 0).toLocaleString('en-IN')],
+    ['Employer Contribution (₹)', (data.employerContribution ?? 0).toLocaleString('en-IN')],
+    ['Total Payable (₹)', (data.totalDue ?? 0).toLocaleString('en-IN')],
   ];
 
   autoTable(doc, {

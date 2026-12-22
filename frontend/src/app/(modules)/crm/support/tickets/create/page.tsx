@@ -398,14 +398,14 @@ export default function CreateTicketPage() {
                   <div>
                     <div className="text-sm text-gray-600 mb-1">Category</div>
                     <div className="text-gray-900 capitalize">
-                      {formData.category.replace('_', ' ')}
+                      {(formData.category ?? '').replace('_', ' ')}
                     </div>
                   </div>
 
                   <div>
                     <div className="text-sm text-gray-600 mb-1">Status</div>
                     <div className="text-gray-900 capitalize">
-                      {formData.status.replace('_', ' ')}
+                      {(formData.status ?? '').replace('_', ' ')}
                     </div>
                   </div>
 

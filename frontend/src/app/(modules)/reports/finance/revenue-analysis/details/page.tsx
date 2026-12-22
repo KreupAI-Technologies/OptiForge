@@ -36,8 +36,8 @@ function CustomerRevenue() {
         <>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <Figure label="Revenue (before tax)" value={formatAmount(net)} />
-            <Figure label="Documents" value={d.documents.length} />
-            <Figure label="Still owed" value={formatAmount(d.documents.reduce((s, x) => s + (x.invoiceType === 'Credit Note' ? 0 : x.balance), 0))} />
+            <Figure label="Documents" value={(d.documents ?? []).length} />
+            <Figure label="Still owed" value={formatAmount((d.documents ?? []).reduce((s, x) => s + (x.invoiceType === 'Credit Note' ? 0 : x.balance), 0))} />
           </div>
           <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
             <table className="w-full text-sm">
@@ -53,7 +53,7 @@ function CustomerRevenue() {
                 </tr>
               </thead>
               <tbody>
-                {d.documents.map((x) => (
+                {(d.documents ?? []).map((x) => (
                   <tr key={x.id} className="border-t border-gray-100">
                     <td className="px-3 py-1.5">
                       <Link href={`/finance/invoices/view/${x.id}`} className="text-blue-700 hover:underline">

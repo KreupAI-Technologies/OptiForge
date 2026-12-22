@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import {
   Warehouse,
   Plus,
@@ -131,8 +132,8 @@ export default function StorageLocationsPage() {
     }
     const payload: Record<string, unknown> = {
       warehouseId: form.warehouseId,
-      locationCode: form.locationCode.trim(),
-      locationName: form.locationName.trim(),
+      locationCode: (form.locationCode ?? '').trim(),
+      locationName: (form.locationName ?? '').trim(),
       locationType: form.locationType,
     };
     for (const k of ['zone', 'aisle', 'rack', 'bin'] as const) if (form[k].trim()) payload[k] = form[k].trim();
@@ -198,8 +199,8 @@ export default function StorageLocationsPage() {
   const avgUtilization = totalCapacity > 0 ? ((totalOccupancy / totalCapacity) * 100).toFixed(1) : '0.0';
 
   const filteredLocations = locations.filter(location => {
-    const matchesSearch = location.locationCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         location.locationName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (location.locationCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (location.locationName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesWarehouse = selectedWarehouse === 'all' || location.warehouse === selectedWarehouse;
     const matchesType = selectedType === 'all' || location.locationType === selectedType;
     return matchesSearch && matchesWarehouse && matchesType;
@@ -283,11 +284,7 @@ export default function StorageLocationsPage() {
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">All Warehouses</option>
-            <option value="Main Warehouse">Main Warehouse</option>
-            <option value="RM Store">RM Store</option>
-            <option value="FG Store">FG Store</option>
-            <option value="Assembly Plant">Assembly Plant</option>
-            <option value="Spares Store">Spares Store</option>
+            <WarehouseOptions valueKey="name" />
           </select>
 
           <select
@@ -343,7 +340,7 @@ export default function StorageLocationsPage() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(location.locationType)}`}>
-                        {location.locationType.toUpperCase()}
+                        {(location.locationType ?? '').toUpperCase()}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
@@ -374,7 +371,7 @@ export default function StorageLocationsPage() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(location.status)}`}>
-                        {location.status.toUpperCase()}
+                        {(location.status ?? '').toUpperCase()}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm">

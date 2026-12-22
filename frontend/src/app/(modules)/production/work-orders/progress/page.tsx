@@ -127,10 +127,10 @@ export default function InProgressWorkOrdersPage() {
 
   const filteredOrders = inProgressOrders.filter(order => {
     const matchesSearch =
-      order.workOrderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.currentStation.toLowerCase().includes(searchTerm.toLowerCase());
+      (order.workOrderNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (order.productName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (order.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (order.currentStation ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesPriority = filterPriority === 'all' || order.priority === filterPriority;
     const matchesStatus = filterStatus === 'all' || order.status === filterStatus;
@@ -426,14 +426,14 @@ export default function InProgressWorkOrdersPage() {
                 </div>
 
                 {/* Issues */}
-                {order.issues.length > 0 && (
+                {(order.issues ?? []).length > 0 && (
                   <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-2">
                     <div className="flex items-start gap-2">
                       <AlertCircle className="h-4 w-4 text-red-600 mt-0.5" />
                       <div className="flex-1">
-                        <div className="text-xs font-medium text-red-900 mb-1">Issues ({order.issues.length})</div>
+                        <div className="text-xs font-medium text-red-900 mb-1">Issues ({(order.issues ?? []).length})</div>
                         <ul className="space-y-1">
-                          {order.issues.map((issue, idx) => (
+                          {(order.issues ?? []).map((issue, idx) => (
                             <li key={idx} className="text-xs text-red-700">• {issue}</li>
                           ))}
                         </ul>

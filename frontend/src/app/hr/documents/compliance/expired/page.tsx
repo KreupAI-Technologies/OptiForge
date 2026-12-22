@@ -276,7 +276,7 @@ export default function ExpiredDocumentsPage() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{doc.documentType}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${severityColors[doc.severity]}`}>
-                    {doc.severity.toUpperCase()}
+                    {(doc.severity ?? '').toUpperCase()}
                   </span>
                   <span className="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
                     {categoryLabels[doc.category]}

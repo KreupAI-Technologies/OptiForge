@@ -60,7 +60,7 @@ export default function BOQTemplatesPage() {
 
   const mapTemplate = (t: any): BOQTemplate => {
     const items: BOQItem[] = Array.isArray(t?.items)
-      ? t.items.map((it: any) => ({
+      ? (t.items ?? []).map((it: any) => ({
           itemNo: String(it?.itemNo ?? it?.itemCode ?? ''),
           description: it?.description ?? '',
           unit: it?.unit ?? '',
@@ -243,7 +243,7 @@ export default function BOQTemplatesPage() {
                   <p className="text-sm text-gray-600 font-mono">{template.templateCode}</p>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(template.status)}`}>
-                  {template.status.toUpperCase()}
+                  {(template.status ?? '').toUpperCase()}
                 </span>
               </div>
 
@@ -278,7 +278,7 @@ export default function BOQTemplatesPage() {
               <div className="mb-2 p-3 bg-indigo-50 rounded-lg border border-indigo-200">
                 <p className="text-xs text-indigo-700 mb-2 font-medium">Sample Items (Top 5):</p>
                 <div className="space-y-1">
-                  {template.items.map((item, index) => (
+                  {(template.items ?? []).map((item, index) => (
                     <div key={index} className="text-xs text-indigo-900 flex justify-between">
                       <span className="truncate flex-1">{item.itemNo}. {item.description}</span>
                       <span className="font-semibold ml-2">₹{(item.amount / 1000).toFixed(0)}K</span>

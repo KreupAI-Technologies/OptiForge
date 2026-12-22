@@ -203,10 +203,10 @@ export default function DispatchManagementPage() {
   const onTimePercentage = totalArrived > 0 ? ((onTimeDeliveries / totalArrived) * 100).toFixed(1) : '0';
 
   const filteredDispatches = dispatches.filter(dispatch => {
-    const matchesSearch = dispatch.dispatchId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         dispatch.loadId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         dispatch.vehicleNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         dispatch.driverName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (dispatch.dispatchId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (dispatch.loadId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (dispatch.vehicleNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (dispatch.driverName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === 'all' || dispatch.status === selectedStatus;
     const matchesPriority = selectedPriority === 'all' || dispatch.priority === selectedPriority;
     return matchesSearch && matchesStatus && matchesPriority;
@@ -395,14 +395,14 @@ export default function DispatchManagementPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getPriorityColor(dispatch.priority)}`}>
-                      {dispatch.priority.toUpperCase()}
+                      {(dispatch.priority ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex items-center space-x-2">
                       {getStatusIcon(dispatch.status)}
                       <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(dispatch.status)}`}>
-                        {dispatch.status.replace('-', ' ').toUpperCase()}
+                        {(dispatch.status ?? '').replace('-', ' ').toUpperCase()}
                       </span>
                     </div>
                   </td>

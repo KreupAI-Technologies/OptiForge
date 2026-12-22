@@ -71,7 +71,7 @@ export default function MRPShortagePage() {
           const available = Number(s?.availableQuantity ?? 0);
           const shortage = Number(s?.shortageQuantity ?? Math.max(required - available, 0));
           const affected: string[] = Array.isArray(s?.affectedOrders)
-            ? s.affectedOrders.map((o: any) => o?.orderNumber ?? o?.workOrderNumber ?? String(o)).filter(Boolean)
+            ? (s.affectedOrders ?? []).map((o: any) => o?.orderNumber ?? o?.workOrderNumber ?? String(o)).filter(Boolean)
             : [];
           return {
             id: String(s?.id ?? i),
@@ -355,19 +355,19 @@ export default function MRPShortagePage() {
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-sm">
                       <div>
                         <p className="text-gray-500">Required</p>
-                        <p className="font-semibold text-gray-900">{shortage.requiredQuantity.toLocaleString()} {shortage.uom}</p>
+                        <p className="font-semibold text-gray-900">{(shortage.requiredQuantity ?? 0).toLocaleString()} {shortage.uom}</p>
                       </div>
                       <div>
                         <p className="text-gray-500">Available</p>
-                        <p className="font-semibold text-gray-900">{shortage.availableQuantity.toLocaleString()} {shortage.uom}</p>
+                        <p className="font-semibold text-gray-900">{(shortage.availableQuantity ?? 0).toLocaleString()} {shortage.uom}</p>
                       </div>
                       <div>
                         <p className="text-gray-500">Shortage</p>
-                        <p className="font-semibold text-red-600">{shortage.shortageQuantity.toLocaleString()} {shortage.uom}</p>
+                        <p className="font-semibold text-red-600">{(shortage.shortageQuantity ?? 0).toLocaleString()} {shortage.uom}</p>
                       </div>
                       <div>
                         <p className="text-gray-500">Shortage %</p>
-                        <p className="font-semibold text-red-600">{shortage.shortagePercentage.toFixed(1)}%</p>
+                        <p className="font-semibold text-red-600">{Number(shortage.shortagePercentage ?? 0).toFixed(1)}%</p>
                       </div>
                     </div>
                   </div>
@@ -402,7 +402,7 @@ export default function MRPShortagePage() {
                     <DollarSign className="w-4 h-4 text-gray-400" />
                     <span className="text-sm text-gray-600">Impact Value</span>
                   </div>
-                  <span className="text-sm font-bold text-gray-900">₹{shortage.estimatedImpactValue.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-gray-900">₹{(shortage.estimatedImpactValue ?? 0).toLocaleString()}</span>
                 </div>
               </div>
             </div>

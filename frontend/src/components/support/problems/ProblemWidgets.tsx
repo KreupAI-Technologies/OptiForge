@@ -78,8 +78,8 @@ export function ProblemDetailModal({ id, onClose, onChanged, initialStep }: {
     setBusy(true)
     try {
       const next =
-        step === 'rca' ? await itil.problems.startRca(id, { analyst: rca.analyst.trim(), method: rca.method, assignedGroup: rca.assignedGroup.trim() || undefined })
-        : step === 'rootCause' ? await itil.problems.rootCause(id, { rootCause: rc.rootCause.trim(), workaround: rc.workaround.trim() || undefined, documentKnownError: rc.documentKnownError, severity: rc.severity })
+        step === 'rca' ? await itil.problems.startRca(id, { analyst: (rca.analyst ?? '').trim(), method: rca.method, assignedGroup: (rca.assignedGroup ?? '').trim() || undefined })
+        : step === 'rootCause' ? await itil.problems.rootCause(id, { rootCause: (rc.rootCause ?? '').trim(), workaround: (rc.workaround ?? '').trim() || undefined, documentKnownError: rc.documentKnownError, severity: rc.severity })
         : step === 'resolve' ? await itil.problems.resolve(id, resolution.trim() || undefined)
         : await itil.problems.close(id)
       setProblem(next)

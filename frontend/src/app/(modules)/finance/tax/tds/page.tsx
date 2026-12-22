@@ -21,6 +21,7 @@ import {
   X
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { lookup } from '@/lib/lookup';
 
 interface TDSTransaction {
   id: string;
@@ -231,9 +232,9 @@ export default function TDSManagementPage() {
 
   const filteredTransactions = tdsTransactions.filter(txn => {
     const matchesSearch =
-      txn.paymentRef.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      txn.deductee.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      txn.pan.toLowerCase().includes(searchTerm.toLowerCase());
+      (txn.paymentRef ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (txn.deductee ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (txn.pan ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesSection = sectionFilter === 'all' || txn.section.includes(sectionFilter);
     const matchesQuarter = txn.quarter === quarterFilter;
@@ -288,7 +289,7 @@ export default function TDSManagementPage() {
       Overdue: AlertCircle,
       Paid: CheckCircle
     };
-    const Icon = icons[status as keyof typeof icons];
+    const Icon = lookup(icons, status);
 
     return (
       <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${styles[status as keyof typeof styles]}`}>
@@ -338,8 +339,10 @@ export default function TDSManagementPage() {
     setFormError(null);
     const payload = {
       taxType: 'TDS',
-      sectionCode: configForm.sectionCode.trim(),
-      description: configForm.description.trim(),
+      taxCode: `TDS-${(configForm.sectionCode ?? '').trim()}`,
+      taxName: (configForm.description ?? '').trim() || `TDS ${(configForm.sectionCode ?? '').trim()}`,
+      sectionCode: (configForm.sectionCode ?? '').trim(),
+      description: (configForm.description ?? '').trim(),
       rate: Number(configForm.rate) || 0,
       threshold: Number(configForm.threshold) || 0,
       isActive: configForm.isActive,

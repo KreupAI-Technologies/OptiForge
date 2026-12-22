@@ -60,7 +60,7 @@ export default function OEEAnalyticsPage() {
   const oeeMetrics: OEEMetrics[] = useMemo(
     () =>
       rollupOee(records, monthKey)
-        .sort((a, b) => b.key.localeCompare(a.key))
+        .sort((a, b) => (b.key ?? '').localeCompare(a.key ?? ''))
         .map((g) => ({
           period: monthLabel(g.key),
           availability: g.availability,
@@ -338,8 +338,8 @@ export default function OEEAnalyticsPage() {
                   <td className="px-4 py-3 text-sm text-right">
                     <span className="text-lg font-bold text-purple-600">{metric.oee}%</span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right">{metric.totalPieces.toLocaleString()}</td>
-                  <td className="px-4 py-3 text-sm text-green-600 text-right">{metric.goodPieces.toLocaleString()}</td>
+                  <td className="px-4 py-3 text-sm text-gray-900 text-right">{(metric.totalPieces ?? 0).toLocaleString()}</td>
+                  <td className="px-4 py-3 text-sm text-green-600 text-right">{(metric.goodPieces ?? 0).toLocaleString()}</td>
                   <td className="px-4 py-3 text-sm text-red-600 text-right">{metric.downtime}h</td>
                 </tr>
               ))}

@@ -66,7 +66,7 @@ export default function SupportTicketsPage() {
           firstResponseTime: t.firstResponseTime != null ? Number(t.firstResponseTime) : undefined,
           resolutionTime: t.resolutionTime != null ? Number(t.resolutionTime) : undefined,
           responseCount: Number(t.responseCount ?? 0),
-          attachments: Array.isArray(t.attachments) ? t.attachments.length : Number(t.attachments ?? 0),
+          attachments: Array.isArray(t.attachments) ? (t.attachments ?? []).length : Number(t.attachments ?? 0),
           tags: Array.isArray(t.tags) ? t.tags : [],
           relatedContract: t.relatedContract ?? undefined,
           customerSatisfaction: t.customerSatisfaction ?? undefined,
@@ -98,11 +98,11 @@ export default function SupportTicketsPage() {
   };
 
   const filteredTickets = tickets.filter(ticket => {
-    const matchesSearch = ticket.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         ticket.ticketNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         ticket.customerCompany.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         ticket.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         ticket.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesSearch = (ticket.subject ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (ticket.ticketNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (ticket.customerCompany ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (ticket.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (ticket.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesStatus = filterStatus === 'all' || ticket.status === filterStatus;
     const matchesPriority = filterPriority === 'all' || ticket.priority === filterPriority;
     const matchesCategory = filterCategory === 'all' || ticket.category === filterCategory;
@@ -334,13 +334,13 @@ export default function SupportTicketsPage() {
                   <h3 className="text-lg font-semibold text-gray-900">{ticket.subject}</h3>
                   <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(ticket.status)}`}>
                     {getStatusIcon(ticket.status)}
-                    {ticket.status.replace('_', ' ')}
+                    {(ticket.status ?? '').replace('_', ' ')}
                   </span>
                   <span className={`px-2 py-1 rounded text-xs font-medium border ${getPriorityColor(ticket.priority)}`}>
                     {ticket.priority}
                   </span>
                   <span className={`px-2 py-1 rounded text-xs font-medium ${getCategoryColor(ticket.category)}`}>
-                    {ticket.category.replace('_', ' ')}
+                    {(ticket.category ?? '').replace('_', ' ')}
                   </span>
                   <span className={`px-2 py-1 rounded text-xs font-medium ${getSLAStatusColor(ticket.slaStatus)}`}>
                     SLA: {ticket.slaStatus}
@@ -476,7 +476,7 @@ export default function SupportTicketsPage() {
 
             {/* Tags */}
             <div className="flex flex-wrap gap-2">
-              {ticket.tags.map((tag, index) => (
+              {(ticket.tags ?? []).map((tag, index) => (
                 <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                   {tag}
                 </span>

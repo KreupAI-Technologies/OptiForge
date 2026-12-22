@@ -125,8 +125,8 @@ export default function FinancialReportsPage() {
 
   const filteredReports = financialReports.filter(report => {
     const matchesCategory = filterCategory === 'all' || report.category === filterCategory;
-    const matchesSearch = report.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      report.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (report.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (report.description ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 

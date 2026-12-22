@@ -298,7 +298,7 @@ export default function Page() {
 
       <div className="space-y-2">
         {filteredReturns.map(returnItem => {
-          const allAccessoriesReturned = returnItem.accessories.every(acc => acc.returned);
+          const allAccessoriesReturned = (returnItem.accessories ?? []).every(acc => acc.returned);
           const daysAssigned = Math.floor((new Date(returnItem.returnDate).getTime() - new Date(returnItem.assignedDate).getTime()) / (1000 * 60 * 60 * 24));
 
           return (
@@ -316,10 +316,10 @@ export default function Page() {
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[returnItem.status]}`}>
-                      {returnItem.status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                      {(returnItem.status ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${conditionColors[returnItem.condition]}`}>
-                      {returnItem.condition.charAt(0).toUpperCase() + returnItem.condition.slice(1)} Condition
+                      {(returnItem.condition ?? '').charAt(0).toUpperCase() + returnItem.condition.slice(1)} Condition
                     </span>
                     <span className="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                       {reasonLabels[returnItem.returnReason]}
@@ -329,7 +329,7 @@ export default function Page() {
                 {returnItem.damageCharges && (
                   <div className="text-right">
                     <p className="text-xs text-red-500 uppercase font-medium mb-1">Damage Charges</p>
-                    <p className="text-2xl font-bold text-red-600">₹{returnItem.damageCharges.toLocaleString('en-IN')}</p>
+                    <p className="text-2xl font-bold text-red-600">₹{(returnItem.damageCharges ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 )}
               </div>
@@ -378,7 +378,7 @@ export default function Page() {
                   )}
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  {returnItem.accessories.map((acc, idx) => (
+                  {(returnItem.accessories ?? []).map((acc, idx) => (
                     <div key={idx} className={`rounded-lg p-2 border ${acc.returned ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
                       <p className={`text-xs font-medium ${acc.returned ? 'text-green-700' : 'text-red-700'}`}>
                         {acc.returned ? '✓' : '✗'} {acc.item}
@@ -434,7 +434,7 @@ export default function Page() {
                     <p className="text-xs text-red-700 uppercase font-medium">Missing Accessories</p>
                   </div>
                   <p className="text-sm text-red-900">
-                    {returnItem.accessories.filter(acc => !acc.returned).map(acc => acc.item).join(', ')} not returned.
+                    {(returnItem.accessories ?? []).filter(acc => !acc.returned).map(acc => acc.item).join(', ')} not returned.
                     Charges will be deducted from final settlement.
                   </p>
                 </div>
@@ -504,11 +504,11 @@ export default function Page() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase">Condition</p>
-                  <p className="font-semibold text-gray-900">{detailReturn.condition.charAt(0).toUpperCase() + detailReturn.condition.slice(1)}</p>
+                  <p className="font-semibold text-gray-900">{(detailReturn.condition ?? '').charAt(0).toUpperCase() + detailReturn.condition.slice(1)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase">Status</p>
-                  <p className="font-semibold text-gray-900">{detailReturn.status.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</p>
+                  <p className="font-semibold text-gray-900">{(detailReturn.status ?? '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase">Assigned Date</p>
@@ -533,7 +533,7 @@ export default function Page() {
                 {detailReturn.damageCharges != null && (
                   <div>
                     <p className="text-xs text-gray-500 uppercase">Damage Charges</p>
-                    <p className="font-semibold text-red-600">₹{detailReturn.damageCharges.toLocaleString('en-IN')}</p>
+                    <p className="font-semibold text-red-600">₹{(detailReturn.damageCharges ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 )}
               </div>

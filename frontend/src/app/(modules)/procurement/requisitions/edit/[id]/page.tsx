@@ -153,7 +153,7 @@ export default function EditRequisitionPage() {
           justification: pr.justification ?? '',
           budgetCode: pr.budgetCode ?? '',
           costCenter: '',
-          items: pr.items.map((it) => ({
+          items: (pr.items ?? []).map((it) => ({
             id: it.id,
             itemCode: it.itemCode,
             description: it.itemName,
@@ -224,12 +224,12 @@ export default function EditRequisitionPage() {
   };
 
   const removeItem = (index: number) => {
-    const updatedItems = formData.items.filter((_, i) => i !== index);
+    const updatedItems = (formData.items ?? []).filter((_, i) => i !== index);
     updateFormData('items', updatedItems);
   };
 
   const calculateTotal = () => {
-    return formData.items.reduce((sum, item) => sum + item.estimatedTotal, 0);
+    return (formData.items ?? []).reduce((sum, item) => sum + item.estimatedTotal, 0);
   };
 
   const formatCurrency = (amount: number) => {
@@ -259,7 +259,7 @@ export default function EditRequisitionPage() {
         justification: formData.justification,
         budgetCode: formData.budgetCode || undefined,
         costCenter: formData.costCenter || undefined,
-        items: formData.items.map((it) => ({
+        items: (formData.items ?? []).map((it) => ({
           itemId: it.itemCode,
           itemCode: it.itemCode,
           itemName: it.description || it.itemCode,
@@ -505,7 +505,7 @@ export default function EditRequisitionPage() {
                 minLength={50}
               />
               <p className="text-xs text-gray-500 mt-1">
-                Minimum 50 characters required for approval. Current: {formData.justification.length} characters
+                Minimum 50 characters required for approval. Current: {(formData.justification ?? []).length} characters
               </p>
             </div>
           </div>
@@ -515,12 +515,12 @@ export default function EditRequisitionPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
             <Package className="h-6 w-6 mr-2 text-blue-600" />
-            Line Items ({formData.items.length})
+            Line Items ({(formData.items ?? []).length})
           </h2>
 
           {/* Existing Items */}
           <div className="space-y-2 mb-3">
-            {formData.items.map((item, index) => (
+            {(formData.items ?? []).map((item, index) => (
               <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                 <div className="flex items-start justify-between mb-2">
                   <h4 className="text-sm font-bold text-gray-900">Item {index + 1}</h4>

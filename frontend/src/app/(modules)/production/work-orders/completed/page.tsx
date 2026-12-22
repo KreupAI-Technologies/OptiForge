@@ -132,9 +132,9 @@ export default function CompletedWorkOrdersPage() {
 
   const filteredOrders = completedOrders.filter(order => {
     const matchesSearch =
-      order.workOrderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.customerName.toLowerCase().includes(searchTerm.toLowerCase());
+      (order.workOrderNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (order.productName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (order.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesDelivery = filterDelivery === 'all' || order.deliveryStatus === filterDelivery;
     const matchesPeriod = !order.completionDate || new Date(order.completionDate).getTime() >= periodStart;
@@ -339,7 +339,7 @@ export default function CompletedWorkOrdersPage() {
                         order.successRate >= 90 ? 'text-blue-900' :
                         'text-orange-900'
                       }`}>
-                        {order.successRate.toFixed(1)}%
+                        {Number(order.successRate ?? 0).toFixed(1)}%
                       </div>
                     </td>
                     <td className="px-4 py-4">
@@ -373,7 +373,7 @@ export default function CompletedWorkOrdersPage() {
                           order.qualityRating >= 4.5 ? 'text-blue-500' :
                           'text-gray-400'
                         }`} />
-                        <span className="text-sm font-medium text-gray-900">{order.qualityRating.toFixed(1)}</span>
+                        <span className="text-sm font-medium text-gray-900">{Number(order.qualityRating ?? 0).toFixed(1)}</span>
                       </div>
                     </td>
                     <td className="px-4 py-4">

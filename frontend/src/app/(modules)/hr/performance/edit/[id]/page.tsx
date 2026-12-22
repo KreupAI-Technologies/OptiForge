@@ -50,8 +50,8 @@ export default function EditPerformancePage({ params: paramsPromise }: { params:
         setForm({
           reviewerName: v.reviewer,
           nextReviewDate: v.nextReviewDate,
-          strengths: v.strengths.join('\n'),
-          areasOfImprovement: v.areasOfImprovement.join('\n'),
+          strengths: (v.strengths ?? []).join('\n'),
+          areasOfImprovement: (v.areasOfImprovement ?? []).join('\n'),
           achievements: v.achievements,
           developmentNeeds: v.developmentNeeds,
           careerAspirations: v.careerAspirations,
@@ -77,14 +77,14 @@ export default function EditPerformancePage({ params: paramsPromise }: { params:
     setSaving(true);
     try {
       await PerformanceManagementService.updateHrPerformanceReview(params.id, {
-        reviewerName: form.reviewerName.trim() || null,
+        reviewerName: (form.reviewerName ?? '').trim() || null,
         nextReviewDate: form.nextReviewDate || null,
         strengths: lines(form.strengths),
         areasOfImprovement: lines(form.areasOfImprovement),
-        achievements: form.achievements.trim() || null,
-        developmentNeeds: form.developmentNeeds.trim() || null,
-        careerAspirations: form.careerAspirations.trim() || null,
-        careerDevelopmentPlan: form.careerDevelopmentPlan.trim() || null,
+        achievements: (form.achievements ?? '').trim() || null,
+        developmentNeeds: (form.developmentNeeds ?? '').trim() || null,
+        careerAspirations: (form.careerAspirations ?? '').trim() || null,
+        careerDevelopmentPlan: (form.careerDevelopmentPlan ?? '').trim() || null,
       });
       toast({ title: 'Review notes saved' });
       router.push(`/hr/performance/view/${params.id}`);
@@ -142,7 +142,7 @@ export default function EditPerformancePage({ params: paramsPromise }: { params:
           <Info className="h-4 w-4 mt-0.5" />
           <div>
             Ratings and comments are recorded through the review workflow (status: {review.status || '—'}; current rating{' '}
-            {review.rating === null ? 'not given yet' : review.rating.toFixed(1)}).{' '}
+            {review.rating === null ? 'not given yet' : Number(review.rating ?? 0).toFixed(1)}).{' '}
             <button type="button" onClick={() => router.push('/hr/performance-management')} className="underline font-medium">
               Open the review workflow
             </button>

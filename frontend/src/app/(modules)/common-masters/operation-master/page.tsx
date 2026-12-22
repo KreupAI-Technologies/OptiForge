@@ -163,9 +163,9 @@ export default function OperationMasterPage() {
   const filteredData = useMemo(() => {
     return operations.filter(operation => {
       const matchesSearch =
-        operation.operationName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        operation.operationCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        operation.description.toLowerCase().includes(searchTerm.toLowerCase());
+        (operation.operationName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (operation.operationCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (operation.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesType = filterType === 'all' || operation.operationType === filterType;
       const matchesCategory = filterCategory === 'all' || operation.category === filterCategory;
@@ -321,8 +321,8 @@ export default function OperationMasterPage() {
           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${getRiskColor(value)}`}>
             {value === 'high' || value === 'critical' ? '⚠ ' : ''}{value}
           </span>
-          {row.safetyGear.length > 0 && (
-            <div className="text-xs text-gray-500 mt-1">{row.safetyGear.length} safety items</div>
+          {(row.safetyGear ?? []).length > 0 && (
+            <div className="text-xs text-gray-500 mt-1">{(row.safetyGear ?? []).length} safety items</div>
           )}
         </div>
       )

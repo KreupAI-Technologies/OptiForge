@@ -242,7 +242,7 @@ export default function BidBoard({
                     <p className="text-xs text-gray-500">
                       Deadline {day(r.submissionDeadline)}
                       {r.proposalSubmittedDate ? ` · Submitted ${day(r.proposalSubmittedDate)}` : ''}
-                      {r.decisionDate ? ` · Decided ${day(r.decisionDate)}` : ''} · {r.items.length} line{r.items.length === 1 ? '' : 's'}
+                      {r.decisionDate ? ` · Decided ${day(r.decisionDate)}` : ''} · {(r.items ?? []).length} line{(r.items ?? []).length === 1 ? '' : 's'}
                     </p>
                     {r.shortlistNotes && <p className="text-xs text-purple-700">{r.shortlistNotes}</p>}
                     {r.lostReason && (

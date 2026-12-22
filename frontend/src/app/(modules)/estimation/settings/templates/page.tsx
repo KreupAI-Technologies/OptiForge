@@ -51,14 +51,14 @@ export default function EstimationSettingsTemplatesPage() {
         // Backend returns raw EstimateTemplate[]; map to the page's view model.
         const raw = await estimationTemplateService.findAllTemplates()
         const mapped: EstimateTemplate[] = (raw as any[]).map((t) => {
-          const sectionCount = Array.isArray(t.sections) ? t.sections.length : 0
+          const sectionCount = Array.isArray(t.sections) ? (t.sections ?? []).length : 0
           const lineItems = Array.isArray(t.sections)
-            ? t.sections.reduce(
-                (sum: number, s: any) => sum + (Array.isArray(s?.items) ? s.items.length : 0),
+            ? (t.sections ?? []).reduce(
+                (sum: number, s: any) => sum + (Array.isArray(s?.items) ? (s.items ?? []).length : 0),
                 0,
               )
             : 0
-          const defaultMarkup = Array.isArray(t.defaultMarkups) && t.defaultMarkups.length > 0
+          const defaultMarkup = Array.isArray(t.defaultMarkups) && (t.defaultMarkups ?? []).length > 0
             ? Number(t.defaultMarkups[0].markupPercentage ?? 0)
             : 0
           return {
@@ -267,7 +267,7 @@ export default function EstimationSettingsTemplatesPage() {
                       {template.templateCode}
                     </span>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(template.status)}`}>
-                      {template.status.toUpperCase()}
+                      {(template.status ?? '').toUpperCase()}
                     </span>
                     {template.isDefault && (
                       <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />

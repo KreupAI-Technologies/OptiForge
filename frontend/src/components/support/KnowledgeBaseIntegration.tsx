@@ -36,7 +36,7 @@ const toRow = (a: KnowledgeArticle & { relatedTickets?: string[] }): KBArticle =
   lastUpdated: a.updatedAt ? String(a.updatedAt).slice(0, 10) : '',
   author: a.authorName ?? '',
   tags: Array.isArray(a.tags) ? a.tags : [],
-  attachedToTickets: Array.isArray(a.relatedTickets) ? a.relatedTickets.length : 0,
+  attachedToTickets: Array.isArray(a.relatedTickets) ? (a.relatedTickets ?? []).length : 0,
 })
 
 /** Share of yes votes, on a 5-star scale; null with no votes. */
@@ -174,7 +174,7 @@ export default function KnowledgeBaseIntegration() {
                       <div className="flex items-center gap-3 mb-2">
                         <h4 className="text-lg font-semibold text-gray-900">{article.title}</h4>
                         <span className={`px-2 py-1 rounded text-xs font-medium ${CATEGORY_COLORS[article.category] ?? 'bg-gray-100 text-gray-700'}`}>
-                          {article.category.replace(/[-_]/g, ' ').toUpperCase()}
+                          {(article.category ?? '').replace(/[-_]/g, ' ').toUpperCase()}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
@@ -183,7 +183,7 @@ export default function KnowledgeBaseIntegration() {
                         <span>{article.articleNumber}</span>
                       </div>
                       <div className="flex flex-wrap gap-2 mb-3">
-                        {article.tags.map((tag, idx) => (
+                        {(article.tags ?? []).map((tag, idx) => (
                           <span key={idx} className="flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
                             <Tag className="h-3 w-3" />
                             {tag}
@@ -203,11 +203,11 @@ export default function KnowledgeBaseIntegration() {
                   <div className="grid grid-cols-4 gap-2 pt-3 border-t border-gray-200">
                     <div>
                       <div className="flex items-center gap-1 text-sm text-gray-600 mb-1"><Eye className="h-4 w-4" />Views</div>
-                      <div className="text-lg font-bold text-gray-900">{article.views.toLocaleString()}</div>
+                      <div className="text-lg font-bold text-gray-900">{(article.views ?? 0).toLocaleString()}</div>
                     </div>
                     <div>
                       <div className="flex items-center gap-1 text-sm text-gray-600 mb-1"><ThumbsUp className="h-4 w-4" />Helpful</div>
-                      <div className="text-lg font-bold text-green-600">{article.helpful.toLocaleString()}</div>
+                      <div className="text-lg font-bold text-green-600">{(article.helpful ?? 0).toLocaleString()}</div>
                     </div>
                     <div>
                       <div className="flex items-center gap-1 text-sm text-gray-600 mb-1"><Star className="h-4 w-4" />Rating</div>

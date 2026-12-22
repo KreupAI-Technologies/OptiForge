@@ -138,9 +138,9 @@ export default function VendorBillsPage() {
   };
 
   const filteredBills = vendorBills.filter(bill => {
-    const matchesSearch = bill.billNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      bill.vendorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (bill.poNumber && bill.poNumber.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesSearch = (bill.billNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (bill.vendorName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (bill.poNumber && (bill.poNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesStatus = selectedStatus === 'all' || bill.status === selectedStatus;
     const matchesCategory = selectedCategory === 'all' || bill.category === selectedCategory;
 

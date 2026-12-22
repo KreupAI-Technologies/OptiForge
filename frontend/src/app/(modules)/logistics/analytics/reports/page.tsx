@@ -255,9 +255,9 @@ export default function ReportsPage() {
   };
 
   const filteredReports = reports.filter(report => {
-    const matchesSearch = report.reportName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         report.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         report.category.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (report.reportName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (report.description ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (report.category ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || report.category === selectedCategory;
     const matchesFrequency = selectedFrequency === 'all' || report.frequency === selectedFrequency;
     return matchesSearch && matchesCategory && matchesFrequency;
@@ -362,7 +362,7 @@ export default function ReportsPage() {
                   <p className="text-sm text-gray-600 mb-3">{report.description}</p>
                   <div className="flex flex-wrap gap-2 mb-3">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${getFrequencyColor(report.frequency)}`}>
-                      {report.frequency.toUpperCase()}
+                      {(report.frequency ?? '').toUpperCase()}
                     </span>
                     <span className="px-3 py-1 rounded-full text-xs font-medium text-indigo-600 bg-indigo-50">
                       {report.reportType}
@@ -371,7 +371,7 @@ export default function ReportsPage() {
                       {report.category}
                     </span>
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(report.status)}`}>
-                      {report.status.toUpperCase()}
+                      {(report.status ?? '').toUpperCase()}
                     </span>
                   </div>
                 </div>

@@ -35,7 +35,7 @@ function loadEmployees(): Promise<EmployeeOption[]> {
         return data
           .filter((e: any) => !e?.status || !['Terminated', 'Resigned', 'Inactive', 'Relieved'].includes(e.status))
           .map(toEmployeeOption)
-          .sort((a: EmployeeOption, b: EmployeeOption) => a.name.localeCompare(b.name));
+          .sort((a: EmployeeOption, b: EmployeeOption) => (a.name ?? '').localeCompare(b.name ?? ''));
       })
       .catch((err) => {
         cache = null;

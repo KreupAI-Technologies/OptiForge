@@ -114,7 +114,7 @@ const QualityInspectionEditPage = () => {
         setBatchNumber(d?.batchNumber ?? "");
         setEquipmentUsed(
           Array.isArray(d?.equipmentUsed)
-            ? d.equipmentUsed.join(", ")
+            ? (d.equipmentUsed ?? []).join(", ")
             : (d?.equipmentUsed ?? "")
         );
         setInspectorSignature(d?.inspectorSignature ?? "");
@@ -803,7 +803,7 @@ const QualityInspectionEditPage = () => {
                           }`}
                         >
                           {param.deviation > 0 ? "+" : ""}
-                          {param.deviation.toFixed(2)}%
+                          {Number(param.deviation ?? 0).toFixed(2)}%
                         </span>
                       </div>
                     </div>

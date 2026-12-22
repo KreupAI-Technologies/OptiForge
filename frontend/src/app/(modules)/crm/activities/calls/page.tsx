@@ -100,9 +100,9 @@ export default function CallsPage() {
 
   const filteredCalls = calls
     .filter(call => {
-      const matchesSearch = call.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          call.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          call.relatedTo.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (call.subject ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (call.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (call.relatedTo ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === 'all' || call.status === filterStatus;
       const matchesType = filterType === 'all' || call.type === filterType;
       const matchesCallType = filterCallType === 'all' || call.callType === filterCallType;
@@ -245,7 +245,7 @@ export default function CallsPage() {
             <div className="flex items-center justify-between mb-2">
               <TrendingUp className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.avgDuration.toFixed(0)}m</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.avgDuration ?? 0).toFixed(0)}m</div>
             <div className="text-teal-100">Avg Duration</div>
           </div>
 
@@ -392,11 +392,11 @@ export default function CallsPage() {
                 </div>
 
                 {/* Next Steps */}
-                {call.nextSteps && call.nextSteps.length > 0 && (
+                {call.nextSteps && (call.nextSteps ?? []).length > 0 && (
                   <div className="mb-3">
                     <div className="text-sm font-medium text-gray-700 mb-1">Next Steps:</div>
                     <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
-                      {call.nextSteps.map((step, index) => (
+                      {(call.nextSteps ?? []).map((step, index) => (
                         <li key={index}>{step}</li>
                       ))}
                     </ul>

@@ -87,7 +87,7 @@ export default function IssueTrackingPage() {
             impact: String(r.impact ?? ''),
             resolution: r.mitigationPlan ? String(r.mitigationPlan) : undefined,
             daysOpen: Number(r.daysOpen ?? r.scheduleImpact ?? 0),
-            tags: Array.isArray(r.tags) ? r.tags.map((t: any) => String(t)) : [],
+            tags: Array.isArray(r.tags) ? (r.tags ?? []).map((t: any) => String(t)) : [],
           };
         });
         setRows(mapped);
@@ -112,10 +112,10 @@ export default function IssueTrackingPage() {
   const filteredIssues = useMemo(() => {
     return rows.filter(issue => {
       const matchesSearch = searchTerm === '' ||
-        issue.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        issue.issueNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        issue.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        issue.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+        (issue.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (issue.issueNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (issue.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (issue.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
 
       const matchesProject = projectFilter === 'all' || issue.projectName === projectFilter;
       const matchesStatus = statusFilter === 'all' || issue.status === statusFilter;
@@ -375,10 +375,10 @@ export default function IssueTrackingPage() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-semibold text-gray-900">{issue.title}</h3>
                   <span className={`px-2 py-1 text-xs font-medium rounded border ${getSeverityColor(issue.severity)}`}>
-                    {issue.severity.toUpperCase()}
+                    {(issue.severity ?? '').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-medium rounded border ${getStatusColor(issue.status)}`}>
-                    {issue.status.replace('-', ' ').toUpperCase()}
+                    {(issue.status ?? '').replace('-', ' ').toUpperCase()}
                   </span>
                   {isOverdue(issue.targetDate, issue.status) && (
                     <span className="px-2 py-1 text-xs font-medium rounded border bg-red-50 text-red-700 border-red-200 flex items-center gap-1">
@@ -396,7 +396,7 @@ export default function IssueTrackingPage() {
                   <span className="capitalize">{issue.category}</span>
                   <span>•</span>
                   <span className={`font-medium ${getPriorityColor(issue.priority)}`}>
-                    {issue.priority.toUpperCase()} Priority
+                    {(issue.priority ?? '').toUpperCase()} Priority
                   </span>
                 </div>
               </div>
@@ -450,7 +450,7 @@ export default function IssueTrackingPage() {
             )}
 
             <div className="flex items-center gap-2">
-              {issue.tags.map((tag) => (
+              {(issue.tags ?? []).map((tag) => (
                 <span key={tag} className="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded-full">
                   {tag}
                 </span>

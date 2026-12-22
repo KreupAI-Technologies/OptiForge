@@ -320,13 +320,13 @@ export default function MaterialsRatesPage() {
                       </div>
                     ) : (
                       <div>
-                        <p className="text-sm font-bold text-gray-900">₹{material.currentRate.toLocaleString()}</p>
+                        <p className="text-sm font-bold text-gray-900">₹{(material.currentRate ?? 0).toLocaleString()}</p>
                         <p className="text-xs text-gray-600">per {material.unit}</p>
                       </div>
                     )}
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm text-gray-600">₹{material.previousRate.toLocaleString()}</p>
+                    <p className="text-sm text-gray-600">₹{(material.previousRate ?? 0).toLocaleString()}</p>
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1">
@@ -340,7 +340,7 @@ export default function MaterialsRatesPage() {
                           {material.rateChange > 0 ? '+' : ''}₹{material.rateChange}
                         </p>
                         <p className={`text-xs ${getRateChangeColor(material.rateChange)}`}>
-                          {material.rateChangePercent > 0 ? '+' : ''}{material.rateChangePercent.toFixed(1)}%
+                          {material.rateChangePercent > 0 ? '+' : ''}{Number(material.rateChangePercent ?? 0).toFixed(1)}%
                         </p>
                       </div>
                     </div>
@@ -359,7 +359,7 @@ export default function MaterialsRatesPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(material.status)}`}>
-                      {material.status.toUpperCase()}
+                      {(material.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2">

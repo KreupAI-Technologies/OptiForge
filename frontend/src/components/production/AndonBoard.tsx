@@ -290,7 +290,7 @@ export function AndonBoard({
               <span className="text-blue-200 text-sm font-medium">Overall OEE</span>
               <Activity className="w-5 h-5 text-blue-200" />
             </div>
-            <div className="text-4xl font-bold">{calculatedMetrics.totalOEE.toFixed(1)}%</div>
+            <div className="text-4xl font-bold">{Number(calculatedMetrics.totalOEE ?? 0).toFixed(1)}%</div>
             <div className="flex items-center gap-1 mt-1 text-sm text-blue-200">
               {calculatedMetrics.totalOEE >= 85 ? (
                 <><TrendingUp className="w-4 h-4" /> On Target</>
@@ -306,9 +306,9 @@ export function AndonBoard({
               <span className="text-green-200 text-sm font-medium">Output</span>
               <Package className="w-5 h-5 text-green-200" />
             </div>
-            <div className="text-4xl font-bold">{calculatedMetrics.totalOutput.toLocaleString()}</div>
+            <div className="text-4xl font-bold">{(calculatedMetrics.totalOutput ?? 0).toLocaleString()}</div>
             <div className="text-sm text-green-200 mt-1">
-              Target: {calculatedMetrics.totalTarget.toLocaleString()}
+              Target: {(calculatedMetrics.totalTarget ?? 0).toLocaleString()}
             </div>
           </div>
 
@@ -330,7 +330,7 @@ export function AndonBoard({
               <span className="text-cyan-200 text-sm font-medium">Availability</span>
               <Clock className="w-5 h-5 text-cyan-200" />
             </div>
-            <div className="text-4xl font-bold">{calculatedMetrics.availability.toFixed(1)}%</div>
+            <div className="text-4xl font-bold">{Number(calculatedMetrics.availability ?? 0).toFixed(1)}%</div>
             <div className="h-2 bg-cyan-800 rounded-full mt-2">
               <div
                 className="h-full bg-cyan-300 rounded-full"
@@ -345,7 +345,7 @@ export function AndonBoard({
               <span className="text-orange-200 text-sm font-medium">Performance</span>
               <Zap className="w-5 h-5 text-orange-200" />
             </div>
-            <div className="text-4xl font-bold">{calculatedMetrics.performance.toFixed(1)}%</div>
+            <div className="text-4xl font-bold">{Number(calculatedMetrics.performance ?? 0).toFixed(1)}%</div>
             <div className="h-2 bg-orange-800 rounded-full mt-2">
               <div
                 className="h-full bg-orange-300 rounded-full"
@@ -360,7 +360,7 @@ export function AndonBoard({
               <span className="text-pink-200 text-sm font-medium">Quality</span>
               <CheckCircle2 className="w-5 h-5 text-pink-200" />
             </div>
-            <div className="text-4xl font-bold">{calculatedMetrics.qualityRate.toFixed(1)}%</div>
+            <div className="text-4xl font-bold">{Number(calculatedMetrics.qualityRate ?? 0).toFixed(1)}%</div>
             <div className="h-2 bg-pink-800 rounded-full mt-2">
               <div
                 className="h-full bg-pink-300 rounded-full"
@@ -421,7 +421,7 @@ export function AndonBoard({
                       <p className={`text-2xl font-bold ${
                         line.oee >= 85 ? 'text-green-400' : line.oee >= 70 ? 'text-yellow-400' : 'text-red-400'
                       }`}>
-                        {line.oee.toFixed(1)}%
+                        {Number(line.oee ?? 0).toFixed(1)}%
                       </p>
                     </div>
                   </div>

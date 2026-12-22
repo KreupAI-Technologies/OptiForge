@@ -101,7 +101,7 @@ export default function ProposalEditPage() {
           assignedTo: record.assignedTo ?? record.assignedToName ?? prev.assignedTo,
           notes: record.notes ?? prev.notes,
         }));
-        if (Array.isArray(record.tags) && record.tags.length > 0) setTags(record.tags);
+        if (Array.isArray(record.tags) && (record.tags ?? []).length > 0) setTags(record.tags);
       })
       .catch((err: any) => {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load proposal');
@@ -513,7 +513,7 @@ export default function ProposalEditPage() {
 
                 <div className="pt-4 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Current Total Value</p>
-                  <p className="text-2xl font-bold text-green-600">${formData.totalValue.toLocaleString()}</p>
+                  <p className="text-2xl font-bold text-green-600">${(formData.totalValue ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>

@@ -252,7 +252,7 @@ export default function Page() {
         </div>
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
           <p className="text-sm font-medium text-purple-600">Total Value</p>
-          <p className="text-2xl font-bold text-purple-900 mt-1">₹{stats.totalValue.toLocaleString('en-IN')}</p>
+          <p className="text-2xl font-bold text-purple-900 mt-1">₹{(stats.totalValue ?? 0).toLocaleString('en-IN')}</p>
         </div>
       </div>
 
@@ -321,7 +321,7 @@ export default function Page() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Total Value</p>
-                  <p className="text-2xl font-bold text-blue-600">₹{item.totalValue.toLocaleString('en-IN')}</p>
+                  <p className="text-2xl font-bold text-blue-600">₹{(item.totalValue ?? 0).toLocaleString('en-IN')}</p>
                   <p className="text-xs text-gray-600 mt-1">₹{item.unitCost}/{item.unit}</p>
                 </div>
               </div>
@@ -508,7 +508,7 @@ export default function Page() {
               <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Available</p><p className="font-semibold text-gray-900">{selected.available}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Reorder Level</p><p className="font-semibold text-gray-900">{selected.reorderLevel}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Unit Cost</p><p className="font-semibold text-gray-900">₹{selected.unitCost}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Total Value</p><p className="font-semibold text-gray-900">₹{selected.totalValue.toLocaleString('en-IN')}</p></div>
+              <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Total Value</p><p className="font-semibold text-gray-900">₹{(selected.totalValue ?? 0).toLocaleString('en-IN')}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Supplier</p><p className="font-semibold text-gray-900">{selected.supplier}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p><p className="font-semibold text-gray-900">{selected.location}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Purchase</p><p className="font-semibold text-gray-900">{selected.lastPurchaseDate ? new Date(selected.lastPurchaseDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</p></div>

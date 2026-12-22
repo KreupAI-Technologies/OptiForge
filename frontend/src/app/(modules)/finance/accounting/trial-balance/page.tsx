@@ -10,6 +10,7 @@ import {
   Eye, XCircle, RefreshCw
 } from 'lucide-react';
 import { exportToCsv, printCurrentView } from '@/lib/export';
+import { lookup } from '@/lib/lookup';
 
 // TypeScript Interfaces
 interface TrialBalance {
@@ -224,14 +225,14 @@ export default function TrialBalancePage() {
           </td>
           <td className="px-3 py-2 text-right">
             {account.openingBalanceType === 'Dr' ? (
-              <span className="font-semibold text-orange-700">₹{account.openingBalance.toLocaleString()}</span>
+              <span className="font-semibold text-orange-700">₹{(account.openingBalance ?? 0).toLocaleString()}</span>
             ) : (
               <span className="text-gray-400">-</span>
             )}
           </td>
           <td className="px-3 py-2 text-right">
             {account.openingBalanceType === 'Cr' ? (
-              <span className="font-semibold text-green-700">₹{account.openingBalance.toLocaleString()}</span>
+              <span className="font-semibold text-green-700">₹{(account.openingBalance ?? 0).toLocaleString()}</span>
             ) : (
               <span className="text-gray-400">-</span>
             )}
@@ -240,14 +241,14 @@ export default function TrialBalancePage() {
             <>
               <td className="px-3 py-2 text-right">
                 {account.debitMovement > 0 ? (
-                  <span className="font-semibold text-orange-600">₹{account.debitMovement.toLocaleString()}</span>
+                  <span className="font-semibold text-orange-600">₹{(account.debitMovement ?? 0).toLocaleString()}</span>
                 ) : (
                   <span className="text-gray-400">-</span>
                 )}
               </td>
               <td className="px-3 py-2 text-right">
                 {account.creditMovement > 0 ? (
-                  <span className="font-semibold text-green-600">₹{account.creditMovement.toLocaleString()}</span>
+                  <span className="font-semibold text-green-600">₹{(account.creditMovement ?? 0).toLocaleString()}</span>
                 ) : (
                   <span className="text-gray-400">-</span>
                 )}
@@ -256,14 +257,14 @@ export default function TrialBalancePage() {
           )}
           <td className="px-3 py-2 text-right">
             {account.closingBalanceType === 'Dr' ? (
-              <span className="font-bold text-orange-700">₹{account.closingBalance.toLocaleString()}</span>
+              <span className="font-bold text-orange-700">₹{(account.closingBalance ?? 0).toLocaleString()}</span>
             ) : (
               <span className="text-gray-400">-</span>
             )}
           </td>
           <td className="px-3 py-2 text-right">
             {account.closingBalanceType === 'Cr' ? (
-              <span className="font-bold text-green-700">₹{account.closingBalance.toLocaleString()}</span>
+              <span className="font-bold text-green-700">₹{(account.closingBalance ?? 0).toLocaleString()}</span>
             ) : (
               <span className="text-gray-400">-</span>
             )}
@@ -352,7 +353,7 @@ export default function TrialBalancePage() {
                 <div className="flex-1">
                   <h3 className="text-sm font-semibold text-green-900">Trial Balance is Balanced</h3>
                   <p className="text-sm text-green-700 mt-1">
-                    Total Debits (₹{totals.totalClosingDebit.toLocaleString()}) = Total Credits (₹{totals.totalClosingCredit.toLocaleString()})
+                    Total Debits (₹{(totals.totalClosingDebit ?? 0).toLocaleString()}) = Total Credits (₹{(totals.totalClosingCredit ?? 0).toLocaleString()})
                   </p>
                 </div>
               </div>
@@ -524,7 +525,7 @@ export default function TrialBalancePage() {
                   {groupByType ? (
                     Object.entries(groupedAccounts).map(([type, accounts]) => {
                       const isExpanded = expandedGroups.has(type);
-                      const TypeIcon = typeConfig[type as keyof typeof typeConfig].icon;
+                      const TypeIcon = lookup(typeConfig, type).icon;
 
                       return (
                         <React.Fragment key={type}>
@@ -538,7 +539,7 @@ export default function TrialBalancePage() {
                                 )}
                                 <TypeIcon className="h-5 w-5 text-gray-700" />
                                 <span>{type}</span>
-                                <span className={`ml-2 px-2 py-1 text-xs font-semibold rounded ${typeConfig[type as keyof typeof typeConfig].color}`}>
+                                <span className={`ml-2 px-2 py-1 text-xs font-semibold rounded ${lookup(typeConfig, type).color}`}>
                                   {accounts.length} accounts
                                 </span>
                               </div>
@@ -555,16 +556,16 @@ export default function TrialBalancePage() {
                 <tfoot className="bg-gray-50 border-t-2 border-gray-300">
                   <tr className="font-bold">
                     <td className="px-3 py-2 text-gray-900">TOTAL</td>
-                    <td className="px-3 py-2 text-right text-orange-700">₹{totals.totalOpeningDebit.toLocaleString()}</td>
-                    <td className="px-3 py-2 text-right text-green-700">₹{totals.totalOpeningCredit.toLocaleString()}</td>
+                    <td className="px-3 py-2 text-right text-orange-700">₹{(totals.totalOpeningDebit ?? 0).toLocaleString()}</td>
+                    <td className="px-3 py-2 text-right text-green-700">₹{(totals.totalOpeningCredit ?? 0).toLocaleString()}</td>
                     {showMovements && (
                       <>
-                        <td className="px-3 py-2 text-right text-orange-600">₹{totals.totalDebitMovement.toLocaleString()}</td>
-                        <td className="px-3 py-2 text-right text-green-600">₹{totals.totalCreditMovement.toLocaleString()}</td>
+                        <td className="px-3 py-2 text-right text-orange-600">₹{(totals.totalDebitMovement ?? 0).toLocaleString()}</td>
+                        <td className="px-3 py-2 text-right text-green-600">₹{(totals.totalCreditMovement ?? 0).toLocaleString()}</td>
                       </>
                     )}
-                    <td className="px-3 py-2 text-right text-orange-700 text-lg">₹{totals.totalClosingDebit.toLocaleString()}</td>
-                    <td className="px-3 py-2 text-right text-green-700 text-lg">₹{totals.totalClosingCredit.toLocaleString()}</td>
+                    <td className="px-3 py-2 text-right text-orange-700 text-lg">₹{(totals.totalClosingDebit ?? 0).toLocaleString()}</td>
+                    <td className="px-3 py-2 text-right text-green-700 text-lg">₹{(totals.totalClosingCredit ?? 0).toLocaleString()}</td>
                     <td className="px-3 py-2 text-center">
                       {isBalanced ? (
                         <CheckCircle className="h-5 w-5 text-green-600" />

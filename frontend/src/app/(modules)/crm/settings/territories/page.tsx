@@ -145,9 +145,9 @@ export default function TerritoriesPage() {
   }, [reloadKey]);
 
   const filteredTerritories = territories.filter(territory => {
-    const matchesSearch = territory.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         territory.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         territory.assignedTo.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (territory.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (territory.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (territory.assignedTo.name ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = typeFilter === 'all' || territory.type === typeFilter;
     const matchesStatus = statusFilter === 'all' || territory.status === statusFilter;
     return matchesSearch && matchesType && matchesStatus;
@@ -276,10 +276,10 @@ export default function TerritoriesPage() {
     setCreateError(null);
     try {
       await crmService.territories.create({
-        name: draft.name.trim(),
-        country: draft.country.trim() || null,
-        state: draft.state.trim() || null,
-        city: draft.city.trim() || null,
+        name: (draft.name ?? '').trim(),
+        country: (draft.country ?? '').trim() || null,
+        state: (draft.state ?? '').trim() || null,
+        city: (draft.city ?? '').trim() || null,
         assignedUserId: draft.assignedUserId || null,
         priority: draft.priority,
       });
@@ -422,10 +422,10 @@ export default function TerritoriesPage() {
                           {territory.code}
                         </span>
                         <span className={`px-2 py-1 text-xs font-medium rounded ${getTypeColor(territory.type)}`}>
-                          {territory.type.replace('_', ' ').toUpperCase()}
+                          {(territory.type ?? '').replace('_', ' ').toUpperCase()}
                         </span>
                         <span className={`px-2 py-1 text-xs font-medium rounded ${getStatusColor(territory.status)}`}>
-                          {territory.status.toUpperCase()}
+                          {(territory.status ?? '').toUpperCase()}
                         </span>
                       </div>
                       <p className="text-sm text-gray-600 mb-3">{territory.description}</p>
@@ -575,7 +575,7 @@ export default function TerritoriesPage() {
                         <Globe className="w-4 h-4 text-gray-400 mt-0.5" />
                         <div className="flex-1">
                           <p className="text-xs text-gray-500">Countries</p>
-                          <p className="text-sm text-gray-900">{territory.coverage.countries.join(', ')}</p>
+                          <p className="text-sm text-gray-900">{(territory.coverage.countries ?? []).join(', ')}</p>
                         </div>
                       </div>
                     )}
@@ -585,7 +585,7 @@ export default function TerritoriesPage() {
                         <div className="flex-1">
                           <p className="text-xs text-gray-500">States/Provinces</p>
                           <p className="text-sm text-gray-900">{territory.coverage.states.slice(0, 3).join(', ')}
-                            {territory.coverage.states.length > 3 && ` +${territory.coverage.states.length - 3} more`}
+                            {(territory.coverage.states ?? []).length > 3 && ` +${(territory.coverage.states ?? []).length - 3} more`}
                           </p>
                         </div>
                       </div>
@@ -595,7 +595,7 @@ export default function TerritoriesPage() {
                         <Building2 className="w-4 h-4 text-gray-400 mt-0.5" />
                         <div className="flex-1">
                           <p className="text-xs text-gray-500">Industries</p>
-                          <p className="text-sm text-gray-900">{territory.coverage.industries.join(', ')}</p>
+                          <p className="text-sm text-gray-900">{(territory.coverage.industries ?? []).join(', ')}</p>
                         </div>
                       </div>
                     )}
@@ -604,7 +604,7 @@ export default function TerritoriesPage() {
                         <Users className="w-4 h-4 text-gray-400 mt-0.5" />
                         <div className="flex-1">
                           <p className="text-xs text-gray-500">Account Sizes</p>
-                          <p className="text-sm text-gray-900">{territory.coverage.accountSizes.join(', ')}</p>
+                          <p className="text-sm text-gray-900">{(territory.coverage.accountSizes ?? []).join(', ')}</p>
                         </div>
                       </div>
                     )}

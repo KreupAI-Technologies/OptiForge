@@ -283,7 +283,7 @@ function LibraryPicker({ onClose, onPick }: { onClose: () => void; onPick: (i: C
       }}>
       <select className={inputCls} value={choice} onChange={(e) => setChoice(e.target.value)}>
         <option value="">Select…</option>
-        {items.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.contentType.replace('_', ' ')})</option>)}
+        {items.map((i) => <option key={i.id} value={i.id}>{i.name} ({(i.contentType ?? '').replace('_', ' ')})</option>)}
       </select>
       {!items.length && <p className="text-sm text-gray-500">The content library is empty.</p>}
     </Shell>

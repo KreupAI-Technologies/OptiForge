@@ -60,7 +60,7 @@ export default function ProcurementIntegrationPage() {
       invoiceStatus,
       paymentStatus,
       syncStatus: 'synced',
-      journalEntries: Array.isArray(r?.journalEntries) ? r.journalEntries.map((j: any) => String(j?.entryNumber ?? j)) : [],
+      journalEntries: Array.isArray(r?.journalEntries) ? (r.journalEntries ?? []).map((j: any) => String(j?.entryNumber ?? j)) : [],
     }
   }
 
@@ -246,21 +246,21 @@ export default function ProcurementIntegrationPage() {
                     <td className="px-3 py-2">
                       <div className="flex justify-center">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${getGRStatusColor(po.grStatus)}`}>
-                          {po.grStatus.toUpperCase()}
+                          {(po.grStatus ?? '').toUpperCase()}
                         </span>
                       </div>
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex justify-center">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${getInvoiceStatusColor(po.invoiceStatus)}`}>
-                          {po.invoiceStatus.toUpperCase()}
+                          {(po.invoiceStatus ?? '').toUpperCase()}
                         </span>
                       </div>
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex justify-center">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPaymentStatusColor(po.paymentStatus)}`}>
-                          {po.paymentStatus.toUpperCase()}
+                          {(po.paymentStatus ?? '').toUpperCase()}
                         </span>
                       </div>
                     </td>

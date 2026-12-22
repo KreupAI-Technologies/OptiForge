@@ -67,9 +67,9 @@ export default function Page() {
             </p>
             <div>
               <p className="text-xs font-medium uppercase text-gray-500">Successor for</p>
-              {t.successorFor.length ? (
+              {(t.successorFor ?? []).length ? (
                 <div className="flex flex-wrap gap-1">
-                  {t.successorFor.map((s) => (
+                  {(t.successorFor ?? []).map((s) => (
                     <span key={s.planId} className="rounded bg-teal-50 px-2 py-0.5 text-xs text-teal-900">
                       {s.position} · {READINESS_LABEL[s.readiness] ?? s.readiness}
                     </span>

@@ -278,11 +278,11 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
       newErrors.estimatedDuration = 'Estimated duration must be greater than 0'
     }
 
-    if (!formData.description || formData.description.trim().length < 10) {
+    if (!formData.description || (formData.description ?? '').trim().length < 10) {
       newErrors.description = 'Description must be at least 10 characters'
     }
 
-    if (!formData.reportedBy || formData.reportedBy.trim().length === 0) {
+    if (!formData.reportedBy || (formData.reportedBy ?? '').trim().length === 0) {
       newErrors.reportedBy = 'Reported by is required'
     }
 
@@ -493,7 +493,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                   </p>
                 )}
                 <p className="text-sm text-gray-500">
-                  {formData.description.length} characters
+                  {(formData.description ?? []).length} characters
                 </p>
               </div>
             </div>
@@ -715,7 +715,7 @@ export const ViewDowntimeDetailsModal: React.FC<
                   <p className="text-sm text-gray-600 mb-1">Cost Impact</p>
                   <p className="text-2xl font-bold text-orange-600 flex items-center">
                     <DollarSign className="w-5 h-5" />
-                    {event.costImpact.toLocaleString()}
+                    {(event.costImpact ?? 0).toLocaleString()}
                   </p>
                   <p className="text-xs text-gray-500">estimated</p>
                 </div>
@@ -974,7 +974,7 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
       newErrors.severity = 'Severity is required'
     }
 
-    if (!formData.description || formData.description.trim().length < 10) {
+    if (!formData.description || (formData.description ?? '').trim().length < 10) {
       newErrors.description = 'Description must be at least 10 characters'
     }
 
@@ -986,7 +986,7 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
       }
     }
 
-    if (!formData.notes || formData.notes.trim().length === 0) {
+    if (!formData.notes || (formData.notes ?? '').trim().length === 0) {
       newErrors.notes = 'Please provide a reason for this update'
     }
 
@@ -1284,17 +1284,17 @@ export const ResolveDowntimeModal: React.FC<ResolveDowntimeModalProps> = ({
 
     if (
       !formData.resolutionDescription ||
-      formData.resolutionDescription.trim().length < 10
+      (formData.resolutionDescription ?? '').trim().length < 10
     ) {
       newErrors.resolutionDescription =
         'Resolution description must be at least 10 characters'
     }
 
-    if (!formData.actionsTaken || formData.actionsTaken.trim().length < 10) {
+    if (!formData.actionsTaken || (formData.actionsTaken ?? '').trim().length < 10) {
       newErrors.actionsTaken = 'Actions taken must be at least 10 characters'
     }
 
-    if (!formData.resolvedBy || formData.resolvedBy.trim().length === 0) {
+    if (!formData.resolvedBy || (formData.resolvedBy ?? '').trim().length === 0) {
       newErrors.resolvedBy = 'Resolved by is required'
     }
 

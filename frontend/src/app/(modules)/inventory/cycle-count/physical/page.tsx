@@ -322,7 +322,7 @@ export default function PhysicalCountPage() {
                   onKeyDown={(e) => {
                     if (e.key !== 'Enter') return;
                     const code = barcodeInput.trim().toLowerCase();
-                    const hit = countItems.find((i) => i.itemCode.toLowerCase() === code);
+                    const hit = countItems.find((i) => (i.itemCode ?? '').toLowerCase() === code);
                     if (hit) incrementQty(hit.id);
                     setBarcodeInput('');
                   }}

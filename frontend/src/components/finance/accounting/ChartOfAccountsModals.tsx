@@ -321,7 +321,7 @@ export function EditAccountModal({ isOpen, onClose, onSave, account }: any) {
               <label className="block text-sm font-medium text-gray-700 mb-1">Current Balance</label>
               <input
                 type="text"
-                value={`₹${formData.balance.toLocaleString('en-IN')}`}
+                value={`₹${(formData.balance ?? 0).toLocaleString('en-IN')}`}
                 disabled
                 className="w-full px-3 py-2 border rounded-lg bg-gray-100 font-semibold"
               />

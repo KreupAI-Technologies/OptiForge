@@ -88,7 +88,7 @@ export default function LicencePage() {
               </Link>
             </div>
             <div className="flex flex-wrap gap-2">
-              {licence.modules.map((m) => (
+              {(licence.modules ?? []).map((m) => (
                 <span
                   key={m.code}
                   className={`px-2 py-1 rounded border text-xs ${
@@ -114,7 +114,7 @@ function SubscriptionForm({ licence, onSaved }: { licence: LicenceDto; onSaved: 
   const [validUntil, setValidUntil] = useState(licence.validUntil ?? '');
   const [graceDays, setGraceDays] = useState(String(licence.graceDays));
   const [allModules, setAllModules] = useState(licence.allModules);
-  const [modules, setModules] = useState<string[]>(licence.modules.filter((m) => m.included).map((m) => m.code));
+  const [modules, setModules] = useState<string[]>((licence.modules ?? []).filter((m) => m.included).map((m) => m.code));
   const [notes, setNotes] = useState(licence.notes ?? '');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
@@ -174,7 +174,7 @@ function SubscriptionForm({ licence, onSaved }: { licence: LicenceDto; onSaved: 
         </label>
         {!allModules && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-1 mt-2">
-            {licence.modules.map((m) => (
+            {(licence.modules ?? []).map((m) => (
               <label key={m.code} className="flex items-center gap-2">
                 <input
                   type="checkbox"

@@ -344,7 +344,7 @@ export function AddDependenciesModal({ isOpen, onClose, onAdd, activity }: any) 
         </div>
         <div className="p-6 space-y-2">
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Dependency Activity</label><input type="text" value={dependency} onChange={(e) => setDependency(e.target.value)} placeholder="COM-2025-XXX" className="w-full px-3 py-2 border rounded-lg" /></div>
-          {activity.dependencies && activity.dependencies.length > 0 && (<div><p className="text-sm font-medium text-gray-700 mb-2">Current Dependencies:</p>{activity.dependencies.map((d: string, i: number) => <div key={i} className="bg-gray-50 p-2 rounded text-sm">{d}</div>)}</div>)}
+          {activity.dependencies && (activity.dependencies ?? []).length > 0 && (<div><p className="text-sm font-medium text-gray-700 mb-2">Current Dependencies:</p>{(activity.dependencies ?? []).map((d: string, i: number) => <div key={i} className="bg-gray-50 p-2 rounded text-sm">{d}</div>)}</div>)}
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button><button onClick={() => onAdd({ dependency })} className="px-4 py-2 bg-slate-600 text-white rounded-lg">Add</button></div>
       </div>

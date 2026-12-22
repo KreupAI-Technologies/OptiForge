@@ -80,7 +80,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           <div className="px-4 pb-4">
             {group.type === 'checkbox' && group.options && (
               <div className="space-y-2">
-                {group.options.map((option) => {
+                {(group.options ?? []).map((option) => {
                   const isChecked = Array.isArray(activeFilters[group.id])
                     ? activeFilters[group.id].includes(option.value)
                     : false;
@@ -116,7 +116,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
             {group.type === 'radio' && group.options && (
               <div className="space-y-2">
-                {group.options.map((option) => (
+                {(group.options ?? []).map((option) => (
                   <label
                     key={option.value}
                     className="flex items-center gap-2 cursor-pointer group"
@@ -146,7 +146,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
               >
                 <option value="">{group.placeholder || 'Select...'}</option>
-                {group.options.map((option) => (
+                {(group.options ?? []).map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>

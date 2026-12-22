@@ -157,7 +157,7 @@ export default function SparePartsIntegration() {
       setFitResult({ ok: false, text: 'Enter both a part number and a machine model.' });
       return;
     }
-    const part = parts.find((p) => p.partNumber.toLowerCase() === sku) ?? parts.find((p) => p.partNumber.toLowerCase().includes(sku));
+    const part = parts.find((p) => (p.partNumber ?? '').toLowerCase() === sku) ?? parts.find((p) => (p.partNumber ?? '').toLowerCase().includes(sku));
     if (!part) {
       setFitResult({ ok: false, text: `No part ${fitSku.trim()} in the catalogue.` });
       return;

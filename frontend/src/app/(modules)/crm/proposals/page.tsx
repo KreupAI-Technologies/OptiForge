@@ -86,10 +86,10 @@ export default function ProposalsPage() {
 
   const filteredProposals = proposals
     .filter(proposal => {
-      const matchesSearch = proposal.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           proposal.proposalNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           proposal.customerCompany.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           proposal.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+      const matchesSearch = (proposal.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (proposal.proposalNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (proposal.customerCompany ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (proposal.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
       const matchesStatus = filterStatus === 'all' || proposal.status === filterStatus;
       return matchesSearch && matchesStatus;
     })
@@ -469,7 +469,7 @@ export default function ProposalsPage() {
 
               {/* Tags */}
               <div className="flex flex-wrap gap-2 mb-3">
-                {proposal.tags.map((tag, index) => (
+                {(proposal.tags ?? []).map((tag, index) => (
                   <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                     {tag}
                   </span>

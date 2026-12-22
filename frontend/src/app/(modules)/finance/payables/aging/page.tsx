@@ -145,8 +145,8 @@ export default function PayablesAgingPage() {
   };
 
   const filteredVendors = vendorAging.filter(vendor => {
-    const matchesSearch = vendor.vendorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      vendor.vendorId.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (vendor.vendorName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (vendor.vendorId ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesRisk = selectedRisk === 'all' || vendor.riskRating === selectedRisk;
     const matchesPeriod = selectedPeriod === 'all' ||
       (selectedPeriod === 'current' && vendor.current > 0) ||
@@ -445,7 +445,7 @@ export default function PayablesAgingPage() {
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-center">
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRiskColor(vendor.riskRating)}`}>
-                            {vendor.riskRating.toUpperCase()}
+                            {(vendor.riskRating ?? '').toUpperCase()}
                           </span>
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-center">

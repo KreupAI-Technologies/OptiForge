@@ -964,7 +964,7 @@ export function toAlert(a: BackendAlert): ComplianceAlert {
   const d = daysFromToday(a.dueDate);
   return {
     id: a.id,
-    alertCode: a.kind.toUpperCase(),
+    alertCode: (a.kind ?? '').toUpperCase(),
     alertType: a.kind,
     alertCategory: a.kind,
     severity: a.severity,
@@ -1104,7 +1104,7 @@ export class HRComplianceService {
       if (!t.nextDue) continue;
       events.push({ id: `tracker:${t.id}`, eventCode: 'COMPLIANCE', eventTitle: t.registerName ?? 'Compliance item', eventType: 'compliance', referenceName: t.act ?? undefined, eventDate: day(t.nextDue), priority: prio(t.nextDue), status: trackerStatus(t), assignedToName: t.responsibility ?? undefined });
     }
-    return events.sort((a, b) => a.eventDate.localeCompare(b.eventDate));
+    return events.sort((a, b) => (a.eventDate ?? '').localeCompare(b.eventDate ?? ''));
   }
 
   static async getDashboard(): Promise<ComplianceDashboard> {

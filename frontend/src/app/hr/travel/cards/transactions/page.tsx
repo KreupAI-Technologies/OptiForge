@@ -116,12 +116,12 @@ export default function Page() {
   const filteredTransactions = useMemo(() => {
     return transactions.filter(txn => {
       const matchesStatus = selectedStatus === 'all' || txn.status === selectedStatus;
-      const matchesMonth = txn.transactionDate.startsWith(selectedMonth);
+      const matchesMonth = (txn.transactionDate ?? '').startsWith(selectedMonth);
       const matchesEmployee = selectedEmployee === 'all' || txn.employeeCode === selectedEmployee;
       const matchesSearch = searchTerm === '' ||
-        txn.merchant.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        txn.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        txn.transactionId.toLowerCase().includes(searchTerm.toLowerCase());
+        (txn.merchant ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (txn.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (txn.transactionId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       return matchesStatus && matchesMonth && matchesEmployee && matchesSearch;
     });

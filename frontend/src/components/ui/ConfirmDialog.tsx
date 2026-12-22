@@ -3,6 +3,7 @@
 import React from 'react'
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react'
 import { ModalWrapper } from './ModalWrapper'
+import { lookup } from '@/lib/lookup';
 
 export interface ConfirmDialogProps {
   isOpen: boolean
@@ -73,7 +74,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     }
   }
 
-  const config = variantConfig[variant]
+  const config = lookup(variantConfig, variant)
   const Icon = config.icon
 
   return (

@@ -159,9 +159,9 @@ const QualityInspectionAddPage = () => {
     setLotSize(wo.quantity);
 
     // Load quality specs from product/WO
-    if (wo.qualitySpecs && wo.qualitySpecs.length > 0) {
+    if (wo.qualitySpecs && (wo.qualitySpecs ?? []).length > 0) {
       setTestParameters(
-        wo.qualitySpecs.map((spec, i) => ({
+        (wo.qualitySpecs ?? []).map((spec, i) => ({
           ...spec,
           id: `tp-${Date.now()}-${i}`,
         }))
@@ -465,9 +465,9 @@ const QualityInspectionAddPage = () => {
 
   const filteredWOs = availableWOs.filter(
     (wo) =>
-      wo.id.toLowerCase().includes(workOrderSearch.toLowerCase()) ||
-      wo.product.toLowerCase().includes(workOrderSearch.toLowerCase()) ||
-      wo.productCode.toLowerCase().includes(workOrderSearch.toLowerCase())
+      (wo.id ?? '').toLowerCase().includes(workOrderSearch.toLowerCase()) ||
+      (wo.product ?? '').toLowerCase().includes(workOrderSearch.toLowerCase()) ||
+      (wo.productCode ?? '').toLowerCase().includes(workOrderSearch.toLowerCase())
   );
 
   return (
@@ -1120,7 +1120,7 @@ const QualityInspectionAddPage = () => {
                             }`}
                           >
                             {param.deviation > 0 ? "+" : ""}
-                            {param.deviation.toFixed(2)}%
+                            {Number(param.deviation ?? 0).toFixed(2)}%
                           </span>
                         </div>
                       </div>

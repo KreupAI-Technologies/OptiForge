@@ -6,6 +6,7 @@ import { HRComplianceService } from '@/services/hr-compliance.service';
 import { HrComplianceDocsService, ComplianceLicense } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { openUrl } from '@/lib/safe-url';
+import { lookup } from '@/lib/lookup';
 
 interface License {
   id: string;
@@ -134,9 +135,9 @@ export default function Page() {
 
   const filteredLicenses = useMemo(() => {
     return sourceLicenses.filter(license => {
-      const matchesSearch = license.licenseName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           license.licenseNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           license.authority.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (license.licenseName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (license.licenseNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (license.authority ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || license.category === selectedCategory;
       const matchesStatus = selectedStatus === 'all' || license.status === selectedStatus;
       return matchesSearch && matchesCategory && matchesStatus;
@@ -294,7 +295,7 @@ export default function Page() {
       <div className="space-y-2">
         {filteredLicenses.length > 0 ? (
           filteredLicenses.map((license) => {
-            const StatusIcon = statusIcons[license.status];
+            const StatusIcon = lookup(statusIcons, license.status);
             const daysUntilExpiry = getDaysUntilExpiry(license.expiryDate);
 
             return (
@@ -305,10 +306,10 @@ export default function Page() {
                       <h3 className="text-lg font-bold text-gray-900">{license.licenseName}</h3>
                       <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[license.status]}`}>
                         <StatusIcon className="h-3 w-3" />
-                        {license.status.replace('_', ' ').toUpperCase()}
+                        {(license.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                       <span className={`px-2 py-1 text-xs font-medium rounded ${categoryColors[license.category]}`}>
-                        {license.category.toUpperCase()}
+                        {(license.category ?? '').toUpperCase()}
                       </span>
                     </div>
                     <p className="text-sm text-gray-700 font-medium">License No: {license.licenseNumber}</p>
@@ -337,7 +338,7 @@ export default function Page() {
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Renewal Frequency</p>
-                    <p className="text-sm font-bold text-gray-900">{license.renewalFrequency.replace('_', ' ')}</p>
+                    <p className="text-sm font-bold text-gray-900">{(license.renewalFrequency ?? '').replace('_', ' ')}</p>
                   </div>
                 </div>
 

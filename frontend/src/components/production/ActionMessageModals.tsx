@@ -188,7 +188,7 @@ export function ApproveActionModal({ isOpen, onClose, onApprove, actionMessage }
               </div>
               <div>
                 <p className="text-sm text-green-600 mb-1">Quantity</p>
-                <p className="font-bold text-green-900">{actionMessage.quantity.toLocaleString()} {actionMessage.uom}</p>
+                <p className="font-bold text-green-900">{(actionMessage.quantity ?? 0).toLocaleString()} {actionMessage.uom}</p>
               </div>
               <div>
                 <p className="text-sm text-green-600 mb-1">Suggested Date</p>
@@ -344,7 +344,7 @@ export function RejectActionModal({ isOpen, onClose, onReject, actionMessage }: 
 
     if (!formData.detailedExplanation.trim()) {
       newErrors.detailedExplanation = 'Detailed explanation is required'
-    } else if (formData.detailedExplanation.trim().length < 20) {
+    } else if ((formData.detailedExplanation ?? '').trim().length < 20) {
       newErrors.detailedExplanation = 'Please provide at least 20 characters of explanation'
     }
 
@@ -449,7 +449,7 @@ export function RejectActionModal({ isOpen, onClose, onReject, actionMessage }: 
                 <p className="text-xs text-red-600 mt-1">{errors.detailedExplanation}</p>
               )}
               <p className="text-xs text-gray-500 mt-1">
-                Minimum 20 characters ({formData.detailedExplanation.length} / 20)
+                Minimum 20 characters ({(formData.detailedExplanation ?? []).length} / 20)
               </p>
             </div>
 
@@ -569,7 +569,7 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
               </div>
               <div>
                 <p className="text-sm text-blue-600 mb-1">Quantity</p>
-                <p className="font-bold text-blue-900">{actionMessage.quantity.toLocaleString()} {actionMessage.uom}</p>
+                <p className="font-bold text-blue-900">{(actionMessage.quantity ?? 0).toLocaleString()} {actionMessage.uom}</p>
               </div>
               <div>
                 <p className="text-sm text-blue-600 mb-1">UOM</p>
@@ -595,7 +595,7 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
               </div>
               <div>
                 <p className="text-sm text-gray-600">Required Quantity</p>
-                <p className="font-semibold text-gray-900">{actionMessage.quantity.toLocaleString()} {actionMessage.uom}</p>
+                <p className="font-semibold text-gray-900">{(actionMessage.quantity ?? 0).toLocaleString()} {actionMessage.uom}</p>
               </div>
               {actionMessage.supplier && (
                 <div>
@@ -645,15 +645,15 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
                 {actionMessage.unitCost && (
                   <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                     <p className="text-sm text-blue-600 mb-1">Unit Cost</p>
-                    <p className="text-2xl font-bold text-blue-900">₹{actionMessage.unitCost.toLocaleString()}</p>
+                    <p className="text-2xl font-bold text-blue-900">₹{(actionMessage.unitCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-blue-600">per {actionMessage.uom}</p>
                   </div>
                 )}
                 {actionMessage.totalCost && (
                   <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                     <p className="text-sm text-green-600 mb-1">Total Cost</p>
-                    <p className="text-2xl font-bold text-green-900">₹{actionMessage.totalCost.toLocaleString()}</p>
-                    <p className="text-xs text-green-600">for {actionMessage.quantity.toLocaleString()} {actionMessage.uom}</p>
+                    <p className="text-2xl font-bold text-green-900">₹{(actionMessage.totalCost ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-green-600">for {(actionMessage.quantity ?? 0).toLocaleString()} {actionMessage.uom}</p>
                   </div>
                 )}
               </div>
@@ -690,7 +690,7 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
           </div>
 
           {/* Affected Work Orders */}
-          {actionMessage.affectedWorkOrders && actionMessage.affectedWorkOrders.length > 0 && (
+          {actionMessage.affectedWorkOrders && (actionMessage.affectedWorkOrders ?? []).length > 0 && (
             <div className="mb-3">
               <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 <Factory className="h-5 w-5 text-blue-600" />
@@ -698,28 +698,28 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
               </h3>
               <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
                 <div className="flex flex-wrap gap-2">
-                  {actionMessage.affectedWorkOrders.map((wo, idx) => (
+                  {(actionMessage.affectedWorkOrders ?? []).map((wo, idx) => (
                     <span key={idx} className="px-3 py-1.5 bg-purple-100 text-purple-700 rounded-lg text-sm font-medium border border-purple-300">
                       {wo}
                     </span>
                   ))}
                 </div>
                 <p className="text-xs text-purple-600 mt-3">
-                  {actionMessage.affectedWorkOrders.length} work order(s) will be impacted by this action
+                  {(actionMessage.affectedWorkOrders ?? []).length} work order(s) will be impacted by this action
                 </p>
               </div>
             </div>
           )}
 
           {/* Action History */}
-          {actionMessage.history && actionMessage.history.length > 0 && (
+          {actionMessage.history && (actionMessage.history ?? []).length > 0 && (
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 <Clock className="h-5 w-5 text-blue-600" />
                 Action History
               </h3>
               <div className="space-y-3">
-                {actionMessage.history.map((historyItem) => (
+                {(actionMessage.history ?? []).map((historyItem) => (
                   <div key={historyItem.id} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start gap-3">
@@ -747,7 +747,7 @@ export function ViewActionDetailsModal({ isOpen, onClose, actionMessage }: ViewA
                         historyItem.status === 'rejected' ? 'bg-red-100 text-red-700' :
                         'bg-yellow-100 text-yellow-700'
                       }`}>
-                        {historyItem.status.toUpperCase()}
+                        {(historyItem.status ?? '').toUpperCase()}
                       </span>
                     </div>
                   </div>

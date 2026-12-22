@@ -179,7 +179,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
   const removeItem = (index: number) => {
     setFormData({
       ...formData,
-      items: formData.items.filter((_, i) => i !== index)
+      items: (formData.items ?? []).filter((_, i) => i !== index)
     })
   }
 
@@ -195,7 +195,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
   const removeSupplier = (index: number) => {
     setFormData({
       ...formData,
-      invitedSuppliers: formData.invitedSuppliers.filter((_, i) => i !== index)
+      invitedSuppliers: (formData.invitedSuppliers ?? []).filter((_, i) => i !== index)
     })
   }
 
@@ -208,7 +208,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
       if (!formData.publishDate) newErrors.publishDate = 'Publish date is required'
       if (!formData.responseDeadline) newErrors.responseDeadline = 'Response deadline is required'
     } else if (step === 2) {
-      if (formData.items.length === 0) newErrors.items = 'Add at least one item'
+      if ((formData.items ?? []).length === 0) newErrors.items = 'Add at least one item'
     } else if (step === 3) {
       const totalWeight = Object.values(formData.evaluationCriteria).reduce((sum, val) => sum + val, 0)
       if (totalWeight !== 100) newErrors.criteria = `Weights must total 100% (currently ${totalWeight}%)`
@@ -482,11 +482,11 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
               </div>
 
               {/* Items List */}
-              {formData.items.length > 0 && (
+              {(formData.items ?? []).length > 0 && (
                 <div>
-                  <h4 className="font-semibold text-gray-700 mb-3">Items ({formData.items.length})</h4>
+                  <h4 className="font-semibold text-gray-700 mb-3">Items ({(formData.items ?? []).length})</h4>
                   <div className="space-y-2">
-                    {formData.items.map((item, index) => (
+                    {(formData.items ?? []).map((item, index) => (
                       <div key={index} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                         <div className="flex justify-between items-start mb-2">
                           <div>
@@ -621,13 +621,13 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                   </div>
 
                   {/* Suppliers List */}
-                  {formData.invitedSuppliers.length > 0 && (
+                  {(formData.invitedSuppliers ?? []).length > 0 && (
                     <div>
                       <h4 className="font-semibold text-gray-700 mb-3">
-                        Invited Suppliers ({formData.invitedSuppliers.length})
+                        Invited Suppliers ({(formData.invitedSuppliers ?? []).length})
                       </h4>
                       <div className="space-y-2">
-                        {formData.invitedSuppliers.map((supplier, index) => (
+                        {(formData.invitedSuppliers ?? []).map((supplier, index) => (
                           <div key={index} className="flex justify-between items-center p-3 bg-gray-50 border border-gray-200 rounded-lg">
                             <span className="font-medium text-gray-900">{supplier}</span>
                             <button onClick={() => removeSupplier(index)} className="text-red-600 hover:text-red-700">
@@ -655,12 +655,12 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                   </div>
                   <div>
                     <p className="text-purple-700">Items:</p>
-                    <p className="font-semibold text-gray-900">{formData.items.length}</p>
+                    <p className="font-semibold text-gray-900">{(formData.items ?? []).length}</p>
                   </div>
                   <div>
                     <p className="text-purple-700">Invited Suppliers:</p>
                     <p className="font-semibold text-gray-900">
-                      {formData.openToAll ? 'Open to All' : formData.invitedSuppliers.length}
+                      {formData.openToAll ? 'Open to All' : (formData.invitedSuppliers ?? []).length}
                     </p>
                   </div>
                   <div>
@@ -669,7 +669,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                   </div>
                   <div>
                     <p className="text-purple-700">Estimated Value:</p>
-                    <p className="font-semibold text-gray-900">${formData.estimatedValue.toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">${(formData.estimatedValue ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
               </div>
@@ -769,7 +769,7 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
         <div className="flex-1 overflow-y-auto p-3">
           <div className="flex gap-3 mb-3">
             <span className={`px-4 py-2 rounded-full text-sm font-semibold ${getStatusColor(rfq.status)}`}>
-              {rfq.status.toUpperCase()}
+              {(rfq.status ?? '').toUpperCase()}
             </span>
             <span className="px-4 py-2 rounded-full text-sm font-semibold bg-blue-100 text-blue-700">
               {rfq.type}
@@ -779,7 +779,7 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
               rfq.priority === 'high' ? 'bg-orange-100 text-orange-700' :
               'bg-gray-100 text-gray-700'
             }`}>
-              {rfq.priority.toUpperCase()}
+              {(rfq.priority ?? '').toUpperCase()}
             </span>
           </div>
 
@@ -792,7 +792,7 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Estimated Value</p>
-              <p className="text-lg font-bold text-gray-900">{rfq.currency} {rfq.estimatedValue.toLocaleString()}</p>
+              <p className="text-lg font-bold text-gray-900">{rfq.currency} {(rfq.estimatedValue ?? 0).toLocaleString()}</p>
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Response Deadline</p>
@@ -808,7 +808,7 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
           )}
 
           <div className="mb-3">
-            <h4 className="font-semibold text-gray-700 mb-3">Items ({rfq.items.length})</h4>
+            <h4 className="font-semibold text-gray-700 mb-3">Items ({(rfq.items ?? []).length})</h4>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse border border-gray-300">
                 <thead className="bg-gray-50">
@@ -820,7 +820,7 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {rfq.items.map((item, index) => (
+                  {(rfq.items ?? []).map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="border border-gray-300 px-3 py-2 text-sm">
                         <p className="font-semibold">{item.itemName}</p>
@@ -869,7 +869,7 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
                 <p className="text-sm text-gray-600">Open to all qualified suppliers</p>
               ) : (
                 <div className="space-y-1">
-                  {rfq.invitedSuppliers.map((supplier, index) => (
+                  {(rfq.invitedSuppliers ?? []).map((supplier, index) => (
                     <div key={index} className="text-sm text-gray-700">{supplier}</div>
                   ))}
                 </div>
@@ -979,7 +979,7 @@ export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <p className="font-semibold text-blue-900">Recipients</p>
             <p className="text-sm text-blue-700 mt-1">
-              {rfq.openToAll ? 'All qualified suppliers in the portal' : `${rfq.invitedSuppliers.length} invited suppliers`}
+              {rfq.openToAll ? 'All qualified suppliers in the portal' : `${(rfq.invitedSuppliers ?? []).length} invited suppliers`}
             </p>
           </div>
 
@@ -1234,7 +1234,7 @@ export const CompareBidsModal: React.FC<CompareBidsModalProps> = ({
                           bid.status === 'shortlisted' ? 'bg-green-100 text-green-700' :
                           'bg-gray-100 text-gray-700'
                         }`}>
-                          {bid.status.toUpperCase().replace('_', ' ')}
+                          {(bid.status ?? '').toUpperCase().replace('_', ' ')}
                         </span>
                       </td>
                     ))}

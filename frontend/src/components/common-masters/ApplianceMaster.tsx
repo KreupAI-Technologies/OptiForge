@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { manufacturingMastersService, KitchenAppliance as BackendAppliance } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface Appliance {
   id: string;
@@ -196,7 +197,7 @@ export default function ApplianceMaster() {
       'Inactive': { bg: 'bg-gray-100', text: 'text-gray-800', icon: XCircle },
       'Discontinued': { bg: 'bg-red-100', text: 'text-red-800', icon: XCircle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -221,9 +222,9 @@ export default function ApplianceMaster() {
 
   const filteredAppliances = useMemo(() => {
     return appliances.filter(appliance => {
-      const matchesSearch = appliance.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        appliance.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        appliance.brand.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (appliance.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (appliance.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (appliance.brand ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = filterCategory === 'All' || appliance.category === filterCategory;
       return matchesSearch && matchesCategory;
     });
@@ -344,7 +345,7 @@ export default function ApplianceMaster() {
                     <div className="text-sm">
                       <div className="flex items-center gap-1 text-green-600 font-medium">
                         <DollarSign className="h-3 w-3" />
-                        ₹{appliance.price.toLocaleString()}
+                        ₹{(appliance.price ?? 0).toLocaleString()}
                       </div>
                       {appliance.installationRequired && (
                         <div className="text-xs text-gray-500">

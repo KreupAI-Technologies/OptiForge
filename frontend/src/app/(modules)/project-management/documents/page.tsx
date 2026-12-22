@@ -135,10 +135,10 @@ export default function DocumentsPage() {
 
   const filteredDocuments = mockDocuments.filter((doc) => {
     const matchesSearch =
-      doc.documentName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.documentNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+      (doc.documentName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (doc.documentNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (doc.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (doc.tags ?? []).some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesType = filterType === 'all' || doc.documentType === filterType;
     const matchesStatus = filterStatus === 'all' || doc.status === filterStatus;
     const matchesProject = filterProject === 'all' || doc.projectId === filterProject;
@@ -239,7 +239,7 @@ export default function DocumentsPage() {
         status: 'Draft',
         uploadDate: new Date().toISOString().slice(0, 10),
         fileSize: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
-        fileFormat: (file.name.split('.').pop() || '').toUpperCase(),
+        fileFormat: ((file.name ?? '').split('.').pop() || '').toUpperCase(),
       } as any);
       if (!doc) throw new Error('Could not create the document record.');
       const stored = await AttachmentsService.upload(file, 'pm-document', String((doc as any).id));

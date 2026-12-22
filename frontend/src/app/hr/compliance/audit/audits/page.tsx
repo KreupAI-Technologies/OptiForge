@@ -108,8 +108,8 @@ export default function Page() {
 
   const filteredAudits = useMemo(() => {
     return sourceAudits.filter(audit => {
-      const matchesSearch = audit.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           audit.auditId.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (audit.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (audit.auditId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = selectedType === 'all' || audit.auditType === selectedType;
       const matchesStatus = selectedStatus === 'all' || audit.status === selectedStatus;
       return matchesSearch && matchesType && matchesStatus;
@@ -255,10 +255,10 @@ export default function Page() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{audit.title}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${typeColors[audit.auditType]}`}>
-                    {audit.auditType.replace('_', ' ').toUpperCase()}
+                    {(audit.auditType ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-medium rounded ${statusColors[audit.status]}`}>
-                    {audit.status.replace('_', ' ').toUpperCase()}
+                    {(audit.status ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                 </div>
                 <p className="text-sm text-gray-700 font-medium">{audit.auditId} | Auditor: {audit.auditor}</p>
@@ -268,7 +268,7 @@ export default function Page() {
             <div className="bg-gray-50 rounded-lg p-3 mb-2">
               <p className="text-xs text-gray-600 uppercase font-medium mb-2">Audit Scope</p>
               <div className="flex flex-wrap gap-2">
-                {audit.scope.map((item, idx) => (
+                {(audit.scope ?? []).map((item, idx) => (
                   <span key={idx} className="px-2 py-1 text-xs font-medium rounded bg-indigo-100 text-indigo-700">
                     {item}
                   </span>
@@ -368,10 +368,10 @@ export default function Page() {
               <div><span className="text-gray-500">Findings:</span> <span className="font-medium text-gray-900">{detailAudit.findings}</span></div>
               <div><span className="text-gray-500">Critical Findings:</span> <span className="font-medium text-red-700">{detailAudit.criticalFindings}</span></div>
             </div>
-            {detailAudit.scope && detailAudit.scope.length > 0 && (
+            {detailAudit.scope && (detailAudit.scope ?? []).length > 0 && (
               <div className="mt-3 bg-gray-50 rounded-lg p-3 border border-gray-200">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Scope</p>
-                <p className="text-sm text-gray-900">{detailAudit.scope.join(', ')}</p>
+                <p className="text-sm text-gray-900">{(detailAudit.scope ?? []).join(', ')}</p>
               </div>
             )}
             <div className="flex justify-end mt-4">

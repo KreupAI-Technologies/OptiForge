@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { FinanceService } from '@/services/finance.service';
+import { lookup } from '@/lib/lookup';
 
 interface FixedAsset {
   id: string;
@@ -88,12 +89,12 @@ export default function FixedAssetsPage() {
           id: String(a.id ?? ''),
           assetCode: a.assetCode ?? '',
           assetName: a.assetName ?? '',
-          category: (a.category ?? 'Office Equipment') as FixedAsset['category'],
+          category: (a.assetCategory ?? 'Office Equipment') as FixedAsset['category'],
           location: a.location ?? '',
-          purchaseDate: a.purchaseDate ?? '',
-          purchaseValue: Number(a.purchaseValue ?? 0),
+          purchaseDate: a.acquisitionDate ? String(a.acquisitionDate).slice(0, 10) : '',
+          purchaseValue: Number(a.acquisitionCost ?? 0),
           salvageValue: Number(a.salvageValue ?? 0),
-          usefulLife: Number(a.usefulLife ?? 0),
+          usefulLife: Number(a.usefulLifeYears ?? 0),
           depreciationMethod: (a.depreciationMethod ?? 'Straight Line') as FixedAsset['depreciationMethod'],
           accumulatedDepreciation: Number(a.accumulatedDepreciation ?? 0),
           netBookValue: Number(a.netBookValue ?? 0),
@@ -157,12 +158,14 @@ export default function FixedAssetsPage() {
       const payload = {
         assetCode: formAsset.assetCode,
         assetName: formAsset.assetName,
-        category: formAsset.category,
+        assetCategory: formAsset.category,
         location: formAsset.location,
-        purchaseDate: formAsset.purchaseDate || undefined,
-        purchaseValue: Number(formAsset.purchaseValue),
+        acquisitionDate: formAsset.purchaseDate || new Date().toISOString().slice(0, 10),
+        depreciationStartDate: formAsset.purchaseDate || new Date().toISOString().slice(0, 10),
+        acquisitionCost: Number(formAsset.purchaseValue),
+        ...(formMode === 'edit' ? {} : { netBookValue: Number(formAsset.purchaseValue) }),
         salvageValue: Number(formAsset.salvageValue),
-        usefulLife: Number(formAsset.usefulLife),
+        usefulLifeYears: Number(formAsset.usefulLife),
         depreciationMethod: formAsset.depreciationMethod,
         status: formAsset.status,
       };
@@ -214,9 +217,9 @@ export default function FixedAssetsPage() {
 
   const filteredAssets = fixedAssets.filter(asset => {
     const matchesSearch =
-      asset.assetName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      asset.assetCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      asset.location.toLowerCase().includes(searchTerm.toLowerCase());
+      (asset.assetName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (asset.assetCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (asset.location ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesCategory = categoryFilter === 'all' || asset.category === categoryFilter;
     const matchesStatus = statusFilter === 'all' || asset.status === statusFilter;
@@ -261,7 +264,7 @@ export default function FixedAssetsPage() {
       'Under Maintenance': Wrench,
       Idle: AlertCircle
     };
-    const Icon = icons[status as keyof typeof icons];
+    const Icon = lookup(icons, status);
 
     return (
       <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${styles[status as keyof typeof styles]}`}>

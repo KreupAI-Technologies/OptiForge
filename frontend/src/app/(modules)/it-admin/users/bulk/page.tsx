@@ -87,7 +87,7 @@ export default function BulkUsersPage() {
 
   const roleFor = (ref: string): Role | undefined => {
     const key = ref.trim().toLowerCase();
-    return roles.find((r) => r.id === ref.trim() || r.code.toLowerCase() === key || r.name.toLowerCase() === key);
+    return roles.find((r) => r.id === ref.trim() || (r.code ?? '').toLowerCase() === key || (r.name ?? '').toLowerCase() === key);
   };
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {

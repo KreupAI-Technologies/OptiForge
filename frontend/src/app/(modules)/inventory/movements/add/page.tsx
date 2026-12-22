@@ -164,8 +164,8 @@ export default function StockMovementAddPage() {
   };
 
   const filteredItems = stockItems.filter(item =>
-    item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.itemName.toLowerCase().includes(searchQuery.toLowerCase())
+    (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const addSerialNumber = () => {
@@ -176,7 +176,7 @@ export default function StockMovementAddPage() {
   };
 
   const removeSerialNumber = (index: number) => {
-    handleInputChange('serialNumbers', formData.serialNumbers.filter((_, i) => i !== index));
+    handleInputChange('serialNumbers', (formData.serialNumbers ?? []).filter((_, i) => i !== index));
   };
 
   const calculateBalanceAfter = () => {
@@ -456,7 +456,7 @@ export default function StockMovementAddPage() {
                           </div>
                           <div>
                             <span className="text-gray-600">Unit Cost:</span>
-                            <div className="font-medium text-gray-900">₹{formData.unitCost.toFixed(2)}</div>
+                            <div className="font-medium text-gray-900">₹{Number(formData.unitCost ?? 0).toFixed(2)}</div>
                           </div>
                         </div>
                       </div>
@@ -561,9 +561,9 @@ export default function StockMovementAddPage() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Serial Numbers</label>
                     <div className="space-y-2">
-                      {formData.serialNumbers.length > 0 && (
+                      {(formData.serialNumbers ?? []).length > 0 && (
                         <div className="flex flex-wrap gap-2 mb-2">
-                          {formData.serialNumbers.map((serial, index) => (
+                          {(formData.serialNumbers ?? []).map((serial, index) => (
                             <div key={index} className="flex items-center gap-2 px-3 py-1 bg-blue-100 text-blue-800 rounded-lg">
                               <span className="font-mono text-sm">{serial}</span>
                               <button

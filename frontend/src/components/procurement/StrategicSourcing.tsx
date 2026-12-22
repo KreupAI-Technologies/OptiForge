@@ -99,7 +99,7 @@ function toStrategyRow(r: SourcingStrategyRecord): SourcingStrategy {
     spend: Number(r.spendUnderManagement) || 0,
     savingsTarget: Number(r.targetSavings) || 0,
     actualSavings: Number(r.achievedSavings) || 0,
-    suppliers: Array.isArray(details.suppliers) ? details.suppliers.length : Number(details.suppliers) || 0,
+    suppliers: Array.isArray(details.suppliers) ? (details.suppliers ?? []).length : Number(details.suppliers) || 0,
     leadSupplier: String(details.leadSupplier ?? ''),
     riskLevel: (['low', 'medium', 'high'].includes(risk) ? risk : 'medium') as SourcingStrategy['riskLevel'],
     nextReview: r.targetDate ? String(r.targetDate).slice(0, 10) : '',
@@ -587,11 +587,11 @@ export default function StrategicSourcing() {
                         if (searchTerm) {
                           const searchLower = searchTerm.toLowerCase()
                           return (
-                            strategy.id.toLowerCase().includes(searchLower) ||
-                            strategy.category.toLowerCase().includes(searchLower) ||
-                            strategy.owner.toLowerCase().includes(searchLower) ||
-                            strategy.leadSupplier.toLowerCase().includes(searchLower) ||
-                            strategy.strategy.toLowerCase().includes(searchLower)
+                            (strategy.id ?? '').toLowerCase().includes(searchLower) ||
+                            (strategy.category ?? '').toLowerCase().includes(searchLower) ||
+                            (strategy.owner ?? '').toLowerCase().includes(searchLower) ||
+                            (strategy.leadSupplier ?? '').toLowerCase().includes(searchLower) ||
+                            (strategy.strategy ?? '').toLowerCase().includes(searchLower)
                           )
                         }
 

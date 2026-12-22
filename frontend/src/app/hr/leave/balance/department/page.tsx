@@ -79,8 +79,8 @@ export default function DepartmentLeaveBalancePage() {
   const filteredData = useMemo(() => {
     return departments.filter(dept => {
       const matchesSearch =
-        dept.department.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        dept.departmentCode.toLowerCase().includes(searchTerm.toLowerCase());
+        (dept.department ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (dept.departmentCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       return matchesSearch;
     });
   }, [departments, searchTerm]);

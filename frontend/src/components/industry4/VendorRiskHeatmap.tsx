@@ -169,7 +169,7 @@ function HeatmapCell({
       {/* Tooltip */}
       <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-20 pointer-events-none">
         <p className="font-medium capitalize mb-1">{score.category} Risk: {score.score}</p>
-        {score.factors.map((f, i) => (
+        {(score.factors ?? []).map((f, i) => (
           <p key={i} className="text-gray-300">• {f}</p>
         ))}
       </div>
@@ -206,10 +206,10 @@ function VendorRow({
           <p className="text-sm text-gray-500 dark:text-gray-400">{vendor.country}</p>
           <div className="flex items-center gap-2 mt-2">
             <span className={`px-2 py-0.5 rounded text-xs font-medium ${getTierBadge(vendor.tier)}`}>
-              {vendor.tier.charAt(0).toUpperCase() + vendor.tier.slice(1)}
+              {(vendor.tier ?? '').charAt(0).toUpperCase() + vendor.tier.slice(1)}
             </span>
             <span className={`px-2 py-0.5 rounded text-xs font-medium ${getRiskBgColor(vendor.overallRisk)} ${getRiskTextColor(vendor.overallRisk)}`}>
-              {vendor.overallRisk.toUpperCase()}
+              {(vendor.overallRisk ?? '').toUpperCase()}
             </span>
           </div>
         </div>
@@ -224,7 +224,7 @@ function VendorRow({
 
         {/* Heatmap Cells */}
         <div className="flex gap-2">
-          {vendor.riskScores.map((score) => (
+          {(vendor.riskScores ?? []).map((score) => (
             <div key={score.category} className="text-center">
               <HeatmapCell score={score} />
               <p className="text-xs text-gray-500 mt-1 capitalize">{score.category}</p>
@@ -269,10 +269,10 @@ function VendorRow({
       </div>
 
       {/* Alerts */}
-      {vendor.alerts.length > 0 && (
+      {(vendor.alerts ?? []).length > 0 && (
         <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
           <div className="flex flex-wrap gap-2">
-            {vendor.alerts.map((alert, index) => (
+            {(vendor.alerts ?? []).map((alert, index) => (
               <button
                 key={index}
                 className="flex items-center gap-1 px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded text-xs hover:bg-red-200 transition-colors"
@@ -301,7 +301,7 @@ function RiskSummary({ vendors }: { vendors: Vendor[] }) {
       high: vendors.filter(v => v.overallRisk === 'high').length,
       critical: vendors.filter(v => v.overallRisk === 'critical').length,
     };
-    const totalAlerts = vendors.reduce((sum, v) => sum + v.alerts.length, 0);
+    const totalAlerts = vendors.reduce((sum, v) => sum + (v.alerts ?? []).length, 0);
     const avgRiskScore = Math.round(vendors.reduce((sum, v) => sum + v.riskScore, 0) / vendors.length);
 
     return { byRisk, totalAlerts, avgRiskScore };
@@ -432,7 +432,7 @@ export function VendorRiskHeatmap({
         result.sort((a, b) => b.riskScore - a.riskScore);
         break;
       case 'name':
-        result.sort((a, b) => a.name.localeCompare(b.name));
+        result.sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
         break;
       case 'spend':
         result.sort((a, b) => b.totalSpend - a.totalSpend);
@@ -506,7 +506,7 @@ export function VendorRiskHeatmap({
                     tier: v.tier,
                     overallRisk: v.overallRisk,
                     riskScore: v.riskScore,
-                    openAlerts: v.alerts.join('; '),
+                    openAlerts: (v.alerts ?? []).join('; '),
                   })))
                 }
               >

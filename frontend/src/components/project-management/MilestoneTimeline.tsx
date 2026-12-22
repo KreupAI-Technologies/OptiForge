@@ -316,7 +316,7 @@ export function MilestoneTimeline({
                         <span className={`inline-flex items-center mt-1 px-1.5 py-0.5 rounded text-xs ${styles.light} ${styles.text}`}>
                           {milestone.status === 'completed' && <CheckCircle2 className="w-2.5 h-2.5 mr-0.5" />}
                           {milestone.status === 'at-risk' && <AlertTriangle className="w-2.5 h-2.5 mr-0.5" />}
-                          {milestone.status.replace('-', ' ')}
+                          {(milestone.status ?? '').replace('-', ' ')}
                         </span>
                       </div>
                     </div>
@@ -350,7 +350,7 @@ export function MilestoneTimeline({
                       </div>
                     </div>
                     <span className={`px-3 py-1 rounded-full text-sm font-medium ${styles.light} ${styles.text}`}>
-                      {milestone.status.replace('-', ' ')}
+                      {(milestone.status ?? '').replace('-', ' ')}
                     </span>
                   </div>
 
@@ -379,11 +379,11 @@ export function MilestoneTimeline({
                     </div>
                   </div>
 
-                  {milestone.deliverables && milestone.deliverables.length > 0 && (
+                  {milestone.deliverables && (milestone.deliverables ?? []).length > 0 && (
                     <div className="mt-4">
                       <p className="text-xs text-gray-500 mb-2">Deliverables</p>
                       <div className="flex flex-wrap gap-2">
-                        {milestone.deliverables.map((d, idx) => (
+                        {(milestone.deliverables ?? []).map((d, idx) => (
                           <span
                             key={idx}
                             className="px-2 py-1 text-xs bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded"
@@ -511,7 +511,7 @@ export function MilestoneTimeline({
                         {milestone.date.toLocaleDateString()}
                       </p>
                       <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium ${styles.light} ${styles.text}`}>
-                        {milestone.status.replace('-', ' ')}
+                        {(milestone.status ?? '').replace('-', ' ')}
                       </span>
                     </div>
                   </div>
@@ -528,7 +528,7 @@ export function MilestoneTimeline({
                     {milestone.deliverables && (
                       <span className="flex items-center gap-1">
                         <Package className="w-3.5 h-3.5" />
-                        {milestone.deliverables.length} deliverables
+                        {(milestone.deliverables ?? []).length} deliverables
                       </span>
                     )}
                   </div>

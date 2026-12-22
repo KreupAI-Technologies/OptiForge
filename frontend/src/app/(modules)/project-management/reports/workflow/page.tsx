@@ -100,7 +100,7 @@ export default function ManufacturingWorkflowReportPage() {
         hrefLabel="Schedule"
         loading={loading}
         error={error}
-        empty={!!data && data.stages.length === 0}
+        empty={!!data && (data.stages ?? []).length === 0}
         emptyText="No schedule tasks yet. Add tasks with a phase on the project schedule."
         onRetry={retry}
       >
@@ -164,7 +164,7 @@ export default function ManufacturingWorkflowReportPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.stages.map((x) => (
+                  {(data.stages ?? []).map((x) => (
                     <tr key={x.stage} onClick={() => setStage(x)} className="cursor-pointer border-t hover:bg-blue-50">
                       <td className="p-2 font-medium">{x.stage}</td>
                       <td className="text-right">{x.tasks}</td>
@@ -195,9 +195,9 @@ export default function ManufacturingWorkflowReportPage() {
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               <div className="rounded-lg border bg-white p-4">
                 <h3 className="mb-3 font-semibold">Bottlenecks</h3>
-                {data.bottlenecks.length === 0 && <p className="text-sm text-gray-500">No phase is late or blocked.</p>}
+                {(data.bottlenecks ?? []).length === 0 && <p className="text-sm text-gray-500">No phase is late or blocked.</p>}
                 <div className="space-y-3">
-                  {data.bottlenecks.map((b) => (
+                  {(data.bottlenecks ?? []).map((b) => (
                     <div key={b.stage} className="rounded border p-3">
                       <div className="flex items-center justify-between">
                         <span className="font-medium">{b.stage}</span>
@@ -205,7 +205,7 @@ export default function ManufacturingWorkflowReportPage() {
                       </div>
                       <p className="mt-1 text-xs text-gray-500">{b.delayDays} delay days · {b.overdue} overdue · {b.blocked} blocked</p>
                       <ul className="mt-2 space-y-0.5 text-xs text-gray-700">
-                        {b.worst.map((w) => (
+                        {(b.worst ?? []).map((w) => (
                           <li key={w.id}>{w.name}{w.assignee ? ` (${w.assignee})` : ''}: {w.blocked ? `${w.status}` : `${w.delay} d late`}</li>
                         ))}
                       </ul>
@@ -220,7 +220,7 @@ export default function ManufacturingWorkflowReportPage() {
                     <tr><th className="py-1">Assignee</th><th className="text-right">Open</th><th className="text-right">Overdue</th><th className="text-right">Done</th><th className="text-right">On plan</th></tr>
                   </thead>
                   <tbody>
-                    {data.assignees.map((a) => (
+                    {(data.assignees ?? []).map((a) => (
                       <tr key={a.assignee} className="border-t">
                         <td className="py-1.5">{a.assignee}</td>
                         <td className="text-right">{a.open}</td>
@@ -244,7 +244,7 @@ export default function ManufacturingWorkflowReportPage() {
               <tr><th className="py-1">Task</th><th>Status</th><th>Assignee</th><th>Due</th><th className="text-right">Delay</th></tr>
             </thead>
             <tbody>
-              {stage.items.map((i) => (
+              {(stage.items ?? []).map((i) => (
                 <tr key={i.id} className="border-t">
                   <td className="py-1.5">{i.name}</td>
                   <td>{i.status}</td>

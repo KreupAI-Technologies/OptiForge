@@ -260,7 +260,7 @@ const GRNViewPage = () => {
         }
 
         const items: GRNLineItem[] = Array.isArray(raw.items)
-          ? raw.items.map((it: any) => {
+          ? (raw.items ?? []).map((it: any) => {
               const po = Number(it.orderedQuantity ?? 0);
               const received = Number(it.receivedQuantity ?? 0);
               const variance = received - po;
@@ -338,7 +338,7 @@ const GRNViewPage = () => {
           line_items: items,
           quality_inspections: [],
           documents: Array.isArray(raw.attachments)
-            ? raw.attachments.map((a: any) => ({
+            ? (raw.attachments ?? []).map((a: any) => ({
                 id: a.id ?? '',
                 document_type: 'other' as const,
                 document_name: a.fileName ?? '',
@@ -577,7 +577,7 @@ const GRNViewPage = () => {
               <div className="flex items-center gap-3 mb-2">
                 <h1 className="text-3xl font-bold text-gray-900">{grnData.grn_number}</h1>
                 <span className={`px-3 py-1 text-sm font-medium rounded-full border ${getStatusColor(grnData.status)}`}>
-                  {grnData.status.replace(/_/g, ' ').toUpperCase()}
+                  {(grnData.status ?? '').replace(/_/g, ' ').toUpperCase()}
                 </span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -720,7 +720,7 @@ const GRNViewPage = () => {
                 <span className="text-sm font-medium text-blue-700">Ordered Qty</span>
                 <Package className="w-5 h-5 text-blue-600" />
               </div>
-              <p className="text-2xl font-bold text-blue-900">{grnData.total_ordered_qty.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-blue-900">{(grnData.total_ordered_qty ?? 0).toLocaleString()}</p>
               <p className="text-xs text-blue-600 mt-1">As per PO</p>
             </div>
             <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
@@ -728,7 +728,7 @@ const GRNViewPage = () => {
                 <span className="text-sm font-medium text-purple-700">Received Qty</span>
                 <TrendingUp className="w-5 h-5 text-purple-600" />
               </div>
-              <p className="text-2xl font-bold text-purple-900">{grnData.total_received_qty.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-purple-900">{(grnData.total_received_qty ?? 0).toLocaleString()}</p>
               <p className="text-xs text-purple-600 mt-1">
                 {grnData.qty_variance >= 0 ? '+' : ''}{grnData.qty_variance} variance
               </p>
@@ -738,7 +738,7 @@ const GRNViewPage = () => {
                 <span className="text-sm font-medium text-green-700">Accepted Qty</span>
                 <CheckCircle className="w-5 h-5 text-green-600" />
               </div>
-              <p className="text-2xl font-bold text-green-900">{grnData.total_accepted_qty.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-green-900">{(grnData.total_accepted_qty ?? 0).toLocaleString()}</p>
               <p className="text-xs text-green-600 mt-1">
                 {((grnData.total_accepted_qty / grnData.total_received_qty) * 100).toFixed(1)}% of received
               </p>
@@ -748,7 +748,7 @@ const GRNViewPage = () => {
                 <span className="text-sm font-medium text-red-700">Rejected Qty</span>
                 <XCircle className="w-5 h-5 text-red-600" />
               </div>
-              <p className="text-2xl font-bold text-red-900">{grnData.total_rejected_qty.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-red-900">{(grnData.total_rejected_qty ?? 0).toLocaleString()}</p>
               <p className="text-xs text-red-600 mt-1">
                 {((grnData.total_rejected_qty / grnData.total_received_qty) * 100).toFixed(1)}% of received
               </p>
@@ -860,7 +860,7 @@ const GRNViewPage = () => {
                     : 'border-transparent text-gray-600 hover:text-gray-800'
                   }`}
               >
-                Line Items ({grnData.line_items.length})
+                Line Items ({(grnData.line_items ?? []).length})
               </button>
               <button
                 onClick={() => setActiveTab('quality_inspection')}
@@ -1004,19 +1004,19 @@ const GRNViewPage = () => {
                       <div className="flex justify-between">
                         <span className="text-sm text-gray-600">Invoice Value</span>
                         <span className="text-sm font-medium text-gray-900">
-                          {grnData.currency} {grnData.invoice_value.toLocaleString()}
+                          {grnData.currency} {(grnData.invoice_value ?? 0).toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm text-gray-600">Tax Amount</span>
                         <span className="text-sm font-medium text-gray-900">
-                          {grnData.currency} {grnData.tax_amount.toLocaleString()}
+                          {grnData.currency} {(grnData.tax_amount ?? 0).toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between pt-2 border-t border-gray-300">
                         <span className="text-sm font-semibold text-gray-700">Grand Total</span>
                         <span className="text-sm font-bold text-gray-900">
-                          {grnData.currency} {grnData.grand_total.toLocaleString()}
+                          {grnData.currency} {(grnData.grand_total ?? 0).toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between">
@@ -1065,7 +1065,7 @@ const GRNViewPage = () => {
                         <div>
                           <label className="text-xs font-medium text-gray-500">Freight Charges</label>
                           <p className="text-sm font-semibold text-gray-900">
-                            {grnData.currency} {grnData.transporter.freight_charges.toLocaleString()}
+                            {grnData.currency} {(grnData.transporter.freight_charges ?? 0).toLocaleString()}
                           </p>
                         </div>
                         <div>
@@ -1088,18 +1088,18 @@ const GRNViewPage = () => {
                   <div className="grid grid-cols-4 gap-2">
                     <div>
                       <label className="text-xs font-medium text-gray-500">Total Items</label>
-                      <p className="text-2xl font-bold text-gray-900">{grnData.line_items.length}</p>
+                      <p className="text-2xl font-bold text-gray-900">{(grnData.line_items ?? []).length}</p>
                     </div>
                     <div>
                       <label className="text-xs font-medium text-gray-500">QC Completed</label>
                       <p className="text-2xl font-bold text-green-600">
-                        {grnData.quality_inspections.filter(q => q.sign_off_status).length}
+                        {(grnData.quality_inspections ?? []).filter(q => q.sign_off_status).length}
                       </p>
                     </div>
                     <div>
                       <label className="text-xs font-medium text-gray-500">QC Pending</label>
                       <p className="text-2xl font-bold text-yellow-600">
-                        {grnData.quality_inspections.filter(q => !q.sign_off_status).length}
+                        {(grnData.quality_inspections ?? []).filter(q => !q.sign_off_status).length}
                       </p>
                     </div>
                     <div>
@@ -1118,7 +1118,7 @@ const GRNViewPage = () => {
                     Documents & Photos
                   </h3>
                   <div className="grid grid-cols-2 gap-2">
-                    {grnData.documents.map((doc) => (
+                    {(grnData.documents ?? []).map((doc) => (
                       <div
                         key={doc.id}
                         className="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow"
@@ -1206,7 +1206,7 @@ const GRNViewPage = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {grnData.line_items.map((item, index) => (
+                      {(grnData.line_items ?? []).map((item, index) => (
                         <tr
                           key={item.id}
                           className={`${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition-colors`}
@@ -1230,22 +1230,22 @@ const GRNViewPage = () => {
                           </td>
                           <td className="p-3 border-b border-gray-200 text-right">
                             <span className="text-sm font-medium text-gray-900">
-                              {item.po_quantity.toLocaleString()}
+                              {(item.po_quantity ?? 0).toLocaleString()}
                             </span>
                           </td>
                           <td className="p-3 border-b border-gray-200 text-right">
                             <span className="text-sm font-semibold text-blue-600">
-                              {item.received_quantity.toLocaleString()}
+                              {(item.received_quantity ?? 0).toLocaleString()}
                             </span>
                           </td>
                           <td className="p-3 border-b border-gray-200 text-right">
                             <span className="text-sm font-semibold text-green-600">
-                              {item.accepted_quantity.toLocaleString()}
+                              {(item.accepted_quantity ?? 0).toLocaleString()}
                             </span>
                           </td>
                           <td className="p-3 border-b border-gray-200 text-right">
                             <span className="text-sm font-semibold text-red-600">
-                              {item.rejected_quantity.toLocaleString()}
+                              {(item.rejected_quantity ?? 0).toLocaleString()}
                             </span>
                           </td>
                           <td className="p-3 border-b border-gray-200 text-right">
@@ -1264,7 +1264,7 @@ const GRNViewPage = () => {
                                 {item.variance > 0 ? '+' : ''}{item.variance}
                               </span>
                               <span className="text-xs text-gray-500">
-                                ({item.variance_percentage > 0 ? '+' : ''}{item.variance_percentage.toFixed(1)}%)
+                                ({item.variance_percentage > 0 ? '+' : ''}{Number(item.variance_percentage ?? 0).toFixed(1)}%)
                               </span>
                             </div>
                           </td>
@@ -1277,7 +1277,7 @@ const GRNViewPage = () => {
                                 {item.qc_status === 'pass' && <CheckCircle className="w-3 h-3" />}
                                 {item.qc_status === 'fail' && <XCircle className="w-3 h-3" />}
                                 {item.qc_status === 'pending' && <Clock className="w-3 h-3" />}
-                                {item.qc_status.toUpperCase()}
+                                {(item.qc_status ?? '').toUpperCase()}
                               </span>
                             )}
                           </td>
@@ -1296,16 +1296,16 @@ const GRNViewPage = () => {
                           TOTAL
                         </td>
                         <td className="p-3 border-t-2 border-gray-300 text-right text-sm text-gray-900">
-                          {grnData.total_ordered_qty.toLocaleString()}
+                          {(grnData.total_ordered_qty ?? 0).toLocaleString()}
                         </td>
                         <td className="p-3 border-t-2 border-gray-300 text-right text-sm text-blue-700">
-                          {grnData.total_received_qty.toLocaleString()}
+                          {(grnData.total_received_qty ?? 0).toLocaleString()}
                         </td>
                         <td className="p-3 border-t-2 border-gray-300 text-right text-sm text-green-700">
-                          {grnData.total_accepted_qty.toLocaleString()}
+                          {(grnData.total_accepted_qty ?? 0).toLocaleString()}
                         </td>
                         <td className="p-3 border-t-2 border-gray-300 text-right text-sm text-red-700">
-                          {grnData.total_rejected_qty.toLocaleString()}
+                          {(grnData.total_rejected_qty ?? 0).toLocaleString()}
                         </td>
                         <td className="p-3 border-t-2 border-gray-300 text-right text-sm text-gray-900">
                           {grnData.qty_variance > 0 ? '+' : ''}{grnData.qty_variance}
@@ -1317,7 +1317,7 @@ const GRNViewPage = () => {
                 </div>
 
                 {/* Rejection Reasons */}
-                {grnData.line_items.some(item => item.rejected_quantity > 0) && (
+                {(grnData.line_items ?? []).some(item => item.rejected_quantity > 0) && (
                   <div className="bg-red-50 rounded-lg p-3 border border-red-200">
                     <h4 className="text-sm font-semibold text-red-900 mb-3 flex items-center gap-2">
                       <AlertCircle className="w-4 h-4" />
@@ -1373,7 +1373,7 @@ const GRNViewPage = () => {
             {/* Quality Inspection Tab */}
             {activeTab === 'quality_inspection' && (
               <div className="space-y-3">
-                {grnData.quality_inspections.map((inspection) => (
+                {(grnData.quality_inspections ?? []).map((inspection) => (
                   <div
                     key={inspection.id}
                     className="bg-white rounded-lg border border-gray-300 overflow-hidden"
@@ -1384,7 +1384,7 @@ const GRNViewPage = () => {
                           <div className="flex items-center gap-3 mb-2">
                             <h3 className="text-lg font-semibold text-gray-900">{inspection.item_name}</h3>
                             <span className={`px-3 py-1 text-xs font-bold rounded-full ${getQCStatusColor(inspection.overall_status)}`}>
-                              {inspection.overall_status.toUpperCase()}
+                              {(inspection.overall_status ?? '').toUpperCase()}
                             </span>
                           </div>
                           <p className="text-sm text-gray-600">Item Code: {inspection.item_code}</p>
@@ -1415,7 +1415,7 @@ const GRNViewPage = () => {
                           Test Parameters & Results
                         </h4>
                         <div className="space-y-2">
-                          {inspection.parameters.map((param) => (
+                          {(inspection.parameters ?? []).map((param) => (
                             <div
                               key={param.id}
                               className={`flex items-center gap-3 p-3 rounded-lg border ${param.status === 'pass' ? 'bg-green-50 border-green-200' :
@@ -1439,7 +1439,7 @@ const GRNViewPage = () => {
                                       param.status === 'fail' ? 'bg-red-200 text-red-800' :
                                         'bg-yellow-200 text-yellow-800'
                                     }`}>
-                                    {param.status.toUpperCase()}
+                                    {(param.status ?? '').toUpperCase()}
                                   </span>
                                 </div>
                                 <div className="grid grid-cols-3 gap-2 text-xs">
@@ -1497,7 +1497,7 @@ const GRNViewPage = () => {
                               inspection.disposition === 'reject' ? 'text-red-600' :
                                 'text-yellow-600'
                             }`}>
-                            {inspection.disposition.replace('_', ' ')}
+                            {(inspection.disposition ?? '').replace('_', ' ')}
                           </p>
                         </div>
                         {inspection.qc_report_url && (
@@ -1549,24 +1549,24 @@ const GRNViewPage = () => {
                   <div className="grid grid-cols-4 gap-2">
                     <div className="bg-white rounded-lg p-3 border border-gray-200">
                       <label className="text-xs font-medium text-gray-600">Total Inspections</label>
-                      <p className="text-2xl font-bold text-gray-900">{grnData.quality_inspections.length}</p>
+                      <p className="text-2xl font-bold text-gray-900">{(grnData.quality_inspections ?? []).length}</p>
                     </div>
                     <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                       <label className="text-xs font-medium text-green-700">Passed</label>
                       <p className="text-2xl font-bold text-green-600">
-                        {grnData.quality_inspections.filter(q => q.overall_status === 'pass').length}
+                        {(grnData.quality_inspections ?? []).filter(q => q.overall_status === 'pass').length}
                       </p>
                     </div>
                     <div className="bg-red-50 rounded-lg p-3 border border-red-200">
                       <label className="text-xs font-medium text-red-700">Failed</label>
                       <p className="text-2xl font-bold text-red-600">
-                        {grnData.quality_inspections.filter(q => q.overall_status === 'fail').length}
+                        {(grnData.quality_inspections ?? []).filter(q => q.overall_status === 'fail').length}
                       </p>
                     </div>
                     <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
                       <label className="text-xs font-medium text-yellow-700">Pending</label>
                       <p className="text-2xl font-bold text-yellow-600">
-                        {grnData.quality_inspections.filter(q => q.overall_status === 'pending').length}
+                        {(grnData.quality_inspections ?? []).filter(q => q.overall_status === 'pending').length}
                       </p>
                     </div>
                   </div>

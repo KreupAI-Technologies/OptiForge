@@ -243,13 +243,13 @@ export default function StandardCostingPage() {
   }
 
   const totalMaterial =
-    materialBreakdown.items.reduce((sum, item) => sum + item.amount, 0) ||
+    (materialBreakdown.items ?? []).reduce((sum, item) => sum + item.amount, 0) ||
     (selectedCost?.materialCost ?? 0)
   const totalLabor =
-    laborBreakdown.items.reduce((sum, item) => sum + item.amount, 0) ||
+    (laborBreakdown.items ?? []).reduce((sum, item) => sum + item.amount, 0) ||
     (selectedCost?.laborCost ?? 0)
   const totalOverhead =
-    overheadBreakdown.items.reduce((sum, item) => sum + item.amount, 0) ||
+    (overheadBreakdown.items ?? []).reduce((sum, item) => sum + item.amount, 0) ||
     (selectedCost?.overheadCost ?? 0)
   const grandTotal = selectedCost?.totalCost ?? totalMaterial + totalLabor + totalOverhead
 
@@ -353,7 +353,7 @@ export default function StandardCostingPage() {
                         <p className="text-sm text-gray-600 mt-1">{cost.productCode}</p>
                       </div>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(cost.status)}`}>
-                        {cost.status.toUpperCase()}
+                        {(cost.status ?? '').toUpperCase()}
                       </span>
                     </div>
                     <div className="text-sm space-y-1">
@@ -445,7 +445,7 @@ export default function StandardCostingPage() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-200">
-                            {materialBreakdown.items.map((item, index) => (
+                            {(materialBreakdown.items ?? []).map((item, index) => (
                               <tr key={index} className="hover:bg-gray-50">
                                 <td className="px-4 py-2 text-gray-900">{item.description}</td>
                                 <td className="px-4 py-2 text-right text-gray-600">{item.quantity} {item.uom}</td>
@@ -478,7 +478,7 @@ export default function StandardCostingPage() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-200">
-                            {laborBreakdown.items.map((item, index) => (
+                            {(laborBreakdown.items ?? []).map((item, index) => (
                               <tr key={index} className="hover:bg-gray-50">
                                 <td className="px-4 py-2 text-gray-900">{item.description}</td>
                                 <td className="px-4 py-2 text-right text-gray-600">{item.quantity} {item.uom}</td>
@@ -509,7 +509,7 @@ export default function StandardCostingPage() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-200">
-                            {overheadBreakdown.items.map((item, index) => (
+                            {(overheadBreakdown.items ?? []).map((item, index) => (
                               <tr key={index} className="hover:bg-gray-50">
                                 <td className="px-4 py-2 text-gray-900">{item.description}</td>
                                 <td className="px-4 py-2 text-right font-medium text-gray-900">{formatCurrency(item.amount)}</td>

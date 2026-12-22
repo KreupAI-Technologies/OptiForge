@@ -119,8 +119,8 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
     try {
       const res = await afterSalesRequests.runEscalations();
       setNotice(
-        res.escalated.length
-          ? `Escalated ${res.escalated.join(', ')} (${res.checked} open checked)`
+        (res.escalated ?? []).length
+          ? `Escalated ${(res.escalated ?? []).join(', ')} (${res.checked} open checked)`
           : `No escalations due (${res.checked} open checked)`,
       );
       load();

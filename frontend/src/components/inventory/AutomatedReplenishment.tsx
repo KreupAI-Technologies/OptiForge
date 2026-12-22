@@ -124,7 +124,7 @@ export default function AutomatedReplenishment() {
                   </div>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-sm font-medium ${ordered[s.id] ? 'bg-blue-100 text-blue-800' : priorityColor[s.priority]}`}>
-                  {ordered[s.id] ? 'REQUISITIONED' : s.priority.toUpperCase()}
+                  {ordered[s.id] ? 'REQUISITIONED' : (s.priority ?? '').toUpperCase()}
                 </span>
               </div>
 

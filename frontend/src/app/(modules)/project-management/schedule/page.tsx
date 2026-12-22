@@ -543,7 +543,7 @@ export default function ScheduleGanttPage() {
            </div>
 
            {/* Dependencies */}
-           {task.dependencies.length > 0 && (
+           {(task.dependencies ?? []).length > 0 && (
             <div className="absolute -left-2 top-1/2 transform -translate-y-1/2">
              <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
             </div>

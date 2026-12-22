@@ -368,15 +368,15 @@ export default function PaymentEditPage() {
                 </div>
                 <div>
                   <p className="text-blue-700">Invoice Amount</p>
-                  <p className="font-semibold text-blue-900">INR {invoice.amount.toLocaleString('en-IN')}</p>
+                  <p className="font-semibold text-blue-900">INR {(invoice.amount ?? 0).toLocaleString('en-IN')}</p>
                 </div>
                 <div>
                   <p className="text-blue-700">Already Paid</p>
-                  <p className="font-semibold text-green-700">INR {invoice.paidAmount.toLocaleString('en-IN')}</p>
+                  <p className="font-semibold text-green-700">INR {(invoice.paidAmount ?? 0).toLocaleString('en-IN')}</p>
                 </div>
                 <div>
                   <p className="text-blue-700">Balance</p>
-                  <p className="font-semibold text-orange-700">INR {invoice.balanceAmount.toLocaleString('en-IN')}</p>
+                  <p className="font-semibold text-orange-700">INR {(invoice.balanceAmount ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               </div>
             </div>

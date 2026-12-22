@@ -117,16 +117,16 @@ export default function AssessmentsPage() {
     setSaveError(null);
     try {
       const questions = draftQuestions
-        .filter((d) => d.question.trim())
+        .filter((d) => (d.question ?? '').trim())
         .map((d, i) => {
-          const options = d.options.split(',').map((o) => o.trim()).filter(Boolean);
+          const options = (d.options ?? '').split(',').map((o) => o.trim()).filter(Boolean);
           return {
             id: `q${i + 1}`,
-            question: d.question.trim(),
+            question: (d.question ?? '').trim(),
             type: options.length ? 'mcq' : 'short',
             marks: Number(d.marks) || 0,
             ...(options.length ? { options } : {}),
-            ...(d.correctAnswer.trim() ? { correctAnswer: d.correctAnswer.trim() } : {}),
+            ...((d.correctAnswer ?? '').trim() ? { correctAnswer: (d.correctAnswer ?? '').trim() } : {}),
           };
         });
       await TrainingDevelopmentService.createTrainingAssessment({
@@ -242,18 +242,18 @@ export default function AssessmentsPage() {
             <h2 className="text-lg font-bold text-gray-900">{attemptRow.title}</h2>
             <span className="text-xs text-gray-500">Pass mark {attemptRow.passingMarks} / {attemptRow.totalMarks}</span>
           </div>
-          {attemptRow.questions.length === 0 ? (
+          {(attemptRow.questions ?? []).length === 0 ? (
             <p className="text-sm text-gray-600">This test has no questions yet, so there is nothing to answer.</p>
           ) : (
             <ol className="space-y-3">
-              {attemptRow.questions.map((q, i) => (
+              {(attemptRow.questions ?? []).map((q, i) => (
                 <li key={i} className="space-y-1">
                   <div className="text-sm font-medium text-gray-900">
                     {i + 1}. {questionText(q)} <span className="text-xs font-normal text-gray-500">({q.marks ?? 0} marks)</span>
                   </div>
-                  {Array.isArray(q.options) && q.options.length > 0 ? (
+                  {Array.isArray(q.options) && (q.options ?? []).length > 0 ? (
                     <div className="flex flex-wrap gap-3">
-                      {q.options.map((o) => (
+                      {(q.options ?? []).map((o) => (
                         <label key={o} className="flex items-center gap-1 text-sm text-gray-700">
                           <input
                             type="radio"
@@ -286,7 +286,7 @@ export default function AssessmentsPage() {
             </button>
             <button
               onClick={handleSubmitAttempt}
-              disabled={attemptRow.questions.length === 0}
+              disabled={(attemptRow.questions ?? []).length === 0}
               className="px-4 py-2 rounded-lg bg-purple-600 text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-50"
             >
               Submit answers
@@ -450,10 +450,10 @@ export default function AssessmentsPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">Total Marks</label>
                   <input
                     type="number"
-                    value={draftQuestions.some((d) => d.question.trim())
-                      ? draftQuestions.filter((d) => d.question.trim()).reduce((sum, d) => sum + (Number(d.marks) || 0), 0)
+                    value={draftQuestions.some((d) => (d.question ?? '').trim())
+                      ? draftQuestions.filter((d) => (d.question ?? '').trim()).reduce((sum, d) => sum + (Number(d.marks) || 0), 0)
                       : form.totalMarks}
-                    disabled={draftQuestions.some((d) => d.question.trim())}
+                    disabled={draftQuestions.some((d) => (d.question ?? '').trim())}
                     onChange={(e) => setForm({ ...form, totalMarks: Number(e.target.value) })}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 disabled:bg-gray-50"
                   />

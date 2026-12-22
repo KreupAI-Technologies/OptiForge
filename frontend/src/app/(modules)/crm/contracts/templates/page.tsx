@@ -83,9 +83,9 @@ export default function ContractTemplatesPage() {
   }, []);
 
   const filteredTemplates = templates.filter(template => {
-    const matchesSearch = template.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         template.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         template.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesSearch = (template.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (template.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (template.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesCategory = filterCategory === 'all' || template.category === filterCategory;
     const matchesFavorites = !showFavoritesOnly || template.isFavorite;
     return matchesSearch && matchesCategory && matchesFavorites;
@@ -284,7 +284,7 @@ export default function ContractTemplatesPage() {
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Billing Cycle</span>
                   <span className={`px-2 py-0.5 rounded text-xs font-medium capitalize ${getBillingCycleColor(template.billingCycle)}`}>
-                    {template.billingCycle.replace('-', ' ')}
+                    {(template.billingCycle ?? '').replace('-', ' ')}
                   </span>
                 </div>
 
@@ -319,7 +319,7 @@ export default function ContractTemplatesPage() {
 
               {/* Included Clauses */}
               <div className="mb-2">
-                <div className="text-xs font-medium text-gray-700 mb-2">Key Clauses ({template.clauses.length}):</div>
+                <div className="text-xs font-medium text-gray-700 mb-2">Key Clauses ({(template.clauses ?? []).length}):</div>
                 <div className="space-y-1">
                   {template.clauses.slice(0, 3).map((clause, index) => (
                     <div key={index} className="flex items-center gap-2 text-xs text-gray-600">
@@ -327,9 +327,9 @@ export default function ContractTemplatesPage() {
                       {clause}
                     </div>
                   ))}
-                  {template.clauses.length > 3 && (
+                  {(template.clauses ?? []).length > 3 && (
                     <div className="text-xs text-blue-600 font-medium">
-                      +{template.clauses.length - 3} more clauses
+                      +{(template.clauses ?? []).length - 3} more clauses
                     </div>
                   )}
                 </div>
@@ -360,7 +360,7 @@ export default function ContractTemplatesPage() {
 
               {/* Tags */}
               <div className="flex flex-wrap gap-1 mb-2">
-                {template.tags.map((tag, index) => (
+                {(template.tags ?? []).map((tag, index) => (
                   <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                     {tag}
                   </span>

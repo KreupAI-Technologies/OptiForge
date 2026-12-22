@@ -196,7 +196,7 @@ export default function AssessmentPage() {
                 <stat.icon className={`w-6 h-6 ${stat.color}`} />
               </div>
               {stat.change && (
-                <span className={`text-xs font-semibold px-2 py-1 rounded-full ${stat.change.startsWith('+') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                <span className={`text-xs font-semibold px-2 py-1 rounded-full ${(stat.change ?? '').startsWith('+') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                   }`}>
                   {stat.change}
                 </span>
@@ -239,7 +239,7 @@ export default function AssessmentPage() {
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-3">
                         <div className="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold text-xs ring-2 ring-white">
-                          {assessment.employee.split(' ').map(n => n[0]).join('')}
+                          {(assessment.employee ?? '').split(' ').map(n => n[0]).join('')}
                         </div>
                         <div>
                           <p className="font-semibold text-gray-900">{assessment.employee}</p>

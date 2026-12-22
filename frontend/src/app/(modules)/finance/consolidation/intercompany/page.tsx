@@ -252,9 +252,9 @@ export default function IntercompanyTransactionsPage() {
 
   const filteredTransactions = transactions.filter(txn => {
     const matchesSearch =
-      txn.transactionNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      txn.fromCompany.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      txn.toCompany.toLowerCase().includes(searchQuery.toLowerCase())
+      (txn.transactionNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (txn.fromCompany ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (txn.toCompany ?? '').toLowerCase().includes(searchQuery.toLowerCase())
     const matchesStatus = statusFilter === 'all' || txn.status === statusFilter
     const matchesType = typeFilter === 'all' || txn.transactionType === typeFilter
     return matchesSearch && matchesStatus && matchesType
@@ -417,10 +417,10 @@ export default function IntercompanyTransactionsPage() {
                     <p className="text-sm text-gray-600">{txn.description}</p>
                     <div className="flex items-center gap-2 mt-2">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(txn.status)}`}>
-                        {txn.status.toUpperCase()}
+                        {(txn.status ?? '').toUpperCase()}
                       </span>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${getTypeBadge(txn.transactionType)}`}>
-                        {txn.transactionType.toUpperCase()}
+                        {(txn.transactionType ?? '').toUpperCase()}
                       </span>
                     </div>
                   </div>
@@ -451,7 +451,7 @@ export default function IntercompanyTransactionsPage() {
                     <Clock className="h-4 w-4" />
                     {new Date(txn.transactionDate).toLocaleDateString('en-IN')}
                   </span>
-                  <span>Elimination: {txn.eliminationStatus.replace('_', ' ')}</span>
+                  <span>Elimination: {(txn.eliminationStatus ?? '').replace('_', ' ')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   {/* These positions are open invoices: open the invoice itself. */}

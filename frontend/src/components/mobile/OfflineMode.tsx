@@ -566,7 +566,7 @@ export function SyncStatusPanel({ className = '' }: SyncStatusPanelProps) {
           <span className="text-sm text-gray-500">Last Sync</span>
           <span className="text-sm font-medium text-gray-900 dark:text-white">
             {syncStatus.lastSync
-              ? syncStatus.lastSync.toLocaleString()
+              ? (syncStatus.lastSync ?? 0).toLocaleString()
               : 'Never'}
           </span>
         </div>
@@ -596,7 +596,7 @@ export function SyncStatusPanel({ className = '' }: SyncStatusPanelProps) {
                   'bg-red-500'
                 }`} />
                 <span className="flex-1 truncate text-gray-700 dark:text-gray-300">
-                  {action.type.toUpperCase()}: {action.endpoint}
+                  {(action.type ?? '').toUpperCase()}: {action.endpoint}
                 </span>
                 <span className="text-xs text-gray-400">
                   {new Date(action.timestamp).toLocaleTimeString()}

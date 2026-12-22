@@ -238,8 +238,8 @@ export default function OrdersByStatus({
                   </p>
                   <p className="text-xs text-gray-500">
                     Ordered {day(o.orderDate)} · Promised {day(o.promisedDeliveryDate || o.requestedDeliveryDate)}
-                    {o.actualDeliveryDate ? ` · Delivered ${day(o.actualDeliveryDate)}` : ''} · {o.items.length} line
-                    {o.items.length === 1 ? '' : 's'}
+                    {o.actualDeliveryDate ? ` · Delivered ${day(o.actualDeliveryDate)}` : ''} · {(o.items ?? []).length} line
+                    {(o.items ?? []).length === 1 ? '' : 's'}
                   </p>
                   {showShipping && (o.carrier || o.trackingNumber) && (
                     <p className="text-xs text-gray-600">

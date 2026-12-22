@@ -220,7 +220,7 @@ export default function AlertsNotificationsPage() {
                   </div>
                   <div className="flex gap-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(alert.category)}`}>
-                      {alert.category.toUpperCase()}
+                      {(alert.category ?? '').toUpperCase()}
                     </span>
                     {alert.actionRequired && (
                       <span className="px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-700">

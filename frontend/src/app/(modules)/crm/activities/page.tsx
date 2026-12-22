@@ -288,7 +288,7 @@ export default function ActivitiesPage() {
             <div className="flex items-center justify-between mb-2">
               <Target className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{totalStats.completionRate.toFixed(1)}%</div>
+            <div className="text-3xl font-bold mb-1">{Number(totalStats.completionRate ?? 0).toFixed(1)}%</div>
             <div className="text-purple-100">Completion Rate</div>
           </div>
         </div>
@@ -301,7 +301,7 @@ export default function ActivitiesPage() {
               <Link key={stat.type} href={stat.href}>
                 <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow cursor-pointer">
                   <div className="flex items-center justify-between mb-2">
-                    <div className={`p-3 rounded-lg ${getActivityColor(stat.type.toLowerCase())}`}>
+                    <div className={`p-3 rounded-lg ${getActivityColor((stat.type ?? '').toLowerCase())}`}>
                       <Icon className="w-6 h-6" />
                     </div>
                     <ArrowRight className="w-5 h-5 text-gray-400" />
@@ -390,7 +390,7 @@ export default function ActivitiesPage() {
                           <span>🏢 {activity.relatedTo}</span>
                           <span>•</span>
                           <span className={`font-medium ${getPriorityColor(activity.priority)}`}>
-                            {activity.priority.toUpperCase()} Priority
+                            {(activity.priority ?? '').toUpperCase()} Priority
                           </span>
                         </div>
 

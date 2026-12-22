@@ -57,7 +57,7 @@ export default function TaxSummaryReport() {
                 </tr>
               </thead>
               <tbody>
-                {t.accounts.map((a) => (
+                {(t.accounts ?? []).map((a) => (
                   <tr key={a.accountId} className="border-t border-gray-100">
                     <td className="px-3 py-1.5">
                       <Link href={`/reports/finance/tax-summary/details?code=${encodeURIComponent(a.accountCode)}`} className="text-blue-700 hover:underline">

@@ -486,7 +486,7 @@ export default function AutoReplenishmentPage() {
                         </div>
                         <div>
                           <p className="text-xs text-gray-500">Auto-send cap</p>
-                          <p className="text-sm font-semibold text-gray-900">{config.maxOrderValue ? config.maxOrderValue.toLocaleString() : 'None'}</p>
+                          <p className="text-sm font-semibold text-gray-900">{config.maxOrderValue ? (config.maxOrderValue ?? 0).toLocaleString() : 'None'}</p>
                         </div>
                         <div>
                           <p className="text-xs text-gray-500">Last Run</p>

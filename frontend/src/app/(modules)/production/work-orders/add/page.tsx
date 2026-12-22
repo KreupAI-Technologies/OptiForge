@@ -351,24 +351,24 @@ export default function AddWorkOrderPage() {
               };
             }),
           );
-        } else if (formData.materialRequirements.length === 0) {
+        } else if ((formData.materialRequirements ?? []).length === 0) {
           updateFormData('materialRequirements', [blankMaterialRow()]);
         }
       } catch (err: any) {
         setBomExplosionError(
           err?.message ?? 'Could not load BOM components. Enter material requirements manually.',
         );
-        if (formData.materialRequirements.length === 0) {
+        if ((formData.materialRequirements ?? []).length === 0) {
           updateFormData('materialRequirements', [blankMaterialRow()]);
         }
       } finally {
         setLoadingBomExplosion(false);
       }
-    } else if (formData.materialRequirements.length === 0) {
+    } else if ((formData.materialRequirements ?? []).length === 0) {
       updateFormData('materialRequirements', [blankMaterialRow()]);
     }
 
-    if (formData.operations.length === 0) {
+    if ((formData.operations ?? []).length === 0) {
       updateFormData('operations', [{
         id: Math.random().toString(36).substr(2, 9),
         sequence: 10, operationName: '', workCenter: workCenters[0]?.name ?? '',
@@ -405,12 +405,12 @@ export default function AddWorkOrderPage() {
   };
 
   const removeSecondaryWorkCenter = (wc: string) => {
-    updateFormData('secondaryWorkCenters', formData.secondaryWorkCenters.filter(w => w !== wc));
+    updateFormData('secondaryWorkCenters', (formData.secondaryWorkCenters ?? []).filter(w => w !== wc));
   };
 
   const toggleShift = (shift: string) => {
     if (formData.shifts.includes(shift)) {
-      updateFormData('shifts', formData.shifts.filter(s => s !== shift));
+      updateFormData('shifts', (formData.shifts ?? []).filter(s => s !== shift));
     } else {
       updateFormData('shifts', [...formData.shifts, shift]);
     }
@@ -439,8 +439,8 @@ export default function AddWorkOrderPage() {
   };
 
   const removeMaterialRequirement = (index: number) => {
-    if (formData.materialRequirements.length > 1) {
-      updateFormData('materialRequirements', formData.materialRequirements.filter((_, i) => i !== index));
+    if ((formData.materialRequirements ?? []).length > 1) {
+      updateFormData('materialRequirements', (formData.materialRequirements ?? []).filter((_, i) => i !== index));
     }
   };
 
@@ -453,7 +453,7 @@ export default function AddWorkOrderPage() {
   const addOperation = () => {
     const newOp: Operation = {
       id: Math.random().toString(36).substr(2, 9),
-      sequence: (formData.operations.length + 1) * 10,
+      sequence: ((formData.operations ?? []).length + 1) * 10,
       operationName: '',
       workCenter: workCenters[0]?.name ?? '',
       setupTime: '0',
@@ -466,8 +466,8 @@ export default function AddWorkOrderPage() {
   };
 
   const removeOperation = (index: number) => {
-    if (formData.operations.length > 1) {
-      updateFormData('operations', formData.operations.filter((_, i) => i !== index));
+    if ((formData.operations ?? []).length > 1) {
+      updateFormData('operations', (formData.operations ?? []).filter((_, i) => i !== index));
     }
   };
 
@@ -486,7 +486,7 @@ export default function AddWorkOrderPage() {
   };
 
   const calculateTotalTime = () => {
-    const totalMinutes = formData.operations.reduce((sum, op) => {
+    const totalMinutes = (formData.operations ?? []).reduce((sum, op) => {
       const setup = parseFloat(op.setupTime) || 0;
       const run = parseFloat(op.runTime) || 0;
       return sum + setup + run;
@@ -495,11 +495,11 @@ export default function AddWorkOrderPage() {
   };
 
   const checkMaterialShortages = () => {
-    return formData.materialRequirements.filter(m => m.stockStatus === 'shortage' || m.stockStatus === 'critical').length;
+    return (formData.materialRequirements ?? []).filter(m => m.stockStatus === 'shortage' || m.stockStatus === 'critical').length;
   };
 
   const checkResourceBottlenecks = () => {
-    return formData.operations.filter(o => o.resourceAvailability === 'limited' || o.resourceAvailability === 'unavailable').length;
+    return (formData.operations ?? []).filter(o => o.resourceAvailability === 'limited' || o.resourceAvailability === 'unavailable').length;
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -510,7 +510,7 @@ export default function AddWorkOrderPage() {
   };
 
   const removeAttachment = (index: number) => {
-    updateFormData('attachments', formData.attachments.filter((_, i) => i !== index));
+    updateFormData('attachments', (formData.attachments ?? []).filter((_, i) => i !== index));
   };
 
   const buildCreatePayload = () => {
@@ -528,8 +528,8 @@ export default function AddWorkOrderPage() {
     const extraNotes = [
       formData.specialInstructions,
       formData.supervisor ? `Supervisor: ${formData.supervisor}` : '',
-      formData.shifts.length ? `Shifts: ${formData.shifts.join(', ')}` : '',
-      formData.secondaryWorkCenters.length ? `Secondary work centers: ${formData.secondaryWorkCenters.join(', ')}` : '',
+      (formData.shifts ?? []).length ? `Shifts: ${(formData.shifts ?? []).join(', ')}` : '',
+      (formData.secondaryWorkCenters ?? []).length ? `Secondary work centers: ${(formData.secondaryWorkCenters ?? []).join(', ')}` : '',
     ].filter(Boolean).join('\n');
     const payload: Record<string, any> = {
       workOrderName: `${formData.productName || formData.productCode} x ${qty}`,
@@ -594,7 +594,7 @@ export default function AddWorkOrderPage() {
     setSubmitError(null);
     setNotice(null);
     try {
-      const totalCost = prData.items.reduce(
+      const totalCost = (prData.items ?? []).reduce(
         (sum: number, item: any) => sum + (parseFloat(item.estimatedCost) || 0),
         0,
       );
@@ -848,7 +848,7 @@ export default function AddWorkOrderPage() {
                         {formData.urgency === 'critical' && <AlertCircle className="h-3 w-3 mr-1" />}
                         {formData.urgency === 'urgent' && <Clock className="h-3 w-3 mr-1" />}
                         {formData.urgency === 'normal' && <CheckCircle className="h-3 w-3 mr-1" />}
-                        Urgency: {formData.urgency.toUpperCase()}
+                        Urgency: {(formData.urgency ?? '').toUpperCase()}
                       </span>
                     </div>
                   )}
@@ -962,9 +962,9 @@ export default function AddWorkOrderPage() {
                       <Plus className="h-5 w-5" />
                     </button>
                   </div>
-                  {formData.secondaryWorkCenters.length > 0 && (
+                  {(formData.secondaryWorkCenters ?? []).length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
-                      {formData.secondaryWorkCenters.map(wc => (
+                      {(formData.secondaryWorkCenters ?? []).map(wc => (
                         <span key={wc} className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
                           {wc}
                           <button
@@ -1023,7 +1023,7 @@ export default function AddWorkOrderPage() {
                     {loadingBomExplosion && (
                       <span className="text-sm text-blue-600">Loading BOM…</span>
                     )}
-                    <span className="text-sm text-gray-600">{formData.materialRequirements.length} items</span>
+                    <span className="text-sm text-gray-600">{(formData.materialRequirements ?? []).length} items</span>
                     <button
                       onClick={addMaterialRequirement}
                       className="flex items-center space-x-2 px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
@@ -1064,7 +1064,7 @@ export default function AddWorkOrderPage() {
                 )}
 
                 <div className="space-y-3">
-                  {formData.materialRequirements.map((material, index) => (
+                  {(formData.materialRequirements ?? []).map((material, index) => (
                     <div key={material.id} className={`border rounded-lg p-3 ${
                       material.stockStatus === 'shortage' || material.stockStatus === 'critical'
                         ? 'border-orange-300 bg-orange-50'
@@ -1176,7 +1176,7 @@ export default function AddWorkOrderPage() {
             )}
 
             {/* Operations / Routing */}
-            {formData.operations.length > 0 && (
+            {(formData.operations ?? []).length > 0 && (
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center justify-between mb-2">
                   <h2 className="text-lg font-bold text-gray-900 flex items-center">
@@ -1211,7 +1211,7 @@ export default function AddWorkOrderPage() {
                 )}
 
                 <div className="space-y-3">
-                  {formData.operations.map((operation, index) => (
+                  {(formData.operations ?? []).map((operation, index) => (
                     <div key={operation.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                       <div className="grid grid-cols-12 gap-3">
                         <div className="col-span-1">
@@ -1302,7 +1302,7 @@ export default function AddWorkOrderPage() {
                           <div className="flex items-center space-x-2">
                             <span className="text-xs text-gray-600">Resource:</span>
                             <span className={`px-2 py-0.5 rounded text-xs font-medium ${resourceAvailabilityColors[operation.resourceAvailability]}`}>
-                              {operation.resourceAvailability.toUpperCase()}
+                              {(operation.resourceAvailability ?? '').toUpperCase()}
                             </span>
                           </div>
                           <div className="text-xs text-gray-600">
@@ -1317,7 +1317,7 @@ export default function AddWorkOrderPage() {
             )}
 
             {/* Production Scheduling Preview */}
-            {formData.operations.length > 0 && (
+            {(formData.operations ?? []).length > 0 && (
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center justify-between mb-2">
                   <h2 className="text-lg font-bold text-gray-900 flex items-center">
@@ -1338,7 +1338,7 @@ export default function AddWorkOrderPage() {
                       <div className="grid grid-cols-3 gap-2">
                         <div>
                           <p className="text-xs font-medium text-blue-700 uppercase mb-1">Total Operations</p>
-                          <p className="text-2xl font-bold text-blue-900">{formData.operations.length}</p>
+                          <p className="text-2xl font-bold text-blue-900">{(formData.operations ?? []).length}</p>
                         </div>
                         <div>
                           <p className="text-xs font-medium text-blue-700 uppercase mb-1">Total Time</p>
@@ -1355,7 +1355,7 @@ export default function AddWorkOrderPage() {
                     <div className="border border-gray-300 rounded-lg p-3 bg-gray-50">
                       <p className="text-sm font-medium text-gray-700 mb-3">Operation Timeline</p>
                       <div className="space-y-2">
-                        {formData.operations.map((op, index) => (
+                        {(formData.operations ?? []).map((op, index) => (
                           <div key={op.id} className="flex items-center space-x-3">
                             <span className="text-xs w-8 text-gray-600">{op.sequence}</span>
                             <div className="flex-1 bg-gray-200 rounded-full h-6 relative">
@@ -1496,9 +1496,9 @@ export default function AddWorkOrderPage() {
                 </label>
               </div>
 
-              {formData.attachments.length > 0 && (
+              {(formData.attachments ?? []).length > 0 && (
                 <div className="space-y-2">
-                  {formData.attachments.map((file, index) => (
+                  {(formData.attachments ?? []).map((file, index) => (
                     <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded border border-gray-200">
                       <div className="flex items-center space-x-3">
                         <FileText className="h-5 w-5 text-blue-600" />

@@ -221,7 +221,7 @@ export default function AddRFQPage() {
     purchaseRequisitionService.getAllRequisitions()
       .then((res) => {
         setPrOptions(
-          res.data.map((pr) => ({
+          (res.data ?? []).map((pr) => ({
             id: pr.id,
             title: pr.title,
             itemCount: pr.items?.length ?? 0,
@@ -280,13 +280,13 @@ export default function AddRFQPage() {
   };
 
   const removeItem = (index: number) => {
-    const updatedItems = formData.items.filter((_, i) => i !== index);
+    const updatedItems = (formData.items ?? []).filter((_, i) => i !== index);
     updateFormData('items', updatedItems);
   };
 
   const toggleVendor = (vendorId: string) => {
     const selectedVendors = formData.selectedVendors.includes(vendorId)
-      ? formData.selectedVendors.filter(id => id !== vendorId)
+      ? (formData.selectedVendors ?? []).filter(id => id !== vendorId)
       : [...formData.selectedVendors, vendorId];
     updateFormData('selectedVendors', selectedVendors);
     if (errors.selectedVendors) {
@@ -321,7 +321,7 @@ export default function AddRFQPage() {
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.title || formData.title.length < 10) newErrors.title = 'Title must be at least 10 characters';
+    if (!formData.title || (formData.title ?? []).length < 10) newErrors.title = 'Title must be at least 10 characters';
     if (!formData.category) newErrors.category = 'Category is required';
     if (!formData.closingDate) newErrors.closingDate = 'Closing date is required';
 
@@ -335,9 +335,9 @@ export default function AddRFQPage() {
       }
     }
 
-    if (formData.items.length === 0) newErrors.items = 'At least one item is required';
-    if (formData.selectedVendors.length < 3) newErrors.selectedVendors = 'Minimum 3 vendors required';
-    if (formData.selectedVendors.length > 10) newErrors.selectedVendors = 'Maximum 10 vendors allowed';
+    if ((formData.items ?? []).length === 0) newErrors.items = 'At least one item is required';
+    if ((formData.selectedVendors ?? []).length < 3) newErrors.selectedVendors = 'Minimum 3 vendors required';
+    if ((formData.selectedVendors ?? []).length > 10) newErrors.selectedVendors = 'Maximum 10 vendors allowed';
 
     const evaluationTotal = Object.values(formData.evaluationCriteria).reduce((sum, val) => sum + val, 0);
     if (evaluationTotal !== 100) newErrors.evaluationCriteria = 'Evaluation criteria must total 100%';
@@ -363,7 +363,7 @@ export default function AddRFQPage() {
     currency: 'INR',
     notes: formData.notesToVendors || undefined,
     terms: formData.termsAndConditions || undefined,
-    items: formData.items.map((it) => ({
+    items: (formData.items ?? []).map((it) => ({
       itemId: it.itemCode || it.id,
       itemCode: it.itemCode || undefined,
       itemName: it.description || it.itemCode || undefined,
@@ -438,9 +438,9 @@ export default function AddRFQPage() {
   };
 
   const filteredVendors = vendors.filter(v => {
-    const matchesSearch = v.vendorName.toLowerCase().includes(vendorFilter.toLowerCase()) ||
-      v.category.toLowerCase().includes(vendorFilter.toLowerCase());
-    const matchesCategory = !categoryFilter || v.category.toLowerCase().includes(categoryFilter.toLowerCase());
+    const matchesSearch = (v.vendorName ?? '').toLowerCase().includes(vendorFilter.toLowerCase()) ||
+      (v.category ?? '').toLowerCase().includes(vendorFilter.toLowerCase());
+    const matchesCategory = !categoryFilter || (v.category ?? '').toLowerCase().includes(categoryFilter.toLowerCase());
     const matchesRating = v.rating >= ratingFilter;
     return matchesSearch && matchesCategory && matchesRating;
   });
@@ -638,7 +638,7 @@ export default function AddRFQPage() {
           <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
             <Package className="h-6 w-6 mr-2 text-blue-600" />
             Line Items with Full Specifications <span className="text-red-500 ml-1">*</span>
-            <span className="ml-3 text-sm font-normal text-gray-600">({formData.items.length} items)</span>
+            <span className="ml-3 text-sm font-normal text-gray-600">({(formData.items ?? []).length} items)</span>
           </h2>
 
           {errors.items && (
@@ -648,9 +648,9 @@ export default function AddRFQPage() {
           )}
 
           {/* Existing Items */}
-          {formData.items.length > 0 && (
+          {(formData.items ?? []).length > 0 && (
             <div className="space-y-2 mb-3">
-              {formData.items.map((item, index) => (
+              {(formData.items ?? []).map((item, index) => (
                 <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                   <div className="flex items-start justify-between mb-3">
                     <div>
@@ -786,7 +786,7 @@ export default function AddRFQPage() {
               <Users className="h-6 w-6 mr-2 text-blue-600" />
               Vendor Selection Wizard <span className="text-red-500 ml-1">*</span>
               <span className="ml-3 text-sm font-normal text-gray-600">
-                ({formData.selectedVendors.length} selected - Min: 3, Max: 10)
+                ({(formData.selectedVendors ?? []).length} selected - Min: 3, Max: 10)
               </span>
               {isLoadingVendors && <span className="ml-3 text-xs text-gray-400">Loading…</span>}
             </h2>
@@ -1075,7 +1075,7 @@ export default function AddRFQPage() {
                 <ul className="list-disc list-inside ml-4">
                   <li>RFQ Number: {formData.rfqNumber || 'assigned on save'}</li>
                   <li>Closing Date: {formData.closingDate}</li>
-                  <li>Number of Items: {formData.items.length}</li>
+                  <li>Number of Items: {(formData.items ?? []).length}</li>
                 </ul>
                 <p>Please review the attached specifications and submit your quote before the closing date.</p>
                 <p>Best regards,<br />ManufacturingOS Procurement Team</p>
@@ -1092,7 +1092,7 @@ export default function AddRFQPage() {
           <div className="flex items-center justify-between">
             <div className="text-sm text-gray-600">
               <AlertCircle className="inline h-4 w-4 mr-1" />
-              Review all fields before issuing RFQ. Email will be sent to {formData.selectedVendors.length} vendors.
+              Review all fields before issuing RFQ. Email will be sent to {(formData.selectedVendors ?? []).length} vendors.
             </div>
             <div className="flex items-center space-x-3">
               <button

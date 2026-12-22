@@ -211,7 +211,7 @@ export default function UploadDrawingsPage() {
                       <div key={index} className="flex items-center justify-between p-3 bg-white border rounded-lg shadow-sm">
                         <div className="flex items-center gap-3 overflow-hidden">
                           <div className="p-2 bg-gray-100 rounded">
-                            {file.name.endsWith('.dwg') ? (
+                            {(file.name ?? '').endsWith('.dwg') ? (
                               <PenTool className="w-5 h-5 text-purple-600" />
                             ) : (
                               <FileImage className="w-5 h-5 text-red-600" />

@@ -154,7 +154,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
     const removedItem = formData.items[index]
     setFormData({
       ...formData,
-      items: formData.items.filter((_, i) => i !== index),
+      items: (formData.items ?? []).filter((_, i) => i !== index),
       totalCostImpact: formData.totalCostImpact - removedItem.costImpact
     })
   }
@@ -165,7 +165,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
     const newErrors: Record<string, string> = {}
     if (!formData.warehouse) newErrors.warehouse = 'Warehouse is required'
     if (!formData.reason) newErrors.reason = 'Reason is required'
-    if (formData.items.length === 0) newErrors.items = 'Add at least one item'
+    if ((formData.items ?? []).length === 0) newErrors.items = 'Add at least one item'
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
@@ -374,9 +374,9 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
           </div>
 
           {/* Items List */}
-          {formData.items.length > 0 && (
+          {(formData.items ?? []).length > 0 && (
             <div className="mb-3">
-              <h3 className="font-semibold text-gray-700 mb-3">Adjustment Items ({formData.items.length})</h3>
+              <h3 className="font-semibold text-gray-700 mb-3">Adjustment Items ({(formData.items ?? []).length})</h3>
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse border border-gray-300">
                   <thead className="bg-gray-50">
@@ -392,7 +392,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                     </tr>
                   </thead>
                   <tbody>
-                    {formData.items.map((item, index) => (
+                    {(formData.items ?? []).map((item, index) => (
                       <tr key={index} className="hover:bg-gray-50">
                         <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemCode}</td>
                         <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemName}</td>
@@ -407,7 +407,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                         <td className={`border border-gray-300 px-3 py-2 text-sm text-right ${
                           item.costImpact > 0 ? 'text-green-600' : item.costImpact < 0 ? 'text-red-600' : 'text-gray-600'
                         }`}>
-                          ${item.costImpact.toFixed(2)}
+                          ${Number(item.costImpact ?? 0).toFixed(2)}
                         </td>
                         <td className="border border-gray-300 px-3 py-2 text-center">
                           <button
@@ -427,7 +427,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                       <td className={`border border-gray-300 px-3 py-2 text-right ${
                         formData.totalCostImpact > 0 ? 'text-green-600' : formData.totalCostImpact < 0 ? 'text-red-600' : 'text-gray-600'
                       }`}>
-                        ${formData.totalCostImpact.toFixed(2)}
+                        ${Number(formData.totalCostImpact ?? 0).toFixed(2)}
                       </td>
                       <td className="border border-gray-300"></td>
                     </tr>
@@ -566,7 +566,7 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
     const newErrors: Record<string, string> = {}
     if (!formData.warehouse) newErrors.warehouse = 'Warehouse is required'
     if (!formData.reason) newErrors.reason = 'Reason is required'
-    if (formData.items.length === 0) newErrors.items = 'Upload a file with items'
+    if ((formData.items ?? []).length === 0) newErrors.items = 'Upload a file with items'
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
@@ -707,24 +707,24 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
 
           {step === 2 && (
             <div>
-              <h3 className="font-semibold text-gray-700 mb-2">Review Adjustments ({formData.items.length} items)</h3>
+              <h3 className="font-semibold text-gray-700 mb-2">Review Adjustments ({(formData.items ?? []).length} items)</h3>
 
               {/* Summary Cards */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                   <p className="text-sm text-blue-600 font-medium">Total Items</p>
-                  <p className="text-2xl font-bold text-blue-700">{formData.items.length}</p>
+                  <p className="text-2xl font-bold text-blue-700">{(formData.items ?? []).length}</p>
                 </div>
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                   <p className="text-sm text-green-600 font-medium">Increases</p>
                   <p className="text-2xl font-bold text-green-700">
-                    {formData.items.filter(i => i.difference > 0).length}
+                    {(formData.items ?? []).filter(i => i.difference > 0).length}
                   </p>
                 </div>
                 <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                   <p className="text-sm text-red-600 font-medium">Decreases</p>
                   <p className="text-2xl font-bold text-red-700">
-                    {formData.items.filter(i => i.difference < 0).length}
+                    {(formData.items ?? []).filter(i => i.difference < 0).length}
                   </p>
                 </div>
               </div>
@@ -743,7 +743,7 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
                     </tr>
                   </thead>
                   <tbody>
-                    {formData.items.map((item, index) => (
+                    {(formData.items ?? []).map((item, index) => (
                       <tr key={index} className="hover:bg-gray-50">
                         <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemCode}</td>
                         <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemName}</td>
@@ -757,7 +757,7 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
                         <td className={`border border-gray-300 px-3 py-2 text-sm text-right ${
                           item.costImpact > 0 ? 'text-green-600' : 'text-red-600'
                         }`}>
-                          ${item.costImpact.toFixed(2)}
+                          ${Number(item.costImpact ?? 0).toFixed(2)}
                         </td>
                       </tr>
                     ))}
@@ -855,7 +855,7 @@ export const ViewAdjustmentDetailsModal: React.FC<ViewAdjustmentDetailsModalProp
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Adjustment Type</p>
               <span className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${getTypeColor(adjustment.adjustmentType)}`}>
-                {adjustment.adjustmentType.toUpperCase()}
+                {(adjustment.adjustmentType ?? '').toUpperCase()}
               </span>
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
@@ -868,7 +868,7 @@ export const ViewAdjustmentDetailsModal: React.FC<ViewAdjustmentDetailsModalProp
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Total Items</p>
-              <p className="text-lg font-bold text-gray-800">{adjustment.items.length}</p>
+              <p className="text-lg font-bold text-gray-800">{(adjustment.items ?? []).length}</p>
             </div>
           </div>
 
@@ -898,7 +898,7 @@ export const ViewAdjustmentDetailsModal: React.FC<ViewAdjustmentDetailsModalProp
                   </tr>
                 </thead>
                 <tbody>
-                  {adjustment.items.map((item, index) => (
+                  {(adjustment.items ?? []).map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemCode}</td>
                       <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemName}</td>
@@ -913,7 +913,7 @@ export const ViewAdjustmentDetailsModal: React.FC<ViewAdjustmentDetailsModalProp
                       <td className={`border border-gray-300 px-3 py-2 text-sm text-right ${
                         item.costImpact > 0 ? 'text-green-600' : item.costImpact < 0 ? 'text-red-600' : 'text-gray-600'
                       }`}>
-                        ${item.costImpact.toFixed(2)}
+                        ${Number(item.costImpact ?? 0).toFixed(2)}
                       </td>
                       <td className="border border-gray-300 px-3 py-2 text-sm">{item.reason}</td>
                     </tr>
@@ -925,7 +925,7 @@ export const ViewAdjustmentDetailsModal: React.FC<ViewAdjustmentDetailsModalProp
                     <td className={`border border-gray-300 px-3 py-2 text-right ${
                       adjustment.totalCostImpact > 0 ? 'text-green-600' : adjustment.totalCostImpact < 0 ? 'text-red-600' : 'text-gray-600'
                     }`}>
-                      ${adjustment.totalCostImpact.toFixed(2)}
+                      ${Number(adjustment.totalCostImpact ?? 0).toFixed(2)}
                     </td>
                     <td className="border border-gray-300"></td>
                   </tr>
@@ -1010,8 +1010,8 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const calculateVariance = () => {
-    const systemTotal = formData.items.reduce((sum, item) => sum + item.systemQty, 0)
-    const physicalTotal = formData.items.reduce((sum, item) => sum + item.physicalQty, 0)
+    const systemTotal = (formData.items ?? []).reduce((sum, item) => sum + item.systemQty, 0)
+    const physicalTotal = (formData.items ?? []).reduce((sum, item) => sum + item.physicalQty, 0)
     const variance = physicalTotal - systemTotal
     const variancePercentage = systemTotal > 0 ? (variance / systemTotal) * 100 : 0
 
@@ -1048,7 +1048,7 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
   const removeItem = (index: number) => {
     setFormData({
       ...formData,
-      items: formData.items.filter((_, i) => i !== index)
+      items: (formData.items ?? []).filter((_, i) => i !== index)
     })
   }
 
@@ -1060,7 +1060,7 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
     const newErrors: Record<string, string> = {}
     if (!formData.warehouse) newErrors.warehouse = 'Warehouse is required'
     if (!formData.performedBy) newErrors.performedBy = 'Performer is required'
-    if (formData.items.length === 0) newErrors.items = 'Add at least one item'
+    if ((formData.items ?? []).length === 0) newErrors.items = 'Add at least one item'
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
@@ -1141,7 +1141,7 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
           </div>
 
           {/* Variance Summary */}
-          {formData.items.length > 0 && (
+          {(formData.items ?? []).length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <p className="text-sm text-blue-600 font-medium">System Total</p>
@@ -1168,7 +1168,7 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
               </div>
               <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
                 <p className="text-sm text-purple-600 font-medium">Variance %</p>
-                <p className="text-2xl font-bold text-purple-700">{formData.variancePercentage.toFixed(2)}%</p>
+                <p className="text-2xl font-bold text-purple-700">{Number(formData.variancePercentage ?? 0).toFixed(2)}%</p>
               </div>
             </div>
           )}
@@ -1201,7 +1201,7 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {formData.items.map((item, index) => (
+                  {(formData.items ?? []).map((item, index) => (
                     <tr key={index}>
                       <td className="border border-gray-300 px-2 py-2">
                         <input

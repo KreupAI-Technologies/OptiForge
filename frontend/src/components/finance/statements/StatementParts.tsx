@@ -164,13 +164,13 @@ export function SectionRows({
           <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1 text-sm font-semibold text-gray-900">
             {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
             {section.name}
-            <span className="ml-1 text-xs font-normal text-gray-500">({section.items.length})</span>
+            <span className="ml-1 text-xs font-normal text-gray-500">({(section.items ?? []).length})</span>
           </button>
         </td>
       </tr>
       {open &&
-        (section.items.length ? (
-          section.items.map((i) => (
+        ((section.items ?? []).length ? (
+          (section.items ?? []).map((i) => (
             <tr key={i.accountId} className="border-t border-gray-100">
               <td className="px-4 py-1.5 pl-10 text-sm text-gray-700">
                 {i.accountCode && <span className="mr-2 font-mono text-xs text-gray-400">{i.accountCode}</span>}

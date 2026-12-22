@@ -91,10 +91,10 @@ export default function OutboundShippingPage() {
   }, []);
 
   const filteredShipments = outboundShipments.filter(shipment => {
-    const matchesSearch = shipment.shipmentNo.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         shipment.soNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         shipment.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         shipment.trackingNumber.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (shipment.shipmentNo ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (shipment.soNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (shipment.customer ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (shipment.trackingNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = filterStatus === 'all' || shipment.status === filterStatus;
     const matchesPriority = filterPriority === 'all' || shipment.priority === filterPriority;
     return matchesSearch && matchesStatus && matchesPriority;
@@ -324,11 +324,11 @@ export default function OutboundShippingPage() {
                   </td>
                   <td className="px-4 py-3 text-center">
                     <div className="text-sm font-semibold text-gray-900">{shipment.items} items</div>
-                    <div className="text-xs text-gray-500">{shipment.totalQty.toLocaleString()} units</div>
+                    <div className="text-xs text-gray-500">{(shipment.totalQty ?? 0).toLocaleString()} units</div>
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="text-sm font-bold text-blue-600">
-                      Rs.{shipment.totalValue.toLocaleString()}
+                      Rs.{(shipment.totalValue ?? 0).toLocaleString()}
                     </div>
                   </td>
                   <td className="px-4 py-3">

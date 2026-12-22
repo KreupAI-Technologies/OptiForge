@@ -566,7 +566,7 @@ export function UpdateStatusModal({ isOpen, onClose, onUpdate, issue }: UpdateSt
     remarks: '',
   });
 
-  const isFormValid = formData.remarks.trim().length > 0;
+  const isFormValid = (formData.remarks ?? '').trim().length > 0;
 
   const handleSubmit = () => {
     if (isFormValid) {
@@ -691,7 +691,7 @@ export function AddRootCauseModal({ isOpen, onClose, onAdd, issue }: AddRootCaus
     contributingFactors: '',
   });
 
-  const isFormValid = formData.rootCause.trim().length > 0;
+  const isFormValid = (formData.rootCause ?? '').trim().length > 0;
 
   const handleSubmit = () => {
     if (isFormValid) {
@@ -821,7 +821,7 @@ export function AddSolutionModal({ isOpen, onClose, onAdd, issue }: AddSolutionM
     approvalRequired: false,
   });
 
-  const isFormValid = formData.proposedSolution.trim().length > 0;
+  const isFormValid = (formData.proposedSolution ?? '').trim().length > 0;
 
   const handleSubmit = () => {
     if (isFormValid) {
@@ -966,7 +966,7 @@ export function AddResolutionModal({ isOpen, onClose, onAdd, issue }: AddResolut
     verifiedBy: '',
   });
 
-  const isFormValid = formData.resolutionDetails.trim().length > 0 && formData.resolutionDate;
+  const isFormValid = (formData.resolutionDetails ?? '').trim().length > 0 && formData.resolutionDate;
 
   const handleSubmit = () => {
     if (isFormValid) {
@@ -1114,7 +1114,7 @@ export function AddPreventiveMeasuresModal({ isOpen, onClose, onAdd, issue }: Ad
     implementationDate: '',
   });
 
-  const isFormValid = formData.preventiveMeasures.trim().length > 0;
+  const isFormValid = (formData.preventiveMeasures ?? '').trim().length > 0;
 
   const handleSubmit = () => {
     if (isFormValid) {
@@ -1750,7 +1750,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, issue }: ViewFullDetails
                   <div className="grid grid-cols-2 gap-2 mt-3">
                     <div>
                       <p className="text-xs text-gray-600">Cost Impact</p>
-                      <p className="text-sm font-semibold text-red-600">₹{issue.costImpact.toLocaleString('en-IN')}</p>
+                      <p className="text-sm font-semibold text-red-600">₹{(issue.costImpact ?? 0).toLocaleString('en-IN')}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-600">Schedule Impact</p>

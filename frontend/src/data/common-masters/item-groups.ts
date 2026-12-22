@@ -1,4 +1,5 @@
 export interface ItemGroup {
+  categoryId?: string;
   id: string;
   groupCode: string;
   groupName: string;

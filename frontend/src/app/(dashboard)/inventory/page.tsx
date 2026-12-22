@@ -203,8 +203,8 @@ export default function InventoryPage() {
   // Filter items
   const filteredItems = stockItems.filter(item => {
     const matchesSearch =
-      item.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.itemCode.toLowerCase().includes(searchQuery.toLowerCase());
+      (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = filterCategory === 'all' || item.category === filterCategory;
     const matchesStatus = filterStatus === 'all' || item.status === filterStatus;
     return matchesSearch && matchesCategory && matchesStatus;
@@ -384,7 +384,7 @@ export default function InventoryPage() {
                         />
                       </div>
                       <p className="text-xs text-gray-500 mt-1">
-                        {warehouse.used.toLocaleString()} / {warehouse.capacity.toLocaleString()} units
+                        {(warehouse.used ?? 0).toLocaleString()} / {(warehouse.capacity ?? 0).toLocaleString()} units
                       </p>
                     </div>
                   );

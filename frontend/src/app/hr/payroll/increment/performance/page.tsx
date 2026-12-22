@@ -82,8 +82,8 @@ export default function PerformanceIncrementPage() {
   const filteredIncrements = useMemo(() => {
     return rows.filter(inc => {
       const matchesSearch =
-        inc.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        inc.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
+        (inc.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (inc.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDepartment = selectedDepartment === 'all' || inc.department === selectedDepartment;
       const matchesStatus = selectedStatus === 'all' || inc.status === selectedStatus;
       const matchesRating = selectedRating === 'all' || inc.performanceRating === selectedRating;
@@ -195,7 +195,7 @@ export default function PerformanceIncrementPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">Avg Increment</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{totalStats.avgPercentage.toFixed(1)}%</p>
+                <p className="text-2xl font-bold text-gray-900 mt-1">{Number(totalStats.avgPercentage ?? 0).toFixed(1)}%</p>
               </div>
               <Star className="h-6 w-6 text-yellow-600" />
             </div>
@@ -272,10 +272,10 @@ export default function PerformanceIncrementPage() {
                     {inc.employeeId}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[inc.status]}`}>
-                    {inc.status.toUpperCase()}
+                    {(inc.status ?? '').toUpperCase()}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${ratingColors[inc.performanceRating]}`}>
-                    {inc.performanceRating.toUpperCase()}
+                    {(inc.performanceRating ?? '').toUpperCase()}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600">

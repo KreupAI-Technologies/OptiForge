@@ -183,7 +183,7 @@ export default function MultiYearPlanningPage() {
     setError(null)
     try {
       const r = await FinanceService.copyBudgetYear({ fromYear: copyFrom, toYear, upliftPercent: Number(uplift) || 0 })
-      setNotice(`${r.created.length} budget(s) copied from ${copyFrom} into ${toYear} as drafts`)
+      setNotice(`${(r.created ?? []).length} budget(s) copied from ${copyFrom} into ${toYear} as drafts`)
       setCopyFrom(null)
       setReloadKey((k) => k + 1)
     } catch (e: any) {
@@ -372,7 +372,7 @@ export default function MultiYearPlanningPage() {
                       <td className="px-3 py-2 text-center">
                         <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(budget.status)}`}>
                           {budget.status === 'active' && <CheckCircle className="h-3 w-3" />}
-                          {budget.status.toUpperCase()}
+                          {(budget.status ?? '').toUpperCase()}
                         </span>
                       </td>
                       <td className="px-3 py-2 text-center">

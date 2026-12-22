@@ -65,10 +65,10 @@ export default function LoadingPage() {
   }, []);
 
   const filteredBays = loadingBays.filter(bay => {
-    const matchesSearch = bay.bayNo.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         bay.bayName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         bay.currentShipment.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         bay.vehicleNo.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (bay.bayNo ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (bay.bayName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (bay.currentShipment ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (bay.vehicleNo ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = filterStatus === 'all' || bay.status === filterStatus;
     return matchesSearch && matchesStatus;
   });
@@ -210,7 +210,7 @@ export default function LoadingPage() {
               </div>
               <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(bay.status)}`}>
                 {getStatusIcon(bay.status)}
-                {bay.status.toUpperCase()}
+                {(bay.status ?? '').toUpperCase()}
               </span>
             </div>
 
@@ -260,7 +260,7 @@ export default function LoadingPage() {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-medium text-gray-700">Loading Progress</p>
-                    <p className="text-sm font-bold text-gray-900">{bay.progress.toFixed(0)}%</p>
+                    <p className="text-sm font-bold text-gray-900">{Number(bay.progress ?? 0).toFixed(0)}%</p>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3">
                     <div

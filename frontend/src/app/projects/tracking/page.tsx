@@ -51,7 +51,7 @@ export default function ProgressTrackingPage() {
       setLoadError(null);
       try {
         const perf = await getProjectPerformance();
-        const mapped: Project[] = perf.projects.map((p) => ({
+        const mapped: Project[] = (perf.projects ?? []).map((p) => ({
           id: p.id,
           name: p.projectName,
           code: p.projectCode || '-',
@@ -252,7 +252,7 @@ export default function ProgressTrackingPage() {
                           style={{ width: `${p.progress}%` }}
                         />
                       </div>
-                      <div className="mt-1 text-xs text-gray-600">{p.progress}% • {p.status.replace('_',' ')}</div>
+                      <div className="mt-1 text-xs text-gray-600">{p.progress}% • {(p.status ?? '').replace('_',' ')}</div>
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-700">{p.tasksDone}/{p.tasksTotal}</td>

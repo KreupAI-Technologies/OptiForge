@@ -101,10 +101,10 @@ export default function BOMVersionsPage() {
 
   const filteredVersions = versions.filter(version => {
     const matchesSearch =
-      version.bomCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      version.productCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      version.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      version.version.toLowerCase().includes(searchTerm.toLowerCase());
+      (version.bomCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (version.productCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (version.productName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (version.version ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesProduct = filterProduct === 'all' || version.productCode === filterProduct;
     const matchesStatus = filterStatus === 'all' || version.status === filterStatus;
@@ -378,7 +378,7 @@ export default function BOMVersionsPage() {
                       <div className="text-sm text-gray-900">{version.totalComponents}</div>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="text-sm font-medium text-gray-900">₹{version.totalMfgCost.toLocaleString()}</div>
+                      <div className="text-sm font-medium text-gray-900">₹{(version.totalMfgCost ?? 0).toLocaleString()}</div>
                     </td>
                     <td className="px-4 py-4">
                       {getCostChangeIndicator(version.costChange, version.costChangePercent)}

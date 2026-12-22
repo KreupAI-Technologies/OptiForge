@@ -307,13 +307,13 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[transfer.status]}`}>
-                    {transfer.status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                    {(transfer.status ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                   </span>
                   <span className="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                     {reasonLabels[transfer.transferReason]}
                   </span>
                   <span className="px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">
-                    {transfer.condition.charAt(0).toUpperCase() + transfer.condition.slice(1)} Condition
+                    {(transfer.condition ?? '').charAt(0).toUpperCase() + transfer.condition.slice(1)} Condition
                   </span>
                 </div>
               </div>
@@ -493,7 +493,7 @@ export default function Page() {
                 <div>
                   <p className="text-xs text-gray-500 uppercase">Status</p>
                   <p className="font-medium text-gray-900">
-                    {detailTransfer.status.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                    {(detailTransfer.status ?? '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                   </p>
                 </div>
                 <div>
@@ -531,7 +531,7 @@ export default function Page() {
                 <div>
                   <p className="text-xs text-gray-500 uppercase">Condition</p>
                   <p className="font-medium text-gray-900">
-                    {detailTransfer.condition.charAt(0).toUpperCase() + detailTransfer.condition.slice(1)}
+                    {(detailTransfer.condition ?? '').charAt(0).toUpperCase() + detailTransfer.condition.slice(1)}
                   </p>
                 </div>
                 {detailTransfer.handoverNotes && (

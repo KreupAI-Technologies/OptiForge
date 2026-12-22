@@ -84,15 +84,15 @@ export function ViewReportModal({ template, onClose, onGenerated }: { template: 
       {error && <div className="mb-2 rounded border border-red-200 bg-red-50 p-2 text-sm text-red-700">{error}</div>}
       {loading && <p className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Building the report…</p>}
       {!loading && table && (
-        table.rows.length === 0 ? <p className="text-sm text-gray-500">No data in this range.</p> : (
+        (table.rows ?? []).length === 0 ? <p className="text-sm text-gray-500">No data in this range.</p> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-gray-50 text-left text-xs uppercase text-gray-600">
-                <tr>{table.columns.map(c => <th key={c.key} className="p-2">{c.header}</th>)}</tr>
+                <tr>{(table.columns ?? []).map(c => <th key={c.key} className="p-2">{c.header}</th>)}</tr>
               </thead>
               <tbody className="divide-y">
-                {table.rows.map((r, i) => (
-                  <tr key={i}>{table.columns.map(c => <td key={c.key} className="p-2">{r[c.key] ?? '—'}</td>)}</tr>
+                {(table.rows ?? []).map((r, i) => (
+                  <tr key={i}>{(table.columns ?? []).map(c => <td key={c.key} className="p-2">{r[c.key] ?? '—'}</td>)}</tr>
                 ))}
               </tbody>
             </table>
@@ -123,8 +123,8 @@ export function TemplateSettingsModal({ template, onClose, onSaved }: { template
     setSaving(true)
     setError(null)
     const body: Partial<ReportTemplateRecord> = {
-      name: form.name.trim(),
-      description: form.description.trim() || null,
+      name: (form.name ?? '').trim(),
+      description: (form.description ?? '').trim() || null,
       category: form.category,
       frequency: form.frequency,
       format: ['CSV'],

@@ -306,7 +306,7 @@ export function EquipmentAnalysisModal({
                     )}
                   </div>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{data.metrics.totalDowntime.toFixed(1)}</p>
+                <p className="text-2xl font-bold text-gray-900">{Number(data.metrics.totalDowntime ?? 0).toFixed(1)}</p>
                 <p className="text-sm text-gray-500 mt-1">Total Downtime (hours)</p>
               </div>
 
@@ -338,7 +338,7 @@ export function EquipmentAnalysisModal({
                     {data.metrics.mtbf >= data.metrics.targetMTBF ? 'Above' : 'Below'} Target
                   </span>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{data.metrics.mtbf.toFixed(1)}</p>
+                <p className="text-2xl font-bold text-gray-900">{Number(data.metrics.mtbf ?? 0).toFixed(1)}</p>
                 <p className="text-sm text-gray-500 mt-1">
                   MTBF (hours) • Target: {data.metrics.targetMTBF}
                 </p>
@@ -356,7 +356,7 @@ export function EquipmentAnalysisModal({
                     {data.metrics.mttr <= data.metrics.targetMTTR ? 'Below' : 'Above'} Target
                   </span>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{data.metrics.mttr.toFixed(1)}</p>
+                <p className="text-2xl font-bold text-gray-900">{Number(data.metrics.mttr ?? 0).toFixed(1)}</p>
                 <p className="text-sm text-gray-500 mt-1">
                   MTTR (hours) • Target: {data.metrics.targetMTTR}
                 </p>
@@ -467,7 +467,7 @@ export function EquipmentAnalysisModal({
                             {event.date}
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                            {event.duration.toFixed(1)} hrs
+                            {Number(event.duration ?? 0).toFixed(1)} hrs
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
                             {event.category}
@@ -497,7 +497,7 @@ export function EquipmentAnalysisModal({
                               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                                 <div><span className="text-gray-500">Event:</span> {event.id}</div>
                                 <div><span className="text-gray-500">Date:</span> {event.date}</div>
-                                <div><span className="text-gray-500">Duration:</span> {event.duration.toFixed(1)} hrs</div>
+                                <div><span className="text-gray-500">Duration:</span> {Number(event.duration ?? 0).toFixed(1)} hrs</div>
                                 <div><span className="text-gray-500">Status:</span> {event.status}</div>
                               </div>
                               <p className="mt-1"><span className="text-gray-500">Cause:</span> {event.cause || '—'}</p>
@@ -516,7 +516,7 @@ export function EquipmentAnalysisModal({
             <div className="mb-3">
               <h4 className="text-lg font-semibold text-gray-900 mb-2">Category Breakdown</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                {data.categoryBreakdown.map((category, index) => (
+                {(data.categoryBreakdown ?? []).map((category, index) => (
                   <div key={index} className="bg-white border border-gray-200 rounded-lg p-3">
                     <div className="flex items-center justify-between mb-3">
                       <h5 className="font-medium text-gray-900">{category.category}</h5>
@@ -538,13 +538,13 @@ export function EquipmentAnalysisModal({
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-500">Hours:</span>
                         <span className="font-medium text-gray-900">
-                          {category.totalHours.toFixed(1)}
+                          {Number(category.totalHours ?? 0).toFixed(1)}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-500">Percentage:</span>
                         <span className="font-medium text-gray-900">
-                          {category.percentage.toFixed(1)}%
+                          {Number(category.percentage ?? 0).toFixed(1)}%
                         </span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
@@ -569,7 +569,7 @@ export function EquipmentAnalysisModal({
                     <span className="text-sm text-gray-500">Total Cost Impact</span>
                   </div>
                   <p className="text-2xl font-bold text-gray-900">
-                    ${data.costImpact.total.toLocaleString()}
+                    ${(data.costImpact.total ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
@@ -578,7 +578,7 @@ export function EquipmentAnalysisModal({
                     <span className="text-sm text-gray-500">Average per Event</span>
                   </div>
                   <p className="text-2xl font-bold text-gray-900">
-                    ${data.costImpact.average.toLocaleString()}
+                    ${(data.costImpact.average ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
@@ -589,14 +589,14 @@ export function EquipmentAnalysisModal({
                   <p className={`text-2xl font-bold ${
                     data.costImpact.trend > 0 ? 'text-red-600' : 'text-green-600'
                   }`}>
-                    {data.costImpact.trend > 0 ? '+' : ''}{data.costImpact.trend.toFixed(1)}%
+                    {data.costImpact.trend > 0 ? '+' : ''}{Number(data.costImpact.trend ?? 0).toFixed(1)}%
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Recommendations Section */}
-            {data.metrics.trend === 'worsening' && data.recommendations.length > 0 && (
+            {data.metrics.trend === 'worsening' && (data.recommendations ?? []).length > 0 && (
               <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
                 <div className="flex items-start gap-3">
                   <AlertTriangle className="h-6 w-6 text-orange-600 flex-shrink-0 mt-1" />
@@ -605,7 +605,7 @@ export function EquipmentAnalysisModal({
                       Recommended Actions
                     </h4>
                     <ul className="space-y-2">
-                      {data.recommendations.map((recommendation, index) => (
+                      {(data.recommendations ?? []).map((recommendation, index) => (
                         <li key={index} className="flex items-start gap-2">
                           <span className="text-orange-600 mt-1">•</span>
                           <span className="text-gray-700">{recommendation}</span>
@@ -739,7 +739,7 @@ export function CategoryTrendModal({
                       Total Events: <span className="font-semibold text-gray-900">{data.totalEvents}</span>
                     </span>
                     <span className="text-sm text-gray-500">
-                      Total Hours: <span className="font-semibold text-gray-900">{data.totalHours.toFixed(1)}</span>
+                      Total Hours: <span className="font-semibold text-gray-900">{Number(data.totalHours ?? 0).toFixed(1)}</span>
                     </span>
                   </div>
                 </div>
@@ -757,7 +757,7 @@ export function CategoryTrendModal({
                   <span className="text-sm text-gray-500">Average Duration</span>
                 </div>
                 <p className="text-2xl font-bold text-gray-900">
-                  {data.avgDuration.toFixed(0)} min
+                  {Number(data.avgDuration ?? 0).toFixed(0)} min
                 </p>
               </div>
 
@@ -767,7 +767,7 @@ export function CategoryTrendModal({
                   <span className="text-sm text-gray-500">Total Cost Impact</span>
                 </div>
                 <p className="text-2xl font-bold text-gray-900">
-                  ${data.totalCost.toLocaleString()}
+                  ${(data.totalCost ?? 0).toLocaleString()}
                 </p>
               </div>
 
@@ -824,7 +824,7 @@ export function CategoryTrendModal({
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
-                      {data.topEquipment.map((equipment, index) => (
+                      {(data.topEquipment ?? []).map((equipment, index) => (
                         <tr key={index} className="hover:bg-gray-50">
                           <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
                             {equipment.equipment}
@@ -833,7 +833,7 @@ export function CategoryTrendModal({
                             {equipment.eventCount}
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                            {equipment.totalHours.toFixed(1)}
+                            {Number(equipment.totalHours ?? 0).toFixed(1)}
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
                             <div className="flex items-center gap-2">
@@ -843,7 +843,7 @@ export function CategoryTrendModal({
                                   style={{ width: `${equipment.percentage}%` }}
                                 />
                               </div>
-                              <span>{equipment.percentage.toFixed(1)}%</span>
+                              <span>{Number(equipment.percentage ?? 0).toFixed(1)}%</span>
                             </div>
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap">
@@ -883,7 +883,7 @@ export function CategoryTrendModal({
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
-                      {data.monthlyTrends.map((month, index) => {
+                      {(data.monthlyTrends ?? []).map((month, index) => {
                         const prevMonth = index > 0 ? data.monthlyTrends[index - 1] : null
                         const trendDirection = prevMonth
                           ? month.avgDuration > prevMonth.avgDuration
@@ -902,10 +902,10 @@ export function CategoryTrendModal({
                               {month.count}
                             </td>
                             <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                              {month.hours.toFixed(1)}
+                              {Number(month.hours ?? 0).toFixed(1)}
                             </td>
                             <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                              {month.avgDuration.toFixed(0)} min
+                              {Number(month.avgDuration ?? 0).toFixed(0)} min
                             </td>
                             <td className="px-3 py-2 whitespace-nowrap">
                               {trendDirection === 'up' && (
@@ -947,13 +947,13 @@ export function CategoryTrendModal({
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
-                      {data.monthlyTrends.map((month, index) => (
+                      {(data.monthlyTrends ?? []).map((month, index) => (
                         <tr key={index} className="hover:bg-gray-50">
                           <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
                             {month.month}
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                            ${month.cost.toLocaleString()}
+                            ${(month.cost ?? 0).toLocaleString()}
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
                             ${(month.cost / month.count).toLocaleString()}
@@ -1201,7 +1201,7 @@ export function PeriodComparisonModal({
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 1</p>
                       <p className="text-3xl font-bold text-gray-900">
-                        {data.period1.metrics.totalDowntime.toFixed(1)}
+                        {Number(data.period1.metrics.totalDowntime ?? 0).toFixed(1)}
                       </p>
                       <p className="text-xs text-gray-500 mt-1">
                         {data.period1.start} - {data.period1.end}
@@ -1213,7 +1213,7 @@ export function PeriodComparisonModal({
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 2</p>
                       <p className="text-3xl font-bold text-gray-900">
-                        {data.period2.metrics.totalDowntime.toFixed(1)}
+                        {Number(data.period2.metrics.totalDowntime ?? 0).toFixed(1)}
                       </p>
                       <p className="text-xs text-gray-500 mt-1">
                         {data.period2.start} - {data.period2.end}
@@ -1255,7 +1255,7 @@ export function PeriodComparisonModal({
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 1</p>
                       <p className="text-3xl font-bold text-gray-900">
-                        {data.period1.metrics.mtbf.toFixed(1)}
+                        {Number(data.period1.metrics.mtbf ?? 0).toFixed(1)}
                       </p>
                     </div>
                     <div className="flex items-center justify-center">
@@ -1264,7 +1264,7 @@ export function PeriodComparisonModal({
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 2</p>
                       <p className="text-3xl font-bold text-gray-900">
-                        {data.period2.metrics.mtbf.toFixed(1)}
+                        {Number(data.period2.metrics.mtbf ?? 0).toFixed(1)}
                       </p>
                     </div>
                   </div>
@@ -1279,7 +1279,7 @@ export function PeriodComparisonModal({
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 1</p>
                       <p className="text-3xl font-bold text-gray-900">
-                        {data.period1.metrics.mttr.toFixed(1)}
+                        {Number(data.period1.metrics.mttr ?? 0).toFixed(1)}
                       </p>
                     </div>
                     <div className="flex items-center justify-center">
@@ -1288,7 +1288,7 @@ export function PeriodComparisonModal({
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 2</p>
                       <p className="text-3xl font-bold text-gray-900">
-                        {data.period2.metrics.mttr.toFixed(1)}
+                        {Number(data.period2.metrics.mttr ?? 0).toFixed(1)}
                       </p>
                     </div>
                   </div>
@@ -1303,7 +1303,7 @@ export function PeriodComparisonModal({
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 1</p>
                       <p className="text-3xl font-bold text-gray-900">
-                        ${data.period1.metrics.totalCost.toLocaleString()}
+                        ${(data.period1.metrics.totalCost ?? 0).toLocaleString()}
                       </p>
                     </div>
                     <div className="flex items-center justify-center">
@@ -1312,7 +1312,7 @@ export function PeriodComparisonModal({
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 2</p>
                       <p className="text-3xl font-bold text-gray-900">
-                        ${data.period2.metrics.totalCost.toLocaleString()}
+                        ${(data.period2.metrics.totalCost ?? 0).toLocaleString()}
                       </p>
                     </div>
                   </div>
@@ -1327,7 +1327,7 @@ export function PeriodComparisonModal({
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 1</p>
                       <p className="text-3xl font-bold text-gray-900">
-                        {data.period1.metrics.availability.toFixed(2)}%
+                        {Number(data.period1.metrics.availability ?? 0).toFixed(2)}%
                       </p>
                     </div>
                     <div className="flex items-center justify-center">
@@ -1336,7 +1336,7 @@ export function PeriodComparisonModal({
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 2</p>
                       <p className="text-3xl font-bold text-gray-900">
-                        {data.period2.metrics.availability.toFixed(2)}%
+                        {Number(data.period2.metrics.availability ?? 0).toFixed(2)}%
                       </p>
                     </div>
                   </div>
@@ -1366,8 +1366,8 @@ export function PeriodComparisonModal({
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-200">
-                        {data.period1.metrics.categoryBreakdown.map((cat, index) => {
-                          const period2Cat = data.period2.metrics.categoryBreakdown.find(
+                        {(data.period1.metrics.categoryBreakdown ?? []).map((cat, index) => {
+                          const period2Cat = (data.period2.metrics.categoryBreakdown ?? []).find(
                             (c) => c.category === cat.category
                           )
                           const variance = period2Cat
@@ -1380,7 +1380,7 @@ export function PeriodComparisonModal({
                                 {cat.category}
                               </td>
                               <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900 text-center">
-                                {cat.totalHours.toFixed(1)}
+                                {Number(cat.totalHours ?? 0).toFixed(1)}
                               </td>
                               <td className="px-3 py-2 whitespace-nowrap text-sm text-center">
                                 <span className={getVarianceColor(variance, false)}>
@@ -1407,7 +1407,7 @@ export function PeriodComparisonModal({
                 <div className="flex-1">
                   <h4 className="text-lg font-semibold text-gray-900 mb-3">Key Insights</h4>
                   <ul className="space-y-2">
-                    {data.insights.map((insight, index) => (
+                    {(data.insights ?? []).map((insight, index) => (
                       <li key={index} className="flex items-start gap-2">
                         <span className="text-blue-600 mt-1">•</span>
                         <span className="text-gray-700">{insight}</span>
@@ -1561,7 +1561,7 @@ export function QuickAnalysisModal({
                     <span className="text-sm text-red-700">Total Downtime</span>
                   </div>
                   <p className="text-2xl font-bold text-red-900">
-                    {data.summary.totalDowntime.toFixed(1)} hrs
+                    {Number(data.summary.totalDowntime ?? 0).toFixed(1)} hrs
                   </p>
                 </div>
 
@@ -1581,7 +1581,7 @@ export function QuickAnalysisModal({
                     <span className="text-sm text-green-700">Availability</span>
                   </div>
                   <p className="text-2xl font-bold text-green-900">
-                    {data.summary.availability.toFixed(2)}%
+                    {Number(data.summary.availability ?? 0).toFixed(2)}%
                   </p>
                 </div>
               </div>
@@ -1591,7 +1591,7 @@ export function QuickAnalysisModal({
             <div className="mb-3">
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Top 5 Problem Equipment</h3>
               <div className="space-y-3">
-                {data.topEquipment.map((equipment) => (
+                {(data.topEquipment ?? []).map((equipment) => (
                   <div
                     key={equipment.rank}
                     className={`border rounded-lg p-3 ${getSeverityColor(equipment.severity)}`}
@@ -1604,7 +1604,7 @@ export function QuickAnalysisModal({
                         </h4>
                         <div className="flex items-center gap-2 mt-1">
                           <span className="text-sm text-gray-600">
-                            <span className="font-medium">{equipment.downtimeHours.toFixed(1)}</span> hrs downtime
+                            <span className="font-medium">{Number(equipment.downtimeHours ?? 0).toFixed(1)}</span> hrs downtime
                           </span>
                           <span className="text-sm text-gray-600">
                             <span className="font-medium">{equipment.eventCount}</span> events
@@ -1618,7 +1618,7 @@ export function QuickAnalysisModal({
                           ? 'bg-orange-200 text-orange-900'
                           : 'bg-yellow-200 text-yellow-900'
                       }`}>
-                        {equipment.severity.toUpperCase()}
+                        {(equipment.severity ?? '').toUpperCase()}
                       </span>
                     </div>
                   </div>
@@ -1630,12 +1630,12 @@ export function QuickAnalysisModal({
             <div className="mb-3">
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Top 3 Categories</h3>
               <div className="space-y-2">
-                {data.topCategories.map((category, index) => (
+                {(data.topCategories ?? []).map((category, index) => (
                   <div key={index} className="bg-white border border-gray-200 rounded-lg p-3">
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-medium text-gray-900">{category.category}</h4>
                       <span className="text-sm font-semibold text-gray-900">
-                        {category.percentage.toFixed(1)}%
+                        {Number(category.percentage ?? 0).toFixed(1)}%
                       </span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-3 mb-2">
@@ -1645,7 +1645,7 @@ export function QuickAnalysisModal({
                       />
                     </div>
                     <div className="flex items-center justify-between text-sm text-gray-600">
-                      <span>{category.hours.toFixed(1)} hours</span>
+                      <span>{Number(category.hours ?? 0).toFixed(1)} hours</span>
                       <span>{category.count} events</span>
                     </div>
                   </div>
@@ -1662,7 +1662,7 @@ export function QuickAnalysisModal({
                     Key Recommendations
                   </h3>
                   <div className="space-y-3">
-                    {data.recommendations.map((recommendation, index) => (
+                    {(data.recommendations ?? []).map((recommendation, index) => (
                       <div key={index} className="flex items-start gap-2">
                         <div className="flex-shrink-0 mt-1">
                           {getPriorityBadge(recommendation.priority)}

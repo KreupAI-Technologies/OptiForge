@@ -98,7 +98,7 @@ export default function PayrollReport() {
                 />
                 <ClickableKPICard
                     title="Avg Salary"
-                    value={`$${data.avgSalary.toLocaleString()}`}
+                    value={`$${(data.avgSalary ?? 0).toLocaleString()}`}
                     icon={Users}
                     onClick={() => router.push('/reports/hr/payroll/department')}
                 />
@@ -109,7 +109,7 @@ export default function PayrollReport() {
                     <CardHeader><CardTitle>Deduction Breakdown</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-2">
-                            {data.deductionBreakdown.map((item, idx) => (
+                            {(data.deductionBreakdown ?? []).map((item, idx) => (
                                 <div key={idx}>
                                     <div className="flex justify-between mb-2">
                                         <span className="font-medium">{item.type}</span>
@@ -139,7 +139,7 @@ export default function PayrollReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.byDepartment.map((dept, idx) => (
+                            {(data.byDepartment ?? []).map((dept, idx) => (
                                 <ClickableTableRow
                                     key={idx}
                                     id={dept.dept}

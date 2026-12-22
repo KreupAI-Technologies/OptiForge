@@ -134,7 +134,7 @@ function QualityTrendChart({
     }
 
     // Divider between historical and forecast
-    const dividerX = getX(metric.historicalData.length - 1);
+    const dividerX = getX((metric.historicalData ?? []).length - 1);
     ctx.strokeStyle = '#d1d5db';
     ctx.setLineDash([5, 5]);
     ctx.beginPath();
@@ -154,8 +154,8 @@ function QualityTrendChart({
     ctx.fillStyle = 'rgba(99, 102, 241, 0.15)';
     ctx.beginPath();
     let started = false;
-    metric.forecastData.forEach((d, i) => {
-      const x = getX(metric.historicalData.length + i);
+    (metric.forecastData ?? []).forEach((d, i) => {
+      const x = getX((metric.historicalData ?? []).length + i);
       const yUpper = getY(d.upperBound || d.predicted || 0);
       if (!started) {
         ctx.moveTo(x, yUpper);
@@ -165,9 +165,9 @@ function QualityTrendChart({
       }
     });
     // Draw back along lower bound
-    for (let i = metric.forecastData.length - 1; i >= 0; i--) {
+    for (let i = (metric.forecastData ?? []).length - 1; i >= 0; i--) {
       const d = metric.forecastData[i];
-      const x = getX(metric.historicalData.length + i);
+      const x = getX((metric.historicalData ?? []).length + i);
       const yLower = getY(d.lowerBound || d.predicted || 0);
       ctx.lineTo(x, yLower);
     }
@@ -188,7 +188,7 @@ function QualityTrendChart({
     ctx.strokeStyle = '#3b82f6';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    metric.historicalData.forEach((d, i) => {
+    (metric.historicalData ?? []).forEach((d, i) => {
       if (d.actual === undefined) return;
       const x = getX(i);
       const y = getY(d.actual);
@@ -203,13 +203,13 @@ function QualityTrendChart({
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
     // Start from last actual point
-    const lastActual = metric.historicalData[metric.historicalData.length - 1];
+    const lastActual = metric.historicalData[(metric.historicalData ?? []).length - 1];
     if (lastActual.actual !== undefined) {
-      ctx.moveTo(getX(metric.historicalData.length - 1), getY(lastActual.actual));
+      ctx.moveTo(getX((metric.historicalData ?? []).length - 1), getY(lastActual.actual));
     }
-    metric.forecastData.forEach((d, i) => {
+    (metric.forecastData ?? []).forEach((d, i) => {
       if (d.predicted === undefined) return;
-      const x = getX(metric.historicalData.length + i);
+      const x = getX((metric.historicalData ?? []).length + i);
       const y = getY(d.predicted);
       ctx.lineTo(x, y);
     });
@@ -217,7 +217,7 @@ function QualityTrendChart({
     ctx.setLineDash([]);
 
     // Draw data points
-    metric.historicalData.forEach((d, i) => {
+    (metric.historicalData ?? []).forEach((d, i) => {
       if (d.actual === undefined) return;
       const x = getX(i);
       const y = getY(d.actual);
@@ -294,13 +294,13 @@ function MetricSummaryCard({
         <div>
           <p className="text-xs text-gray-500">Current</p>
           <p className="text-lg font-bold text-gray-900 dark:text-white">
-            {metric.currentValue.toFixed(2)}{metric.unit}
+            {Number(metric.currentValue ?? 0).toFixed(2)}{metric.unit}
           </p>
         </div>
         <div>
           <p className="text-xs text-gray-500">Predicted</p>
           <p className="text-lg font-bold text-purple-600">
-            {metric.predictedValue.toFixed(2)}{metric.unit}
+            {Number(metric.predictedValue ?? 0).toFixed(2)}{metric.unit}
           </p>
         </div>
       </div>
@@ -410,7 +410,7 @@ export function PredictiveQualityCharts({
                   {selectedMetric.name} Trend & Forecast
                 </h3>
                 <p className="text-sm text-gray-500">
-                  {selectedMetric.historicalData.length} recorded period{selectedMetric.historicalData.length === 1 ? '' : 's'} + {selectedMetric.forecastData.length} forecast
+                  {(selectedMetric.historicalData ?? []).length} recorded period{(selectedMetric.historicalData ?? []).length === 1 ? '' : 's'} + {(selectedMetric.forecastData ?? []).length} forecast
                 </p>
               </div>
               <div className="flex items-center gap-2 text-sm">
@@ -425,7 +425,7 @@ export function PredictiveQualityCharts({
               </div>
             </div>
 
-            {selectedMetric.historicalData.length + selectedMetric.forecastData.length >= 2 ? (
+            {(selectedMetric.historicalData ?? []).length + (selectedMetric.forecastData ?? []).length >= 2 ? (
               <QualityTrendChart metric={selectedMetric} width={800} height={250} />
             ) : (
               <p className="text-sm text-gray-500">Not enough periods to draw a trend.</p>
@@ -443,17 +443,17 @@ export function PredictiveQualityCharts({
                     {selectedMetric.trend === 'improving' ? (
                       <>
                         <CheckCircle className="w-4 h-4 inline text-green-500 mr-1" />
-                        {selectedMetric.name} is trending positively. Forecast to reach {selectedMetric.predictedValue.toFixed(2)}{selectedMetric.unit} by the last forecast period.
+                        {selectedMetric.name} is trending positively. Forecast to reach {Number(selectedMetric.predictedValue ?? 0).toFixed(2)}{selectedMetric.unit} by the last forecast period.
                       </>
                     ) : selectedMetric.trend === 'declining' ? (
                       <>
                         <AlertTriangle className="w-4 h-4 inline text-red-500 mr-1" />
-                        {selectedMetric.name} shows declining trend. Forecast at {selectedMetric.predictedValue.toFixed(2)}{selectedMetric.unit} by the last forecast period. Intervention recommended.
+                        {selectedMetric.name} shows declining trend. Forecast at {Number(selectedMetric.predictedValue ?? 0).toFixed(2)}{selectedMetric.unit} by the last forecast period. Intervention recommended.
                       </>
                     ) : (
                       <>
                         <Layers className="w-4 h-4 inline text-gray-400 mr-1" />
-                        {selectedMetric.name} is stable. Expected to maintain around {selectedMetric.predictedValue.toFixed(2)}{selectedMetric.unit}.
+                        {selectedMetric.name} is stable. Expected to maintain around {Number(selectedMetric.predictedValue ?? 0).toFixed(2)}{selectedMetric.unit}.
                       </>
                     )}
                   </p>

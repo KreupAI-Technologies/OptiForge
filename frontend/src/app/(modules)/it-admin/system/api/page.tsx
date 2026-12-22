@@ -41,7 +41,7 @@ function AccessLabel({ access }: { access: RouteAccessDto }) {
     case 'permission':
       return (
         <span className="inline-flex items-center gap-1 text-xs text-gray-700">
-          <ShieldCheck className="w-3.5 h-3.5" /> <span className="font-mono">{access.codes.join(' + ')}</span>
+          <ShieldCheck className="w-3.5 h-3.5" /> <span className="font-mono">{(access.codes ?? []).join(' + ')}</span>
         </span>
       );
     default:
@@ -150,7 +150,7 @@ export default function ApiCataloguePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
             <div className="bg-white rounded-xl border border-gray-200 p-3">
               <p className="text-sm text-gray-600">Routes</p>
-              <p className="text-2xl font-bold text-gray-900">{data.total.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-gray-900">{(data.total ?? 0).toLocaleString()}</p>
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-3">
               <p className="text-sm text-gray-600">Called on this server since {new Date(data.usageSince).toLocaleString()}</p>
@@ -200,7 +200,7 @@ export default function ApiCataloguePage() {
               <input type="checkbox" checked={usedOnly} onChange={(e) => setUsedOnly(e.target.checked)} />
               Called on this server
             </label>
-            <span className="text-sm text-gray-500">{filtered.length.toLocaleString()} shown</span>
+            <span className="text-sm text-gray-500">{(filtered.length ?? 0).toLocaleString()} shown</span>
           </div>
 
           <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
@@ -235,7 +235,7 @@ export default function ApiCataloguePage() {
                         <td className="py-2 px-3">
                           <AccessLabel access={r.access} />
                         </td>
-                        <td className="py-2 px-3 text-right tabular-nums">{r.requests.toLocaleString()}</td>
+                        <td className="py-2 px-3 text-right tabular-nums">{(r.requests ?? 0).toLocaleString()}</td>
                         <td className="py-2 px-3 text-right tabular-nums">{r.avgMs ?? '-'}</td>
                         <td className="py-2 px-3 text-right tabular-nums">{r.errors5xx}</td>
                       </tr>

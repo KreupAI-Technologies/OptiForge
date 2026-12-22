@@ -96,9 +96,9 @@ export default function ActiveEmployeesPage() {
 
   const filteredData = useMemo(() => {
     return rows.filter(emp => {
-      const matchesSearch = emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          emp.employeeCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          emp.email.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (emp.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (emp.employeeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (emp.email ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDepartment = selectedDepartment === 'all' || emp.department === selectedDepartment;
       const matchesType = selectedType === 'all' || emp.employeeType === selectedType;
       const matchesWorkMode = selectedWorkMode === 'all' || emp.workMode === selectedWorkMode;

@@ -243,7 +243,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
         type: (l.status === 'approved' ? 'success' : 'info') as 'success' | 'info',
       })),
   ]
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
     .slice(0, 20);
 
   const getStatusConfig = (status: string) => {
@@ -437,7 +437,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
           </div>
           <div className="bg-gradient-to-br from-green-500 to-green-600 p-3 rounded-xl text-white">
             <TrendingUp className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{employee.performanceRating.toFixed(1)}</div>
+            <div className="text-3xl font-bold mb-1">{Number(employee.performanceRating ?? 0).toFixed(1)}</div>
             <div className="text-green-100 text-sm">Performance Rating</div>
           </div>
           <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-3 rounded-xl text-white">
@@ -648,7 +648,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                       <div className="flex items-center justify-between mb-2">
                         <div>
                           <div className="text-sm text-gray-600 mb-1">Overall Rating</div>
-                          <div className="text-4xl font-bold text-yellow-600">{employee.performanceRating.toFixed(1)}</div>
+                          <div className="text-4xl font-bold text-yellow-600">{Number(employee.performanceRating ?? 0).toFixed(1)}</div>
                         </div>
                         <div className="text-right">
                           {renderStars(Math.round(employee.performanceRating))}
@@ -775,7 +775,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                       Skills
                     </h3>
                     <div className="flex flex-wrap gap-2">
-                      {employee.skills.map((skill) => (
+                      {(employee.skills ?? []).map((skill) => (
                         <span key={skill} className="px-3 py-1.5 bg-purple-100 text-purple-700 rounded-full text-sm font-medium">
                           {skill}
                         </span>
@@ -812,7 +812,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                             <td className="px-4 py-4 text-gray-600">{record.checkIn}</td>
                             <td className="px-4 py-4 text-gray-600">{record.checkOut}</td>
                             <td className="px-4 py-4 font-semibold text-gray-900">
-                              {record.hoursWorked > 0 ? `${record.hoursWorked.toFixed(2)} hrs` : '-'}
+                              {record.hoursWorked > 0 ? `${Number(record.hoursWorked ?? 0).toFixed(2)} hrs` : '-'}
                             </td>
                             <td className="px-4 py-4">
                               <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusConfig.color}`}>

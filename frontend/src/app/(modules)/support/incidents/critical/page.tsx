@@ -141,7 +141,7 @@ const CriticalIncidentsPage = () => {
       if (how === 'call') {
         const target = [assignee, ...group].find(c => c?.phone);
         if (!target?.phone) throw new Error(`No phone number on file for the people assigned to ${incident.incidentNumber}`);
-        window.location.href = `tel:${target.phone.replace(/[^+\d]/g, '')}`;
+        window.location.href = `tel:${(target.phone ?? '').replace(/[^+\d]/g, '')}`;
         setActionNotice(`Calling ${target.name} (${target.phone})`);
       } else {
         const to = [assignee, ...group].map(c => c?.email).filter((e): e is string => !!e);
@@ -407,7 +407,7 @@ const CriticalIncidentsPage = () => {
                 <div>
                   <div className="text-sm font-medium text-gray-700 mb-2">Affected Services:</div>
                   <div className="flex flex-wrap gap-2">
-                    {incident.affectedServices.map((service, idx) => (
+                    {(incident.affectedServices ?? []).map((service, idx) => (
                       <span key={idx} className="px-2 py-1 bg-white border border-gray-300 text-gray-700 rounded text-xs">
                         {service}
                       </span>
@@ -419,7 +419,7 @@ const CriticalIncidentsPage = () => {
               <div className="mt-4">
                 <div className="text-sm font-medium text-gray-700 mb-2">Escalation Path:</div>
                 <div className="flex items-center gap-2">
-                  {incident.escalationPath.map((level, idx) => (
+                  {(incident.escalationPath ?? []).map((level, idx) => (
                     <div key={idx} className="flex items-center">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                         idx < incident.escalationLevel 
@@ -428,7 +428,7 @@ const CriticalIncidentsPage = () => {
                       }`}>
                         {level}
                       </span>
-                      {idx < incident.escalationPath.length - 1 && (
+                      {idx < (incident.escalationPath ?? []).length - 1 && (
                         <div className="w-8 h-0.5 bg-gray-300 mx-1"></div>
                       )}
                     </div>

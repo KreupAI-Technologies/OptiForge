@@ -253,7 +253,7 @@ export default function Page() {
     if (!selectedRequest) return;
     setSubmitting(true);
     try {
-      const { request, handedOver } = await HrAssetsService.fulfilAssetRequestByTags(selectedRequest.id, fulfillFormData.assetTags.split(/[,\s]+/));
+      const { request, handedOver } = await HrAssetsService.fulfilAssetRequestByTags(selectedRequest.id, (fulfillFormData.assetTags ?? '').split(/[,\s]+/));
       toast({
         title: request.status === 'fulfilled' ? 'Request Fulfilled' : 'Assets handed over',
         description: request.status === 'fulfilled'
@@ -373,13 +373,13 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[request.assetCategory]}`}>
-                    {request.assetCategory.charAt(0).toUpperCase() + request.assetCategory.slice(1)}
+                    {(request.assetCategory ?? '').charAt(0).toUpperCase() + request.assetCategory.slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
-                    {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+                    {(request.status ?? '').charAt(0).toUpperCase() + request.status.slice(1)}
                   </span>
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[request.priority]}`}>
-                    {request.priority.charAt(0).toUpperCase() + request.priority.slice(1)} Priority
+                    {(request.priority ?? '').charAt(0).toUpperCase() + request.priority.slice(1)} Priority
                   </span>
                 </div>
               </div>
@@ -440,11 +440,11 @@ export default function Page() {
                 <p className="text-sm text-green-900 mb-2">
                   Fulfilled on {new Date(request.fulfilledDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
-                {request.assignedAssets && request.assignedAssets.length > 0 && (
+                {request.assignedAssets && (request.assignedAssets ?? []).length > 0 && (
                   <div>
                     <p className="text-xs text-green-600 uppercase font-medium mb-1">Assigned Assets</p>
                     <div className="flex flex-wrap gap-2">
-                      {request.assignedAssets.map((asset, idx) => (
+                      {(request.assignedAssets ?? []).map((asset, idx) => (
                         <span key={idx} className="px-2 py-1 bg-white text-green-700 text-xs font-semibold rounded border border-green-300">
                           {asset}
                         </span>
@@ -535,7 +535,7 @@ export default function Page() {
                   <p className="text-gray-600">Request ID: {selectedRequest.requestId}</p>
                 </div>
                 <span className={`px-4 py-2 text-sm font-semibold rounded-full ${statusColors[selectedRequest.status]}`}>
-                  {selectedRequest.status.toUpperCase()}
+                  {(selectedRequest.status ?? '').toUpperCase()}
                 </span>
               </div>
 
@@ -612,7 +612,7 @@ export default function Page() {
                   <div>
                     <p className="text-xs text-gray-500">Priority</p>
                     <span className={`px-3 py-1 text-xs font-semibold rounded ${priorityColors[selectedRequest.priority]}`}>
-                      {selectedRequest.priority.toUpperCase()}
+                      {(selectedRequest.priority ?? '').toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -635,11 +635,11 @@ export default function Page() {
                 </div>
               )}
 
-              {selectedRequest.assignedAssets && selectedRequest.assignedAssets.length > 0 && (
+              {selectedRequest.assignedAssets && (selectedRequest.assignedAssets ?? []).length > 0 && (
                 <div className="mb-3 bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <h4 className="font-semibold text-blue-900 mb-3">Assigned Assets</h4>
                   <div className="flex flex-wrap gap-2">
-                    {selectedRequest.assignedAssets.map((asset, idx) => (
+                    {(selectedRequest.assignedAssets ?? []).map((asset, idx) => (
                       <span key={idx} className="px-3 py-1 bg-white text-blue-700 text-sm font-semibold rounded border border-blue-300">
                         {asset}
                       </span>
@@ -883,7 +883,7 @@ export default function Page() {
                   <div>
                     <p className="text-gray-600">Priority</p>
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[selectedRequest.priority]}`}>
-                      {selectedRequest.priority.toUpperCase()}
+                      {(selectedRequest.priority ?? '').toUpperCase()}
                     </span>
                   </div>
                 </div>

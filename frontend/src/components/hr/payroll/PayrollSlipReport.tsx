@@ -226,7 +226,7 @@ export default function PayrollSlipReport({ kind, title, subtitle }: { kind: Sli
   const report = useMemo(() => buildSlipReport(kind, visible), [kind, visible]);
   const totals = useMemo(() => {
     const t: Record<string, number> = {};
-    report.columns.filter((c) => c.money).forEach((c) => (t[c.key] = r2(report.rows.reduce((s, r) => s + n(r[c.key]), 0))));
+    (report.columns ?? []).filter((c) => c.money).forEach((c) => (t[c.key] = r2((report.rows ?? []).reduce((s, r) => s + n(r[c.key]), 0))));
     return t;
   }, [report]);
 
@@ -269,14 +269,14 @@ export default function PayrollSlipReport({ kind, title, subtitle }: { kind: Sli
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         <div className="bg-white border rounded-lg p-3">
           <div className="text-xs text-gray-500">Rows</div>
-          <div className="text-xl font-semibold">{report.rows.length}</div>
+          <div className="text-xl font-semibold">{(report.rows ?? []).length}</div>
         </div>
         {report.columns
           .filter((c) => c.money)
           .slice(-3)
           .map((c) => (
             <div key={c.key} className="bg-white border rounded-lg p-3">
-              <div className="text-xs text-gray-500">Total {c.label.toLowerCase()}</div>
+              <div className="text-xs text-gray-500">Total {(c.label ?? '').toLowerCase()}</div>
               <div className="text-xl font-semibold">{inr(totals[c.key])}</div>
             </div>
           ))}
@@ -295,7 +295,7 @@ export default function PayrollSlipReport({ kind, title, subtitle }: { kind: Sli
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-gray-600 text-left">
             <tr>
-              {report.columns.map((c) => (
+              {(report.columns ?? []).map((c) => (
                 <th key={c.key} className={`px-3 py-2 ${c.money ? 'text-right' : ''}`}>
                   {c.label}
                 </th>
@@ -306,19 +306,19 @@ export default function PayrollSlipReport({ kind, title, subtitle }: { kind: Sli
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={report.columns.length + 1} className="px-3 py-6 text-center text-gray-500">Loading…</td>
+                <td colSpan={(report.columns ?? []).length + 1} className="px-3 py-6 text-center text-gray-500">Loading…</td>
               </tr>
             )}
-            {!loading && report.rows.length === 0 && (
+            {!loading && (report.rows ?? []).length === 0 && (
               <tr>
-                <td colSpan={report.columns.length + 1} className="px-3 py-6 text-center text-gray-500">
+                <td colSpan={(report.columns ?? []).length + 1} className="px-3 py-6 text-center text-gray-500">
                   No processed payroll for {monthName(month)} {year}. Process a run under Payroll &gt; Run Payroll.
                 </td>
               </tr>
             )}
-            {report.rows.map((row, i) => (
+            {(report.rows ?? []).map((row, i) => (
               <tr key={i} className="border-t">
-                {report.columns.map((c) => (
+                {(report.columns ?? []).map((c) => (
                   <td key={c.key} className={`px-3 py-2 ${c.money ? 'text-right' : ''}`}>
                     {c.money ? inr(row[c.key]) : row[c.key]}
                   </td>
@@ -332,9 +332,9 @@ export default function PayrollSlipReport({ kind, title, subtitle }: { kind: Sli
                 )}
               </tr>
             ))}
-            {report.rows.length > 0 && (
+            {(report.rows ?? []).length > 0 && (
               <tr className="border-t bg-gray-50 font-semibold">
-                {report.columns.map((c, i) => (
+                {(report.columns ?? []).map((c, i) => (
                   <td key={c.key} className={`px-3 py-2 ${c.money ? 'text-right' : ''}`}>
                     {c.money ? inr(totals[c.key]) : i === 0 ? 'Total' : ''}
                   </td>

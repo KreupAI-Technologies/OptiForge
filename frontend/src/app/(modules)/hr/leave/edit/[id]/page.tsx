@@ -218,7 +218,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
       }
     }
 
-    if (!formData.reason || formData.reason.trim().length < 10) {
+    if (!formData.reason || (formData.reason ?? '').trim().length < 10) {
       newErrors.reason = 'Reason must be at least 10 characters';
     }
 

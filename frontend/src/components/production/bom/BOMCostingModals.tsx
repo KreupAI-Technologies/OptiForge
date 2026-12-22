@@ -313,7 +313,7 @@ export const RecalculateCostsModal: React.FC<RecalculateCostsModalProps> = ({
                                   <TrendingDown className="h-4 w-4 text-green-600" />
                                 )}
                                 <span className={`font-semibold ${item.changePercent > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                                  {item.changePercent > 0 ? '+' : ''}{item.changePercent.toFixed(2)}%
+                                  {item.changePercent > 0 ? '+' : ''}{Number(item.changePercent ?? 0).toFixed(2)}%
                                 </span>
                               </div>
                             </td>

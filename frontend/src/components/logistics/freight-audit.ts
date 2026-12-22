@@ -84,7 +84,7 @@ export function auditSummary(records: AuditRecord[], now = new Date()) {
     avgVariancePct: billedTotal ? Math.round((absVariance / billedTotal) * 1000) / 10 : null,
     topTypes: [...byType.entries()]
       .map(([type, count]) => ({ type, count }))
-      .sort((a, b) => b.count - a.count || a.type.localeCompare(b.type))
+      .sort((a, b) => b.count - a.count || (a.type ?? '').localeCompare(b.type ?? ''))
       .slice(0, 5),
     overbilled: {
       thisMonth: overIn((d) => monthKey(d) === thisMonth),
@@ -93,6 +93,6 @@ export function auditSummary(records: AuditRecord[], now = new Date()) {
     },
     carrierAccuracy: [...carriers.entries()]
       .map(([carrier, c]) => ({ carrier, billed: c.billed, accuracy: Math.round((c.accurate / c.billed) * 1000) / 10 }))
-      .sort((a, b) => a.accuracy - b.accuracy || a.carrier.localeCompare(b.carrier)),
+      .sort((a, b) => a.accuracy - b.accuracy || (a.carrier ?? '').localeCompare(b.carrier ?? '')),
   };
 }

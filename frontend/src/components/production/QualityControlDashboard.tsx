@@ -243,10 +243,10 @@ export function QualityControlDashboard({
         <div className="bg-white dark:bg-gray-800 p-3 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
           <p className="font-semibold text-gray-900 dark:text-white">Sample #{label}</p>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            Value: <span className="font-medium">{point.value.toFixed(3)}</span>
+            Value: <span className="font-medium">{Number(point.value ?? 0).toFixed(3)}</span>
           </p>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            Mean: {controlLimits.mean.toFixed(3)}
+            Mean: {Number(controlLimits.mean ?? 0).toFixed(3)}
           </p>
           {point.outOfControl && (
             <p className="text-sm text-red-600 dark:text-red-400 font-medium mt-1">
@@ -524,13 +524,13 @@ export function QualityControlDashboard({
                             {result.status === 'pass' && <CheckCircle className="w-3 h-3" />}
                             {result.status === 'fail' && <XCircle className="w-3 h-3" />}
                             {result.status === 'hold' && <AlertCircle className="w-3 h-3" />}
-                            {result.status.toUpperCase()}
+                            {(result.status ?? '').toUpperCase()}
                           </span>
                         </td>
                         <td className="py-3 text-gray-600 dark:text-gray-400">{result.inspector}</td>
                         <td className="py-3 text-gray-600 dark:text-gray-400">{result.timestamp.toLocaleTimeString()}</td>
                         <td className="py-3 text-gray-600 dark:text-gray-400">
-                          {result.defects.length > 0 ? result.defects.join(', ') : '-'}
+                          {(result.defects ?? []).length > 0 ? (result.defects ?? []).join(', ') : '-'}
                         </td>
                       </tr>
                     ))}
@@ -582,19 +582,19 @@ export function QualityControlDashboard({
             <div className="grid md:grid-cols-4 gap-2">
               <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Upper Control Limit (UCL)</p>
-                <p className="text-2xl font-bold text-red-600">{controlLimits.ucl.toFixed(3)}</p>
+                <p className="text-2xl font-bold text-red-600">{Number(controlLimits.ucl ?? 0).toFixed(3)}</p>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Process Mean</p>
-                <p className="text-2xl font-bold text-green-600">{controlLimits.mean.toFixed(3)}</p>
+                <p className="text-2xl font-bold text-green-600">{Number(controlLimits.mean ?? 0).toFixed(3)}</p>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Lower Control Limit (LCL)</p>
-                <p className="text-2xl font-bold text-red-600">{controlLimits.lcl.toFixed(3)}</p>
+                <p className="text-2xl font-bold text-red-600">{Number(controlLimits.lcl ?? 0).toFixed(3)}</p>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Standard Deviation (σ)</p>
-                <p className="text-2xl font-bold text-blue-600">{controlLimits.sigma.toFixed(4)}</p>
+                <p className="text-2xl font-bold text-blue-600">{Number(controlLimits.sigma ?? 0).toFixed(4)}</p>
               </div>
             </div>
 
@@ -691,7 +691,7 @@ export function QualityControlDashboard({
                       {analyzedSpcData.filter(d => d.outOfControl).map(point => (
                         <tr key={point.id} className="border-b border-gray-100 dark:border-gray-700/50">
                           <td className="py-3 font-medium text-gray-900 dark:text-white">#{point.sampleNumber}</td>
-                          <td className="py-3 text-red-600 font-semibold">{point.value.toFixed(3)}</td>
+                          <td className="py-3 text-red-600 font-semibold">{Number(point.value ?? 0).toFixed(3)}</td>
                           <td className="py-3 text-gray-600 dark:text-gray-400">
                             {((point.value - controlLimits.mean) / controlLimits.sigma).toFixed(2)}σ
                           </td>
@@ -701,7 +701,7 @@ export function QualityControlDashboard({
                             </span>
                           </td>
                           <td className="py-3 text-gray-600 dark:text-gray-400">
-                            {point.timestamp.toLocaleString()}
+                            {(point.timestamp ?? 0).toLocaleString()}
                           </td>
                         </tr>
                       ))}
@@ -931,16 +931,16 @@ export function QualityControlDashboard({
                             {result.status === 'pass' && <CheckCircle className="w-3.5 h-3.5" />}
                             {result.status === 'fail' && <XCircle className="w-3.5 h-3.5" />}
                             {result.status === 'hold' && <AlertCircle className="w-3.5 h-3.5" />}
-                            {result.status.toUpperCase()}
+                            {(result.status ?? '').toUpperCase()}
                           </span>
                         </td>
                         <td className="py-3 text-gray-600 dark:text-gray-400">{result.inspector}</td>
                         <td className="py-3 text-gray-600 dark:text-gray-400">
-                          {result.timestamp.toLocaleString()}
+                          {(result.timestamp ?? 0).toLocaleString()}
                         </td>
                         <td className="py-3">
                           <div className="flex flex-wrap gap-1">
-                            {result.measurements.map(m => {
+                            {(result.measurements ?? []).map(m => {
                               const inSpec = m.value >= m.spec.min && m.value <= m.spec.max;
                               return (
                                 <span
@@ -950,17 +950,17 @@ export function QualityControlDashboard({
                                       ? 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400'
                                       : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
                                   }`}
-                                  title={`${m.name}: ${m.value.toFixed(2)} (${m.spec.min}-${m.spec.max})`}
+                                  title={`${m.name}: ${Number(m.value ?? 0).toFixed(2)} (${m.spec.min}-${m.spec.max})`}
                                 >
-                                  {m.name}: {m.value.toFixed(1)}
+                                  {m.name}: {Number(m.value ?? 0).toFixed(1)}
                                 </span>
                               );
                             })}
                           </div>
                         </td>
                         <td className="py-3 text-gray-600 dark:text-gray-400">
-                          {result.defects.length > 0 ? (
-                            <span className="text-red-600 dark:text-red-400">{result.defects.join(', ')}</span>
+                          {(result.defects ?? []).length > 0 ? (
+                            <span className="text-red-600 dark:text-red-400">{(result.defects ?? []).join(', ')}</span>
                           ) : (
                             <span className="text-gray-400">-</span>
                           )}

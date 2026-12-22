@@ -121,12 +121,12 @@ export default function FleetTrackingPage() {
         source: 'manual',
         points: [{ latitude, longitude, speed: manual.speed ? Number(manual.speed) : undefined, recordedAt: new Date().toISOString() }],
       });
-      if (r.rejected.length) {
+      if ((r.rejected ?? []).length) {
         toast({ title: 'Position rejected', description: r.rejected[0].reason, variant: 'destructive' });
       } else {
         toast({
           title: 'Position recorded',
-          description: r.arrivals.length ? `Arrived: ${r.arrivals.join(', ')}` : undefined,
+          description: (r.arrivals ?? []).length ? `Arrived: ${(r.arrivals ?? []).join(', ')}` : undefined,
         });
         setManual(null);
         await load();
@@ -220,7 +220,7 @@ export default function FleetTrackingPage() {
               </p>
               {sel.latitude != null && sel.longitude != null && (
                 <a className="flex items-center gap-1 text-blue-600 hover:underline" href={osmUrl(sel.latitude, sel.longitude)} target="_blank" rel="noopener noreferrer">
-                  <MapPin className="h-4 w-4" /> {sel.latitude.toFixed(5)}, {sel.longitude.toFixed(5)}
+                  <MapPin className="h-4 w-4" /> {Number(sel.latitude ?? 0).toFixed(5)}, {Number(sel.longitude ?? 0).toFixed(5)}
                 </a>
               )}
               {sel.trip ? (

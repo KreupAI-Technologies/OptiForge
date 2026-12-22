@@ -304,13 +304,13 @@ export default function Page() {
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${typeColors[vehicle.vehicleType]}`}>
-                      {vehicle.vehicleType.charAt(0).toUpperCase() + vehicle.vehicleType.slice(1)}
+                      {(vehicle.vehicleType ?? '').charAt(0).toUpperCase() + vehicle.vehicleType.slice(1)}
                     </span>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[vehicle.status]}`}>
-                      {vehicle.status.charAt(0).toUpperCase() + vehicle.status.slice(1)}
+                      {(vehicle.status ?? '').charAt(0).toUpperCase() + vehicle.status.slice(1)}
                     </span>
                     <span className="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-700">
-                      {vehicle.fuelType.charAt(0).toUpperCase() + vehicle.fuelType.slice(1)}
+                      {(vehicle.fuelType ?? '').charAt(0).toUpperCase() + vehicle.fuelType.slice(1)}
                     </span>
                     <span className="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                       {vehicle.year}
@@ -328,7 +328,7 @@ export default function Page() {
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Odometer</p>
                   <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                     <Gauge className="h-4 w-4 text-gray-500" />
-                    {vehicle.currentOdometer.toLocaleString('en-IN')} km
+                    {(vehicle.currentOdometer ?? 0).toLocaleString('en-IN')} km
                   </p>
                 </div>
                 <div>
@@ -404,8 +404,8 @@ export default function Page() {
               <div><p className="text-xs text-gray-500 uppercase font-medium">Status</p><p className="font-semibold text-gray-900">{selected.status}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Fuel Type</p><p className="font-semibold text-gray-900">{selected.fuelType}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Year</p><p className="font-semibold text-gray-900">{selected.year}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Purchase Cost</p><p className="font-semibold text-gray-900">₹{selected.purchaseCost.toLocaleString('en-IN')}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Odometer</p><p className="font-semibold text-gray-900">{selected.currentOdometer.toLocaleString('en-IN')} km</p></div>
+              <div><p className="text-xs text-gray-500 uppercase font-medium">Purchase Cost</p><p className="font-semibold text-gray-900">₹{(selected.purchaseCost ?? 0).toLocaleString('en-IN')}</p></div>
+              <div><p className="text-xs text-gray-500 uppercase font-medium">Odometer</p><p className="font-semibold text-gray-900">{(selected.currentOdometer ?? 0).toLocaleString('en-IN')} km</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Location</p><p className="font-semibold text-gray-900">{selected.location}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Assigned To</p><p className="font-semibold text-gray-900">{selected.assignedTo || '—'}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Insurance Expiry</p><p className="font-semibold text-gray-900">{selected.insuranceExpiry || '—'}</p></div>

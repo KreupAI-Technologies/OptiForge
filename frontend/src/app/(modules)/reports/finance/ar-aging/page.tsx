@@ -64,7 +64,7 @@ export default function ARAgingReport() {
                     <h1 className="text-3xl font-bold mb-2">Accounts Receivable Aging Report</h1>
                     <p className="text-gray-600">Customer payment tracking and collection analysis</p>
                 </div>
-                <Button variant="outline" onClick={() => exportToCsv('ar-aging', data.agingBuckets)} disabled={data.agingBuckets.length === 0}><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportToCsv('ar-aging', data.agingBuckets)} disabled={(data.agingBuckets ?? []).length === 0}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
@@ -81,7 +81,7 @@ export default function ARAgingReport() {
                 <CardHeader><CardTitle>AR Aging Analysis - Click any bucket to drill down</CardTitle></CardHeader>
                 <CardContent>
                     <div className="space-y-2">
-                        {data.agingBuckets.map((bucket, idx) => (
+                        {(data.agingBuckets ?? []).map((bucket, idx) => (
                             <div
                                 key={idx}
                                 className="cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
@@ -117,15 +117,15 @@ export default function ARAgingReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.topDebtors.map((debtor, idx) => (
+                            {(data.topDebtors ?? []).map((debtor, idx) => (
                                 <ClickableTableRow
                                     key={idx}
                                     onClick={() => router.push(`/crm/customers/${idx + 1}`)}
                                 >
                                     <td className="px-4 py-3 text-sm font-medium">{debtor.customer}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-green-600">${debtor.current.toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-red-600">{debtor.overdue > 0 ? `$${debtor.overdue.toLocaleString()}` : '-'}</td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold">${debtor.total.toLocaleString()}</td>
+                                    <td className="px-4 py-3 text-sm text-right text-green-600">${(debtor.current ?? 0).toLocaleString()}</td>
+                                    <td className="px-4 py-3 text-sm text-right text-red-600">{debtor.overdue > 0 ? `$${(debtor.overdue ?? 0).toLocaleString()}` : '-'}</td>
+                                    <td className="px-4 py-3 text-sm text-right font-semibold">${(debtor.total ?? 0).toLocaleString()}</td>
                                     <td className="px-4 py-3 text-center">
                                         <span className={`font-semibold ${debtor.days > 90 ? 'text-red-600' : debtor.days > 60 ? 'text-orange-600' : 'text-green-600'}`}>
                                             {debtor.days} days

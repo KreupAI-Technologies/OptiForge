@@ -112,11 +112,11 @@ export default function AddBOQPage() {
   };
 
   const removeItem = (index: number) => {
-    if (formData.items.length === 1) {
+    if ((formData.items ?? []).length === 1) {
       alert('At least one item is required');
       return;
     }
-    const updatedItems = formData.items.filter((_, i) => i !== index);
+    const updatedItems = (formData.items ?? []).filter((_, i) => i !== index);
     setFormData(prev => ({ ...prev, items: updatedItems }));
     calculateEstimatedValue(updatedItems);
   };
@@ -145,11 +145,11 @@ export default function AddBOQPage() {
     if (!formData.clientName.trim()) {
       newErrors.clientName = 'Client name is required';
     }
-    if (formData.items.length === 0) {
+    if ((formData.items ?? []).length === 0) {
       newErrors.items = 'At least one BOQ item is required';
     }
 
-    formData.items.forEach((item, index) => {
+    (formData.items ?? []).forEach((item, index) => {
       if (!item.description.trim()) {
         newErrors[`item_${index}_description`] = 'Description is required';
       }
@@ -175,7 +175,8 @@ export default function AddBOQPage() {
       estimatedValue: formData.estimatedValue,
       notes: formData.notes,
     },
-    items: formData.items,
+    // `id` is only this screen's row key.
+    items: formData.items.map(({ id: _rowKey, ...item }) => item),
   });
 
   const handleSaveAsDraft = async () => {
@@ -383,7 +384,7 @@ export default function AddBOQPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {formData.items.map((item, index) => (
+                  {(formData.items ?? []).map((item, index) => (
                     <tr key={item.id} className="hover:bg-gray-50">
                       <td className="px-3 py-3">
                         <input
@@ -459,7 +460,7 @@ export default function AddBOQPage() {
                       </td>
                       <td className="px-3 py-3 text-right">
                         <span className="text-sm font-semibold text-gray-900">
-                          {formData.currency === 'INR' ? '₹' : formData.currency} {item.totalAmount.toLocaleString()}
+                          {formData.currency === 'INR' ? '₹' : formData.currency} {(item.totalAmount ?? 0).toLocaleString()}
                         </span>
                       </td>
                       <td className="px-3 py-3">
@@ -490,7 +491,7 @@ export default function AddBOQPage() {
                     </td>
                     <td className="px-3 py-4 text-right">
                       <span className="text-xl font-bold text-blue-900">
-                        {formData.currency === 'INR' ? '₹' : formData.currency} {formData.estimatedValue.toLocaleString()}
+                        {formData.currency === 'INR' ? '₹' : formData.currency} {(formData.estimatedValue ?? 0).toLocaleString()}
                       </span>
                     </td>
                     <td></td>

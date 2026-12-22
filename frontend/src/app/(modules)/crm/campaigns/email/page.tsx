@@ -120,8 +120,8 @@ export default function EmailCampaignsPage() {
   };
 
   const filteredCampaigns = campaigns.filter(campaign => {
-    const matchesSearch = campaign.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         campaign.subject.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (campaign.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (campaign.subject ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = filterStatus === 'all' || campaign.status === filterStatus;
     return matchesSearch && matchesStatus;
   });
@@ -168,13 +168,13 @@ export default function EmailCampaignsPage() {
 
           <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
             <Eye className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.avgOpenRate.toFixed(1)}%</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.avgOpenRate ?? 0).toFixed(1)}%</div>
             <div className="text-purple-100">Avg Open Rate</div>
           </div>
 
           <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
             <Target className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.avgClickRate.toFixed(1)}%</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.avgClickRate ?? 0).toFixed(1)}%</div>
             <div className="text-orange-100">Avg Click Rate</div>
           </div>
 
@@ -237,11 +237,11 @@ export default function EmailCampaignsPage() {
                   <div className="grid grid-cols-6 gap-2 mb-2">
                     <div className="bg-blue-50 rounded-lg p-3">
                       <div className="text-xs text-blue-600 mb-1">Audience</div>
-                      <div className="text-lg font-bold text-blue-900">{campaign.audience.toLocaleString()}</div>
+                      <div className="text-lg font-bold text-blue-900">{(campaign.audience ?? 0).toLocaleString()}</div>
                     </div>
                     <div className="bg-green-50 rounded-lg p-3">
                       <div className="text-xs text-green-600 mb-1">Sent</div>
-                      <div className="text-lg font-bold text-green-900">{campaign.sent.toLocaleString()}</div>
+                      <div className="text-lg font-bold text-green-900">{(campaign.sent ?? 0).toLocaleString()}</div>
                     </div>
                     <div className="bg-purple-50 rounded-lg p-3">
                       <div className="text-xs text-purple-600 mb-1">Open Rate</div>

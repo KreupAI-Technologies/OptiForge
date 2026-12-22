@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { lookup } from '@/lib/lookup';
 
 interface GSTTransaction {
   id: string;
@@ -160,9 +161,9 @@ export default function GSTManagementPage() {
 
   const filteredTransactions = gstTransactions.filter(txn => {
     const matchesSearch =
-      txn.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      txn.partyName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      txn.gstin.toLowerCase().includes(searchTerm.toLowerCase());
+      (txn.invoiceNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (txn.partyName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (txn.gstin ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesType = typeFilter === 'all' || txn.transactionType === typeFilter;
     const matchesPeriod = txn.returnPeriod === periodFilter;
@@ -219,7 +220,7 @@ export default function GSTManagementPage() {
       Filed: CheckCircle,
       Overdue: AlertCircle
     };
-    const Icon = icons[status as keyof typeof icons];
+    const Icon = lookup(icons, status);
 
     return (
       <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${styles[status as keyof typeof styles]}`}>
@@ -366,12 +367,12 @@ export default function GSTManagementPage() {
     }
 
     const payload = {
-      taxName: rateForm.taxName.trim(),
-      taxCode: rateForm.taxCode.trim() || undefined,
+      taxName: (rateForm.taxName ?? '').trim(),
+      taxCode: (rateForm.taxCode ?? '').trim() || undefined,
       taxType: 'GST',
-      taxCategory: rateForm.taxCategory.trim() || 'GST',
+      taxCategory: (rateForm.taxCategory ?? '').trim() || 'GST',
       taxRate: rateNum,
-      description: rateForm.description.trim() || undefined,
+      description: (rateForm.description ?? '').trim() || undefined,
       isActive: rateForm.isActive,
     };
 
@@ -489,7 +490,7 @@ export default function GSTManagementPage() {
 
   // Download a persisted return as a PDF (only for records that have a real id).
   const handleDownloadReturn = async (ret: GSTReturn) => {
-    if (!ret.id || ret.id.startsWith('GR-')) {
+    if (!ret.id || (ret.id ?? '').startsWith('GR-')) {
       setActionMessage({ type: 'error', text: 'File this return first to enable download.' });
       return;
     }

@@ -295,7 +295,7 @@ export const RuleModal: React.FC<RuleModalProps> = ({
                             onChange={(e) => handleConditionChange(condition.id, 'operator', e.target.value)}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
                           >
-                            {operatorOptions.text.map(op => (
+                            {(operatorOptions.text ?? []).map(op => (
                               <option key={op} value={op}>{op}</option>
                             ))}
                           </select>
@@ -531,7 +531,7 @@ export const ViewRuleModal: React.FC<ViewRuleModalProps> = ({
                   ? 'bg-green-100 text-green-700 border-green-200'
                   : 'bg-gray-100 text-gray-700 border-gray-200'
               }`}>
-                {rule.status.charAt(0).toUpperCase() + rule.status.slice(1)}
+                {(rule.status ?? '').charAt(0).toUpperCase() + rule.status.slice(1)}
               </span>
             </div>
             <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
@@ -631,7 +631,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
     setFilters({
       ...filters,
       types: filters.types.includes(type)
-        ? filters.types.filter(t => t !== type)
+        ? (filters.types ?? []).filter(t => t !== type)
         : [...filters.types, type]
     })
   }
@@ -640,7 +640,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
     setFilters({
       ...filters,
       priorities: filters.priorities.includes(priority)
-        ? filters.priorities.filter(p => p !== priority)
+        ? (filters.priorities ?? []).filter(p => p !== priority)
         : [...filters.priorities, priority]
     })
   }
@@ -649,7 +649,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
     setFilters({
       ...filters,
       status: filters.status.includes(status)
-        ? filters.status.filter(s => s !== status)
+        ? (filters.status ?? []).filter(s => s !== status)
         : [...filters.status, status]
     })
   }

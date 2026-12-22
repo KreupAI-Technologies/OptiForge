@@ -78,8 +78,8 @@ export default function MonthlyAttendancePage() {
 
   const filteredData = useMemo(() => {
     return rows.filter(att => {
-      const matchesSearch = att.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          att.employeeCode.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (att.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (att.employeeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDepartment = selectedDepartment === 'all' || att.department === selectedDepartment;
       return matchesSearch && matchesDepartment;
     });
@@ -135,7 +135,7 @@ export default function MonthlyAttendancePage() {
       render: (v: string, row: MonthlyAttendance) => (
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
-            <span className="text-indigo-600 font-semibold text-sm">{row.name.split(' ').map(n => n[0]).join('')}</span>
+            <span className="text-indigo-600 font-semibold text-sm">{(row.name ?? '').split(' ').map(n => n[0]).join('')}</span>
           </div>
           <div>
             <div className="font-semibold text-gray-900">{row.name}</div>
@@ -239,7 +239,7 @@ export default function MonthlyAttendancePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Attendance</p>
-              <p className="text-2xl font-bold text-green-600">{stats.avgAttendance.toFixed(1)}%</p>
+              <p className="text-2xl font-bold text-green-600">{Number(stats.avgAttendance ?? 0).toFixed(1)}%</p>
             </div>
             <CheckCircle className="h-10 w-10 text-green-400" />
           </div>
@@ -248,7 +248,7 @@ export default function MonthlyAttendancePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Punctuality</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.avgPunctuality.toFixed(1)}%</p>
+              <p className="text-2xl font-bold text-blue-600">{Number(stats.avgPunctuality ?? 0).toFixed(1)}%</p>
             </div>
             <Clock className="h-10 w-10 text-blue-400" />
           </div>

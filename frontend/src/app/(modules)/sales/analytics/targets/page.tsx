@@ -244,7 +244,7 @@ export default function TargetsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-100">Avg Progress</p>
-              <p className="text-3xl font-bold mt-1">{stats.avgProgress.toFixed(0)}%</p>
+              <p className="text-3xl font-bold mt-1">{Number(stats.avgProgress ?? 0).toFixed(0)}%</p>
             </div>
             <Award className="h-8 w-8 text-purple-200" />
           </div>
@@ -305,7 +305,7 @@ export default function TargetsPage() {
                 </div>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center gap-1 ${getStatusColor(target.status)}`}>
                   {getStatusIcon(target.status)}
-                  {target.status.replace('-', ' ').toUpperCase()}
+                  {(target.status ?? '').replace('-', ' ').toUpperCase()}
                 </span>
               </div>
 
@@ -325,7 +325,7 @@ export default function TargetsPage() {
               <div className="mb-2">
                 <div className="flex items-center justify-between text-sm mb-2">
                   <span className="text-gray-600">Progress</span>
-                  <span className="font-bold text-gray-900">{target.progress.toFixed(1)}%</span>
+                  <span className="font-bold text-gray-900">{Number(target.progress ?? 0).toFixed(1)}%</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-4">
                   <div
@@ -428,11 +428,11 @@ export default function TargetsPage() {
       {details && (
         <ViewDialog
           title={details.target.name}
-          subtitle={`₹${details.target.achieved.toLocaleString('en-IN')} of ₹${details.target.target.toLocaleString('en-IN')} (${details.target.progress.toFixed(1)}%)`}
+          subtitle={`₹${(details.target.achieved ?? 0).toLocaleString('en-IN')} of ₹${(details.target.target ?? 0).toLocaleString('en-IN')} (${Number(details.target.progress ?? 0).toFixed(1)}%)`}
           onClose={() => setDetails(null)}
           wide
           actions={
-            details.rows && details.rows.length > 0 ? (
+            details.rows && (details.rows ?? []).length > 0 ? (
               <button
                 type="button"
                 onClick={() =>
@@ -456,7 +456,7 @@ export default function TargetsPage() {
             <p className="text-red-600">{details.error}</p>
           ) : !details.rows ? (
             <p className="text-gray-500">Loading…</p>
-          ) : details.rows.length === 0 ? (
+          ) : (details.rows ?? []).length === 0 ? (
             <p className="text-gray-500">No booked orders count towards this target yet.</p>
           ) : (
             <table className="w-full text-sm">
@@ -470,7 +470,7 @@ export default function TargetsPage() {
                 </tr>
               </thead>
               <tbody>
-                {details.rows.map((r) => (
+                {(details.rows ?? []).map((r) => (
                   <tr key={r.orderId} className="border-t">
                     <td className="py-1">
                       <a className="text-blue-600 hover:underline" href={`/sales/orders/${r.orderId}`}>{r.orderNumber}</a>
@@ -478,7 +478,7 @@ export default function TargetsPage() {
                     <td className="py-1">{r.orderDate}</td>
                     <td className="py-1">{r.customerName}</td>
                     <td className="py-1">{r.salesPerson}</td>
-                    <td className="py-1 text-right">₹{r.value.toLocaleString('en-IN')}</td>
+                    <td className="py-1 text-right">₹{(r.value ?? 0).toLocaleString('en-IN')}</td>
                   </tr>
                 ))}
               </tbody>

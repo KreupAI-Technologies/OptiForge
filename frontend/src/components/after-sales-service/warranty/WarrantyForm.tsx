@@ -62,13 +62,13 @@ export function WarrantyForm({ existing }: { existing?: Warranty }) {
           })
         : await warrantyService.create({
             customerId: f.customerId || undefined,
-            customerName: f.customerId ? undefined : f.customerName.trim(),
+            customerName: f.customerId ? undefined : (f.customerName ?? '').trim(),
             customerContact: opt(f.customerContact),
             customerPhone: opt(f.customerPhone),
             customerEmail: opt(f.customerEmail),
-            productName: f.productName.trim(),
+            productName: (f.productName ?? '').trim(),
             productCode: opt(f.productCode),
-            serialNumber: f.serialNumber.trim(),
+            serialNumber: (f.serialNumber ?? '').trim(),
             purchaseDate: f.purchaseDate,
             warrantyStartDate: opt(f.warrantyStartDate),
             durationMonths: Number(f.durationMonths),

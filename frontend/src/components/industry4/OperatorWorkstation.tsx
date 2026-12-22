@@ -244,7 +244,7 @@ export function OperatorWorkstation({
           </div>
           <div className={`px-3 py-2 rounded-xl ${getStatusColor(job.status)}`}>
             <p className="text-white text-xl font-bold uppercase">
-              {job.status.replace('_', ' ')}
+              {(job.status ?? '').replace('_', ' ')}
             </p>
           </div>
         </div>

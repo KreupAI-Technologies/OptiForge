@@ -89,9 +89,9 @@ export default function OTApprovalPage() {
 
   const filteredData = useMemo(() => {
     return rows.filter(request => {
-      const matchesSearch = request.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           request.employeeCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           request.requestId.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (request.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (request.employeeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (request.requestId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDepartment = selectedDepartment === 'all' || request.department === selectedDepartment;
       return matchesSearch && matchesDepartment;
     });
@@ -260,7 +260,7 @@ export default function OTApprovalPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Amount</p>
-              <p className="text-xl font-bold text-green-600">₹{stats.totalAmount.toLocaleString('en-IN')}</p>
+              <p className="text-xl font-bold text-green-600">₹{(stats.totalAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <Calendar className="h-10 w-10 text-green-400" />
           </div>
@@ -383,7 +383,7 @@ export default function OTApprovalPage() {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Amount:</span>
-                  <span className="font-medium text-green-700">₹{selectedRequest.calculatedAmount.toLocaleString('en-IN')}</span>
+                  <span className="font-medium text-green-700">₹{(selectedRequest.calculatedAmount ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Reason:</span>

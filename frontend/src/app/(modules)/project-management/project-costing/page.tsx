@@ -122,9 +122,9 @@ export default function ProjectCostingPage() {
 
  const filteredProjects = mockProjectCosts.filter((project) => {
   const matchesSearch =
-   project.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   project.projectId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   project.customer.toLowerCase().includes(searchQuery.toLowerCase());
+   (project.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (project.projectId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (project.customer ?? '').toLowerCase().includes(searchQuery.toLowerCase());
   const matchesStatus = filterStatus === 'all' || project.status === filterStatus;
   return matchesSearch && matchesStatus && (!overBudgetOnly || project.variance < 0);
  });
@@ -457,7 +457,7 @@ export default function ProjectCostingPage() {
          {project.variance > 0 ? '+' : ''}₹{(Math.abs(project.variance) / 100000).toFixed(2)}L
         </p>
         <p className={`text-xs font-semibold ${getVarianceColor(project.variance)}`}>
-         ({project.variancePercent > 0 ? '+' : ''}{project.variancePercent.toFixed(1)}%)
+         ({project.variancePercent > 0 ? '+' : ''}{Number(project.variancePercent ?? 0).toFixed(1)}%)
         </p>
        </div>
       </div>

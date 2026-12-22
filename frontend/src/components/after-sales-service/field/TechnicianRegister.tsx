@@ -41,15 +41,15 @@ function TechnicianDialog({ tech, onClose, onDone }: { tech: Technician | null; 
     setError(null);
     try {
       await fieldService.saveTechnician(tech?.id ?? null, {
-        technicianName: f.technicianName.trim(),
-        phone: f.phone.trim(),
-        email: f.email.trim() || undefined,
+        technicianName: (f.technicianName ?? '').trim(),
+        phone: (f.phone ?? '').trim(),
+        email: (f.email ?? '').trim() || undefined,
         skills: list(f.skills),
         productExpertise: list(f.productExpertise),
         serviceAreas: list(f.serviceAreas),
-        baseLocation: f.baseLocation.trim() || undefined,
+        baseLocation: (f.baseLocation ?? '').trim() || undefined,
         experienceYears: f.experienceYears ? Number(f.experienceYears) : undefined,
-        vehicleNumber: f.vehicleNumber.trim() || undefined,
+        vehicleNumber: (f.vehicleNumber ?? '').trim() || undefined,
         maxJobsPerDay: Number(f.maxJobsPerDay) || 4,
       });
       onDone();

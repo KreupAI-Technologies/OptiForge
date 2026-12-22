@@ -92,7 +92,7 @@ export default function OptimizationAnalyticsPage() {
         m.name,
         m.current.toString(),
         m.optimized.toString(),
-        m.improvement.toFixed(2),
+        Number(m.improvement ?? 0).toFixed(2),
         m.unit,
         m.status
       ]);
@@ -205,7 +205,7 @@ export default function OptimizationAnalyticsPage() {
     }
     const confirmed = confirm(
       `Implement route optimization for "${route.routeName}" (${route.origin} → ${route.destination})?\n\n` +
-      `Projected cost saving: ₹${route.costSaving.toLocaleString()} (${route.savingPercentage}%).\n\n` +
+      `Projected cost saving: ₹${(route.costSaving ?? 0).toLocaleString()} (${route.savingPercentage}%).\n\n` +
       `This calls the route optimization service to recalculate and apply the optimized route.`
     );
     if (!confirmed) return;
@@ -446,7 +446,7 @@ export default function OptimizationAnalyticsPage() {
       const result = await routeService.optimizeAllRoutes();
       // Mark the routes the backend actually re-sequenced as implemented.
       const optimizedIds = new Set(
-        result.routes.filter((r) => r.reordered).map((r) => r.id),
+        (result.routes ?? []).filter((r) => r.reordered).map((r) => r.id),
       );
       setRouteOptimizations((prev) =>
         prev.map((r) =>
@@ -571,20 +571,20 @@ export default function OptimizationAnalyticsPage() {
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-medium text-gray-900">{metric.name}</h3>
                 <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(metric.status)}`}>
-                  {metric.status.replace('-', ' ').toUpperCase()}
+                  {(metric.status ?? '').replace('-', ' ').toUpperCase()}
                 </span>
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Current:</span>
                   <span className="font-semibold text-gray-900">
-                    {metric.unit === '₹' ? '₹' : ''}{metric.current.toLocaleString()}{metric.unit === '₹' ? '' : metric.unit}
+                    {metric.unit === '₹' ? '₹' : ''}{(metric.current ?? 0).toLocaleString()}{metric.unit === '₹' ? '' : metric.unit}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Optimized:</span>
                   <span className="font-semibold text-green-600">
-                    {metric.unit === '₹' ? '₹' : ''}{metric.optimized.toLocaleString()}{metric.unit === '₹' ? '' : metric.unit}
+                    {metric.unit === '₹' ? '₹' : ''}{(metric.optimized ?? 0).toLocaleString()}{metric.unit === '₹' ? '' : metric.unit}
                   </span>
                 </div>
                 <div className="pt-2 border-t border-gray-200">
@@ -592,7 +592,7 @@ export default function OptimizationAnalyticsPage() {
                     <span className="text-sm text-gray-600">Improvement:</span>
                     <div className="flex items-center space-x-1">
                       <TrendingUp className="w-4 h-4 text-green-600" />
-                      <span className="font-bold text-green-600">{metric.improvement.toFixed(1)}%</span>
+                      <span className="font-bold text-green-600">{Number(metric.improvement ?? 0).toFixed(1)}%</span>
                     </div>
                   </div>
                 </div>
@@ -633,11 +633,11 @@ export default function OptimizationAnalyticsPage() {
                     <div className="text-xs text-gray-500">{route.currentDistance} → {route.optimizedDistance} km</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-semibold text-blue-600">{route.timeSaving.toFixed(1)}h</div>
+                    <div className="text-sm font-semibold text-blue-600">{Number(route.timeSaving ?? 0).toFixed(1)}h</div>
                     <div className="text-xs text-gray-500">{route.currentTime} → {route.optimizedTime}h</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-bold text-green-600">₹{route.costSaving.toLocaleString()}</div>
+                    <div className="text-sm font-bold text-green-600">₹{(route.costSaving ?? 0).toLocaleString()}</div>
                     <div className="text-xs text-gray-500">{route.savingPercentage}% saving</div>
                   </td>
                   <td className="px-3 py-2">
@@ -645,7 +645,7 @@ export default function OptimizationAnalyticsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(route.status)}`}>
-                      {route.status.toUpperCase()}
+                      {(route.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -683,7 +683,7 @@ export default function OptimizationAnalyticsPage() {
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-medium text-gray-900">{load.vehicleType}</h3>
                   <span className="text-sm font-bold text-green-600">
-                    +{load.improvement.toFixed(1)}%
+                    +{Number(load.improvement ?? 0).toFixed(1)}%
                   </span>
                 </div>
                 <div className="space-y-2 text-sm">
@@ -699,7 +699,7 @@ export default function OptimizationAnalyticsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">Cost Saving:</span>
-                    <span className="font-bold text-green-600">₹{load.costSaving.toLocaleString()}</span>
+                    <span className="font-bold text-green-600">₹{(load.costSaving ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="pt-2 border-t border-gray-200">
                     <p className="text-xs text-gray-600">{load.recommendation}</p>
@@ -722,7 +722,7 @@ export default function OptimizationAnalyticsPage() {
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-medium text-gray-900">{driver.driverName}</h3>
                   <span className="text-sm font-bold text-purple-600">
-                    +{driver.improvement.toFixed(1)}%
+                    +{Number(driver.improvement ?? 0).toFixed(1)}%
                   </span>
                 </div>
                 <div className="space-y-2 text-sm">
@@ -740,7 +740,7 @@ export default function OptimizationAnalyticsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">Additional Revenue:</span>
-                    <span className="font-bold text-purple-600">₹{driver.potentialRevenue.toLocaleString()}</span>
+                    <span className="font-bold text-purple-600">₹{(driver.potentialRevenue ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="pt-2 border-t border-gray-200">
                     <p className="text-xs text-gray-600">{driver.recommendation}</p>

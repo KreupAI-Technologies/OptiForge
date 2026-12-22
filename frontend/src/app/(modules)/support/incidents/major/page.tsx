@@ -109,8 +109,8 @@ const MajorIncidentsPage = () => {
 
   const filteredIncidents = incidents.filter(incident => {
     const matchesSearch = searchTerm === '' || 
-      incident.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      incident.incidentNumber.toLowerCase().includes(searchTerm.toLowerCase());
+      (incident.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (incident.incidentNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesStatus = filterStatus === 'all' || incident.status === filterStatus;
     const matchesCategory = filterCategory === 'all' || incident.category === filterCategory;
@@ -341,7 +341,7 @@ const MajorIncidentsPage = () => {
                     </div>
                   )}
                   <div className="text-xs text-gray-500">
-                    {incident.impactedDepartments.join(', ')}
+                    {(incident.impactedDepartments ?? []).join(', ')}
                   </div>
                 </div>
                 <button
@@ -402,11 +402,11 @@ const MajorIncidentsPage = () => {
                     </div>
                   )}
 
-                  {selectedIncident.preventiveMeasures && selectedIncident.preventiveMeasures.length > 0 && (
+                  {selectedIncident.preventiveMeasures && (selectedIncident.preventiveMeasures ?? []).length > 0 && (
                     <div>
                       <label className="block text-sm font-medium text-gray-600 mb-2">Preventive Measures</label>
                       <div className="space-y-2">
-                        {selectedIncident.preventiveMeasures.map((measure, idx) => (
+                        {(selectedIncident.preventiveMeasures ?? []).map((measure, idx) => (
                           <div key={idx} className="flex items-start gap-3 bg-green-50 rounded-lg p-3">
                             <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                             <span className="text-gray-900">{measure}</span>
@@ -444,7 +444,7 @@ const MajorIncidentsPage = () => {
                   <div>
                     <label className="block text-sm font-medium text-gray-600 mb-1">Departments</label>
                     <div className="space-y-1">
-                      {selectedIncident.impactedDepartments.map((dept, idx) => (
+                      {(selectedIncident.impactedDepartments ?? []).map((dept, idx) => (
                         <div key={idx} className="text-sm text-gray-900">{dept}</div>
                       ))}
                     </div>

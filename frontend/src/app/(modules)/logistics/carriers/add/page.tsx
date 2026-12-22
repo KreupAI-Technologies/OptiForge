@@ -73,7 +73,7 @@ export default function AddCarrierPage() {
     setFormData(prev => ({
       ...prev,
       serviceTypes: prev.serviceTypes.includes(serviceType)
-        ? prev.serviceTypes.filter(s => s !== serviceType)
+        ? (prev.serviceTypes ?? []).filter(s => s !== serviceType)
         : [...prev.serviceTypes, serviceType]
     }));
   };
@@ -82,7 +82,7 @@ export default function AddCarrierPage() {
     setFormData(prev => ({
       ...prev,
       transportModes: prev.transportModes.includes(mode)
-        ? prev.transportModes.filter(m => m !== mode)
+        ? (prev.transportModes ?? []).filter(m => m !== mode)
         : [...prev.transportModes, mode]
     }));
   };
@@ -115,11 +115,11 @@ export default function AddCarrierPage() {
       newErrors.pincode = 'Pincode must be 6 digits';
     }
 
-    if (formData.serviceTypes.length === 0) {
+    if ((formData.serviceTypes ?? []).length === 0) {
       newErrors.serviceTypes = 'Select at least one service type';
     }
 
-    if (formData.transportModes.length === 0) {
+    if ((formData.transportModes ?? []).length === 0) {
       newErrors.transportModes = 'Select at least one transport mode';
     }
 

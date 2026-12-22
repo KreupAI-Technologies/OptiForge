@@ -134,8 +134,8 @@ function TeamAssignmentPageContent() {
     const handleChangeProject = () => setSelectedProject(null);
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const handleToggleAssign = (id: string) => {
@@ -300,7 +300,7 @@ function TeamAssignmentPageContent() {
                         {installers
                             .filter((i) => {
                                 const q = installerSearch.trim().toLowerCase();
-                                return !q || i.name.toLowerCase().includes(q) || i.role.toLowerCase().includes(q) || assignedTeam.includes(i.id);
+                                return !q || (i.name ?? '').toLowerCase().includes(q) || (i.role ?? '').toLowerCase().includes(q) || assignedTeam.includes(i.id);
                             })
                             .map((installer) => (
                             <div
@@ -329,7 +329,7 @@ function TeamAssignmentPageContent() {
                                                 ★
                                             </button>
                                         )}
-                                        {installer.skills.map(skill => (
+                                        {(installer.skills ?? []).map(skill => (
                                             <Badge key={skill} variant="secondary">{skill}</Badge>
                                         ))}
                                     </div>

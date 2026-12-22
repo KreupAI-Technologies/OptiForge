@@ -40,7 +40,7 @@ function toView(o: FulfilmentOrder): OrderView {
         customerName: o.customerName || 'Customer',
         customerAddress: o.shippingAddress,
         customerContact: o.contactPhone || o.contactEmail,
-        items: o.items.map((it) => ({
+        items: (o.items ?? []).map((it) => ({
             description: it.itemName || it.itemCode || 'Item',
             quantity: it.quantity,
             rate: it.unitPrice,
@@ -216,7 +216,7 @@ export default function SalesOrderDetailPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
-                                    {order.items.map((item, idx) => (
+                                    {(order.items ?? []).map((item, idx) => (
                                         <tr key={idx}>
                                             <td className="px-4 py-3 text-sm">{item.description}</td>
                                             <td className="px-4 py-3 text-center text-sm">{item.quantity}</td>
@@ -224,7 +224,7 @@ export default function SalesOrderDetailPage() {
                                             <td className="px-4 py-3 text-right text-sm font-semibold">{money(item.amount)}</td>
                                         </tr>
                                     ))}
-                                    {order.items.length === 0 && (
+                                    {(order.items ?? []).length === 0 && (
                                         <tr>
                                             <td colSpan={4} className="px-4 py-6 text-center text-sm text-gray-400">No line items</td>
                                         </tr>

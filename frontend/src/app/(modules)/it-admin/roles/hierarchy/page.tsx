@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Users, ChevronRight, Shield, Crown, Star, UserCog, Eye, Edit, Trash2, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { ItAdminService } from '@/services/it-admin.service';
 import { RoleService } from '@/services/role.service';
+import { lookup } from '@/lib/lookup';
 
 interface RoleNode {
   id: string;
@@ -51,7 +52,7 @@ export default function RoleHierarchyPage() {
           name: role.name,
           level,
           userCount: role.userCount || 0,
-          permissions: Array.isArray(role.permissions) ? role.permissions.length : 0,
+          permissions: Array.isArray(role.permissions) ? (role.permissions ?? []).length : 0,
           directReports: [],
           canApprove: [],
           canDelegate: false,
@@ -96,7 +97,7 @@ export default function RoleHierarchyPage() {
       usercog: UserCog,
       eye: Eye
     };
-    const IconComponent = iconMap[iconType as keyof typeof iconMap];
+    const IconComponent = lookup(iconMap, iconType);
     return IconComponent ? <IconComponent className="w-5 h-5" /> : null;
   };
 
@@ -154,10 +155,10 @@ export default function RoleHierarchyPage() {
                         <span className="font-semibold ml-1">{role.permissions}%</span>
                       </div>
                     </div>
-                    {role.directReports.length > 0 && (
+                    {(role.directReports ?? []).length > 0 && (
                       <div className="mt-2 pt-2 border-t border-current border-opacity-20">
                         <p className="text-xs text-gray-600">
-                          Manages: {role.directReports.length} role(s)
+                          Manages: {(role.directReports ?? []).length} role(s)
                         </p>
                       </div>
                     )}
@@ -165,7 +166,7 @@ export default function RoleHierarchyPage() {
                 ))}
               </div>
 
-              {level < 4 && rolesAtLevel.some(r => r.directReports.length > 0) && (
+              {level < 4 && rolesAtLevel.some(r => (r.directReports ?? []).length > 0) && (
                 <div className="flex justify-center my-2">
                   <ChevronRight className="w-6 h-6 text-gray-400 transform rotate-90" />
                 </div>
@@ -293,11 +294,11 @@ export default function RoleHierarchyPage() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs text-gray-600">Direct Reports</span>
-                      <span className="text-xs font-semibold text-gray-900">{selectedRoleData.directReports.length}</span>
+                      <span className="text-xs font-semibold text-gray-900">{(selectedRoleData.directReports ?? []).length}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs text-gray-600">Approval Rights</span>
-                      <span className="text-xs font-semibold text-gray-900">{selectedRoleData.canApprove.length}</span>
+                      <span className="text-xs font-semibold text-gray-900">{(selectedRoleData.canApprove ?? []).length}</span>
                     </div>
                   </div>
                 </div>

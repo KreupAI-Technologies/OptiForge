@@ -27,6 +27,7 @@ import {
   ArrowUpDown,
   Minus,
 } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 // Types
 export type ColumnAlign = 'left' | 'center' | 'right';
@@ -175,7 +176,7 @@ export function DataTable<T extends Record<string, any>>({
   const [scrollTop, setScrollTop] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const actualRowHeight = customRowHeight || densityConfig[density].rowHeight;
+  const actualRowHeight = customRowHeight || lookup(densityConfig, density).rowHeight;
 
   // Initialize column widths
   useEffect(() => {

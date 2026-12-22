@@ -113,7 +113,7 @@ const SupplierDiversity: React.FC = () => {
     if (!goalForm.category.trim()) return setError('Name the goal (use All for the overall target).');
     if (!Number.isFinite(pct) || pct <= 0 || pct > 100) return setError('Goal must be between 0 and 100 percent.');
     const ok = await act(() =>
-      supplierDiversityProgramService.createProgram({ category: goalForm.category.trim(), goalPercent: pct, status: 'active' }),
+      supplierDiversityProgramService.createProgram({ category: (goalForm.category ?? '').trim(), goalPercent: pct, status: 'active' }),
     );
     if (ok) setGoalForm(null);
   };
@@ -224,7 +224,7 @@ const SupplierDiversity: React.FC = () => {
                     </ResponsiveContainer>
                     <table className="w-full text-sm mt-2">
                       <tbody>
-                        {data.breakdown.map((b) => (
+                        {(data.breakdown ?? []).map((b) => (
                           <tr key={b.type} className="border-t border-gray-200">
                             <td className="py-1">{b.type}</td>
                             <td className="py-1 text-right">{b.count} vendors</td>

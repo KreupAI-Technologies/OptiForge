@@ -66,7 +66,7 @@ function EventForm({
     setSaving(true)
     setErr(null)
     const payload: UpsertCalendarEventPayload = {
-      title: form.title.trim(),
+      title: (form.title ?? '').trim(),
       type: form.type,
       priority: form.priority,
       eventDate: form.eventDate,
@@ -221,7 +221,7 @@ export default function ProcurementCalendar() {
             date: new Date(`${po.deliveryDate}T00:00:00`),
             vendor: po.vendorName,
             value: po.totalAmount,
-            items: po.items.length || undefined,
+            items: (po.items ?? []).length || undefined,
             status: po.status,
             priority: 'medium',
           })),
@@ -393,7 +393,7 @@ export default function ProcurementCalendar() {
                 {React.createElement(eventTypes[selectedEvent.type as keyof typeof eventTypes].icon, {
                   className: 'h-4 w-4'
                 })}
-                {selectedEvent.type.charAt(0).toUpperCase() + selectedEvent.type.slice(1)}
+                {(selectedEvent.type ?? '').charAt(0).toUpperCase() + selectedEvent.type.slice(1)}
               </div>
             </div>
 
@@ -433,7 +433,7 @@ export default function ProcurementCalendar() {
               {selectedEvent.value && (
                 <div>
                   <label className="text-sm text-gray-500">Value</label>
-                  <p className="font-medium text-lg">₹{selectedEvent.value.toLocaleString('en-IN')}</p>
+                  <p className="font-medium text-lg">₹{(selectedEvent.value ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               )}
 

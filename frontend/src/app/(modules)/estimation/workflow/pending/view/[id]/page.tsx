@@ -119,7 +119,7 @@ export default function ViewPendingEstimatePage() {
           validityDays: est.validUntil && est.estimateDate
             ? Math.max(0, Math.round((new Date(est.validUntil).getTime() - new Date(est.estimateDate).getTime()) / (1000 * 60 * 60 * 24)))
             : 0,
-          items: Array.isArray(est.items) ? est.items.map(mapItem) : [],
+          items: Array.isArray(est.items) ? (est.items ?? []).map(mapItem) : [],
         })
       } catch (err) {
         if (mounted) setError(err instanceof Error ? err.message : 'Failed to load estimate.')
@@ -204,7 +204,7 @@ export default function ViewPendingEstimatePage() {
   }
 
   // Group items by category
-  const itemsByCategory = estimateData.items.reduce((acc, item) => {
+  const itemsByCategory = (estimateData.items ?? []).reduce((acc, item) => {
     if (!acc[item.category]) {
       acc[item.category] = []
     }
@@ -318,7 +318,7 @@ export default function ViewPendingEstimatePage() {
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Total Value</p>
                   <p className="font-bold text-xl text-green-600">
-                    ₹{estimateData.estimatedValue.toLocaleString()}
+                    ₹{(estimateData.estimatedValue ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div className="col-span-2">
@@ -368,8 +368,8 @@ export default function ViewPendingEstimatePage() {
                             <td className="px-4 py-3 text-sm text-gray-900">{item.description}</td>
                             <td className="px-4 py-3 text-sm text-gray-900 text-right">{item.quantity}</td>
                             <td className="px-4 py-3 text-sm text-gray-600 text-center">{item.unit}</td>
-                            <td className="px-4 py-3 text-sm text-gray-900 text-right">{item.rate.toLocaleString()}</td>
-                            <td className="px-4 py-3 text-sm font-semibold text-gray-900 text-right">{item.amount.toLocaleString()}</td>
+                            <td className="px-4 py-3 text-sm text-gray-900 text-right">{(item.rate ?? 0).toLocaleString()}</td>
+                            <td className="px-4 py-3 text-sm font-semibold text-gray-900 text-right">{(item.amount ?? 0).toLocaleString()}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -392,10 +392,10 @@ export default function ViewPendingEstimatePage() {
               <div className="mt-6 pt-6 border-t-2 border-gray-300">
                 <div className="flex justify-between items-center">
                   <div className="text-base font-semibold text-gray-900">
-                    Grand Total ({estimateData.items.length} items)
+                    Grand Total ({(estimateData.items ?? []).length} items)
                   </div>
                   <div className="text-2xl font-bold text-green-600">
-                    ₹{estimateData.estimatedValue.toLocaleString()}
+                    ₹{(estimateData.estimatedValue ?? 0).toLocaleString()}
                   </div>
                 </div>
               </div>
@@ -420,7 +420,7 @@ export default function ViewPendingEstimatePage() {
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Priority</p>
                   <span className={`inline-flex px-3 py-1 rounded-full text-sm font-medium border ${getPriorityColor(estimateData.priority)}`}>
-                    {estimateData.priority.toUpperCase()}
+                    {(estimateData.priority ?? '').toUpperCase()}
                   </span>
                 </div>
 

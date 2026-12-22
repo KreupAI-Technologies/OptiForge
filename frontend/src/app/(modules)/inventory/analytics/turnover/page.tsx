@@ -314,15 +314,15 @@ export default function InventoryTurnoverPage() {
                     {item.category}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
-                    ₹{item.avgInventory.toLocaleString()}
+                    ₹{(item.avgInventory ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
-                    ₹{item.cogs.toLocaleString()}
+                    ₹{(item.cogs ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex items-center space-x-1">
                       <Percent className="w-4 h-4 text-blue-500" />
-                      <span className="text-lg font-bold text-blue-600">{item.turnoverRatio.toFixed(1)}x</span>
+                      <span className="text-lg font-bold text-blue-600">{Number(item.turnoverRatio ?? 0).toFixed(1)}x</span>
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

@@ -10,6 +10,7 @@ import { neutralizeCsvFormulas } from '@/lib/csv';
 import { parseCsv } from '@/lib/import';
 import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityKind, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
+import { lookup } from '@/lib/lookup';
 
 // Use Lead interface from service - local type alias for component
 type Lead = LeadFromService;
@@ -234,7 +235,7 @@ export default function LeadsPage() {
 
         if (!lead) return;
 
-        switch (e.key.toLowerCase()) {
+        switch ((e.key ?? '').toLowerCase()) {
           case 'd':
             e.preventDefault();
             handleDeleteLead(lead);
@@ -278,9 +279,9 @@ export default function LeadsPage() {
 
   const filteredLeads = leads.filter((lead) => {
     const matchesSearch =
-      lead.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lead.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lead.email.toLowerCase().includes(searchQuery.toLowerCase());
+      (lead.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (lead.company ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (lead.email ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || lead.status === statusFilter;
     const matchesSource = sourceFilter === 'all' || lead.source === sourceFilter;
     const matchesAssignedTo = assignedToFilter === 'all' || lead.assignedTo === assignedToFilter;
@@ -978,7 +979,7 @@ export default function LeadsPage() {
                         }}
                         className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[lead.status]} hover:opacity-80 transition-opacity cursor-pointer`}
                       >
-                        {lead.status.charAt(0).toUpperCase() + lead.status.slice(1)}
+                        {(lead.status ?? '').charAt(0).toUpperCase() + lead.status.slice(1)}
                       </button>
 
                       {statusDropdownOpen === lead.id && (
@@ -1002,7 +1003,7 @@ export default function LeadsPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="font-semibold text-gray-900">${lead.value.toLocaleString()}</span>
+                    <span className="font-semibold text-gray-900">${(lead.value ?? 0).toLocaleString()}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex items-center space-x-1">
@@ -1308,9 +1309,9 @@ export default function LeadsPage() {
               </label>
             </div>
             {importResult && (
-              <div className={`mt-4 rounded-lg border p-3 text-sm ${importResult.failed.length ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-green-200 bg-green-50 text-green-900'}`}>
-                <p className="font-medium">{importResult.created} lead(s) imported{importResult.failed.length ? `, ${importResult.failed.length} row(s) skipped` : ''}.</p>
-                {importResult.failed.length > 0 && (
+              <div className={`mt-4 rounded-lg border p-3 text-sm ${(importResult.failed ?? []).length ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-green-200 bg-green-50 text-green-900'}`}>
+                <p className="font-medium">{importResult.created} lead(s) imported{(importResult.failed ?? []).length ? `, ${(importResult.failed ?? []).length} row(s) skipped` : ''}.</p>
+                {(importResult.failed ?? []).length > 0 && (
                   <ul className="mt-1 list-disc pl-5 max-h-32 overflow-y-auto">
                     {importResult.failed.slice(0, 20).map((f, i) => <li key={i}>{f}</li>)}
                   </ul>
@@ -1370,12 +1371,12 @@ export default function LeadsPage() {
                 <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
                   <p className="text-xs font-medium text-green-600 uppercase mb-1">Status</p>
                   <span className={`inline-block px-3 py-1 text-sm font-semibold rounded-full ${statusColors[selectedLead.status]}`}>
-                    {selectedLead.status.charAt(0).toUpperCase() + selectedLead.status.slice(1)}
+                    {(selectedLead.status ?? '').charAt(0).toUpperCase() + selectedLead.status.slice(1)}
                   </span>
                 </div>
                 <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
                   <p className="text-xs font-medium text-blue-600 uppercase mb-1">Deal Value</p>
-                  <p className="text-2xl font-bold text-blue-900">${selectedLead.value.toLocaleString()}</p>
+                  <p className="text-2xl font-bold text-blue-900">${(selectedLead.value ?? 0).toLocaleString()}</p>
                 </div>
                 <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
                   <p className="text-xs font-medium text-purple-600 uppercase mb-1">Source</p>
@@ -1512,7 +1513,7 @@ export default function LeadsPage() {
                     <div>
                       <p className="text-xs font-medium text-gray-500 uppercase mb-1">Lead Status</p>
                       <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${statusColors[selectedLead.status]}`}>
-                        {selectedLead.status.charAt(0).toUpperCase() + selectedLead.status.slice(1)}
+                        {(selectedLead.status ?? '').charAt(0).toUpperCase() + selectedLead.status.slice(1)}
                       </span>
                     </div>
                     <div>
@@ -1549,7 +1550,7 @@ export default function LeadsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div>
                       <p className="text-xs font-medium text-gray-500 uppercase mb-1">Estimated Value</p>
-                      <p className="text-lg font-bold text-blue-900">${selectedLead.value.toLocaleString()}</p>
+                      <p className="text-lg font-bold text-blue-900">${(selectedLead.value ?? 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="text-xs font-medium text-gray-500 uppercase mb-1">Expected Close Date</p>
@@ -1682,7 +1683,7 @@ export default function LeadsPage() {
                     {selectedLeadActivities
                       .filter(activity => activity.leadId === selectedLead.id)
                       .map((activity, index) => {
-                        const ActivityIcon = activityIcons[activity.type];
+                        const ActivityIcon = lookup(activityIcons, activity.type);
                         const isLast = index === selectedLeadActivities.filter(a => a.leadId === selectedLead.id).length - 1;
 
                         return (

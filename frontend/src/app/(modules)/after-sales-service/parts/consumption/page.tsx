@@ -82,7 +82,7 @@ function downloadConsumptionCsv(c: PartsConsumption) {
     return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
   const header = ['Consumption', 'Date', 'Job', 'Customer', 'Part number', 'Part', 'Quantity', 'Unit cost', 'Total cost', 'Stock before', 'Stock after'];
-  const rows = c.items.map((i) => [
+  const rows = (c.items ?? []).map((i) => [
     c.consumptionId, c.consumptionDate, c.workOrderNumber ?? c.serviceRequestId ?? '', c.customerName ?? '',
     i.partNumber, i.partName, i.quantityConsumed, i.unitCost, i.totalCost, i.stockBefore, i.stockAfter,
   ]);
@@ -131,12 +131,12 @@ export default function PartsConsumptionPage() {
   // Filter and search consumptions
   const filteredConsumptions = consumptions.filter(consumption => {
     const matchesSearch = 
-      consumption.consumptionId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      consumption.consumedBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (consumption.consumptionId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (consumption.consumedBy ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       consumption.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      consumption.items.some(item => 
-        item.partNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.partName.toLowerCase().includes(searchTerm.toLowerCase())
+      (consumption.items ?? []).some(item => 
+        (item.partNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.partName ?? '').toLowerCase().includes(searchTerm.toLowerCase())
       );
     
     const matchesDepartment = selectedDepartment === 'all' || consumption.department === selectedDepartment;
@@ -337,7 +337,7 @@ export default function PartsConsumptionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Satisfaction</p>
-              <p className="text-2xl font-bold text-green-600">{stats.avgCustomerSatisfaction.toFixed(1)}</p>
+              <p className="text-2xl font-bold text-green-600">{Number(stats.avgCustomerSatisfaction ?? 0).toFixed(1)}</p>
             </div>
             <TrendingUp className="w-8 h-8 text-green-600" />
           </div>
@@ -520,7 +520,7 @@ export default function PartsConsumptionPage() {
                         {consumption.department}
                       </div>
                       <div className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getJobTypeColor(consumption.jobType)}`}>
-                        {consumption.jobType.toUpperCase()}
+                        {(consumption.jobType ?? '').toUpperCase()}
                       </div>
                       <div className="text-xs text-gray-500">
                         {consumption.laborHours}h labor
@@ -573,13 +573,13 @@ export default function PartsConsumptionPage() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="space-y-1">
                       <div className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getConsumptionTypeColor(consumption.consumptionType)}`}>
-                        {consumption.consumptionType.toUpperCase()}
+                        {(consumption.consumptionType ?? '').toUpperCase()}
                       </div>
                       <div className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getCompletionStatusColor(consumption.completionStatus)}`}>
-                        {consumption.completionStatus.toUpperCase()}
+                        {(consumption.completionStatus ?? '').toUpperCase()}
                       </div>
                       <div className="text-xs text-gray-500 capitalize">
-                        {consumption.approvalStatus.replace('_', ' ')}
+                        {(consumption.approvalStatus ?? '').replace('_', ' ')}
                       </div>
                     </div>
                   </td>
@@ -588,14 +588,14 @@ export default function PartsConsumptionPage() {
                       {consumption.customerSatisfaction && (
                         <>
                           <div className="text-sm font-medium text-green-600">
-                            {consumption.customerSatisfaction.toFixed(1)} ★
+                            {Number(consumption.customerSatisfaction ?? 0).toFixed(1)} ★
                           </div>
                           <div className="text-xs text-gray-500">Customer Rating</div>
                         </>
                       )}
-                      {consumption.attachments.length > 0 && (
+                      {(consumption.attachments ?? []).length > 0 && (
                         <div className="text-xs text-blue-600">
-                          {consumption.attachments.length} attachments
+                          {(consumption.attachments ?? []).length} attachments
                         </div>
                       )}
                     </div>
@@ -682,7 +682,7 @@ export default function PartsConsumptionPage() {
                   <div className="flex justify-between">
                     <span className="text-gray-600">Job Type:</span>
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getJobTypeColor(selectedConsumption.jobType)}`}>
-                      {selectedConsumption.jobType.toUpperCase()}
+                      {(selectedConsumption.jobType ?? '').toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -711,7 +711,7 @@ export default function PartsConsumptionPage() {
                   <div className="flex justify-between">
                     <span className="text-gray-600">Status:</span>
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getCompletionStatusColor(selectedConsumption.completionStatus)}`}>
-                      {selectedConsumption.completionStatus.toUpperCase()}
+                      {(selectedConsumption.completionStatus ?? '').toUpperCase()}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -746,7 +746,7 @@ export default function PartsConsumptionPage() {
                   {selectedConsumption.customerSatisfaction && (
                     <div className="flex justify-between">
                       <span className="text-gray-600">Customer Rating:</span>
-                      <span className="font-medium text-green-600">{selectedConsumption.customerSatisfaction.toFixed(1)} ★</span>
+                      <span className="font-medium text-green-600">{Number(selectedConsumption.customerSatisfaction ?? 0).toFixed(1)} ★</span>
                     </div>
                   )}
                 </div>
@@ -768,7 +768,7 @@ export default function PartsConsumptionPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
-                      {selectedConsumption.items.map((item) => (
+                      {(selectedConsumption.items ?? []).map((item) => (
                         <tr key={item.id}>
                           <td className="px-4 py-2">
                             <div>
@@ -785,8 +785,8 @@ export default function PartsConsumptionPage() {
                           </td>
                           <td className="px-4 py-2">
                             <div className="text-sm">
-                              <div>₹{item.unitCost.toLocaleString()}</div>
-                              <div className="text-gray-500">Total: ₹{item.totalCost.toLocaleString()}</div>
+                              <div>₹{(item.unitCost ?? 0).toLocaleString()}</div>
+                              <div className="text-gray-500">Total: ₹{(item.totalCost ?? 0).toLocaleString()}</div>
                             </div>
                           </td>
                           <td className="px-4 py-2">
@@ -796,7 +796,7 @@ export default function PartsConsumptionPage() {
                             </div>
                           </td>
                           <td className="px-4 py-2">
-                            <div className="text-xs text-gray-600 capitalize">{item.reason.replace('_', ' ')}</div>
+                            <div className="text-xs text-gray-600 capitalize">{(item.reason ?? '').replace('_', ' ')}</div>
                             <div className="text-xs text-gray-500 capitalize">{item.replacementType}</div>
                           </td>
                           <td className="px-4 py-2">

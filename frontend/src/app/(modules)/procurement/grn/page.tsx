@@ -114,7 +114,7 @@ export default function ProcurementGRNPage() {
 
       const response = await goodsReceiptService.getAllGoodsReceipts()
 
-      const mappedGRNs: GRN[] = response.data.map(gr => ({
+      const mappedGRNs: GRN[] = (response.data ?? []).map(gr => ({
         id: gr.id,
         grnNumber: gr.grNumber,
         poNumber: gr.poNumber,
@@ -148,9 +148,9 @@ export default function ProcurementGRNPage() {
   }, [])
 
   const filteredGRNs = grns.filter(grn => {
-    const matchesSearch = grn.grnNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      grn.poNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      grn.vendorName.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSearch = (grn.grnNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (grn.poNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (grn.vendorName ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     const matchesStatus = statusFilter === 'all' || grn.status === statusFilter
     const matchesVendor = vendorFilter === 'all' || grn.vendorName === vendorFilter
     return matchesSearch && matchesStatus && matchesVendor
@@ -574,7 +574,7 @@ export default function ProcurementGRNPage() {
                         </span>
                         <div className="flex items-center gap-1">
                           <span className={`px-2 py-0.5 text-xs font-medium rounded ${getQualityBadge(grn.qualityStatus)}`}>
-                            QC: {grn.qualityStatus.charAt(0).toUpperCase() + grn.qualityStatus.slice(1)}
+                            QC: {(grn.qualityStatus ?? '').charAt(0).toUpperCase() + grn.qualityStatus.slice(1)}
                           </span>
                         </div>
                       </div>

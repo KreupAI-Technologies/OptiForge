@@ -73,9 +73,9 @@ export default function ExpiryTrackingPage() {
   }, []);
 
   const filteredItems = expiryItems.filter(item => {
-    const matchesSearch = item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.batchNumber.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.batchNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = filterStatus === 'all' || item.status === filterStatus;
     return matchesSearch && matchesStatus;
   });

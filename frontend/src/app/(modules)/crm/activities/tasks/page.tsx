@@ -115,9 +115,9 @@ export default function TasksPage() {
 
   const filteredTasks = tasks
     .filter(task => {
-      const matchesSearch = task.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          task.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          task.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+      const matchesSearch = (task.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (task.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (task.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
       const matchesStatus = filterStatus === 'all' || task.status === filterStatus;
       const matchesPriority = filterPriority === 'all' || task.priority === filterPriority;
       const matchesAssignee = filterAssignee === 'all' || task.assignedTo === filterAssignee;
@@ -262,7 +262,7 @@ export default function TasksPage() {
             <div className="flex items-center justify-between mb-2">
               <CheckSquare className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.completionRate.toFixed(0)}%</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.completionRate ?? 0).toFixed(0)}%</div>
             <div className="text-purple-100">Completion</div>
           </div>
         </div>
@@ -348,7 +348,7 @@ export default function TasksPage() {
                   <h3 className="text-xl font-semibold text-gray-900">{task.title}</h3>
                   <span className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(task.status)}`}>
                     {getStatusIcon(task.status)}
-                    {task.status.replace('_', ' ')}
+                    {(task.status ?? '').replace('_', ' ')}
                   </span>
                   <span className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getPriorityColor(task.priority)}`}>
                     <Flag className="w-3 h-3" />
@@ -364,7 +364,7 @@ export default function TasksPage() {
 
                 {/* Tags */}
                 <div className="flex flex-wrap gap-2 mb-3">
-                  {task.tags.map((tag, index) => (
+                  {(task.tags ?? []).map((tag, index) => (
                     <span key={index} className="flex items-center gap-1 px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                       <Tag className="w-3 h-3" />
                       {tag}

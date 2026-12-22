@@ -77,7 +77,7 @@ function toPpgPlan(p: any): ProductionPlan {
   const mrp = p.mrpResults ?? {};
   const shortages = Array.isArray(mrp.shortages) ? mrp.shortages : [];
   const required = Number(mrp.componentsRequired ?? 0);
-  const woTotal = Number(p.workOrdersGenerated ?? (Array.isArray(p.workOrderIds) ? p.workOrderIds.length : 0));
+  const woTotal = Number(p.workOrdersGenerated ?? (Array.isArray(p.workOrderIds) ? (p.workOrderIds ?? []).length : 0));
   const completion = Math.round(Number(p.completionPercentage ?? 0));
   const events = [
     { label: 'Plan created', at: p.createdAt, by: p.createdBy },
@@ -156,9 +156,9 @@ export default function PPGPage() {
 
   const filteredPlans = plans.filter((plan) => {
     const matchesSearch =
-      plan.planNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      plan.planName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      plan.productLine.toLowerCase().includes(searchQuery.toLowerCase());
+      (plan.planNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (plan.planName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (plan.productLine ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || plan.status === statusFilter;
     return matchesSearch && matchesStatus;
   });

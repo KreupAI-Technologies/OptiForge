@@ -136,14 +136,14 @@ export default function FiniteScheduling() {
         <StatCard label="Open work orders" value={openOrders.length} />
         <StatCard label="In progress" value={openOrders.filter((w: any) => w.status === 'In Progress').length} />
         <StatCard label="On hold / late" value={constraints.length} />
-        <StatCard label="Work centres" value={centers.items.length} />
+        <StatCard label="Work centres" value={(centers.items ?? []).length} />
       </div>
 
       <div className="rounded-lg border border-gray-200 bg-white p-3">
         <h3 className="mb-2 font-semibold text-gray-900">Work-centre capacity</h3>
         <LoadState loading={centers.loading} error={centers.error} empty={!centers.items.length} emptyText="No work centres set up." />
         <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-          {centers.items.map((c: any) => {
+          {(centers.items ?? []).map((c: any) => {
             const util = Number(c.capacityUtilizationPercentage ?? 0);
             const active = selectedCenter === c.id;
             return (

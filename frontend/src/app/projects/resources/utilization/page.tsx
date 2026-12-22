@@ -379,7 +379,7 @@ export default function ResourceUtilizationPage() {
                   </td>
                   <td className="px-4 py-3 text-sm">
                     <span className={`px-2 py-1 text-xs rounded-full ${getStatusColor(r.status)}`}>
-                      {r.status.replace('-', ' ')}
+                      {(r.status ?? '').replace('-', ' ')}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-sm">

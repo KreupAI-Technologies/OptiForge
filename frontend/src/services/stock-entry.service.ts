@@ -194,10 +194,10 @@ class StockEntryService {
     if (filters?.status) entries = entries.filter((e) => e.status === filters.status);
     if (filters?.itemId) entries = entries.filter((e) => e.items.some((i) => i.itemId === filters.itemId));
     if (filters?.search) {
-      const q = filters.search.toLowerCase();
+      const q = (filters.search ?? '').toLowerCase();
       entries = entries.filter(
         (e) =>
-          e.entryNumber.toLowerCase().includes(q) ||
+          (e.entryNumber ?? '').toLowerCase().includes(q) ||
           (e.referenceNumber ?? '').toLowerCase().includes(q),
       );
     }

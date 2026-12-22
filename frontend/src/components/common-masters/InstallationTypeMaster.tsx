@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { manufacturingMastersService, InstallationType as BackendInstallationType } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface InstallationType {
   id: string;
@@ -177,7 +178,7 @@ export default function InstallationTypeMaster() {
       'Inactive': { bg: 'bg-gray-100', text: 'text-gray-800', icon: XCircle },
       'Under Review': { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: Clock }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -203,9 +204,9 @@ export default function InstallationTypeMaster() {
 
   const filteredTypes = useMemo(() => {
     return installationTypes.filter(type => {
-      const matchesSearch = type.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        type.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        type.category.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (type.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (type.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (type.category ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesComplexity = filterComplexity === 'All' || type.complexity === filterComplexity;
       return matchesSearch && matchesComplexity;
     });

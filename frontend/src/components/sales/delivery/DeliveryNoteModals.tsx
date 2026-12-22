@@ -49,7 +49,7 @@ export function NewDeliveryNoteModal({ onClose, onCreated }: { onClose: () => vo
       .deliverable(orderId)
       .then((d) => {
         setLines(d.lines);
-        setQty(Object.fromEntries(d.lines.map((l) => [l.orderItemId, l.remainingQuantity > 0 ? String(l.remainingQuantity) : '0'])));
+        setQty(Object.fromEntries((d.lines ?? []).map((l) => [l.orderItemId, l.remainingQuantity > 0 ? String(l.remainingQuantity) : '0'])));
       })
       .catch((e) => setError(errText(e, 'Failed to load the order lines')));
   }, [orderId]);

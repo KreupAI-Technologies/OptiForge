@@ -231,7 +231,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
     }
     if (!formData.problemStatement.trim()) {
       newErrors.problemStatement = 'Problem statement is required'
-    } else if (formData.problemStatement.trim().length < 20) {
+    } else if ((formData.problemStatement ?? '').trim().length < 20) {
       newErrors.problemStatement = 'Problem statement must be at least 20 characters'
     }
     if (!formData.targetCloseDate) {
@@ -279,7 +279,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
   const handleRemoveTeamMember = (index: number) => {
     setFormData(prev => ({
       ...prev,
-      teamMembers: prev.teamMembers.filter((_, i) => i !== index)
+      teamMembers: (prev.teamMembers ?? []).filter((_, i) => i !== index)
     }))
   }
 
@@ -373,9 +373,9 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
                   <Plus className="w-5 h-5" />
                 </button>
               </div>
-              {formData.teamMembers.length > 0 && (
+              {(formData.teamMembers ?? []).length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                  {formData.teamMembers.map((member, index) => (
+                  {(formData.teamMembers ?? []).map((member, index) => (
                     <div
                       key={index}
                       className="flex items-center space-x-1 bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm"
@@ -416,7 +416,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
                   <p className="text-sm text-red-600">{errors.problemStatement}</p>
                 ) : (
                   <p className="text-xs text-gray-500">
-                    {formData.problemStatement.length} / 20 minimum characters
+                    {(formData.problemStatement ?? []).length} / 20 minimum characters
                   </p>
                 )}
               </div>
@@ -554,8 +554,8 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
   if (!isOpen || !investigation) return null
 
   const allActionsCompleted =
-    investigation.correctiveActions.every(a => a.status === 'completed') &&
-    investigation.preventiveActions.every(a => a.status === 'completed')
+    (investigation.correctiveActions ?? []).every(a => a.status === 'completed') &&
+    (investigation.preventiveActions ?? []).every(a => a.status === 'completed')
 
   const costProgress = investigation.estimatedCost > 0
     ? Math.min(((investigation.actualCost || 0) / investigation.estimatedCost) * 100, 100)
@@ -581,10 +581,10 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
           <div className="flex items-center space-x-4">
             <span className="text-2xl font-bold">{investigation.rcaNumber}</span>
             <span className={`px-3 py-1 rounded-full text-sm border ${getStatusBadgeColor(investigation.status)}`}>
-              {investigation.status.replace('-', ' ').toUpperCase()}
+              {(investigation.status ?? '').replace('-', ' ').toUpperCase()}
             </span>
             <span className={`px-3 py-1 rounded-full text-sm border ${getSeverityBadgeColor(investigation.severity)}`}>
-              {investigation.severity.toUpperCase()}
+              {(investigation.severity ?? '').toUpperCase()}
             </span>
           </div>
         </div>
@@ -621,7 +621,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                 <div className="col-span-2">
                   <label className="text-sm font-medium text-gray-600">Team Members</label>
                   <div className="flex flex-wrap gap-2 mt-1">
-                    {investigation.teamMembers.map((member, index) => (
+                    {(investigation.teamMembers ?? []).map((member, index) => (
                       <span
                         key={index}
                         className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm"
@@ -644,14 +644,14 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
             </div>
 
             {/* Immediate Actions */}
-            {investigation.immediateActions.length > 0 && (
+            {(investigation.immediateActions ?? []).length > 0 && (
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center">
                   <Zap className="w-5 h-5 mr-2 text-blue-600" />
                   Immediate Actions Taken
                 </h3>
                 <ul className="space-y-2">
-                  {investigation.immediateActions.map((action, index) => (
+                  {(investigation.immediateActions ?? []).map((action, index) => (
                     <li key={index} className="flex items-start space-x-2">
                       <CheckCircle2 className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
                       <span className="text-gray-700">{action}</span>
@@ -669,7 +669,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
               >
                 <h3 className="text-lg font-semibold text-gray-800 flex items-center">
                   <Lightbulb className="w-5 h-5 mr-2 text-yellow-600" />
-                  Root Causes ({investigation.rootCauses.length})
+                  Root Causes ({(investigation.rootCauses ?? []).length})
                 </h3>
                 <ChevronRight
                   className={`w-5 h-5 text-gray-600 transition-transform ${
@@ -679,7 +679,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
               </button>
               {expandedSections.rootCauses && (
                 <div className="p-4">
-                  {investigation.rootCauses.length === 0 ? (
+                  {(investigation.rootCauses ?? []).length === 0 ? (
                     <p className="text-gray-500 text-center py-4">No root causes identified yet</p>
                   ) : (
                     <div className="overflow-x-auto">
@@ -693,7 +693,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                           </tr>
                         </thead>
                         <tbody>
-                          {investigation.rootCauses.map((cause) => (
+                          {(investigation.rootCauses ?? []).map((cause) => (
                             <tr key={cause.id} className="border-b border-gray-100 hover:bg-gray-50">
                               <td className="py-3 px-3 text-sm text-gray-900">{cause.cause}</td>
                               <td className="py-3 px-3 text-sm">
@@ -702,7 +702,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                                 </span>
                               </td>
                               <td className="py-3 px-3 text-sm text-gray-600">
-                                Why {cause.whyLevels.length}
+                                Why {(cause.whyLevels ?? []).length}
                               </td>
                               <td className="py-3 px-3 text-sm text-right font-medium text-gray-900">
                                 {cause.contribution}%
@@ -725,7 +725,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
               >
                 <h3 className="text-lg font-semibold text-gray-800 flex items-center">
                   <Settings className="w-5 h-5 mr-2 text-blue-600" />
-                  Corrective Actions ({investigation.correctiveActions.length})
+                  Corrective Actions ({(investigation.correctiveActions ?? []).length})
                 </h3>
                 <ChevronRight
                   className={`w-5 h-5 text-gray-600 transition-transform ${
@@ -735,7 +735,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
               </button>
               {expandedSections.correctiveActions && (
                 <div className="p-4">
-                  {investigation.correctiveActions.length === 0 ? (
+                  {(investigation.correctiveActions ?? []).length === 0 ? (
                     <p className="text-gray-500 text-center py-4">No corrective actions defined yet</p>
                   ) : (
                     <div className="overflow-x-auto">
@@ -750,7 +750,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                           </tr>
                         </thead>
                         <tbody>
-                          {investigation.correctiveActions.map((action) => (
+                          {(investigation.correctiveActions ?? []).map((action) => (
                             <tr key={action.id} className="border-b border-gray-100 hover:bg-gray-50">
                               <td className="py-3 px-3 text-sm text-gray-900">{action.action}</td>
                               <td className="py-3 px-3 text-sm text-gray-600">{action.assignedTo}</td>
@@ -759,7 +759,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                               </td>
                               <td className="py-3 px-3 text-sm">
                                 <span className={`px-2 py-1 rounded-full text-xs border ${getStatusBadgeColor(action.status)}`}>
-                                  {action.status.replace('-', ' ')}
+                                  {(action.status ?? '').replace('-', ' ')}
                                 </span>
                               </td>
                               <td className="py-3 px-3 text-sm text-gray-600">
@@ -783,7 +783,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
               >
                 <h3 className="text-lg font-semibold text-gray-800 flex items-center">
                   <Shield className="w-5 h-5 mr-2 text-green-600" />
-                  Preventive Actions ({investigation.preventiveActions.length})
+                  Preventive Actions ({(investigation.preventiveActions ?? []).length})
                 </h3>
                 <ChevronRight
                   className={`w-5 h-5 text-gray-600 transition-transform ${
@@ -793,7 +793,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
               </button>
               {expandedSections.preventiveActions && (
                 <div className="p-4">
-                  {investigation.preventiveActions.length === 0 ? (
+                  {(investigation.preventiveActions ?? []).length === 0 ? (
                     <p className="text-gray-500 text-center py-4">No preventive actions defined yet</p>
                   ) : (
                     <div className="overflow-x-auto">
@@ -808,7 +808,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                           </tr>
                         </thead>
                         <tbody>
-                          {investigation.preventiveActions.map((action) => (
+                          {(investigation.preventiveActions ?? []).map((action) => (
                             <tr key={action.id} className="border-b border-gray-100 hover:bg-gray-50">
                               <td className="py-3 px-3 text-sm text-gray-900">{action.action}</td>
                               <td className="py-3 px-3 text-sm text-gray-600">{action.assignedTo}</td>
@@ -823,7 +823,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                               </td>
                               <td className="py-3 px-3 text-sm">
                                 <span className={`px-2 py-1 rounded-full text-xs border ${getStatusBadgeColor(action.status)}`}>
-                                  {action.status.replace('-', ' ')}
+                                  {(action.status ?? '').replace('-', ' ')}
                                 </span>
                               </td>
                             </tr>
@@ -1171,7 +1171,7 @@ export const AddRootCauseModal: React.FC<AddRootCauseModalProps> = ({
                   >
                     {index + 1}
                   </div>
-                  <span className="text-xs mt-1 hidden sm:block">{step.label.split(' ')[0]}</span>
+                  <span className="text-xs mt-1 hidden sm:block">{(step.label ?? '').split(' ')[0]}</span>
                 </div>
                 {index < steps.length - 1 && (
                   <div
@@ -1419,7 +1419,7 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
 
     if (!formData.action.trim()) {
       newErrors.action = 'Action description is required'
-    } else if (formData.action.trim().length < 15) {
+    } else if ((formData.action ?? '').trim().length < 15) {
       newErrors.action = 'Action description must be at least 15 characters'
     }
     if (!formData.assignedTo.trim()) {
@@ -1508,7 +1508,7 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
                 <p className="mt-1 text-sm text-red-600">{errors.action}</p>
               ) : (
                 <p className="mt-1 text-xs text-gray-500">
-                  {formData.action.length} / 15 minimum characters
+                  {(formData.action ?? []).length} / 15 minimum characters
                 </p>
               )}
             </div>
@@ -1671,7 +1671,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
 
     if (!formData.action.trim()) {
       newErrors.action = 'Action description is required'
-    } else if (formData.action.trim().length < 15) {
+    } else if ((formData.action ?? '').trim().length < 15) {
       newErrors.action = 'Action description must be at least 15 characters'
     }
     if (!formData.assignedTo.trim()) {
@@ -1772,7 +1772,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                 <p className="mt-1 text-sm text-red-600">{errors.action}</p>
               ) : (
                 <p className="mt-1 text-xs text-gray-500">
-                  {formData.action.length} / 15 minimum characters
+                  {(formData.action ?? []).length} / 15 minimum characters
                 </p>
               )}
             </div>
@@ -2292,7 +2292,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
     }
     if (!formData.lessonsLearned.trim()) {
       newErrors.lessonsLearned = 'Lessons learned are required'
-    } else if (formData.lessonsLearned.trim().length < 50) {
+    } else if ((formData.lessonsLearned ?? '').trim().length < 50) {
       newErrors.lessonsLearned = 'Lessons learned must be at least 50 characters'
     }
     if (!formData.verifiedBy.trim()) {
@@ -2330,8 +2330,8 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
     if (investigation && isOpen) {
       // Calculate total actual cost from all actions
       const totalCost =
-        (investigation.correctiveActions.reduce((sum, a) => sum + (a.actualCost || 0), 0) +
-        investigation.preventiveActions.reduce((sum, a) => sum + (a.actualCost || 0), 0))
+        ((investigation.correctiveActions ?? []).reduce((sum, a) => sum + (a.actualCost || 0), 0) +
+        (investigation.preventiveActions ?? []).reduce((sum, a) => sum + (a.actualCost || 0), 0))
 
       setFormData(prev => ({
         ...prev,
@@ -2343,13 +2343,13 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
 
   if (!isOpen || !investigation) return null
 
-  const allRootCausesIdentified = investigation.rootCauses.length > 0
+  const allRootCausesIdentified = (investigation.rootCauses ?? []).length > 0
   const allCorrectiveActionsCompleted =
-    investigation.correctiveActions.length > 0 &&
-    investigation.correctiveActions.every(a => a.status === 'completed')
+    (investigation.correctiveActions ?? []).length > 0 &&
+    (investigation.correctiveActions ?? []).every(a => a.status === 'completed')
   const allPreventiveActionsCompleted =
-    investigation.preventiveActions.length > 0 &&
-    investigation.preventiveActions.every(a => a.status === 'completed')
+    (investigation.preventiveActions ?? []).length > 0 &&
+    (investigation.preventiveActions ?? []).every(a => a.status === 'completed')
 
   const canVerify =
     allRootCausesIdentified &&
@@ -2389,7 +2389,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                     <XCircle className="w-5 h-5 text-red-600" />
                   )}
                   <span className={allRootCausesIdentified ? 'text-green-700' : 'text-red-700'}>
-                    All root causes identified ({investigation.rootCauses.length} total)
+                    All root causes identified ({(investigation.rootCauses ?? []).length} total)
                   </span>
                 </div>
                 <div className="flex items-center space-x-3">
@@ -2399,7 +2399,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                     <XCircle className="w-5 h-5 text-red-600" />
                   )}
                   <span className={allCorrectiveActionsCompleted ? 'text-green-700' : 'text-red-700'}>
-                    All corrective actions completed ({investigation.correctiveActions.length} total)
+                    All corrective actions completed ({(investigation.correctiveActions ?? []).length} total)
                   </span>
                 </div>
                 <div className="flex items-center space-x-3">
@@ -2409,7 +2409,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                     <XCircle className="w-5 h-5 text-red-600" />
                   )}
                   <span className={allPreventiveActionsCompleted ? 'text-green-700' : 'text-red-700'}>
-                    All preventive actions completed ({investigation.preventiveActions.length} total)
+                    All preventive actions completed ({(investigation.preventiveActions ?? []).length} total)
                   </span>
                 </div>
               </div>
@@ -2526,7 +2526,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                 <p className="mt-1 text-sm text-red-600">{errors.lessonsLearned}</p>
               ) : (
                 <p className="mt-1 text-xs text-gray-500">
-                  {formData.lessonsLearned.length} / 50 minimum characters
+                  {(formData.lessonsLearned ?? []).length} / 50 minimum characters
                 </p>
               )}
             </div>

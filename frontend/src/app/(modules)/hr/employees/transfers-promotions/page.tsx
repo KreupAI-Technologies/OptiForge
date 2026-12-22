@@ -113,8 +113,8 @@ export default function TransfersPromotionsPage() {
 
   const filteredData = useMemo(() => {
     return transfersPromotions.filter(tp => {
-      const matchesSearch = tp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          tp.employeeCode.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (tp.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (tp.employeeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = selectedType === 'all' || tp.type === selectedType;
       const matchesStatus = selectedStatus === 'all' || tp.status === selectedStatus;
       return matchesSearch && matchesType && matchesStatus;

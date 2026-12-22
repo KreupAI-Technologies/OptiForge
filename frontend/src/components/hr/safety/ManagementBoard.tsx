@@ -330,7 +330,7 @@ export default function ManagementBoard({ view, title, subtitle }: { view: Manag
                 </td>
                 <td className="px-3 py-2 text-xs max-w-sm">
                   {m.meta?.minutes ?? '—'}
-                  {m.meta?.attendees && <div className="text-gray-500">{m.meta.attendees.length} attended · {m.meta.actionCount ?? 0} action(s)</div>}
+                  {m.meta?.attendees && <div className="text-gray-500">{(m.meta.attendees ?? []).length} attended · {m.meta.actionCount ?? 0} action(s)</div>}
                 </td>
                 <td className="px-3 py-2">
                   <Pill value={m.status} />
@@ -487,7 +487,7 @@ function PolicyDialog({ row, ...p }: { row?: ManagementRecord } & P<PolicyInput>
       submitLabel="Save draft"
       wide
       onSubmit={() =>
-        p.onSave({ title: f.title.trim(), category: f.category, owner: f.owner.trim(), description: f.description.trim() || undefined, reviewEveryMonths: Number(f.reviewEveryMonths) || 12 })
+        p.onSave({ title: (f.title ?? '').trim(), category: f.category, owner: (f.owner ?? '').trim(), description: (f.description ?? '').trim() || undefined, reviewEveryMonths: Number(f.reviewEveryMonths) || 12 })
       }
     >
       <Field label="Title">
@@ -527,14 +527,14 @@ function TrainingDialog(p: P<Parameters<typeof SafetyManagementService.scheduleT
       submitLabel="Schedule"
       onSubmit={() =>
         p.onSave({
-          title: f.title.trim(),
+          title: (f.title ?? '').trim(),
           category: f.category,
-          memberName: f.memberName.trim(),
-          department: f.department.trim() || undefined,
-          trainer: f.trainer.trim(),
+          memberName: (f.memberName ?? '').trim(),
+          department: (f.department ?? '').trim() || undefined,
+          trainer: (f.trainer ?? '').trim(),
           scheduledDate: f.scheduledDate,
           validityMonths: Number(f.validityMonths) || 12,
-          duration: f.duration.trim() || undefined,
+          duration: (f.duration ?? '').trim() || undefined,
         })
       }
     >
@@ -619,7 +619,7 @@ function MemberDialog(p: P<{ memberName: string; role: string; department?: stri
       busy={p.busy}
       error={p.error}
       submitLabel="Add"
-      onSubmit={() => p.onSave({ memberName: f.memberName.trim(), role: f.role, department: f.department.trim() || undefined, termEnds: f.termEnds })}
+      onSubmit={() => p.onSave({ memberName: (f.memberName ?? '').trim(), role: f.role, department: (f.department ?? '').trim() || undefined, termEnds: f.termEnds })}
     >
       <div className="grid grid-cols-2 gap-2">
         <Field label="Name">
@@ -653,7 +653,7 @@ function MeetingDialog(p: P<{ title: string; scheduledDate: string; time?: strin
       busy={p.busy}
       error={p.error}
       submitLabel="Schedule"
-      onSubmit={() => p.onSave({ title: f.title.trim(), scheduledDate: f.scheduledDate, time: f.time || undefined, room: f.room.trim() || undefined, agenda: f.agenda.trim() || undefined })}
+      onSubmit={() => p.onSave({ title: (f.title ?? '').trim(), scheduledDate: f.scheduledDate, time: f.time || undefined, room: (f.room ?? '').trim() || undefined, agenda: (f.agenda ?? '').trim() || undefined })}
     >
       <Field label="Title">
         <input className={inputCls} required value={f.title} onChange={set('title')} />
@@ -693,7 +693,7 @@ function MinutesDialog({ row, members, ...p }: { row: ManagementRecord; members:
         p.onSave({
           minutes: minutes.trim(),
           attendees: attendees.split(',').map((s) => s.trim()).filter(Boolean),
-          actions: items.filter((i) => i.title.trim()),
+          actions: items.filter((i) => (i.title ?? '').trim()),
         })
       }
     >

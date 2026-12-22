@@ -82,17 +82,17 @@ export function ResolveShortageModal({ isOpen, onClose, onResolve, shortage }: R
               </div>
               <div>
                 <p className="text-sm text-red-600 mb-1">Shortage Quantity</p>
-                <p className="font-bold text-red-900">{shortage.shortageQuantity.toLocaleString()} {shortage.uom}</p>
+                <p className="font-bold text-red-900">{(shortage.shortageQuantity ?? 0).toLocaleString()} {shortage.uom}</p>
               </div>
               <div>
                 <p className="text-sm text-red-600 mb-1">Impact Value</p>
-                <p className="font-bold text-red-900">₹{shortage.estimatedImpactValue.toLocaleString()}</p>
+                <p className="font-bold text-red-900">₹{(shortage.estimatedImpactValue ?? 0).toLocaleString()}</p>
               </div>
             </div>
             <div className="mt-3">
               <p className="text-sm text-red-600 mb-2">Affected Work Orders</p>
               <div className="flex flex-wrap gap-2">
-                {shortage.affectedWorkOrders.map((wo, idx) => (
+                {(shortage.affectedWorkOrders ?? []).map((wo, idx) => (
                   <span key={idx} className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-medium">
                     {wo}
                   </span>
@@ -130,7 +130,7 @@ export function ResolveShortageModal({ isOpen, onClose, onResolve, shortage }: R
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
             >
               <option value={shortage.preferredSupplier}>{shortage.preferredSupplier} (Preferred)</option>
-              {shortage.alternativeSuppliers.map((supplier, idx) => (
+              {(shortage.alternativeSuppliers ?? []).map((supplier, idx) => (
                 <option key={idx} value={supplier}>{supplier} (Alternative)</option>
               ))}
             </select>
@@ -305,7 +305,7 @@ export function CreateEmergencyPOModal({ isOpen, onClose, onCreate, shortage }: 
               </div>
               <div>
                 <p className="text-sm text-orange-600 mb-1">Shortage Amount</p>
-                <p className="font-bold text-orange-900">{shortage.shortageQuantity.toLocaleString()} {shortage.uom}</p>
+                <p className="font-bold text-orange-900">{(shortage.shortageQuantity ?? 0).toLocaleString()} {shortage.uom}</p>
               </div>
             </div>
           </div>
@@ -329,7 +329,7 @@ export function CreateEmergencyPOModal({ isOpen, onClose, onCreate, shortage }: 
                 {shortage.uom}
               </div>
             </div>
-            <p className="text-xs text-gray-500 mt-1">Minimum required: {shortage.shortageQuantity.toLocaleString()} {shortage.uom}</p>
+            <p className="text-xs text-gray-500 mt-1">Minimum required: {(shortage.shortageQuantity ?? 0).toLocaleString()} {shortage.uom}</p>
           </div>
 
           {/* Supplier Selection */}
@@ -353,7 +353,7 @@ export function CreateEmergencyPOModal({ isOpen, onClose, onCreate, shortage }: 
                   <p className="text-xs text-gray-600">Lead time: {shortage.currentLeadTime} days | Established relationship</p>
                 </div>
               </label>
-              {shortage.alternativeSuppliers.map((supplier, idx) => (
+              {(shortage.alternativeSuppliers ?? []).map((supplier, idx) => (
                 <label key={idx} className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-300 hover:bg-gray-50">
                   <input
                     type="radio"
@@ -391,7 +391,7 @@ export function CreateEmergencyPOModal({ isOpen, onClose, onCreate, shortage }: 
                 {po.expediteShipping && (
                   <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
                     <p className="text-sm font-medium text-orange-900 mb-1">Premium Freight Cost Estimate</p>
-                    <p className="text-2xl font-bold text-orange-600">₹{po.premiumFreightCost.toLocaleString()}</p>
+                    <p className="text-2xl font-bold text-orange-600">₹{(po.premiumFreightCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-orange-700 mt-1">Based on expedited shipping rates and quantity</p>
                   </div>
                 )}
@@ -516,11 +516,11 @@ export function ViewImpactAnalysisModal({ isOpen, onClose, shortage }: ViewImpac
 
   if (!isOpen || !shortage) return null
 
-  const totalQty = shortage.affectedWorkOrders.reduce((sum, no) => {
+  const totalQty = (shortage.affectedWorkOrders ?? []).reduce((sum, no) => {
     const wo = workOrders.find((w) => w.workOrderNumber === no)
     return sum + (Number(wo?.plannedQuantity) || 0)
   }, 0)
-  const affectedWorkOrders: WorkOrderImpact[] = shortage.affectedWorkOrders.map((no) => {
+  const affectedWorkOrders: WorkOrderImpact[] = (shortage.affectedWorkOrders ?? []).map((no) => {
     const wo = workOrders.find((w) => w.workOrderNumber === no)
     const quantity = Number(wo?.plannedQuantity) || 0
     const due = wo?.requiredByDate || wo?.plannedEndDate
@@ -589,11 +589,11 @@ export function ViewImpactAnalysisModal({ isOpen, onClose, shortage }: ViewImpac
               </div>
               <div>
                 <p className="text-sm text-yellow-600 mb-1">Shortage Quantity</p>
-                <p className="font-bold text-yellow-900">{shortage.shortageQuantity.toLocaleString()} {shortage.uom}</p>
+                <p className="font-bold text-yellow-900">{(shortage.shortageQuantity ?? 0).toLocaleString()} {shortage.uom}</p>
               </div>
               <div>
                 <p className="text-sm text-yellow-600 mb-1">Affected WOs</p>
-                <p className="font-bold text-yellow-900">{shortage.affectedWorkOrders.length}</p>
+                <p className="font-bold text-yellow-900">{(shortage.affectedWorkOrders ?? []).length}</p>
               </div>
               <div>
                 <p className="text-sm text-yellow-600 mb-1">Lead Time</p>
@@ -683,7 +683,7 @@ export function ViewImpactAnalysisModal({ isOpen, onClose, shortage }: ViewImpac
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
                     <div>
                       <p className="text-gray-500">Quantity</p>
-                      <p className="font-semibold text-gray-900">{wo.quantity.toLocaleString()} units</p>
+                      <p className="font-semibold text-gray-900">{(wo.quantity ?? 0).toLocaleString()} units</p>
                     </div>
                     <div>
                       <p className="text-gray-500">Due Date</p>

@@ -91,10 +91,10 @@ export default function CrossDockPage() {
 
   const filteredOps = crossDockOps.filter(op => {
     const matchesSearch =
-      op.operationNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      op.inboundVehicle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      op.outboundVehicle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      op.destination.toLowerCase().includes(searchTerm.toLowerCase());
+      (op.operationNo ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (op.inboundVehicle ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (op.outboundVehicle ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (op.destination ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || op.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || op.priority === priorityFilter;
@@ -287,7 +287,7 @@ export default function CrossDockPage() {
                     {op.status}
                   </span>
                   <span className={`text-sm font-medium ${getPriorityColor(op.priority)}`}>
-                    {op.priority.toUpperCase()} PRIORITY
+                    {(op.priority ?? '').toUpperCase()} PRIORITY
                   </span>
                 </div>
                 <p className="text-sm text-gray-600">Destination: <span className="font-semibold text-blue-600">{op.destination}</span></p>
@@ -362,11 +362,11 @@ export default function CrossDockPage() {
               <div className="grid grid-cols-3 gap-3 text-xs">
                 <div>
                   <p className="text-gray-500">Receipt Time</p>
-                  <p className="font-medium text-gray-900">{op.receiptTime.split(' ')[1]}</p>
+                  <p className="font-medium text-gray-900">{(op.receiptTime ?? '').split(' ')[1]}</p>
                 </div>
                 <div>
                   <p className="text-gray-500">Dispatch Time</p>
-                  <p className="font-medium text-gray-900">{op.dispatchTime.split(' ')[1]}</p>
+                  <p className="font-medium text-gray-900">{(op.dispatchTime ?? '').split(' ')[1]}</p>
                 </div>
                 <div>
                   <p className="text-gray-500">Dwell Time</p>
@@ -378,7 +378,7 @@ export default function CrossDockPage() {
             </div>
 
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
-              <p className="text-xs text-yellow-600 font-medium mb-1">Orders: {op.orderNos.join(', ')}</p>
+              <p className="text-xs text-yellow-600 font-medium mb-1">Orders: {(op.orderNos ?? []).join(', ')}</p>
               <p className="text-sm text-yellow-900">{op.notes}</p>
             </div>
 

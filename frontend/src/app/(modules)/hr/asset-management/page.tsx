@@ -118,7 +118,7 @@ function AsyncTable<T>({
                   </div>
                 </td>
               </tr>
-            ) : state.data.length === 0 ? (
+            ) : (state.data ?? []).length === 0 ? (
               <tr>
                 <td colSpan={colSpan} className="px-4 py-8 text-center text-gray-500">
                   {emptyText}
@@ -486,7 +486,7 @@ function ReportsSection({
         'Asset Register',
         ['Asset Tag', 'Name', 'Category', 'Serial', 'Purchase Date', 'Cost', 'Status'],
         7,
-        d.register.map((r, i) => (
+        (d.register ?? []).map((r, i) => (
           <tr key={`${r.assetTag}-${i}`} className="hover:bg-gray-750">
             <td className="px-4 py-3 text-blue-400 font-mono text-sm">{r.assetTag}</td>
             <td className="px-4 py-3 text-white">{r.assetName}</td>
@@ -497,14 +497,14 @@ function ReportsSection({
             <td className="px-4 py-3">{statusPill(r.status)}</td>
           </tr>
         )),
-        d.register.length === 0,
+        (d.register ?? []).length === 0,
       );
     case 'allocation_report':
       return wrap(
         'Allocation Report',
         ['Category', 'Total', 'Allocated', 'Available', 'Maintenance', 'Utilization'],
         6,
-        d.allocation.map((r, i) => (
+        (d.allocation ?? []).map((r, i) => (
           <tr key={`${r.category}-${i}`} className="hover:bg-gray-750">
             <td className="px-4 py-3 text-white">{r.category}</td>
             <td className="px-4 py-3 text-gray-300">{r.total}</td>
@@ -514,14 +514,14 @@ function ReportsSection({
             <td className="px-4 py-3 text-gray-300">{r.utilization}%</td>
           </tr>
         )),
-        d.allocation.length === 0,
+        (d.allocation ?? []).length === 0,
       );
     case 'employee_assets':
       return wrap(
         'Employee Assets',
         ['Employee', 'Code', 'Department', 'Total Assets', 'Total Value', 'Location'],
         6,
-        d.employee.map((r, i) => (
+        (d.employee ?? []).map((r, i) => (
           <tr key={`${r.employeeCode}-${i}`} className="hover:bg-gray-750">
             <td className="px-4 py-3 text-white">{r.employeeName}</td>
             <td className="px-4 py-3 text-gray-300">{r.employeeCode || '-'}</td>
@@ -531,14 +531,14 @@ function ReportsSection({
             <td className="px-4 py-3 text-gray-300">{r.location || '-'}</td>
           </tr>
         )),
-        d.employee.length === 0,
+        (d.employee ?? []).length === 0,
       );
     case 'department_assets':
       return wrap(
         'Department Assets',
         ['Department', 'Employees', 'Laptops', 'Desktops', 'Mobiles', 'Value', 'Per Employee'],
         7,
-        d.department.map((r, i) => (
+        (d.department ?? []).map((r, i) => (
           <tr key={`${r.department}-${i}`} className="hover:bg-gray-750">
             <td className="px-4 py-3 text-white">{r.department}</td>
             <td className="px-4 py-3 text-gray-300">{r.employees}</td>
@@ -549,14 +549,14 @@ function ReportsSection({
             <td className="px-4 py-3 text-gray-300">{r.assetsPerEmployee}</td>
           </tr>
         )),
-        d.department.length === 0,
+        (d.department ?? []).length === 0,
       );
     case 'maintenance_costs':
       return wrap(
         'Maintenance Costs',
         ['Category', 'Purchase Cost', 'Maintenance Cost', 'Total Cost', 'Monthly Avg', 'Trend'],
         6,
-        d.costs.map((r, i) => (
+        (d.costs ?? []).map((r, i) => (
           <tr key={`${r.category}-${i}`} className="hover:bg-gray-750">
             <td className="px-4 py-3 text-white">{r.category}</td>
             <td className="px-4 py-3 text-gray-300">{money(r.purchaseCost)}</td>
@@ -566,7 +566,7 @@ function ReportsSection({
             <td className="px-4 py-3 text-gray-300 capitalize">{r.trend}</td>
           </tr>
         )),
-        d.costs.length === 0,
+        (d.costs ?? []).length === 0,
       );
     default:
       return null;

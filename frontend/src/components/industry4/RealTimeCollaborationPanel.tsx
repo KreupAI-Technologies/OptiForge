@@ -219,11 +219,11 @@ const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({
 
           {/* Active Users on Resource */}
           <div className="flex items-center gap-2 mt-2">
-            {resource.editors.length > 0 && (
+            {(resource.editors ?? []).length > 0 && (
               <div className="flex items-center gap-1">
                 <span className="text-xs text-amber-600 font-medium">Editing:</span>
                 <div className="flex -space-x-2">
-                  {resource.editors.map(user => (
+                  {(resource.editors ?? []).map(user => (
                     <div
                       key={user.id}
                       className="w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center text-white text-xs font-medium border-2 border-white"
@@ -235,11 +235,11 @@ const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({
                 </div>
               </div>
             )}
-            {resource.viewers.length > 0 && (
+            {(resource.viewers ?? []).length > 0 && (
               <div className="flex items-center gap-1">
                 <span className="text-xs text-blue-600 font-medium">Viewing:</span>
                 <div className="flex -space-x-2">
-                  {resource.viewers.map(user => (
+                  {(resource.viewers ?? []).map(user => (
                     <div
                       key={user.id}
                       className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-medium border-2 border-white"

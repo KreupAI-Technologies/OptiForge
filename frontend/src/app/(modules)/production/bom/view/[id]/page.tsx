@@ -41,6 +41,7 @@ import {
   Link2,
   Activity,
 } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 interface BOMComponent {
   id: string;
@@ -228,7 +229,7 @@ function normaliseBom(r: any, id: string): BOM {
       scrapPercent: Number(it?.scrapPercentage ?? 0),
       isRequired: true,
       isPhantom: false,
-      alternatives: Array.isArray(it?.alternatives) ? it.alternatives.map((a: any) => a?.itemCode).filter(Boolean) : [],
+      alternatives: Array.isArray(it?.alternatives) ? (it.alternatives ?? []).map((a: any) => a?.itemCode).filter(Boolean) : [],
       children: [],
     });
   }
@@ -395,8 +396,8 @@ export default function BOMViewPage() {
 
   const renderComponentTreeRow = (component: BOMComponent): JSX.Element[] => {
     const isExpanded = expandedComponents.has(component.id);
-    const hasChildren = component.children && component.children.length > 0;
-    const StockIcon = stockStatusIcons[component.stockStatus];
+    const hasChildren = component.children && (component.children ?? []).length > 0;
+    const StockIcon = lookup(stockStatusIcons, component.stockStatus);
 
     const rows: JSX.Element[] = [
       <tr key={component.id} className="hover:bg-gray-50 border-b border-gray-200">
@@ -458,13 +459,13 @@ export default function BOMViewPage() {
         <td className="px-4 py-3 text-right">
           <div className="flex items-center justify-end text-gray-900">
             <IndianRupee className="h-3.5 w-3.5" />
-            <span className="font-semibold">{component.costPerUnit.toFixed(2)}</span>
+            <span className="font-semibold">{Number(component.costPerUnit ?? 0).toFixed(2)}</span>
           </div>
         </td>
         <td className="px-4 py-3 text-right">
           <div className="flex items-center justify-end text-blue-900 font-bold">
             <IndianRupee className="h-4 w-4" />
-            <span>{component.extendedCost.toFixed(2)}</span>
+            <span>{Number(component.extendedCost ?? 0).toFixed(2)}</span>
           </div>
         </td>
         <td className="px-4 py-3 text-center">
@@ -474,9 +475,9 @@ export default function BOMViewPage() {
           </span>
         </td>
         <td className="px-4 py-3">
-          {component.alternatives && component.alternatives.length > 0 && (
+          {component.alternatives && (component.alternatives ?? []).length > 0 && (
             <div className="text-xs text-gray-600">
-              {component.alternatives.map((alt, idx) => (
+              {(component.alternatives ?? []).map((alt, idx) => (
                 <div key={idx} className="flex items-center space-x-1">
                   <Link2 className="h-3 w-3" />
                   <span>{alt}</span>
@@ -489,7 +490,7 @@ export default function BOMViewPage() {
     ];
 
     if (isExpanded && hasChildren && component.children) {
-      component.children.forEach((child) => {
+      (component.children ?? []).forEach((child) => {
         rows.push(...renderComponentTreeRow(child));
       });
     }
@@ -676,7 +677,7 @@ export default function BOMViewPage() {
               <p className="text-sm font-medium text-green-600">Total Cost</p>
               <div className="flex items-center text-2xl font-bold text-green-900 mt-1">
                 <IndianRupee className="h-5 w-5" />
-                <span>{bom.totalCost.toFixed(2)}</span>
+                <span>{Number(bom.totalCost ?? 0).toFixed(2)}</span>
               </div>
             </div>
             <IndianRupee className="h-8 w-8 text-green-600" />
@@ -909,14 +910,14 @@ export default function BOMViewPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {bom.components.length === 0 && (
+                  {(bom.components ?? []).length === 0 && (
                     <tr>
                       <td colSpan={10} className="px-4 py-6 text-center text-sm text-gray-500">
                         No components found for this BOM.
                       </td>
                     </tr>
                   )}
-                  {bom.components.map((component) => renderComponentTreeRow(component))}
+                  {(bom.components ?? []).map((component) => renderComponentTreeRow(component))}
                 </tbody>
                 <tfoot className="bg-gray-50 border-t-2 border-gray-300">
                   <tr>
@@ -1065,7 +1066,7 @@ export default function BOMViewPage() {
                               wo.status === 'completed' ? 'bg-green-100 text-green-700' :
                                 'bg-blue-100 text-blue-700'
                             }`}>
-                            {wo.status.charAt(0).toUpperCase() + wo.status.slice(1)}
+                            {(wo.status ?? '').charAt(0).toUpperCase() + wo.status.slice(1)}
                           </span>
                         </td>
                         <td className="px-4 py-3">

@@ -589,7 +589,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="font-medium text-gray-700">Transfer Type:</span>
-                    <span className="ml-2 text-gray-900">{formData.transferType.replace('-', ' ').toUpperCase()}</span>
+                    <span className="ml-2 text-gray-900">{(formData.transferType ?? '').replace('-', ' ').toUpperCase()}</span>
                   </div>
                   <div>
                     <span className="font-medium text-gray-700">Priority:</span>
@@ -762,7 +762,7 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
             <div className="text-right text-sm text-gray-600">
               <div><span className="font-medium">Transfer Date:</span> {transfer.transferDate}</div>
               <div><span className="font-medium">Expected Delivery:</span> {transfer.expectedDelivery}</div>
-              {transfer.value && <div className="text-lg font-bold text-gray-900 mt-2">${transfer.value.toLocaleString()}</div>}
+              {transfer.value && <div className="text-lg font-bold text-gray-900 mt-2">${(transfer.value ?? 0).toLocaleString()}</div>}
             </div>
           </div>
 
@@ -814,7 +814,7 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {transfer.items.map((item, index) => (
+                  {(transfer.items ?? []).map((item, index) => (
                     <tr key={index}>
                       <td className="px-4 py-3 text-sm font-medium text-gray-900">{item.itemCode}</td>
                       <td className="px-4 py-3 text-sm text-gray-900">{item.itemName}</td>
@@ -828,7 +828,7 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
                           item.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                           'bg-gray-100 text-gray-800'
                         }`}>
-                          {item.status.toUpperCase()}
+                          {(item.status ?? '').toUpperCase()}
                         </span>
                       </td>
                     </tr>
@@ -842,7 +842,7 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
           <div>
             <h3 className="text-lg font-semibold text-gray-900 mb-3">Transfer Timeline</h3>
             <div className="space-y-2">
-              {transfer.timeline.map((event, index) => (
+              {(transfer.timeline ?? []).map((event, index) => (
                 <div key={index} className="flex items-start">
                   <div className="flex-shrink-0">
                     <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
@@ -1029,7 +1029,7 @@ export const ApproveTransferModal: React.FC<ApproveTransferModalProps> = ({
               </div>
               <div>
                 <span className="text-gray-600">Items Count:</span>
-                <span className="ml-2 font-medium text-gray-900">{transfer.items.length}</span>
+                <span className="ml-2 font-medium text-gray-900">{(transfer.items ?? []).length}</span>
               </div>
               <div>
                 <span className="text-gray-600">Total Value:</span>
@@ -1210,7 +1210,7 @@ export const DispatchTransferModal: React.FC<DispatchTransferModalProps> = ({
     })
   }
 
-  const allItemsVerified = transfer.items.every((item) => itemsChecklist[item.itemCode]?.packed)
+  const allItemsVerified = (transfer.items ?? []).every((item) => itemsChecklist[item.itemCode]?.packed)
 
   const handleSubmit = () => {
     if (!formData.carrier) {
@@ -1318,7 +1318,7 @@ export const DispatchTransferModal: React.FC<DispatchTransferModalProps> = ({
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {transfer.items.map((item) => (
+                  {(transfer.items ?? []).map((item) => (
                     <tr key={item.itemCode}>
                       <td className="px-4 py-3 text-sm text-gray-900">{item.itemName}</td>
                       <td className="px-4 py-3 text-sm text-gray-900">{item.quantity} {item.uom}</td>
@@ -1420,7 +1420,7 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
   if (!isOpen || !transfer) return null
 
   const updateReceivedItem = (itemCode: string, field: keyof ReceiveTransferItem, value: any) => {
-    const item = transfer.items.find((i) => i.itemCode === itemCode)
+    const item = (transfer.items ?? []).find((i) => i.itemCode === itemCode)
     if (!item) return
 
     setReceivedItems({
@@ -1439,7 +1439,7 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
     (item) => item.receivedQuantity !== item.sentQuantity
   )
 
-  const allItemsConfirmed = transfer.items.every((item) => receivedItems[item.itemCode]?.confirmed)
+  const allItemsConfirmed = (transfer.items ?? []).every((item) => receivedItems[item.itemCode]?.confirmed)
 
   const handleSubmit = (isPartial: boolean) => {
     if (!formData.receivedBy) {
@@ -1552,7 +1552,7 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {transfer.items.map((item) => {
+                  {(transfer.items ?? []).map((item) => {
                     const receivedItem = receivedItems[item.itemCode] || {
                       itemId: item.itemCode,
                       sentQuantity: item.quantity,
@@ -1622,7 +1622,7 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
                 .map((item) => (
                   <div key={item.itemId} className="mb-2 pb-4 border-b border-yellow-300 last:border-b-0">
                     <p className="font-medium text-gray-900 mb-3">
-                      {transfer.items.find((i) => i.itemCode === item.itemId)?.itemName} (Diff: {item.receivedQuantity - item.sentQuantity})
+                      {(transfer.items ?? []).find((i) => i.itemCode === item.itemId)?.itemName} (Diff: {item.receivedQuantity - item.sentQuantity})
                     </p>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
@@ -1809,8 +1809,8 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
   }
 
   const visibleTransfers = transfers.filter((t) => {
-    if (filters.status.length > 0 && !filters.status.includes(t.status)) return false
-    if (filters.priority.length > 0 && !filters.priority.includes(t.priority)) return false
+    if ((filters.status ?? []).length > 0 && !filters.status.includes(t.status)) return false
+    if ((filters.priority ?? []).length > 0 && !filters.priority.includes(t.priority)) return false
     if (filters.fromLocation && t.fromLocation.warehouse !== filters.fromLocation) return false
     if (filters.toLocation && t.toLocation.warehouse !== filters.toLocation) return false
     return true
@@ -1985,7 +1985,7 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
                           <span>{transfer.toLocation.warehouse}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{transfer.items.length || 'N/A'}</td>
+                      <td className="px-4 py-3 text-sm text-gray-900">{(transfer.items ?? []).length || 'N/A'}</td>
                       <td className="px-4 py-3">
                         <StatusBadge status={transfer.status} />
                       </td>

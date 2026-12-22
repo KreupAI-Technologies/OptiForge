@@ -89,25 +89,25 @@ export default function PettyCashReport() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard
                     title="Opening Balance"
-                    value={`$${data.openingBalance.toLocaleString()}`}
+                    value={`$${(data.openingBalance ?? 0).toLocaleString()}`}
                     color="blue"
                     onClick={() => router.push('/reports/accounts/petty-cash/transactions')}
                 />
                 <ClickableKPICard
                     title="Total Disbursed"
-                    value={`$${data.totalDisbursed.toLocaleString()}`}
+                    value={`$${(data.totalDisbursed ?? 0).toLocaleString()}`}
                     color="red"
                     onClick={() => router.push('/reports/accounts/petty-cash/transactions?type=Disbursement')}
                 />
                 <ClickableKPICard
                     title="Replenished"
-                    value={`$${data.totalReplenished.toLocaleString()}`}
+                    value={`$${(data.totalReplenished ?? 0).toLocaleString()}`}
                     color="green"
                     onClick={() => router.push('/reports/accounts/petty-cash/transactions?type=Replenishment')}
                 />
                 <ClickableKPICard
                     title="Closing Balance"
-                    value={`$${data.closingBalance.toLocaleString()}`}
+                    value={`$${(data.closingBalance ?? 0).toLocaleString()}`}
                     color="purple"
                     onClick={() => router.push('/reports/accounts/petty-cash/transactions')}
                 />
@@ -118,7 +118,7 @@ export default function PettyCashReport() {
                     <CardHeader><CardTitle>Expenses by Category</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {data.byCategory.map((item) => (
+                            {(data.byCategory ?? []).map((item) => (
                                 <div key={item.id} className="cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/accounts/petty-cash/transactions?category=${item.category}`)}>
                                     <div className="flex justify-between mb-2">
                                         <span className="font-medium">{item.category}</span>
@@ -137,10 +137,10 @@ export default function PettyCashReport() {
                     <CardHeader><CardTitle>Cash Flow Summary</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Opening Balance:</span><span className="font-semibold">${data.openingBalance.toLocaleString()}</span></div>
-                            <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Total Disbursed:</span><span className="font-semibold text-red-600">-${data.totalDisbursed.toLocaleString()}</span></div>
-                            <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Replenished:</span><span className="font-semibold text-green-600">+${data.totalReplenished.toLocaleString()}</span></div>
-                            <div className="flex justify-between pt-2 font-bold text-lg"><span>Closing Balance:</span><span className="text-purple-600">${data.closingBalance.toLocaleString()}</span></div>
+                            <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Opening Balance:</span><span className="font-semibold">${(data.openingBalance ?? 0).toLocaleString()}</span></div>
+                            <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Total Disbursed:</span><span className="font-semibold text-red-600">-${(data.totalDisbursed ?? 0).toLocaleString()}</span></div>
+                            <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Replenished:</span><span className="font-semibold text-green-600">+${(data.totalReplenished ?? 0).toLocaleString()}</span></div>
+                            <div className="flex justify-between pt-2 font-bold text-lg"><span>Closing Balance:</span><span className="text-purple-600">${(data.closingBalance ?? 0).toLocaleString()}</span></div>
                         </div>
                     </CardContent>
                 </Card>
@@ -159,7 +159,7 @@ export default function PettyCashReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.recentTransactions.map((txn) => (
+                            {(data.recentTransactions ?? []).map((txn) => (
                                 <ClickableTableRow
                                     key={txn.id}
                                     onClick={() => router.push(`/finance/petty-cash`)}

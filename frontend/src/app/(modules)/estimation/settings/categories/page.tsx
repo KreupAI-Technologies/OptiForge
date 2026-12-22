@@ -115,9 +115,9 @@ export default function EstimationCategoriesPage() {
 
   const filteredCategories = categories.filter(category => {
     const matchesSearch =
-      category.categoryCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      category.categoryName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      category.description.toLowerCase().includes(searchTerm.toLowerCase());
+      (category.categoryCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (category.categoryName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (category.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = filterStatus === 'all' || category.status === filterStatus;
 
@@ -385,10 +385,10 @@ export default function EstimationCategoriesPage() {
                     <span className="text-sm text-gray-900">{category.parentCategory}</span>
                   </td>
                   <td className="px-4 py-4">
-                    <div className="text-sm font-medium text-gray-900">{category.defaultMarkup.toFixed(1)}%</div>
+                    <div className="text-sm font-medium text-gray-900">{Number(category.defaultMarkup ?? 0).toFixed(1)}%</div>
                   </td>
                   <td className="px-4 py-4">
-                    <div className="text-sm text-gray-900">₹{category.minimumOrderValue.toLocaleString()}</div>
+                    <div className="text-sm text-gray-900">₹{(category.minimumOrderValue ?? 0).toLocaleString()}</div>
                   </td>
                   <td className="px-4 py-4">
                     <div className="text-sm text-gray-900">{category.standardLeadTime} days</div>

@@ -83,7 +83,7 @@ export default function ProjectDashboardPage() {
           'not-started': 'Not Started',
           closed: 'Completed',
         };
-        const projects: RecentProject[] = perf.projects.map((p) => ({
+        const projects: RecentProject[] = (perf.projects ?? []).map((p) => ({
           id: p.id,
           name: p.projectName,
           progress: p.progress,

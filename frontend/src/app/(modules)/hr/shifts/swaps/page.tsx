@@ -57,7 +57,7 @@ export default function ShiftSwapsPage() {
         }
         setSaving(true); setActionError(null);
         try {
-            await HrShiftsService.createShiftSwap({ ...form, reason: form.reason.trim() });
+            await HrShiftsService.createShiftSwap({ ...form, reason: (form.reason ?? '').trim() });
             setShowForm(false);
             setForm({ ...emptyForm });
             setReloadKey((k) => k + 1);
@@ -119,8 +119,8 @@ export default function ShiftSwapsPage() {
     }, [reloadKey]);
 
     const filteredSwaps = swaps.filter(swap => {
-        const matchesSearch = swap.requesterName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            swap.targetName.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = (swap.requesterName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (swap.targetName ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesStatus = statusFilter === 'all' || swap.status === statusFilter;
         return matchesSearch && matchesStatus;
     });
@@ -250,7 +250,7 @@ export default function ShiftSwapsPage() {
                                         <div className="flex-1 bg-gray-700/30 rounded-lg p-4">
                                             <div className="flex items-center gap-3 mb-2">
                                                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
-                                                    {swap.requesterName.charAt(0)}
+                                                    {(swap.requesterName ?? '').charAt(0)}
                                                 </div>
                                                 <div>
                                                     <p className="text-white font-medium">{swap.requesterName}</p>
@@ -272,7 +272,7 @@ export default function ShiftSwapsPage() {
                                         <div className="flex-1 bg-gray-700/30 rounded-lg p-4">
                                             <div className="flex items-center gap-3 mb-2">
                                                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center text-white font-bold">
-                                                    {swap.targetName.charAt(0)}
+                                                    {(swap.targetName ?? '').charAt(0)}
                                                 </div>
                                                 <div>
                                                     <p className="text-white font-medium">{swap.targetName}</p>

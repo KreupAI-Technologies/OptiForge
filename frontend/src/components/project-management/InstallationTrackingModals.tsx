@@ -1923,7 +1923,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
           <div>
             <h4 className="text-sm font-semibold text-gray-900 mb-2">Tools Required</h4>
             <div className="flex flex-wrap gap-2">
-              {activity.toolsRequired.map((tool: string, index: number) => (
+              {(activity.toolsRequired ?? []).map((tool: string, index: number) => (
                 <span key={index} className="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
                   {tool}
                 </span>
@@ -1966,11 +1966,11 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
           </div>
 
           {/* Dependencies */}
-          {activity.dependencies.length > 0 && (
+          {(activity.dependencies ?? []).length > 0 && (
             <div>
               <h4 className="text-sm font-semibold text-gray-900 mb-2">Dependencies</h4>
               <ul className="space-y-1">
-                {activity.dependencies.map((dep: string, index: number) => (
+                {(activity.dependencies ?? []).map((dep: string, index: number) => (
                   <li key={index} className="text-sm text-gray-600">• {dep}</li>
                 ))}
               </ul>
@@ -1978,14 +1978,14 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
           )}
 
           {/* Issues */}
-          {activity.issues.length > 0 && (
+          {(activity.issues ?? []).length > 0 && (
             <div className="bg-red-50 border border-red-200 p-3 rounded-lg">
               <h4 className="text-sm font-semibold text-red-900 mb-2 flex items-center">
                 <AlertTriangle className="h-4 w-4 mr-2" />
-                Issues ({activity.issues.length})
+                Issues ({(activity.issues ?? []).length})
               </h4>
               <ul className="space-y-1">
-                {activity.issues.map((issue: string, index: number) => (
+                {(activity.issues ?? []).map((issue: string, index: number) => (
                   <li key={index} className="text-sm text-red-700">• {issue}</li>
                 ))}
               </ul>

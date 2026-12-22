@@ -136,7 +136,7 @@ export default function DocumentTypeMasterPage() {
 
   const filteredData = useMemo(() => {
     return documentTypes.filter(doc => {
-      const matchesSearch = doc.typeName.toLowerCase().includes(searchTerm.toLowerCase()) || doc.typeCode.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (doc.typeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) || (doc.typeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = filterCategory === 'all' || doc.category === filterCategory;
       return matchesSearch && matchesCategory;
     });
@@ -222,7 +222,7 @@ export default function DocumentTypeMasterPage() {
       sortable: false,
       render: (value, row) => (
         <div className="text-xs">
-          <div className="text-gray-900">{row.allowedFormats.join(', ')}</div>
+          <div className="text-gray-900">{(row.allowedFormats ?? []).join(', ')}</div>
           <div className="text-gray-500">Max: {String(value)}MB</div>
           {row.encryptionRequired && <div className="text-red-600">🔒 Encrypted</div>}
         </div>

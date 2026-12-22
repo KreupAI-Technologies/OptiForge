@@ -181,7 +181,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
         </div>
         <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Avg Margin</p>
-          <p className="text-3xl font-bold">{stats.avgMargin.toFixed(1)}%</p>
+          <p className="text-3xl font-bold">{Number(stats.avgMargin ?? 0).toFixed(1)}%</p>
           <div className="flex items-center mt-1">
             {stats.avgMargin >= targetMargin ? (
               <TrendingUp className="h-4 w-4 mr-1" />
@@ -305,30 +305,30 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                             <div className="grid grid-cols-4 gap-2 mb-3">
                               <div className="bg-blue-50 rounded-lg p-3">
                                 <p className="text-xs text-blue-600 mb-1">Revenue</p>
-                                <p className="text-lg font-bold text-blue-900">${quote.totalRevenue.toLocaleString()}</p>
+                                <p className="text-lg font-bold text-blue-900">${(quote.totalRevenue ?? 0).toLocaleString()}</p>
                               </div>
                               <div className="bg-orange-50 rounded-lg p-3">
                                 <p className="text-xs text-orange-600 mb-1">Cost</p>
-                                <p className="text-lg font-bold text-orange-900">${quote.totalCost.toLocaleString()}</p>
+                                <p className="text-lg font-bold text-orange-900">${(quote.totalCost ?? 0).toLocaleString()}</p>
                               </div>
                               <div className="bg-green-50 rounded-lg p-3">
                                 <p className="text-xs text-green-600 mb-1">Margin</p>
-                                <p className="text-lg font-bold text-green-900">${quote.totalMargin.toLocaleString()}</p>
+                                <p className="text-lg font-bold text-green-900">${(quote.totalMargin ?? 0).toLocaleString()}</p>
                               </div>
                               <div className={`rounded-lg p-3 ${statusConfig.bg}`}>
                                 <p className={`text-xs ${statusConfig.color} mb-1`}>Margin %</p>
-                                <p className={`text-lg font-bold ${statusConfig.color}`}>{quote.marginPercent.toFixed(1)}%</p>
+                                <p className={`text-lg font-bold ${statusConfig.color}`}>{Number(quote.marginPercent ?? 0).toFixed(1)}%</p>
                               </div>
                             </div>
 
                             {/* Violated Guardrails Warning */}
-                            {quote.products.some((p) => p.violatedGuardrails && p.violatedGuardrails.length > 0) && (
+                            {(quote.products ?? []).some((p) => p.violatedGuardrails && (p.violatedGuardrails ?? []).length > 0) && (
                               <div className="bg-red-50 border border-red-200 rounded-lg p-2 mb-2">
                                 <div className="flex items-center text-red-700 text-sm">
                                   <AlertCircle className="h-4 w-4 mr-2" />
                                   <span className="font-semibold">
                                     {
-                                      quote.products.filter((p) => p.violatedGuardrails && p.violatedGuardrails.length > 0)
+                                      (quote.products ?? []).filter((p) => p.violatedGuardrails && (p.violatedGuardrails ?? []).length > 0)
                                         .length
                                     }{' '}
                                     products violating guardrails
@@ -348,7 +348,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                               </span>
                               <span className="flex items-center">
                                 <Package className="h-3 w-3 mr-1" />
-                                {quote.products.length} products
+                                {(quote.products ?? []).length} products
                               </span>
                             </div>
                           </div>
@@ -389,7 +389,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                       <div className="border-t border-gray-200 p-3 bg-gray-50">
                         <h4 className="text-sm font-semibold text-gray-900 mb-3">Product-Level Margin Analysis</h4>
                         <div className="space-y-2">
-                          {quote.products.map((product) => {
+                          {(quote.products ?? []).map((product) => {
                             const productStatus = getMarginStatusConfig(product.status);
 
                             return (
@@ -407,43 +407,43 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                                       <span
                                         className={`px-2 py-0.5 rounded text-xs font-semibold ${productStatus.bg} ${productStatus.color}`}
                                       >
-                                        {product.marginPercent.toFixed(1)}% margin
+                                        {Number(product.marginPercent ?? 0).toFixed(1)}% margin
                                       </span>
                                     </div>
 
                                     <div className="grid grid-cols-5 gap-3 text-xs">
                                       <div>
                                         <p className="text-gray-500">Base Price</p>
-                                        <p className="font-semibold text-gray-900">${product.basePrice.toFixed(2)}</p>
+                                        <p className="font-semibold text-gray-900">${Number(product.basePrice ?? 0).toFixed(2)}</p>
                                       </div>
                                       <div>
                                         <p className="text-gray-500">Discount</p>
                                         <p className="font-semibold text-orange-600">
-                                          {product.discountPercent.toFixed(1)}%
+                                          {Number(product.discountPercent ?? 0).toFixed(1)}%
                                         </p>
                                       </div>
                                       <div>
                                         <p className="text-gray-500">Selling Price</p>
-                                        <p className="font-semibold text-blue-600">${product.sellingPrice.toFixed(2)}</p>
+                                        <p className="font-semibold text-blue-600">${Number(product.sellingPrice ?? 0).toFixed(2)}</p>
                                       </div>
                                       <div>
                                         <p className="text-gray-500">Cost</p>
-                                        <p className="font-semibold text-gray-900">${product.cost.toFixed(2)}</p>
+                                        <p className="font-semibold text-gray-900">${Number(product.cost ?? 0).toFixed(2)}</p>
                                       </div>
                                       <div>
                                         <p className="text-gray-500">Margin</p>
                                         <p className={`font-semibold ${productStatus.color}`}>
-                                          ${product.marginAmount.toFixed(2)}
+                                          ${Number(product.marginAmount ?? 0).toFixed(2)}
                                         </p>
                                       </div>
                                     </div>
 
                                     {/* Guardrail Violations */}
-                                    {product.violatedGuardrails && product.violatedGuardrails.length > 0 && (
+                                    {product.violatedGuardrails && (product.violatedGuardrails ?? []).length > 0 && (
                                       <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded">
                                         <p className="text-xs font-semibold text-red-800 mb-1">Guardrail Violations:</p>
                                         <div className="flex flex-wrap gap-1">
-                                          {product.violatedGuardrails.map((guardrail) => (
+                                          {(product.violatedGuardrails ?? []).map((guardrail) => (
                                             <span
                                               key={guardrail.id}
                                               className="px-2 py-0.5 bg-red-200 text-red-800 rounded text-xs font-semibold"
@@ -462,7 +462,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                                         <div className="text-xs">
                                           <p className="font-semibold text-blue-900">Recommendation:</p>
                                           <p className="text-blue-800">
-                                            Price at ${product.recommendedPrice.toFixed(2)} for{' '}
+                                            Price at ${Number(product.recommendedPrice ?? 0).toFixed(2)} for{' '}
                                             {product.recommendedMargin?.toFixed(1)}% margin
                                           </p>
                                         </div>
@@ -565,11 +565,11 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                                 </span>
                               </span>
                             </div>
-                            {guardrail.notifyRoles.length > 0 && (
+                            {(guardrail.notifyRoles ?? []).length > 0 && (
                               <div className="flex items-center space-x-2">
                                 <Bell className="h-4 w-4 text-gray-500" />
                                 <span className="text-gray-700">
-                                  Notifies: <span className="font-semibold">{guardrail.notifyRoles.join(', ')}</span>
+                                  Notifies: <span className="font-semibold">{(guardrail.notifyRoles ?? []).join(', ')}</span>
                                 </span>
                               </div>
                             )}

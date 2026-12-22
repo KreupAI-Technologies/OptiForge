@@ -113,7 +113,7 @@ export default function ManualsPage() {
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (uploadForm.title.trim().length < 3) {
+    if ((uploadForm.title ?? '').trim().length < 3) {
       setUploadError('The title needs at least 3 characters.');
       return;
     }
@@ -126,11 +126,11 @@ export default function ManualsPage() {
     try {
       const pages = parseInt(uploadForm.pages, 10);
       const row = await AfterSalesKnowledgeService.uploadManual(uploadFile, {
-        title: uploadForm.title.trim(),
-        productModel: uploadForm.productModel.trim() || undefined,
-        description: uploadForm.description.trim() || undefined,
+        title: (uploadForm.title ?? '').trim(),
+        productModel: (uploadForm.productModel ?? '').trim() || undefined,
+        description: (uploadForm.description ?? '').trim() || undefined,
         category: uploadForm.category,
-        language: uploadForm.language.trim() || undefined,
+        language: (uploadForm.language ?? '').trim() || undefined,
         pages: Number.isFinite(pages) && pages >= 0 ? pages : undefined,
       });
       setManuals((prev) => [mapManual(row), ...prev]);
@@ -150,9 +150,9 @@ export default function ManualsPage() {
 
   const filteredManuals = useMemo(() => {
     let filtered = manuals.filter(manual => {
-      const matchesSearch = manual.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        manual.productModel.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        manual.description.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (manual.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (manual.productModel ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (manual.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || manual.category === selectedCategory;
       const matchesFormat = selectedFormat === 'all' || manual.format === selectedFormat;
       return matchesSearch && matchesCategory && matchesFormat;
@@ -251,7 +251,7 @@ export default function ManualsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Downloads</p>
-              <p className="text-3xl font-bold text-green-600 mt-2">{stats.totalDownloads.toLocaleString()}</p>
+              <p className="text-3xl font-bold text-green-600 mt-2">{(stats.totalDownloads ?? 0).toLocaleString()}</p>
             </div>
             <div className="bg-green-100 p-3 rounded-lg">
               <Download className="h-6 w-6 text-green-600" />
@@ -392,7 +392,7 @@ export default function ManualsPage() {
                   <div className="flex items-center justify-between">
                     <span>Format:</span>
                     <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${getFormatColor(manual.format)}`}>
-                      {manual.format.toUpperCase()}
+                      {(manual.format ?? '').toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -457,7 +457,7 @@ export default function ManualsPage() {
                     <span>{manual.pages} pages</span>
                     <span>{manual.fileSize}</span>
                     <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${getFormatColor(manual.format)}`}>
-                      {manual.format.toUpperCase()}
+                      {(manual.format ?? '').toUpperCase()}
                     </span>
                     <div className="flex items-center gap-1">
                       <Download className="h-4 w-4 text-blue-600" />

@@ -160,7 +160,7 @@ export default function SkillsMasterPage() {
     try {
       const data = {
         ...formData,
-        tags: formData.tags.split(',').map((t) => t.trim()).filter(Boolean),
+        tags: (formData.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
       };
 
       if (selectedSkill) {
@@ -429,11 +429,11 @@ export default function SkillsMasterPage() {
                       <p className="text-sm text-gray-600">{skill.useCases || 'No use cases defined'}</p>
                     </div>
                   </div>
-                  {skill.tags && skill.tags.length > 0 && (
+                  {skill.tags && (skill.tags ?? []).length > 0 && (
                     <div className="mt-4">
                       <h4 className="text-sm font-medium text-gray-700 mb-2">Tags</h4>
                       <div className="flex flex-wrap gap-2">
-                        {skill.tags.map((tag, index) => (
+                        {(skill.tags ?? []).map((tag, index) => (
                           <span
                             key={index}
                             className="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded-full"
@@ -729,11 +729,11 @@ export default function SkillsMasterPage() {
                   </div>
                 </div>
 
-                {selectedSkill.tags && selectedSkill.tags.length > 0 && (
+                {selectedSkill.tags && (selectedSkill.tags ?? []).length > 0 && (
                   <div>
                     <h4 className="text-sm font-medium text-gray-700 mb-2">Tags</h4>
                     <div className="flex flex-wrap gap-2">
-                      {selectedSkill.tags.map((tag, index) => (
+                      {(selectedSkill.tags ?? []).map((tag, index) => (
                         <span
                           key={index}
                           className="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded-full"

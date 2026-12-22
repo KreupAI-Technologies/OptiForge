@@ -192,8 +192,8 @@ export default function ShippingBillPage() {
     const handlePrintBill = (bill: ShippingBill) => handleUpdateBillStatus(bill, 'Printed');
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const getStatusBadge = (status: ShippingBill['status']) => {
@@ -402,7 +402,7 @@ export default function ShippingBillPage() {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {selectedBill.items.map((item) => (
+                                                {(selectedBill.items ?? []).map((item) => (
                                                     <tr key={item.id} className="border-t">
                                                         <td className="p-3">{item.itemDescription}</td>
                                                         <td className="p-3">{item.quantity}</td>

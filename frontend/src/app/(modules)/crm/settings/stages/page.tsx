@@ -311,7 +311,7 @@ export default function DealStagesPage() {
                         <span className="text-xs font-medium">Avg Deal Size</span>
                       </div>
                       <div className="text-lg font-bold text-purple-900">
-                        ${stage.avgDealSize.toLocaleString()}
+                        ${(stage.avgDealSize ?? 0).toLocaleString()}
                       </div>
                     </div>
 
@@ -328,7 +328,7 @@ export default function DealStagesPage() {
                         <Target className="w-3 h-3" />
                         <span className="text-xs font-medium">Conversion</span>
                       </div>
-                      <div className="text-2xl font-bold text-teal-900">{stage.conversionRate.toFixed(1)}%</div>
+                      <div className="text-2xl font-bold text-teal-900">{Number(stage.conversionRate ?? 0).toFixed(1)}%</div>
                     </div>
                   </div>
 
@@ -362,7 +362,7 @@ export default function DealStagesPage() {
                     <div className="mt-4 pt-4 border-t border-gray-100">
                       <div className="flex justify-between text-xs text-gray-600 mb-2">
                         <span>Stage Conversion Rate</span>
-                        <span className="font-medium">{stage.conversionRate.toFixed(1)}%</span>
+                        <span className="font-medium">{Number(stage.conversionRate ?? 0).toFixed(1)}%</span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
                         <div

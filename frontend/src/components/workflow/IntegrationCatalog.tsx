@@ -221,8 +221,8 @@ export default function IntegrationCatalog() {
   ];
 
   const filteredIntegrations = integrations.filter(integration => {
-    const matchesSearch = integration.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      integration.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (integration.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (integration.description ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || integration.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
@@ -310,7 +310,7 @@ export default function IntegrationCatalog() {
                     <Icon className="h-6 w-6 text-gray-900" />
                   </div>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(integration.status)}`}>
-                    {integration.status === 'coming-soon' ? 'Coming Soon' : integration.status.toUpperCase()}
+                    {integration.status === 'coming-soon' ? 'Coming Soon' : (integration.status ?? '').toUpperCase()}
                   </span>
                 </div>
                 <h3 className="text-xl font-bold text-white mb-1">{integration.name}</h3>
@@ -325,7 +325,7 @@ export default function IntegrationCatalog() {
                       <Star className="h-4 w-4 text-yellow-500 fill-current" />
                       <span className="font-medium">{integration.rating}</span>
                     </div>
-                    <span className="text-gray-600">{integration.installations.toLocaleString()} installs</span>
+                    <span className="text-gray-600">{(integration.installations ?? 0).toLocaleString()} installs</span>
                   </div>
                 )}
 
@@ -338,9 +338,9 @@ export default function IntegrationCatalog() {
                         {feature}
                       </span>
                     ))}
-                    {integration.features.length > 3 && (
+                    {(integration.features ?? []).length > 3 && (
                       <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
-                        +{integration.features.length - 3} more
+                        +{(integration.features ?? []).length - 3} more
                       </span>
                     )}
                   </div>
@@ -348,7 +348,7 @@ export default function IntegrationCatalog() {
 
                 {/* Actions */}
                 <div>
-                  <div className="text-xs font-medium text-gray-700 uppercase mb-2">Actions ({integration.actions.length})</div>
+                  <div className="text-xs font-medium text-gray-700 uppercase mb-2">Actions ({(integration.actions ?? []).length})</div>
                   <div className="space-y-1">
                     {integration.actions.slice(0, 3).map((action, idx) => (
                       <div key={idx} className="flex items-center gap-2 text-xs text-gray-600">
@@ -356,15 +356,15 @@ export default function IntegrationCatalog() {
                         {action}
                       </div>
                     ))}
-                    {integration.actions.length > 3 && (
-                      <div className="text-xs text-gray-500">+{integration.actions.length - 3} more actions</div>
+                    {(integration.actions ?? []).length > 3 && (
+                      <div className="text-xs text-gray-500">+{(integration.actions ?? []).length - 3} more actions</div>
                     )}
                   </div>
                 </div>
 
                 {/* Triggers */}
                 <div>
-                  <div className="text-xs font-medium text-gray-700 uppercase mb-2">Triggers ({integration.triggers.length})</div>
+                  <div className="text-xs font-medium text-gray-700 uppercase mb-2">Triggers ({(integration.triggers ?? []).length})</div>
                   <div className="space-y-1">
                     {integration.triggers.slice(0, 2).map((trigger, idx) => (
                       <div key={idx} className="flex items-center gap-2 text-xs text-gray-600">
@@ -372,8 +372,8 @@ export default function IntegrationCatalog() {
                         {trigger}
                       </div>
                     ))}
-                    {integration.triggers.length > 2 && (
-                      <div className="text-xs text-gray-500">+{integration.triggers.length - 2} more triggers</div>
+                    {(integration.triggers ?? []).length > 2 && (
+                      <div className="text-xs text-gray-500">+{(integration.triggers ?? []).length - 2} more triggers</div>
                     )}
                   </div>
                 </div>

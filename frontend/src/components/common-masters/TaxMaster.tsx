@@ -45,8 +45,8 @@ export default function TaxMaster() {
   const [activeTab, setActiveTab] = useState('basic');
 
   const filteredTaxes = taxes.filter(tax => {
-    const matchesSearch = tax.taxName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      tax.taxCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const matchesSearch = (tax.taxName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (tax.taxCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (tax.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = filterType === 'all' || tax.taxType === filterType;
     const matchesStatus = filterStatus === 'all' || tax.status === filterStatus;
@@ -247,7 +247,7 @@ export default function TaxMaster() {
                       <div className="text-sm font-medium text-gray-900">
                         {tax.rate}{tax.rateType === 'percentage' ? '%' : ' Fixed'}
                       </div>
-                      {tax.taxComponents.map((comp: any, idx: number) => (
+                      {(tax.taxComponents ?? []).map((comp: any, idx: number) => (
                         <div key={idx} className="text-xs text-gray-500">
                           {comp.componentName}: {comp.rate}%
                         </div>
@@ -261,7 +261,7 @@ export default function TaxMaster() {
                         {tax.applicability.applicableOn}
                       </div>
                       <div className="text-sm text-gray-500">
-                        {tax.applicability.territory.join(', ')}
+                        {(tax.applicability.territory ?? []).join(', ')}
                       </div>
                       {tax.validity.isDefault && (
                         <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
@@ -474,7 +474,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
   const handleRemoveComponent = (index: number) => {
     setFormData({
       ...formData,
-      taxComponents: formData.taxComponents.filter((_: any, i: number) => i !== index)
+      taxComponents: (formData.taxComponents ?? []).filter((_: any, i: number) => i !== index)
     });
   };
 
@@ -638,7 +638,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                 <div>
                   <h3 className="text-sm font-medium text-gray-700 mb-2">Tax Components</h3>
                   <div className="space-y-2 mb-2">
-                    {formData.taxComponents.map((component: any, index: number) => (
+                    {(formData.taxComponents ?? []).map((component: any, index: number) => (
                       <div key={index} className="flex items-center gap-2 p-2 bg-gray-50 rounded">
                         <span className="flex-1">{component.componentName}</span>
                         <span>{component.rate}%</span>
@@ -717,7 +717,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                           onChange={(e) => {
                             const terr = e.target.checked
                               ? [...formData.applicability.territory, territory]
-                              : formData.applicability.territory.filter((t: string) => t !== territory);
+                              : (formData.applicability.territory ?? []).filter((t: string) => t !== territory);
                             setFormData({ ...formData, applicability: { ...formData.applicability, territory: terr } });
                           }}
                           className="mr-2"
@@ -739,7 +739,7 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                           onChange={(e) => {
                             const types = e.target.checked
                               ? [...formData.applicability.customerType, type]
-                              : formData.applicability.customerType.filter((t: string) => t !== type);
+                              : (formData.applicability.customerType ?? []).filter((t: string) => t !== type);
                             setFormData({ ...formData, applicability: { ...formData.applicability, customerType: types } });
                           }}
                           className="mr-2"

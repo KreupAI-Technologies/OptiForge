@@ -334,7 +334,7 @@ export default function Page() {
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[emp.status]}`}>
                       {emp.status === 'due_soon' ? 'Due Soon' :
                        emp.status === 'ongoing' ? 'Ongoing' :
-                       emp.status.charAt(0).toUpperCase() + emp.status.slice(1)}
+                       (emp.status ?? '').charAt(0).toUpperCase() + emp.status.slice(1)}
                     </span>
                   </td>
                   <td className="px-3 py-2">
@@ -403,7 +403,7 @@ export default function Page() {
                     }`}>
                       Probation Status: {
                         selectedEmployee.status === 'due_soon' ? 'Due Soon' :
-                        selectedEmployee.status.charAt(0).toUpperCase() + selectedEmployee.status.slice(1)
+                        (selectedEmployee.status ?? '').charAt(0).toUpperCase() + selectedEmployee.status.slice(1)
                       }
                     </p>
                     <p className={`text-xs mt-1 ${

@@ -206,7 +206,7 @@ export default function FleetMaintenancePage() {
       serviceCenterName: job.serviceCenterName,
       serviceCenterContact: job.serviceCenterContact,
       laborCost: job.laborCost ? String(job.laborCost) : '',
-      partsCost: job.parts.length ? '' : job.partsCost ? String(job.partsCost) : '',
+      partsCost: (job.parts ?? []).length ? '' : job.partsCost ? String(job.partsCost) : '',
       parts: job.parts,
       warrantyApplicable: job.warrantyApplicable,
       nextServiceDue: job.nextServiceDue,
@@ -218,8 +218,8 @@ export default function FleetMaintenancePage() {
     setFormOpen(true);
   };
 
-  const partsFromLines = formData.parts.reduce((s, p) => s + num(p.quantity) * num(p.cost), 0);
-  const formTotal = num(formData.laborCost) + (formData.parts.length ? partsFromLines : num(formData.partsCost));
+  const partsFromLines = (formData.parts ?? []).reduce((s, p) => s + num(p.quantity) * num(p.cost), 0);
+  const formTotal = num(formData.laborCost) + ((formData.parts ?? []).length ? partsFromLines : num(formData.partsCost));
 
   const submit = async () => {
     if (!formData.vehicleId) {
@@ -234,14 +234,14 @@ export default function FleetMaintenancePage() {
       vehicleId: formData.vehicleId,
       maintenanceType: formData.maintenanceType,
       category: formData.category || null,
-      description: formData.description.trim(),
+      description: (formData.description ?? '').trim(),
       scheduledDate: formData.scheduledDate || null,
       odometerReading: formData.odometerReading === '' ? null : Number(formData.odometerReading),
       serviceCenterName: formData.serviceCenterName || null,
       serviceCenterContact: formData.serviceCenterContact || null,
       laborCost: formData.laborCost === '' ? 0 : Number(formData.laborCost),
       partsCost: formData.partsCost === '' ? 0 : Number(formData.partsCost),
-      partsReplaced: formData.parts.filter((p) => p.partName.trim()),
+      partsReplaced: (formData.parts ?? []).filter((p) => (p.partName ?? '').trim()),
       warrantyApplicable: formData.warrantyApplicable,
       nextServiceDue: formData.nextServiceDue || null,
       nextServiceKm: formData.nextServiceKm === '' ? null : Number(formData.nextServiceKm),
@@ -269,7 +269,7 @@ export default function FleetMaintenancePage() {
   };
 
   const setPart = (idx: number, patch: Partial<PartLine>) =>
-    setFormData((f) => ({ ...f, parts: f.parts.map((p, i) => (i === idx ? { ...p, ...patch } : p)) }));
+    setFormData((f) => ({ ...f, parts: (f.parts ?? []).map((p, i) => (i === idx ? { ...p, ...patch } : p)) }));
 
   const stats = useMemo(
     () => ({
@@ -287,10 +287,10 @@ export default function FleetMaintenancePage() {
     const q = searchQuery.toLowerCase();
     const matchesSearch =
       !q ||
-      j.code.toLowerCase().includes(q) ||
-      j.vehicleNumber.toLowerCase().includes(q) ||
-      j.description.toLowerCase().includes(q) ||
-      j.serviceCenterName.toLowerCase().includes(q);
+      (j.code ?? '').toLowerCase().includes(q) ||
+      (j.vehicleNumber ?? '').toLowerCase().includes(q) ||
+      (j.description ?? '').toLowerCase().includes(q) ||
+      (j.serviceCenterName ?? '').toLowerCase().includes(q);
     const matchesStatus =
       selectedStatus === 'all' || (selectedStatus === 'overdue' ? isOverdue(j, today) : j.status === selectedStatus);
     const matchesType = selectedType === 'all' || j.maintenanceType === selectedType;
@@ -331,7 +331,7 @@ export default function FleetMaintenancePage() {
           { title: 'Scheduled', value: stats.scheduled, icon: Calendar, color: 'text-blue-600' },
           { title: 'In Progress', value: stats.inProgress, icon: Clock, color: 'text-purple-600' },
           { title: 'Overdue', value: stats.overdue, icon: AlertTriangle, color: 'text-red-600' },
-          { title: 'Completed Cost', value: `₹${stats.completedCost.toLocaleString('en-IN')}`, icon: DollarSign, color: 'text-green-600' },
+          { title: 'Completed Cost', value: `₹${(stats.completedCost ?? 0).toLocaleString('en-IN')}`, icon: DollarSign, color: 'text-green-600' },
         ].map((s) => (
           <div key={s.title} className="bg-white rounded-lg shadow p-3 flex items-center justify-between">
             <div>
@@ -415,7 +415,7 @@ export default function FleetMaintenancePage() {
                   </td>
                   <td className="px-3 py-2">{job.scheduledDate || '—'}</td>
                   <td className="px-3 py-2">{job.serviceCenterName || '—'}</td>
-                  <td className="px-3 py-2 text-right">₹{job.totalCost.toLocaleString('en-IN')}</td>
+                  <td className="px-3 py-2 text-right">₹{(job.totalCost ?? 0).toLocaleString('en-IN')}</td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 text-xs font-medium rounded border ${STATUS_STYLE[overdue ? 'overdue' : job.status]}`}>
                       {overdue ? 'Overdue' : label(job.status)}
@@ -526,7 +526,7 @@ export default function FleetMaintenancePage() {
                     + Add part
                   </button>
                 </div>
-                {formData.parts.map((p, idx) => (
+                {(formData.parts ?? []).map((p, idx) => (
                   <div key={idx} className="grid grid-cols-12 gap-2 mb-1">
                     <input placeholder="Part" value={p.partName} onChange={(e) => setPart(idx, { partName: e.target.value })} className={`${input} col-span-4`} />
                     <input placeholder="Part no." value={p.partNumber} onChange={(e) => setPart(idx, { partNumber: e.target.value })} className={`${input} col-span-3`} />
@@ -534,7 +534,7 @@ export default function FleetMaintenancePage() {
                     <input type="number" min={0} placeholder="Unit cost" value={p.cost} onChange={(e) => setPart(idx, { cost: Number(e.target.value) })} className={`${input} col-span-2`} />
                     <button
                       type="button"
-                      onClick={() => setFormData((f) => ({ ...f, parts: f.parts.filter((_, i) => i !== idx) }))}
+                      onClick={() => setFormData((f) => ({ ...f, parts: (f.parts ?? []).filter((_, i) => i !== idx) }))}
                       className="col-span-1 text-gray-400 hover:text-red-600"
                       aria-label="Remove part"
                     >
@@ -551,7 +551,7 @@ export default function FleetMaintenancePage() {
                 </label>
                 <label className="block">
                   <span className="block font-medium text-gray-700 mb-1">Parts cost (₹)</span>
-                  {formData.parts.length ? (
+                  {(formData.parts ?? []).length ? (
                     <div className="px-3 py-2 text-gray-700">{partsFromLines.toLocaleString('en-IN')} (from parts)</div>
                   ) : (
                     <input type="number" min={0} value={formData.partsCost} onChange={(e) => setFormData({ ...formData, partsCost: e.target.value })} className={input} />
@@ -608,11 +608,11 @@ export default function FleetMaintenancePage() {
           ['Status', isOverdue(viewing, today) ? 'Overdue' : label(viewing.status)],
           ['Scheduled', viewing.scheduledDate || '—'],
           ['Serviced on', viewing.actualDate || '—'],
-          ['Odometer', viewing.odometer === null ? '—' : `${viewing.odometer.toLocaleString('en-IN')} km`],
+          ['Odometer', viewing.odometer === null ? '—' : `${(viewing.odometer ?? 0).toLocaleString('en-IN')} km`],
           ['Service centre', [viewing.serviceCenterName, viewing.serviceCenterContact].filter(Boolean).join(', ') || '—'],
-          ['Cost', `Labour ₹${viewing.laborCost.toLocaleString('en-IN')}, parts ₹${viewing.partsCost.toLocaleString('en-IN')}, total ₹${viewing.totalCost.toLocaleString('en-IN')}`],
+          ['Cost', `Labour ₹${(viewing.laborCost ?? 0).toLocaleString('en-IN')}, parts ₹${(viewing.partsCost ?? 0).toLocaleString('en-IN')}, total ₹${(viewing.totalCost ?? 0).toLocaleString('en-IN')}`],
           ['Warranty', viewing.warrantyApplicable ? 'Covered' : 'Not covered'],
-          ['Next service', [viewing.nextServiceDue, viewing.nextServiceKm === null ? '' : `${viewing.nextServiceKm.toLocaleString('en-IN')} km`].filter(Boolean).join(' or ') || '—'],
+          ['Next service', [viewing.nextServiceDue, viewing.nextServiceKm === null ? '' : `${(viewing.nextServiceKm ?? 0).toLocaleString('en-IN')} km`].filter(Boolean).join(' or ') || '—'],
           ['Invoice', viewing.invoiceNumber || '—'],
           ['Completed by', viewing.completedBy || '—'],
         ];
@@ -634,14 +634,14 @@ export default function FleetMaintenancePage() {
                   ))}
                 </dl>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-1">Parts ({viewing.parts.length})</h3>
-                  {viewing.parts.length === 0 ? (
+                  <h3 className="font-semibold text-gray-900 mb-1">Parts ({(viewing.parts ?? []).length})</h3>
+                  {(viewing.parts ?? []).length === 0 ? (
                     <p className="text-gray-500">No parts recorded.</p>
                   ) : (
                     <ul className="space-y-1">
-                      {viewing.parts.map((p, i) => (
+                      {(viewing.parts ?? []).map((p, i) => (
                         <li key={i}>
-                          {p.partName}{p.partNumber ? ` (${p.partNumber})` : ''}: {p.quantity} × ₹{p.cost.toLocaleString('en-IN')}
+                          {p.partName}{p.partNumber ? ` (${p.partNumber})` : ''}: {p.quantity} × ₹{(p.cost ?? 0).toLocaleString('en-IN')}
                         </li>
                       ))}
                     </ul>
@@ -661,7 +661,7 @@ export default function FleetMaintenancePage() {
                     <ul className="space-y-1">
                       {history.slice(0, 5).map((m) => (
                         <li key={m.id}>
-                          {m.actualDate || m.scheduledDate || '—'}: {m.code}, {label(m.maintenanceType)}, ₹{m.totalCost.toLocaleString('en-IN')} ({label(m.status)})
+                          {m.actualDate || m.scheduledDate || '—'}: {m.code}, {label(m.maintenanceType)}, ₹{(m.totalCost ?? 0).toLocaleString('en-IN')} ({label(m.status)})
                         </li>
                       ))}
                     </ul>
@@ -693,7 +693,7 @@ export default function FleetMaintenancePage() {
 
       {stats.completed > 0 && (
         <p className="text-xs text-gray-500 flex items-center gap-1">
-          <CheckCircle className="w-3 h-3" /> {stats.completed} completed job(s) cost ₹{stats.completedCost.toLocaleString('en-IN')} in total.
+          <CheckCircle className="w-3 h-3" /> {stats.completed} completed job(s) cost ₹{(stats.completedCost ?? 0).toLocaleString('en-IN')} in total.
         </p>
       )}
     </div>

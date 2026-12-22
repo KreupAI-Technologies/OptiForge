@@ -128,7 +128,7 @@ export default function VersionControl() {
               <div className="flex items-center gap-2">
                 <GitCommit className="h-4 w-4 text-gray-500" />
                 <span className="font-semibold">v{v.version}</span>
-                <span className={`px-2 py-0.5 text-xs rounded ${statusColor[v.status]}`}>{v.status.replace('_', ' ')}</span>
+                <span className={`px-2 py-0.5 text-xs rounded ${statusColor[v.status]}`}>{(v.status ?? '').replace('_', ' ')}</span>
               </div>
               <p className="text-xs text-gray-600 mt-1 truncate">{v.changeDescription}</p>
             </button>
@@ -166,11 +166,11 @@ export default function VersionControl() {
 
               <div>
                 <h4 className="text-sm font-semibold text-gray-700 mb-1">Changelog</h4>
-                {current.changelog.length === 0 ? (
+                {(current.changelog ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">First snapshot.</p>
                 ) : (
                   <ul className="space-y-1">
-                    {current.changelog.map((c, i) => (
+                    {(current.changelog ?? []).map((c, i) => (
                       <li key={i} className="text-sm flex gap-2">
                         <span className={`font-medium w-20 ${changeColor[c.type]}`}>{c.type}</span>
                         <span className="text-gray-700">{c.component}: {c.description}</span>

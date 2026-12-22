@@ -159,7 +159,7 @@ export default function Page() {
           <div key={p.id} className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center gap-3 mb-3">
               <h3 className="font-bold text-gray-900 flex-1">{p.finding}</h3>
-              <span className={`px-2 py-1 text-xs rounded ${p.status === 'completed' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>{p.status.replace('_', ' ').toUpperCase()}</span>
+              <span className={`px-2 py-1 text-xs rounded ${p.status === 'completed' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>{(p.status ?? '').replace('_', ' ').toUpperCase()}</span>
             </div>
             <div className="grid grid-cols-3 gap-2 text-sm mb-3">
               <div><span className="text-gray-600">Action:</span> <span className="font-medium">{p.action}</span></div>
@@ -231,7 +231,7 @@ export default function Page() {
                 <dt className="text-xs font-semibold text-gray-500 uppercase">Status</dt>
                 <dd className="mt-1">
                   <span className={`px-2 py-1 text-xs rounded font-medium ${viewPlan.status === 'completed' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
-                    {viewPlan.status.replace('_', ' ').toUpperCase()}
+                    {(viewPlan.status ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                 </dd>
               </div>

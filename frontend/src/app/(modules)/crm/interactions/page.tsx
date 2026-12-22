@@ -6,6 +6,7 @@ import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, MessageSquare, MapPin, He
 import { usePageVisitLogger } from '@/hooks/usePageVisitLogger';
 import { useToast, ConfirmDialog } from '@/components/ui';
 import { interactionsService } from '@/services/interactions.service';
+import { lookup } from '@/lib/lookup';
 
 interface Interaction {
   id: string;
@@ -101,9 +102,9 @@ export default function InteractionsPage() {
 
   const filteredInteractions = interactions.filter((interaction) => {
     const matchesSearch =
-      interaction.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      interaction.contactPerson.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      interaction.subject.toLowerCase().includes(searchQuery.toLowerCase());
+      (interaction.customer ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (interaction.contactPerson ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (interaction.subject ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = typeFilter === 'all' || interaction.type === typeFilter;
     return matchesSearch && matchesType;
   });
@@ -283,7 +284,7 @@ export default function InteractionsPage() {
           </thead>
           <tbody className="divide-y divide-gray-200">
             {paginatedInteractions.map((interaction) => {
-              const TypeIcon = typeIcons[interaction.type];
+              const TypeIcon = lookup(typeIcons, interaction.type);
               return (
                 <tr key={interaction.id} className="hover:bg-gray-50">
                   <td className="px-3 py-2">

@@ -229,7 +229,7 @@ export default function Page() {
                   <td className="py-3 px-4 text-center font-semibold text-green-600">{dept.coveredPositions}</td>
                   <td className="py-3 px-4 text-center font-semibold text-red-600">{dept.uncoveredPositions}</td>
                   <td className={`py-3 px-4 text-center font-bold ${getCoverageColor(dept.coverageRatio)}`}>{dept.coverageRatio}%</td>
-                  <td className="py-3 px-4 text-center text-gray-700">{dept.avgSuccessorsPerPosition.toFixed(1)}</td>
+                  <td className="py-3 px-4 text-center text-gray-700">{Number(dept.avgSuccessorsPerPosition ?? 0).toFixed(1)}</td>
                   <td className="py-3 px-4 text-center font-semibold text-teal-600">{dept.readyNow}</td>
                   <td className="py-3 px-4 text-center font-semibold text-blue-600">{dept.inDevelopment}</td>
                 </tr>

@@ -123,7 +123,7 @@ export default function NCRCAPAReport() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y">
-                                {data.ncrs.map((ncr, idx) => (
+                                {(data.ncrs ?? []).map((ncr, idx) => (
                                     <ClickableTableRow
                                         key={idx}
                                         onClick={() => router.push(`/quality/ncr/${encodeURIComponent(ncr.id || ncr.number)}`)}
@@ -147,7 +147,7 @@ export default function NCRCAPAReport() {
                     <CardHeader><CardTitle>Active CAPAs</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-2">
-                            {data.capas.map((capa, idx) => (
+                            {(data.capas ?? []).map((capa, idx) => (
                                 <div
                                     key={idx}
                                     className="border-b pb-4 last:border-0 cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"

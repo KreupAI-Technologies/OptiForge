@@ -348,7 +348,7 @@ export default function ProjectTemplatesPage() {
  const handleExportSave = (data: any) => {
   if (data?.format === 'json') {
    const ids = new Set((selectedTemplate ? [selectedTemplate] : filteredTemplates).map((t) => String(t.id)));
-   const rows = rawTemplates.current.filter((r) => ids.has(String(r.id)));
+   const rows = (rawTemplates.current ?? []).filter((r) => ids.has(String(r.id)));
    exportTemplatesJson(rows);
   } else {
    exportToCsv('project-templates', filteredTemplates as unknown as Record<string, unknown>[]);
@@ -392,9 +392,9 @@ export default function ProjectTemplatesPage() {
 
  const filteredTemplates = templates.filter((template) => {
   const matchesSearch =
-   template.templateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   template.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   template.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+   (template.templateName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (template.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (template.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
   const matchesCategory = categoryFilter === 'all' || template.category === categoryFilter;
   const matchesComplexity = complexityFilter === 'all' || template.complexity === complexityFilter;
   return matchesSearch && matchesCategory && matchesComplexity;
@@ -609,7 +609,7 @@ export default function ProjectTemplatesPage() {
 
       <div className="grid grid-cols-3 gap-2 mb-2 text-center">
        <div className="bg-blue-50 rounded-lg p-2">
-        <p className="text-lg font-bold text-blue-600">{template.phases.length}</p>
+        <p className="text-lg font-bold text-blue-600">{(template.phases ?? []).length}</p>
         <p className="text-xs text-gray-600">Phases</p>
        </div>
        <div className="bg-green-50 rounded-lg p-2">
@@ -632,8 +632,8 @@ export default function ProjectTemplatesPage() {
           {tag}
          </span>
         ))}
-        {template.tags.length > 3 && (
-         <span className="text-xs text-gray-500">+{template.tags.length - 3}</span>
+        {(template.tags ?? []).length > 3 && (
+         <span className="text-xs text-gray-500">+{(template.tags ?? []).length - 3}</span>
         )}
        </div>
       </div>
@@ -767,7 +767,7 @@ export default function ProjectTemplatesPage() {
        <div>
         <h3 className="text-lg font-semibold text-gray-900 mb-3">Project Phases</h3>
         <div className="space-y-3">
-         {selectedTemplate.phases.map((phase, idx) => (
+         {(selectedTemplate.phases ?? []).map((phase, idx) => (
           <div key={idx} className="bg-gray-50 rounded-lg p-3">
            <div className="flex items-start justify-between mb-2">
             <h4 className="font-medium text-gray-900">{phase.phaseName}</h4>
@@ -787,7 +787,7 @@ export default function ProjectTemplatesPage() {
        <div>
         <h3 className="text-lg font-semibold text-gray-900 mb-3">Required Resources</h3>
         <div className="flex flex-wrap gap-2">
-         {selectedTemplate.resources.map((resource, idx) => (
+         {(selectedTemplate.resources ?? []).map((resource, idx) => (
           <span key={idx} className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-50 text-blue-700">
            <Users className="w-3 h-3 mr-1" />
            {resource}
@@ -800,7 +800,7 @@ export default function ProjectTemplatesPage() {
        <div>
         <h3 className="text-lg font-semibold text-gray-900 mb-3">Key Deliverables</h3>
         <div className="grid grid-cols-2 gap-2">
-         {selectedTemplate.deliverables.map((deliverable, idx) => (
+         {(selectedTemplate.deliverables ?? []).map((deliverable, idx) => (
           <div key={idx} className="flex items-center gap-2 text-sm text-gray-700">
            <CheckCircle className="w-4 h-4 text-green-600" />
            {deliverable}

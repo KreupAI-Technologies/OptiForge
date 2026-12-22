@@ -139,8 +139,8 @@ export default function GLEntryEditPage() {
   // Filter accounts based on search
   const filteredAccounts = accounts.filter(
     (account) =>
-      account.code.toLowerCase().includes(accountSearchQuery.toLowerCase()) ||
-      account.name.toLowerCase().includes(accountSearchQuery.toLowerCase())
+      (account.code ?? '').toLowerCase().includes(accountSearchQuery.toLowerCase()) ||
+      (account.name ?? '').toLowerCase().includes(accountSearchQuery.toLowerCase())
   );
 
   const handleAddLine = () => {
@@ -257,10 +257,10 @@ export default function GLEntryEditPage() {
         periodId: period.id,
         journalDate: entry.entryDate,
         postingDate: entry.entryDate,
-        description: entry.description.trim(),
+        description: (entry.description ?? '').trim(),
         referenceNumber: entry.referenceNumber || undefined,
         notes: joinJournalNotes(entry.notes ?? '', entry.sourceDocument),
-        lines: journalLinesToApi(journalLines, accounts, entry.description.trim()),
+        lines: journalLinesToApi(journalLines, accounts, (entry.description ?? '').trim()),
       });
       router.push(`/finance/accounting/view/${entryId}`);
     } catch (err) {
@@ -292,7 +292,7 @@ export default function GLEntryEditPage() {
       {locked && !isLoading && (
         <div className="mb-3 bg-amber-50 border border-amber-200 rounded-lg p-2 text-sm text-amber-800 flex items-center">
           <AlertCircle className="h-4 w-4 mr-1" />
-          This entry is {entry.status.toLowerCase()} and can no longer be edited. Reverse it from the entry view instead.
+          This entry is {(entry.status ?? '').toLowerCase()} and can no longer be edited. Reverse it from the entry view instead.
         </div>
       )}
       {/* Header */}
@@ -539,7 +539,7 @@ export default function GLEntryEditPage() {
                               >
                                 <div className="font-mono font-semibold text-blue-600">{account.code}</div>
                                 <div className="text-sm text-gray-700">{account.name}</div>
-                                <div className="text-xs text-gray-500">{account.type} • Balance: ₹{account.balance.toLocaleString()}</div>
+                                <div className="text-xs text-gray-500">{account.type} • Balance: ₹{(account.balance ?? 0).toLocaleString()}</div>
                               </button>
                             ))}
                           </div>

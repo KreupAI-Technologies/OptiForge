@@ -309,8 +309,8 @@ export default function ViewRFQPage() {
 
   const handleExportComparison = () => {
     if (!rfq) return;
-    const submitted = rfq.vendors.filter((v) => v.status === 'submitted');
-    const rows = rfq.items.map((item) => {
+    const submitted = (rfq.vendors ?? []).filter((v) => v.status === 'submitted');
+    const rows = (rfq.items ?? []).map((item) => {
       const row: Record<string, string | number> = {
         itemCode: item.itemCode,
         description: item.description,
@@ -318,7 +318,7 @@ export default function ViewRFQPage() {
         unit: item.unit,
       };
       submitted.forEach((v) => {
-        row[v.vendorName] = v.items.find((vi) => vi.itemId === item.id)?.unitPrice ?? '';
+        row[v.vendorName] = (v.items ?? []).find((vi) => vi.itemId === item.id)?.unitPrice ?? '';
       });
       return row;
     });
@@ -456,10 +456,10 @@ export default function ViewRFQPage() {
                 <div className="flex items-center space-x-3 mb-2">
                   <h1 className="text-3xl font-bold text-gray-900">{rfq.rfqNumber}</h1>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${statusColors[rfq.status]}`}>
-                    {rfq.status.replace(/_/g, ' ').toUpperCase()}
+                    {(rfq.status ?? '').replace(/_/g, ' ').toUpperCase()}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${categoryColors[rfq.category]}`}>
-                    {rfq.category.replace(/_/g, ' ').toUpperCase()}
+                    {(rfq.category ?? '').replace(/_/g, ' ').toUpperCase()}
                   </span>
                 </div>
                 <p className="text-lg font-semibold text-gray-700 mb-2">{rfq.title}</p>
@@ -734,7 +734,7 @@ export default function ViewRFQPage() {
                   <div>
                     <p className="text-xs font-medium text-gray-500 uppercase mb-1">Category</p>
                     <span className={`px-3 py-1 text-sm font-semibold rounded-full ${categoryColors[rfq.category]}`}>
-                      {rfq.category.replace(/_/g, ' ').toUpperCase()}
+                      {(rfq.category ?? '').replace(/_/g, ' ').toUpperCase()}
                     </span>
                   </div>
                   <div>
@@ -791,7 +791,7 @@ export default function ViewRFQPage() {
               <div className="md:col-span-2 border border-gray-200 rounded-lg p-3">
                 <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
                   <Package className="h-5 w-5 mr-2 text-blue-600" />
-                  Item Specifications ({rfq.items.length})
+                  Item Specifications ({(rfq.items ?? []).length})
                 </h3>
                 <div className="overflow-x-auto">
                   <table className="w-full">
@@ -805,7 +805,7 @@ export default function ViewRFQPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {rfq.items.map((item, index) => (
+                      {(rfq.items ?? []).map((item, index) => (
                         <tr key={item.id} className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
                           <td className="px-4 py-3 text-sm font-medium text-blue-600">{item.itemCode}</td>
                           <td className="px-4 py-3 text-sm text-gray-900 font-semibold">{item.description}</td>
@@ -897,15 +897,15 @@ export default function ViewRFQPage() {
               <div className="md:col-span-2 border border-gray-200 rounded-lg p-3">
                 <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
                   <Building2 className="h-5 w-5 mr-2 text-blue-600" />
-                  Vendors Invited ({rfq.vendors.length})
+                  Vendors Invited ({(rfq.vendors ?? []).length})
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                  {rfq.vendors.map((vendor) => (
+                  {(rfq.vendors ?? []).map((vendor) => (
                     <div key={vendor.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                       <div className="flex items-start justify-between mb-2">
                         <h4 className="text-sm font-bold text-gray-900">{vendor.vendorName}</h4>
                         <span className={`px-2 py-1 text-xs font-semibold rounded ${vendorStatusColors[vendor.status]}`}>
-                          {vendor.status.toUpperCase()}
+                          {(vendor.status ?? '').toUpperCase()}
                         </span>
                       </div>
                       <p className="text-xs text-gray-600 mb-2">{vendor.contactPerson}</p>
@@ -965,7 +965,7 @@ export default function ViewRFQPage() {
               <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 p-3">
                 <p className="mb-2 text-sm font-semibold text-gray-800">Record a vendor&apos;s quote</p>
                 <div className="flex flex-wrap gap-2">
-                  {rfq.vendors.map((vendor) => (
+                  {(rfq.vendors ?? []).map((vendor) => (
                     <button
                       key={vendor.vendorId}
                       onClick={() => setQuoteVendor(vendor)}
@@ -979,7 +979,7 @@ export default function ViewRFQPage() {
             )}
 
             <div className="space-y-3">
-              {rfq.vendors.filter(v => v.status === 'submitted').map((vendor) => (
+              {(rfq.vendors ?? []).filter(v => v.status === 'submitted').map((vendor) => (
                 <div key={vendor.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                   <div className="flex items-start justify-between mb-2">
                     <div>
@@ -1008,8 +1008,8 @@ export default function ViewRFQPage() {
                           </tr>
                         </thead>
                         <tbody>
-                          {vendor.items.map((item, index) => {
-                            const rfqItem = rfq.items.find(i => i.id === item.itemId);
+                          {(vendor.items ?? []).map((item, index) => {
+                            const rfqItem = (rfq.items ?? []).find(i => i.id === item.itemId);
                             return (
                               <tr key={index} className="border-b border-gray-200">
                                 <td className="px-3 py-2">{rfqItem?.itemCode} - {rfqItem?.description}</td>
@@ -1074,7 +1074,7 @@ export default function ViewRFQPage() {
                 <thead>
                   <tr className="border-b-2 border-gray-300 bg-gray-50">
                     <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase sticky left-0 bg-gray-50">Item</th>
-                    {rfq.vendors.filter(v => v.status === 'submitted').map((vendor) => (
+                    {(rfq.vendors ?? []).filter(v => v.status === 'submitted').map((vendor) => (
                       <th key={vendor.id} className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">
                         {vendor.vendorName}
                       </th>
@@ -1082,16 +1082,16 @@ export default function ViewRFQPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rfq.items.map((item, index) => (
+                  {(rfq.items ?? []).map((item, index) => (
                     <tr key={item.id} className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
                       <td className="px-4 py-3 text-sm font-semibold text-gray-900 sticky left-0 bg-inherit">
                         {item.itemCode}<br />
                         <span className="text-xs text-gray-600">{item.description}</span>
                       </td>
-                      {rfq.vendors.filter(v => v.status === 'submitted').map((vendor) => {
-                        const vendorItem = vendor.items.find(vi => vi.itemId === item.id);
+                      {(rfq.vendors ?? []).filter(v => v.status === 'submitted').map((vendor) => {
+                        const vendorItem = (vendor.items ?? []).find(vi => vi.itemId === item.id);
                         const lowestPrice = Math.min(...rfq.vendors.filter(v => v.status === 'submitted').map(v =>
-                          v.items.find(vi => vi.itemId === item.id)?.unitPrice || Infinity
+                          (v.items ?? []).find(vi => vi.itemId === item.id)?.unitPrice || Infinity
                         ));
                         const isLowest = vendorItem?.unitPrice === lowestPrice;
 
@@ -1108,7 +1108,7 @@ export default function ViewRFQPage() {
                   ))}
                   <tr className="border-t-2 border-gray-300 bg-gray-50 font-bold">
                     <td className="px-4 py-4 text-sm text-gray-900 uppercase sticky left-0 bg-gray-50">Total</td>
-                    {rfq.vendors.filter(v => v.status === 'submitted').map((vendor) => {
+                    {(rfq.vendors ?? []).filter(v => v.status === 'submitted').map((vendor) => {
                       const isLowest = vendor.totalAmount === getLowestQuoteVendor().totalAmount;
                       return (
                         <td key={vendor.id} className={`px-4 py-4 text-center ${isLowest ? 'bg-green-100' : ''}`}>
@@ -1124,7 +1124,7 @@ export default function ViewRFQPage() {
                   </tr>
                   <tr className="bg-gray-50">
                     <td className="px-4 py-3 text-sm font-semibold text-gray-900 sticky left-0 bg-gray-50">Evaluation Score</td>
-                    {rfq.vendors.filter(v => v.status === 'submitted').map((vendor) => (
+                    {(rfq.vendors ?? []).filter(v => v.status === 'submitted').map((vendor) => (
                       <td key={vendor.id} className="px-4 py-3 text-center">
                         <p className="text-lg font-bold text-blue-600">{calculateScore(vendor)}</p>
                         <p className="text-xs text-gray-600">out of 100</p>
@@ -1222,7 +1222,7 @@ function RecordQuoteModal({
   const [prices, setPrices] = useState<Record<string, { unitPrice: string; leadTimeDays: string; remarks: string }>>(() =>
     Object.fromEntries(
       items.map((item) => {
-        const prior = vendor.items.find((vi) => vi.itemId === item.id);
+        const prior = (vendor.items ?? []).find((vi) => vi.itemId === item.id);
         return [
           item.id,
           {

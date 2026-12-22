@@ -115,14 +115,14 @@ export default function CityMasterPage() {
       setIsSaving(true);
       if (editingId) {
         await commonMastersService.updateCity(editingId, {
-          name: form.name.trim(),
+          name: (form.name ?? '').trim(),
           stateId: form.stateId,
         });
       } else {
         await commonMastersService.createCity({
-          name: form.name.trim(),
+          name: (form.name ?? '').trim(),
           stateId: form.stateId,
-          pincode: form.pincode.trim() || undefined,
+          pincode: (form.pincode ?? '').trim() || undefined,
         });
       }
       setIsModalOpen(false);
@@ -178,10 +178,10 @@ export default function CityMasterPage() {
   const filteredData = useMemo(() => {
     return cities.filter(city => {
       const matchesSearch =
-        city.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        city.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        city.stateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        city.countryName.toLowerCase().includes(searchTerm.toLowerCase());
+        (city.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (city.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (city.stateName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (city.countryName ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesCountry = filterCountry === 'all' || city.countryName === filterCountry;
       const matchesState = filterState === 'all' || city.stateName === filterState;

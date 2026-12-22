@@ -75,7 +75,7 @@ export default function LeaveHistoryPage() {
 
   const filteredData = useMemo(() => {
     return leaveHistory.filter(leave => {
-      const matchesSearch = leave.leaveType.toLowerCase().includes(searchTerm.toLowerCase()) || leave.reason.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (leave.leaveType ?? '').toLowerCase().includes(searchTerm.toLowerCase()) || (leave.reason ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === 'all' || leave.status === filterStatus;
       const matchesType = filterType === 'all' || leave.leaveTypeCode === filterType;
       return matchesSearch && matchesStatus && matchesType;

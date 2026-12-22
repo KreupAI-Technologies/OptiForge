@@ -216,7 +216,7 @@ export default function TeamPerformance() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Top Performer</p>
-              <p className="text-lg font-bold mt-1 truncate">{overallStats.topPerformer ? overallStats.topPerformer.agentName.split(' ')[0] : '—'}</p>
+              <p className="text-lg font-bold mt-1 truncate">{overallStats.topPerformer ? (overallStats.topPerformer.agentName ?? '').split(' ')[0] : '—'}</p>
             </div>
             <Award className="h-8 w-8 text-yellow-600" />
           </div>
@@ -371,14 +371,14 @@ export default function TeamPerformance() {
             </div>
 
             {/* Achievements */}
-            {agent.achievements.length > 0 && (
+            {(agent.achievements ?? []).length > 0 && (
               <div className="mb-3">
                 <p className="text-xs text-gray-600 mb-1 flex items-center gap-1">
                   <Award className="h-3 w-3" />
                   Achievements
                 </p>
                 <div className="flex flex-wrap gap-1">
-                  {agent.achievements.map((achievement, idx) => (
+                  {(agent.achievements ?? []).map((achievement, idx) => (
                     <span key={idx} className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs">
                       {achievement}
                     </span>
@@ -388,11 +388,11 @@ export default function TeamPerformance() {
             )}
 
             {/* Areas for Improvement */}
-            {agent.areasForImprovement.length > 0 && (
+            {(agent.areasForImprovement ?? []).length > 0 && (
               <div>
                 <p className="text-xs text-gray-600 mb-1">Areas for Improvement</p>
                 <div className="flex flex-wrap gap-1">
-                  {agent.areasForImprovement.map((area, idx) => (
+                  {(agent.areasForImprovement ?? []).map((area, idx) => (
                     <span key={idx} className="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded text-xs">
                       {area}
                     </span>

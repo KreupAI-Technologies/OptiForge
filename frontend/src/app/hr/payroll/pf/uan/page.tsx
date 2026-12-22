@@ -754,8 +754,8 @@ export default function UANManagementPage() {
   const filteredEmployees = useMemo(() => {
     return rows.filter(emp => {
       const matchesSearch =
-        emp.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        emp.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (emp.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (emp.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         emp.uan.includes(searchTerm);
       const matchesDepartment = selectedDepartment === 'all' || emp.department === selectedDepartment;
       const matchesStatus = selectedStatus === 'all' || emp.uanStatus === selectedStatus;
@@ -890,7 +890,7 @@ export default function UANManagementPage() {
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[employee.uanStatus]}`}>
                     <span className="inline-flex items-center gap-1">
                       {statusIcons[employee.uanStatus]}
-                      {employee.uanStatus.toUpperCase()}
+                      {(employee.uanStatus ?? '').toUpperCase()}
                     </span>
                   </span>
                 </div>

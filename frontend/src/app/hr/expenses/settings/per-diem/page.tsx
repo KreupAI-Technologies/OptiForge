@@ -814,7 +814,7 @@ export default function Page() {
                 <div className="mt-3 space-y-1 text-sm text-red-800">
                   <p><strong>Location:</strong> {selectedRate.locationName}</p>
                   <p><strong>Type:</strong> {selectedRate.locationType}</p>
-                  <p><strong>Total Rate:</strong> {selectedRate.currency} {selectedRate.totalDailyRate.toLocaleString()}</p>
+                  <p><strong>Total Rate:</strong> {selectedRate.currency} {(selectedRate.totalDailyRate ?? 0).toLocaleString()}</p>
                 </div>
               </div>
 

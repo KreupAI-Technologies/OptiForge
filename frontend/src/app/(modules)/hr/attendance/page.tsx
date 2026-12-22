@@ -10,6 +10,7 @@ import {
   AttendanceStatus
 } from '@/services/attendance.service';
 import { exportToCsv } from '@/lib/export';
+import { lookup } from '@/lib/lookup';
 
 interface AttendanceRecord {
   id: string;
@@ -128,9 +129,9 @@ export default function AttendancePage() {
   }, []);
 
   const filteredAttendance = attendanceRecords.filter(record => {
-    const matchesSearch = record.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      record.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      record.department.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (record.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (record.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (record.department ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || record.status === statusFilter;
     const matchesDepartment = departmentFilter === 'all' || record.department === departmentFilter;
     return matchesSearch && matchesStatus && matchesDepartment;
@@ -152,7 +153,7 @@ export default function AttendancePage() {
       work_from_home: { label: 'WFH', color: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
     };
 
-    const config = statusConfig[status];
+    const config = lookup(statusConfig, status);
     return (
       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${config.color}`}>
         {config.label}

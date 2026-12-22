@@ -140,7 +140,7 @@ export default function AccountLedgerPage() {
                 <Card>
                     <CardContent className="pt-6">
                         <p className="text-sm text-gray-600">Current Balance</p>
-                        <p className="text-2xl font-bold text-blue-600">₹{account.balance.toLocaleString()}</p>
+                        <p className="text-2xl font-bold text-blue-600">₹{(account.balance ?? 0).toLocaleString()}</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -181,13 +181,13 @@ export default function AccountLedgerPage() {
                                     <td className="px-4 py-3 text-sm font-medium text-blue-600">{tx.id}</td>
                                     <td className="px-4 py-3 text-sm">{tx.description}</td>
                                     <td className="px-4 py-3 text-sm text-right text-green-600">
-                                        {tx.debit > 0 ? `₹${tx.debit.toLocaleString()}` : '-'}
+                                        {tx.debit > 0 ? `₹${(tx.debit ?? 0).toLocaleString()}` : '-'}
                                     </td>
                                     <td className="px-4 py-3 text-sm text-right text-red-600">
-                                        {tx.credit > 0 ? `₹${tx.credit.toLocaleString()}` : '-'}
+                                        {tx.credit > 0 ? `₹${(tx.credit ?? 0).toLocaleString()}` : '-'}
                                     </td>
                                     <td className="px-4 py-3 text-sm text-right font-semibold">
-                                        ₹{tx.balance.toLocaleString()}
+                                        ₹{(tx.balance ?? 0).toLocaleString()}
                                     </td>
                                 </ClickableTableRow>
                             ))}

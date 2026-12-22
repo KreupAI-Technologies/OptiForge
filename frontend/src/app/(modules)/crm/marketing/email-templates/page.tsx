@@ -130,7 +130,7 @@ export default function EmailTemplatesPage() {
             name: s?.name ?? '',
             trigger: (s?.trigger ?? s?.triggerType ?? 'new_lead') as AutomationSequence['trigger'],
             status: (s?.status ?? 'draft') as AutomationSequence['status'],
-            steps: Array.isArray(s?.steps) ? s.steps.length : Number(s?.steps ?? 0),
+            steps: Array.isArray(s?.steps) ? (s.steps ?? []).length : Number(s?.steps ?? 0),
             enrolled: Number(s?.enrolled ?? 0),
             completed: Number(s?.completed ?? 0),
             avgCompletionTime: s?.avgCompletionTime ?? '',
@@ -160,8 +160,8 @@ export default function EmailTemplatesPage() {
   };
 
   const filteredTemplates = templates.filter(template => {
-    const matchesSearch = template.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         template.subject.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (template.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (template.subject ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = filterCategory === 'all' || template.category === filterCategory;
     const matchesStatus = filterStatus === 'all' || template.status === filterStatus;
     return matchesSearch && matchesCategory && matchesStatus;
@@ -321,7 +321,7 @@ export default function EmailTemplatesPage() {
           <div className="flex items-center justify-between mb-2">
             <Send className="w-8 h-8 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{stats.totalSent.toLocaleString()}</div>
+          <div className="text-3xl font-bold mb-1">{(stats.totalSent ?? 0).toLocaleString()}</div>
           <div className="text-purple-100 text-sm">Emails Sent</div>
         </div>
 
@@ -329,7 +329,7 @@ export default function EmailTemplatesPage() {
           <div className="flex items-center justify-between mb-2">
             <Eye className="w-8 h-8 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{stats.avgOpenRate.toFixed(1)}%</div>
+          <div className="text-3xl font-bold mb-1">{Number(stats.avgOpenRate ?? 0).toFixed(1)}%</div>
           <div className="text-orange-100 text-sm">Avg Open Rate</div>
         </div>
 
@@ -337,7 +337,7 @@ export default function EmailTemplatesPage() {
           <div className="flex items-center justify-between mb-2">
             <MousePointer className="w-8 h-8 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{stats.avgClickRate.toFixed(1)}%</div>
+          <div className="text-3xl font-bold mb-1">{Number(stats.avgClickRate ?? 0).toFixed(1)}%</div>
           <div className="text-teal-100 text-sm">Avg Click Rate</div>
         </div>
 
@@ -345,7 +345,7 @@ export default function EmailTemplatesPage() {
           <div className="flex items-center justify-between mb-2">
             <Target className="w-8 h-8 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{stats.avgConversionRate.toFixed(1)}%</div>
+          <div className="text-3xl font-bold mb-1">{Number(stats.avgConversionRate ?? 0).toFixed(1)}%</div>
           <div className="text-pink-100 text-sm">Avg Conversion</div>
         </div>
       </div>
@@ -500,7 +500,7 @@ export default function EmailTemplatesPage() {
                     <Eye className="w-3 h-3" />
                     <span className="text-xs">Open</span>
                   </div>
-                  <div className="text-lg font-bold text-green-900">{template.openRate.toFixed(1)}%</div>
+                  <div className="text-lg font-bold text-green-900">{Number(template.openRate ?? 0).toFixed(1)}%</div>
                 </div>
 
                 <div className="bg-purple-50 rounded-lg p-3">
@@ -508,7 +508,7 @@ export default function EmailTemplatesPage() {
                     <MousePointer className="w-3 h-3" />
                     <span className="text-xs">Click</span>
                   </div>
-                  <div className="text-lg font-bold text-purple-900">{template.clickRate.toFixed(1)}%</div>
+                  <div className="text-lg font-bold text-purple-900">{Number(template.clickRate ?? 0).toFixed(1)}%</div>
                 </div>
 
                 <div className="bg-orange-50 rounded-lg p-3">
@@ -516,7 +516,7 @@ export default function EmailTemplatesPage() {
                     <Target className="w-3 h-3" />
                     <span className="text-xs">Conv</span>
                   </div>
-                  <div className="text-lg font-bold text-orange-900">{template.conversionRate.toFixed(1)}%</div>
+                  <div className="text-lg font-bold text-orange-900">{Number(template.conversionRate ?? 0).toFixed(1)}%</div>
                 </div>
               </div>
 

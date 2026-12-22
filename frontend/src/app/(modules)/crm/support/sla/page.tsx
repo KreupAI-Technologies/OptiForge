@@ -59,7 +59,7 @@ export default function SLAManagementPage() {
           name: s.name ?? '',
           description: s.description ?? '',
           priority: (s.priority ?? 'medium') as SLAPolicy['priority'],
-          category: (s.category ?? (Array.isArray(s.ticketCategories) && s.ticketCategories.length === 1 ? s.ticketCategories[0] : 'all')) as SLAPolicy['category'],
+          category: (s.category ?? (Array.isArray(s.ticketCategories) && (s.ticketCategories ?? []).length === 1 ? s.ticketCategories[0] : 'all')) as SLAPolicy['category'],
           firstResponseTime: Number(s.responseTimeHours ?? 0) * 60,
           resolutionTime: Number(s.resolutionTimeHours ?? 0),
           businessHoursOnly: Boolean(s.businessHoursOnly),
@@ -103,8 +103,8 @@ export default function SLAManagementPage() {
   };
 
   const filteredPolicies = policies.filter(policy => {
-    const matchesSearch = policy.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         policy.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (policy.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (policy.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesPriority = filterPriority === 'all' || policy.priority === filterPriority;
     const matchesCategory = filterCategory === 'all' || policy.category === filterCategory || policy.category === 'all';
     return matchesSearch && matchesPriority && matchesCategory;
@@ -301,7 +301,7 @@ export default function SLAManagementPage() {
                   </div>
                   <p className="text-sm text-gray-600 mb-2">{policy.description}</p>
                   <div className="flex items-center gap-2 text-xs text-gray-600">
-                    <span>Applies to: {policy.appliesTo.join(', ')}</span>
+                    <span>Applies to: {(policy.appliesTo ?? []).join(', ')}</span>
                     <span>•</span>
                     <span>Last updated: {new Date(policy.lastUpdated).toLocaleDateString()}</span>
                   </div>
@@ -371,7 +371,7 @@ export default function SLAManagementPage() {
                         <CheckCircle className="w-4 h-4" />
                         <span className="text-xs font-medium">Response SLA</span>
                       </div>
-                      <div className="text-2xl font-bold">{perf.firstResponseCompliance.toFixed(1)}%</div>
+                      <div className="text-2xl font-bold">{Number(perf.firstResponseCompliance ?? 0).toFixed(1)}%</div>
                       <div className="text-xs mt-1">{perf.metFirstResponse}/{perf.totalTickets} met</div>
                       <div className="text-xs">Avg: {formatTime(perf.avgFirstResponseTime)}</div>
                     </div>
@@ -382,9 +382,9 @@ export default function SLAManagementPage() {
                         <Target className="w-4 h-4" />
                         <span className="text-xs font-medium">Resolution SLA</span>
                       </div>
-                      <div className="text-2xl font-bold">{perf.resolutionCompliance.toFixed(1)}%</div>
+                      <div className="text-2xl font-bold">{Number(perf.resolutionCompliance ?? 0).toFixed(1)}%</div>
                       <div className="text-xs mt-1">{perf.metResolution}/{perf.totalTickets} met</div>
-                      <div className="text-xs">Avg: {perf.avgResolutionTime.toFixed(1)}h</div>
+                      <div className="text-xs">Avg: {Number(perf.avgResolutionTime ?? 0).toFixed(1)}h</div>
                     </div>
 
                     {/* Response Breaches */}
@@ -417,7 +417,7 @@ export default function SLAManagementPage() {
                     <div>
                       <div className="flex justify-between text-xs text-gray-600 mb-1">
                         <span>First Response Compliance</span>
-                        <span className="font-medium">{perf.firstResponseCompliance.toFixed(1)}%</span>
+                        <span className="font-medium">{Number(perf.firstResponseCompliance ?? 0).toFixed(1)}%</span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
                         <div
@@ -434,7 +434,7 @@ export default function SLAManagementPage() {
                     <div>
                       <div className="flex justify-between text-xs text-gray-600 mb-1">
                         <span>Resolution Compliance</span>
-                        <span className="font-medium">{perf.resolutionCompliance.toFixed(1)}%</span>
+                        <span className="font-medium">{Number(perf.resolutionCompliance ?? 0).toFixed(1)}%</span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
                         <div

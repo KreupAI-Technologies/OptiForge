@@ -173,7 +173,7 @@ export default function SLAAutomation() {
                   <td className="px-3 py-2 whitespace-nowrap font-medium text-gray-900">{policy.name}</td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium text-white ${getPriorityColor(policy.priority)}`}>
-                      {policy.priority.toUpperCase()}
+                      {(policy.priority ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-gray-900">{policy.firstResponseTime}m</td>
@@ -206,10 +206,10 @@ export default function SLAAutomation() {
                   <div className="flex items-center gap-3 mb-2">
                     <h4 className="font-semibold text-gray-900">{ticket.subject}</h4>
                     <span className={`px-3 py-1 rounded-full text-xs font-medium text-white ${getPriorityColor(ticket.priority)}`}>
-                      {ticket.priority.toUpperCase()}
+                      {(ticket.priority ?? '').toUpperCase()}
                     </span>
                     <span className={`px-3 py-1 rounded border ${getSLAStatusColor(ticket.slaStatus)}`}>
-                      {ticket.slaStatus.toUpperCase()}
+                      {(ticket.slaStatus ?? '').toUpperCase()}
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-sm">

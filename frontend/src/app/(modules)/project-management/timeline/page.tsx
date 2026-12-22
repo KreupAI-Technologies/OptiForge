@@ -407,7 +407,7 @@ export default function DrawingTimelinePage() {
                               <p className="text-xs text-gray-500">Assigned</p>
                               <p className="font-medium text-gray-900 flex items-center gap-1">
                                 <Users className="w-3 h-3" />
-                                {timeline.assignedTo?.length ? `${timeline.assignedTo.length} person(s)` : 'Unassigned'}
+                                {timeline.assignedTo?.length ? `${(timeline.assignedTo ?? []).length} person(s)` : 'Unassigned'}
                               </p>
                             </div>
                           </div>

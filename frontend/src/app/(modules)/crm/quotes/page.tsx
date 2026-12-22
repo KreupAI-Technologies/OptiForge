@@ -44,7 +44,7 @@ const toQuote = (q: any): Quote => ({
     sentDate: q.sentDate ?? undefined,
     acceptedDate: q.acceptedDate ?? undefined,
     owner: q.preparedByName ?? q.owner ?? '',
-    products: Array.isArray(q.items) ? q.items.length : Number(q.products ?? 0),
+    products: Array.isArray(q.items) ? (q.items ?? []).length : Number(q.products ?? 0),
     probability: Number(q.probability ?? 0),
 });
 
@@ -86,9 +86,9 @@ export default function QuotesPage() {
 
   const filteredQuotes = quotes
     .filter(quote => {
-      const matchesSearch = quote.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          quote.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          quote.quoteNumber.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (quote.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (quote.customer ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (quote.quoteNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === 'all' || quote.status === filterStatus;
       return matchesSearch && matchesStatus;
     })
@@ -284,7 +284,7 @@ export default function QuotesPage() {
             <div className="flex items-center justify-between mb-2">
               <TrendingUp className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.acceptanceRate.toFixed(0)}%</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.acceptanceRate ?? 0).toFixed(0)}%</div>
             <div className="text-orange-100">Acceptance Rate</div>
           </div>
 

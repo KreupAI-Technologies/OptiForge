@@ -214,7 +214,7 @@ export default function ProductionIntegrationPage() {
                         <span className="text-sm font-medium text-gray-900">{batch.productName}</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-sm text-gray-900">{batch.quantityProduced.toLocaleString('en-IN')}</td>
+                    <td className="px-3 py-2 text-sm text-gray-900">{(batch.quantityProduced ?? 0).toLocaleString('en-IN')}</td>
                     <td className="px-3 py-2 text-sm text-gray-900">{formatCurrency(batch.materialCost)}</td>
                     <td className="px-3 py-2 text-sm text-gray-900">{formatCurrency(batch.laborCost)}</td>
                     <td className="px-3 py-2 text-sm text-gray-900">{formatCurrency(batch.overheadCost)}</td>
@@ -229,7 +229,7 @@ export default function ProductionIntegrationPage() {
                             batch.syncStatus === 'pending' ? 'bg-yellow-100 text-yellow-700' :
                               'bg-red-100 text-red-700'
                           }`}>
-                          {batch.syncStatus.toUpperCase()}
+                          {(batch.syncStatus ?? '').toUpperCase()}
                         </span>
                       </div>
                     </td>

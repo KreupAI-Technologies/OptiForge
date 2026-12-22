@@ -151,7 +151,7 @@ export default function IoTPage() {
                                     device.status === 'warning' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' :
                                         'bg-gray-100 text-gray-600 border-gray-200'
                                 }`}>
-                                {device.status.toUpperCase()}
+                                {(device.status ?? '').toUpperCase()}
                             </span>
                         </div>
 

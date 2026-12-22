@@ -117,7 +117,7 @@ export default function ComplianceTracking() {
     try {
       await HrComplianceDocsService.createRegister({
         entryType: 'tracker',
-        registerName: form.registerName.trim(),
+        registerName: (form.registerName ?? '').trim(),
         act: form.act || undefined,
         frequency: form.frequency,
         responsibility: form.responsibility || undefined,
@@ -323,8 +323,8 @@ export default function ComplianceTracking() {
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="font-semibold text-gray-900">{req.title}</h3>
-                        <span className={`px-2 py-1 rounded text-xs font-medium ${getRiskColor(req.riskLevel)}`}>{req.riskLevel.toUpperCase()}</span>
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(req.status)}`}>{req.status.replace('-', ' ').toUpperCase()}</span>
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${getRiskColor(req.riskLevel)}`}>{(req.riskLevel ?? '').toUpperCase()}</span>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(req.status)}`}>{(req.status ?? '').replace('-', ' ').toUpperCase()}</span>
                       </div>
                       <p className="text-sm text-gray-600 mb-2">{req.description}</p>
                       <div className="flex items-center gap-2 text-sm text-gray-600">

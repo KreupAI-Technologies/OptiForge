@@ -56,10 +56,10 @@ export default function ResourceSchedulingPage() {
           allocatedCapacity: Number(r?.allocatedCapacity ?? 0),
           availableCapacity: Number(r?.availableCapacity ?? 0),
           utilizationPercent: Number(r?.utilizationPercent ?? 0),
-          assignedTo: Array.isArray(r?.assignedTo) ? r.assignedTo.map((a: any) => String(a)) : [],
+          assignedTo: Array.isArray(r?.assignedTo) ? (r.assignedTo ?? []).map((a: any) => String(a)) : [],
           workOrders: Number(r?.workOrders ?? 0),
           schedule: Array.isArray(r?.schedule)
-            ? r.schedule.map((s: any): DaySchedule => ({
+            ? (r.schedule ?? []).map((s: any): DaySchedule => ({
                 date: String(s?.date ?? ''),
                 allocated: Number(s?.allocated ?? 0),
                 capacity: Number(s?.capacity ?? 0),
@@ -186,7 +186,7 @@ export default function ResourceSchedulingPage() {
                     )}
                   </div>
                   <div className="text-sm text-gray-600">
-                    {resource.workOrders} work orders assigned • {resource.assignedTo.join(', ')}
+                    {resource.workOrders} work orders assigned • {(resource.assignedTo ?? []).join(', ')}
                   </div>
                 </div>
               </div>
@@ -209,7 +209,7 @@ export default function ResourceSchedulingPage() {
               <div className="mb-2">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-sm font-medium text-gray-700">Utilization</span>
-                  <span className="text-lg font-bold text-blue-900">{resource.utilizationPercent.toFixed(1)}%</span>
+                  <span className="text-lg font-bold text-blue-900">{Number(resource.utilizationPercent ?? 0).toFixed(1)}%</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-3">
                   <div

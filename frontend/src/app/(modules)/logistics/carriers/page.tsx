@@ -33,6 +33,7 @@ import {
   Users
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { lookup } from '@/lib/lookup';
 
 // Carrier Interface
 interface Carrier {
@@ -143,10 +144,10 @@ export default function LogisticsCarriersPage() {
   // Filter carriers
   const filteredCarriers = carriers.filter(carrier => {
     const matchesSearch =
-      carrier.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      carrier.carrier_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      carrier.contact_person.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      carrier.email.toLowerCase().includes(searchTerm.toLowerCase());
+      (carrier.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (carrier.carrier_id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (carrier.contact_person ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (carrier.email ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesType = typeFilter === 'all' || carrier.carrier_type === typeFilter;
     const matchesStatus = statusFilter === 'all' || carrier.status === statusFilter;
@@ -206,7 +207,7 @@ export default function LogisticsCarriersPage() {
     setIsSaving(true);
     setIsAdding(true);
     const payload = {
-      name: formData.name.trim(),
+      name: (formData.name ?? '').trim(),
       carrierType: formData.carrier_type,
       transportMode: formData.carrier_type,
       contactPerson: formData.contact_person,
@@ -271,7 +272,7 @@ export default function LogisticsCarriersPage() {
           carrier.contact_number,
           carrier.email,
           `"${carrier.address}"`,
-          `"${carrier.service_areas.join('; ')}"`,
+          `"${(carrier.service_areas ?? []).join('; ')}"`,
           carrier.on_time_percentage,
           carrier.average_cost_per_shipment,
           carrier.total_shipments,
@@ -365,7 +366,7 @@ export default function LogisticsCarriersPage() {
       rail: { icon: Train, color: 'orange', label: 'Rail' }
     };
 
-    const { icon: Icon, color, label } = config[type];
+    const { icon: Icon, color, label } = lookup(config, type);
 
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-${color}-100 text-${color}-800 border border-${color}-200`}>
@@ -389,7 +390,7 @@ export default function LogisticsCarriersPage() {
       suspended: AlertCircle
     };
 
-    const Icon = icons[status];
+    const Icon = lookup(icons, status);
 
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border ${styles[status]}`}>
@@ -470,7 +471,7 @@ export default function LogisticsCarriersPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Shipments</p>
-              <p className="text-2xl font-bold text-gray-900 mt-2">{stats.totalShipments.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-gray-900 mt-2">{(stats.totalShipments ?? 0).toLocaleString()}</p>
               <p className="text-xs text-gray-500 mt-1">All-time total</p>
             </div>
             <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">

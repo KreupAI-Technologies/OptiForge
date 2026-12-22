@@ -31,6 +31,7 @@ import {
 import { useToast } from '@/components/ui';
 import { useRecordActivity } from '@/components/crm/use-record-activity';
 import { Shell } from '@/components/sales/DialogShell';
+import { lookup } from '@/lib/lookup';
 
 interface Opportunity {
   id: string;
@@ -179,7 +180,7 @@ export default function ViewOpportunityPage() {
           // Products are carried on the opportunity record itself.
           if (Array.isArray(raw.products)) {
             setProducts(
-              raw.products.map((p: any) => ({
+              (raw.products ?? []).map((p: any) => ({
                 name: p.name ?? p.productName ?? 'Item',
                 quantity: Number(p.quantity ?? 1),
                 unitPrice: Number(p.unitPrice ?? p.price ?? 0),
@@ -341,7 +342,7 @@ export default function ViewOpportunityPage() {
                   </span>
                 </div>
                 <div className="flex items-center space-x-4 mt-2">
-                  <span className="text-3xl font-bold text-blue-900">${opportunity.amount.toLocaleString()}</span>
+                  <span className="text-3xl font-bold text-blue-900">${(opportunity.amount ?? 0).toLocaleString()}</span>
                   <span className="text-sm text-gray-500">• Owner: {opportunity.owner}</span>
                 </div>
               </div>
@@ -376,7 +377,7 @@ export default function ViewOpportunityPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
               <p className="text-xs font-medium text-blue-600 uppercase mb-1">Amount</p>
-              <p className="text-2xl font-bold text-blue-900">${opportunity.amount.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-blue-900">${(opportunity.amount ?? 0).toLocaleString()}</p>
             </div>
             <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
               <p className="text-xs font-medium text-purple-600 uppercase mb-1">Probability</p>
@@ -533,7 +534,7 @@ export default function ViewOpportunityPage() {
                     <DollarSign className="h-5 w-5 text-blue-600" />
                     <p className="text-xs font-medium text-blue-600 uppercase">Deal Value</p>
                   </div>
-                  <p className="text-2xl font-bold text-blue-900">${opportunity.amount.toLocaleString()}</p>
+                  <p className="text-2xl font-bold text-blue-900">${(opportunity.amount ?? 0).toLocaleString()}</p>
                 </div>
                 <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
                   <div className="flex items-center space-x-2 mb-2">
@@ -608,7 +609,7 @@ export default function ViewOpportunityPage() {
               {activities
                 .filter(activity => activity.opportunityId === opportunityId)
                 .map((activity, index) => {
-                  const ActivityIcon = activityIcons[activity.type];
+                  const ActivityIcon = lookup(activityIcons, activity.type);
                   const isLast = index === activities.filter(a => a.opportunityId === opportunityId).length - 1;
 
                   return (
@@ -704,8 +705,8 @@ export default function ViewOpportunityPage() {
                       <tr key={index} className="hover:bg-gray-50">
                         <td className="px-3 py-2 text-sm font-medium text-gray-900">{product.name}</td>
                         <td className="px-3 py-2 text-sm text-gray-900 text-right">{product.quantity}</td>
-                        <td className="px-3 py-2 text-sm text-gray-900 text-right">${product.unitPrice.toLocaleString()}</td>
-                        <td className="px-3 py-2 text-sm font-bold text-gray-900 text-right">${product.total.toLocaleString()}</td>
+                        <td className="px-3 py-2 text-sm text-gray-900 text-right">${(product.unitPrice ?? 0).toLocaleString()}</td>
+                        <td className="px-3 py-2 text-sm font-bold text-gray-900 text-right">${(product.total ?? 0).toLocaleString()}</td>
                       </tr>
                     ))}
                     {products.length === 0 && (

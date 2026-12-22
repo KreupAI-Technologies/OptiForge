@@ -189,9 +189,9 @@ export default function PendingTransfersPage() {
   const approved = pendingTransfers.filter(t => t.status === 'approved').length;
 
   const filteredTransfers = pendingTransfers.filter(transfer => {
-    const matchesSearch = transfer.transferNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         transfer.fromWarehouse.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         transfer.toWarehouse.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (transfer.transferNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (transfer.fromWarehouse ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (transfer.toWarehouse ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === 'all' || transfer.status === selectedStatus;
     
     return matchesSearch && matchesStatus;
@@ -367,7 +367,7 @@ export default function PendingTransfersPage() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(transfer.status)}`}>
                       {getStatusIcon(transfer.status)}
-                      <span className="capitalize">{transfer.status.replace('-', ' ')}</span>
+                      <span className="capitalize">{(transfer.status ?? '').replace('-', ' ')}</span>
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">

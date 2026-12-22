@@ -83,7 +83,7 @@ export default function FAQsPage() {
   const filteredFAQs = useMemo(() => {
     const term = searchTerm.toLowerCase();
     const filtered = faqs.filter((faq) => {
-      const matchesSearch = faq.question.toLowerCase().includes(term) || faq.answer.toLowerCase().includes(term);
+      const matchesSearch = (faq.question ?? '').toLowerCase().includes(term) || (faq.answer ?? '').toLowerCase().includes(term);
       const matchesCategory = selectedCategory === 'all' || faq.category === selectedCategory;
       return matchesSearch && matchesCategory && faq.status === statusFilter;
     });
@@ -183,7 +183,7 @@ export default function FAQsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.question.trim().length < 5) {
+    if ((form.question ?? '').trim().length < 5) {
       setFormError('The question needs at least 5 characters.');
       return;
     }
@@ -195,8 +195,8 @@ export default function FAQsPage() {
     setFormError(null);
     try {
       const body = {
-        question: form.question.trim(),
-        answer: form.answer.trim(),
+        question: (form.question ?? '').trim(),
+        answer: (form.answer ?? '').trim(),
         category: form.category,
         featured: form.featured,
       };
@@ -261,7 +261,7 @@ export default function FAQsPage() {
         <StatCard label="Total FAQs" value={stats.total} icon={<HelpCircle className="h-6 w-6 text-blue-600" />} tone="bg-blue-100" />
         <StatCard label="Published" value={stats.active} icon={<Eye className="h-6 w-6 text-green-600" />} tone="bg-green-100" />
         <StatCard label="Drafts" value={stats.drafts} icon={<TrendingUp className="h-6 w-6 text-purple-600" />} tone="bg-purple-100" />
-        <StatCard label="Total Views" value={stats.totalViews.toLocaleString()} icon={<Eye className="h-6 w-6 text-orange-600" />} tone="bg-orange-100" />
+        <StatCard label="Total Views" value={(stats.totalViews ?? 0).toLocaleString()} icon={<Eye className="h-6 w-6 text-orange-600" />} tone="bg-orange-100" />
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3 shadow-sm">

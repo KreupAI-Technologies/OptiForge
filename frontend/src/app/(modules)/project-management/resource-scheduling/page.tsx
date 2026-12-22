@@ -257,7 +257,7 @@ export default function ResourceSchedulingDashboard() {
                         paddingAngle={5}
                         dataKey="value"
                       >
-                        {d.byProject.map((entry, index) => (
+                        {(d.byProject ?? []).map((entry, index) => (
                           <Cell key={entry.name} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                         ))}
                       </Pie>
@@ -334,7 +334,7 @@ export default function ResourceSchedulingDashboard() {
                     <div key={u.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
-                          {u.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+                          {(u.name ?? '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
                         </div>
                         <div>
                           <p className="font-medium text-gray-900">{u.name}</p>

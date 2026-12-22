@@ -377,7 +377,7 @@ export default function CustomReportPage() {
                     <div className="flex-1">
                       <span className="text-sm font-medium text-gray-900">{filter.name}</span>
                       <p className="text-xs text-gray-500 mt-1">
-                        Options: {filter.options.join(', ')}
+                        Options: {(filter.options ?? []).join(', ')}
                       </p>
                     </div>
                   </label>

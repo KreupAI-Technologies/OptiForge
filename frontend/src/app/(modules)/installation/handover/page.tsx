@@ -120,7 +120,7 @@ function ClientHandoverPageContent() {
 
     const handleSign = async () => {
         if (!certificate) return;
-        if (signForm.signatory.trim().length < 2 || signForm.title.trim().length < 2) {
+        if ((signForm.signatory ?? '').trim().length < 2 || (signForm.title ?? '').trim().length < 2) {
             setSignError('Enter the client signatory name and title.');
             return;
         }
@@ -128,8 +128,8 @@ function ClientHandoverPageContent() {
         setSignError(null);
         try {
             const signed = await projectManagementService.signHandoverCertificate(certificate.id, {
-                signatory: signForm.signatory.trim(),
-                title: signForm.title.trim(),
+                signatory: (signForm.signatory ?? '').trim(),
+                title: (signForm.title ?? '').trim(),
             });
             setCertificate(signed);
             setSignOpen(false);
@@ -224,8 +224,8 @@ function ClientHandoverPageContent() {
     const handleChangeProject = () => setSelectedProject(null);
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const filteredSteps = steps.filter(
@@ -355,7 +355,7 @@ function ClientHandoverPageContent() {
                         <p className="font-semibold text-gray-700">Handover readiness</p>
                         {gate?.openItems ? (
                             <>
-                                {gate.openItems.map((item: { key: string; label: string; open: number }) => (
+                                {(gate.openItems ?? []).map((item: { key: string; label: string; open: number }) => (
                                     <p key={item.key} className={item.open ? 'text-red-600' : 'text-green-700'}>
                                         {item.open ? `${item.open} × ${item.label}` : `${item.label}: none`}
                                     </p>

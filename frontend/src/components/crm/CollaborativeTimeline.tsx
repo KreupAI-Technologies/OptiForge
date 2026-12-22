@@ -191,7 +191,7 @@ const ActivityItem: React.FC<{
   };
 
   const filteredMembers = teamMembers.filter((member) =>
-    member.name.toLowerCase().includes(mentionSearch.toLowerCase())
+    (member.name ?? '').toLowerCase().includes(mentionSearch.toLowerCase())
   );
 
   return (
@@ -279,9 +279,9 @@ const ActivityItem: React.FC<{
             )}
 
             {/* Attachments */}
-            {activity.attachments && activity.attachments.length > 0 && (
+            {activity.attachments && (activity.attachments ?? []).length > 0 && (
               <div className="mb-3 space-y-2">
-                {activity.attachments.map((attachment, index) => (
+                {(activity.attachments ?? []).map((attachment, index) => (
                   <div
                     key={index}
                     className="flex items-center space-x-2 p-2 bg-gray-50 rounded border border-gray-200 text-sm"
@@ -324,9 +324,9 @@ const ActivityItem: React.FC<{
             </div>
 
             {/* Comments */}
-            {showComments && activity.comments && activity.comments.length > 0 && (
+            {showComments && activity.comments && (activity.comments ?? []).length > 0 && (
               <div className="mt-4 pt-4 border-t border-gray-100 space-y-3">
-                {activity.comments.map((comment) => (
+                {(activity.comments ?? []).map((comment) => (
                   <div key={comment.id} className="flex space-x-2">
                     {comment.user.avatar ? (
                       <img

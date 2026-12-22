@@ -70,7 +70,7 @@ export function toPortalInvoices(invoices: FinanceInvoice[], today: string = day
         status,
       };
     })
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
 }
 
 /**
@@ -96,7 +96,7 @@ export function toPortalReceipts(payments: any[]): PortalReceipt[] {
       paymentMethod: p.paymentMethod ?? '',
       transactionId: p.transactionReference ?? p.chequeNumber ?? p.referenceNumber ?? '',
     }))
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
 }
 
 /** Ledger lines of the statement of account, typed for the portal's badges. */

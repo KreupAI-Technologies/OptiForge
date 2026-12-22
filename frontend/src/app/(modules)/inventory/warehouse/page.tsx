@@ -222,10 +222,10 @@ const InventoryWarehousePage = () => {
 
   const filteredWarehouses = warehouses.filter(warehouse => {
     const matchesSearch =
-      warehouse.warehouseId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      warehouse.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      warehouse.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      warehouse.city.toLowerCase().includes(searchQuery.toLowerCase())
+      (warehouse.warehouseId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (warehouse.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (warehouse.location ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (warehouse.city ?? '').toLowerCase().includes(searchQuery.toLowerCase())
 
     const matchesStatus = statusFilter === 'all' || warehouse.status === statusFilter
     const matchesType = typeFilter === 'all' || warehouse.type === typeFilter
@@ -259,7 +259,7 @@ const InventoryWarehousePage = () => {
       contact: {
         managerName: warehouse.manager,
         phone: warehouse.contactNumber,
-        email: `${warehouse.manager.toLowerCase().replace(' ', '.')}@company.com`
+        email: `${(warehouse.manager ?? '').toLowerCase().replace(' ', '.')}@company.com`
       },
       capacity: {
         totalArea: warehouse.capacity,
@@ -589,12 +589,12 @@ const InventoryWarehousePage = () => {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${getTypeColor(warehouse.type)}`}>
-                        {warehouse.type.charAt(0).toUpperCase() + warehouse.type.slice(1)}
+                        {(warehouse.type ?? '').charAt(0).toUpperCase() + warehouse.type.slice(1)}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm text-gray-900 font-medium">
-                        {warehouse.capacity.toLocaleString()} m³
+                        {(warehouse.capacity ?? 0).toLocaleString()} m³
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
@@ -614,7 +614,7 @@ const InventoryWarehousePage = () => {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(warehouse.status)}`}>
-                        {warehouse.status.charAt(0).toUpperCase() + warehouse.status.slice(1)}
+                        {(warehouse.status ?? '').charAt(0).toUpperCase() + warehouse.status.slice(1)}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>

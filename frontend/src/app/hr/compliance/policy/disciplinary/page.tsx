@@ -112,9 +112,9 @@ export default function Page() {
 
   const filteredActions = useMemo(() => {
     return sourceDisciplinaryActions.filter(action => {
-      const matchesSearch = action.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           action.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           action.department.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (action.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (action.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (action.department ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesActionType = selectedActionType === 'all' || action.actionType === selectedActionType;
       const matchesStatus = selectedStatus === 'all' || action.status === selectedStatus;
       const matchesSeverity = selectedSeverity === 'all' || action.severity === selectedSeverity;
@@ -284,17 +284,17 @@ export default function Page() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{action.employeeName} ({action.employeeId})</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 ${actionTypeColors[action.actionType]}`}>
-                    {action.actionType.replace('_', ' ').toUpperCase()}
+                    {(action.actionType ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-medium rounded ${statusColors[action.status]}`}>
-                    {action.status.toUpperCase()}
+                    {(action.status ?? '').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-medium rounded ${severityColors[action.severity]}`}>
-                    {action.severity.toUpperCase()}
+                    {(action.severity ?? '').toUpperCase()}
                   </span>
                 </div>
                 <p className="text-sm text-gray-700 font-medium">{action.designation} - {action.department}</p>
-                <p className="text-xs text-gray-600">Violation: {action.violationCategory.replace('_', ' ').toUpperCase()}</p>
+                <p className="text-xs text-gray-600">Violation: {(action.violationCategory ?? '').replace('_', ' ').toUpperCase()}</p>
               </div>
             </div>
 
@@ -346,10 +346,10 @@ export default function Page() {
               </div>
             )}
 
-            {action.witnessList && action.witnessList.length > 0 && (
+            {action.witnessList && (action.witnessList ?? []).length > 0 && (
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
                 <p className="text-xs text-blue-600 uppercase font-medium mb-1">Witnesses</p>
-                <p className="text-sm text-blue-900">{action.witnessList.join(', ')}</p>
+                <p className="text-sm text-blue-900">{(action.witnessList ?? []).join(', ')}</p>
               </div>
             )}
 
@@ -365,7 +365,7 @@ export default function Page() {
                 <div>
                   <p className="text-xs text-gray-600 uppercase font-medium mb-1">Appeal Status</p>
                   <span className={`px-2 py-1 text-xs font-medium rounded ${appealStatusColors[action.appealStatus]}`}>
-                    {action.appealStatus.replace('_', ' ').toUpperCase()}
+                    {(action.appealStatus ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                 </div>
                 {action.appealDeadline && action.appealStatus === 'not_filed' && (
@@ -414,10 +414,10 @@ export default function Page() {
                 <FileText className="h-4 w-4" />
                 View Full Record
               </button>
-              {action.evidenceDocuments && action.evidenceDocuments.length > 0 && (
+              {action.evidenceDocuments && (action.evidenceDocuments ?? []).length > 0 && (
                 <button onClick={() => setEvidenceAction(action)} className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium flex items-center gap-2">
                   <FileText className="h-4 w-4" />
-                  View Evidence ({action.evidenceDocuments.length})
+                  View Evidence ({(action.evidenceDocuments ?? []).length})
                 </button>
               )}
               {action.appealStatus === 'not_filed' && action.status === 'active' && (
@@ -445,14 +445,14 @@ export default function Page() {
               <div><span className="text-gray-500">Employee ID:</span> <span className="font-medium text-gray-900">{detailAction.employeeId}</span></div>
               <div><span className="text-gray-500">Department:</span> <span className="font-medium text-gray-900">{detailAction.department}</span></div>
               <div><span className="text-gray-500">Designation:</span> <span className="font-medium text-gray-900">{detailAction.designation}</span></div>
-              <div><span className="text-gray-500">Action Type:</span> <span className="font-medium text-gray-900">{detailAction.actionType.replace(/_/g, ' ')}</span></div>
+              <div><span className="text-gray-500">Action Type:</span> <span className="font-medium text-gray-900">{(detailAction.actionType ?? '').replace(/_/g, ' ')}</span></div>
               <div><span className="text-gray-500">Violation Category:</span> <span className="font-medium text-gray-900">{detailAction.violationCategory}</span></div>
               <div><span className="text-gray-500">Severity:</span> <span className="font-medium text-gray-900">{detailAction.severity}</span></div>
               <div><span className="text-gray-500">Incident Date:</span> <span className="font-medium text-gray-900">{detailAction.incidentDate}</span></div>
               <div><span className="text-gray-500">Action Date:</span> <span className="font-medium text-gray-900">{detailAction.actionDate}</span></div>
               <div><span className="text-gray-500">Issued By:</span> <span className="font-medium text-gray-900">{detailAction.issuedBy}</span></div>
               <div><span className="text-gray-500">Status:</span> <span className="font-medium text-gray-900">{detailAction.status}</span></div>
-              <div><span className="text-gray-500">Appeal Status:</span> <span className="font-medium text-gray-900">{detailAction.appealStatus.replace(/_/g, ' ')}</span></div>
+              <div><span className="text-gray-500">Appeal Status:</span> <span className="font-medium text-gray-900">{(detailAction.appealStatus ?? '').replace(/_/g, ' ')}</span></div>
               {detailAction.effectiveUntil && <div><span className="text-gray-500">Effective Until:</span> <span className="font-medium text-gray-900">{detailAction.effectiveUntil}</span></div>}
             </div>
             <div className="bg-red-50 rounded-lg p-3 border border-red-200 mb-3">
@@ -463,10 +463,10 @@ export default function Page() {
               <p className="text-xs text-gray-500 uppercase font-medium mb-1">Justification</p>
               <p className="text-sm text-gray-900">{detailAction.justification}</p>
             </div>
-            {detailAction.witnessList && detailAction.witnessList.length > 0 && (
+            {detailAction.witnessList && (detailAction.witnessList ?? []).length > 0 && (
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mb-3">
                 <p className="text-xs text-blue-600 uppercase font-medium mb-1">Witnesses</p>
-                <p className="text-sm text-blue-900">{detailAction.witnessList.join(', ')}</p>
+                <p className="text-sm text-blue-900">{(detailAction.witnessList ?? []).join(', ')}</p>
               </div>
             )}
             {detailAction.employeeStatement && (

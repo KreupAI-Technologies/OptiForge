@@ -339,7 +339,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                   className="px-2 py-0.5 rounded text-xs font-medium text-white"
                   style={{ backgroundColor: getIncidentTypeColor(incident.type) }}
                 >
-                  {incident.type.replace('_', ' ').toUpperCase()}
+                  {(incident.type ?? '').replace('_', ' ').toUpperCase()}
                 </span>
                 <div>
                   <div className="font-medium text-sm">{incident.processName}</div>
@@ -483,7 +483,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                     className="px-2 py-1 rounded text-xs font-medium text-white"
                     style={{ backgroundColor: getIncidentTypeColor(incident.type) }}
                   >
-                    {incident.type.replace('_', ' ').toUpperCase()}
+                    {(incident.type ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                 </td>
                 <td className="p-3">
@@ -526,12 +526,12 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Recovery Time</div>
-          <div className="text-3xl font-bold text-green-600">{drills.avgRecoveryHours != null ? `${drills.avgRecoveryHours.toFixed(1)}h` : '—'}</div>
-          <div className="text-xs text-gray-500 mt-1">{drills.avgRto != null ? `Avg RTO: ${drills.avgRto.toFixed(1)}h` : 'No RTO set'}</div>
+          <div className="text-3xl font-bold text-green-600">{drills.avgRecoveryHours != null ? `${Number(drills.avgRecoveryHours ?? 0).toFixed(1)}h` : '—'}</div>
+          <div className="text-xs text-gray-500 mt-1">{drills.avgRto != null ? `Avg RTO: ${Number(drills.avgRto ?? 0).toFixed(1)}h` : 'No RTO set'}</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-sm text-gray-600 mb-1">Success Rate</div>
-          <div className="text-3xl font-bold text-green-600">{drills.successRate != null ? `${drills.successRate.toFixed(0)}%` : '—'}</div>
+          <div className="text-3xl font-bold text-green-600">{drills.successRate != null ? `${Number(drills.successRate ?? 0).toFixed(0)}%` : '—'}</div>
           <div className="text-xs text-gray-500 mt-1">Successful drills of all drills run</div>
         </div>
       </div>
@@ -639,9 +639,9 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
               <h3 className="font-semibold text-gray-800">Recovery plan — {plan.processName}</h3>
               <button onClick={() => setPlan(null)} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
-            {plan.steps.length === 0 && <p className="text-sm text-gray-500">No steps recorded.</p>}
+            {(plan.steps ?? []).length === 0 && <p className="text-sm text-gray-500">No steps recorded.</p>}
             <ol className="space-y-2">
-              {plan.steps.map(step => (
+              {(plan.steps ?? []).map(step => (
                 <li key={step.order} className="p-2 bg-gray-50 rounded text-sm">
                   <span className="font-medium">{step.order}. {step.action}</span>
                   <div className="text-xs text-gray-500">{step.responsible} • {step.estimatedTime} min</div>

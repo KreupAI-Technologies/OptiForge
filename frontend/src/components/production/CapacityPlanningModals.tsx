@@ -11,6 +11,7 @@ interface ExportReportModalProps {
 
 interface RequestResourcesModalProps {
   isOpen: boolean
+  workCenters: { id: string; workCenterCode: string; workCenterName: string }[]
   onClose: () => void
   onSubmit: (request: any) => void
 }
@@ -264,7 +265,7 @@ export function ExportReportModal({ isOpen, onClose, onExport }: ExportReportMod
   )
 }
 
-export function RequestResourcesModal({ isOpen, onClose, onSubmit }: RequestResourcesModalProps) {
+export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }: RequestResourcesModalProps) {
   const [formData, setFormData] = useState({
     resourceType: 'machine',
     workCenter: '',
@@ -330,12 +331,11 @@ export function RequestResourcesModal({ isOpen, onClose, onSubmit }: RequestReso
                   required
                 >
                   <option value="">Select Work Center</option>
-                  <option value="WC-01">WC-01 - Cabinet Assembly</option>
-                  <option value="WC-02">WC-02 - CNC Machining</option>
-                  <option value="WC-03">WC-03 - Welding & Fabrication</option>
-                  <option value="WC-04">WC-04 - Painting & Finishing</option>
-                  <option value="WC-05">WC-05 - Quality Inspection</option>
-                  <option value="WC-06">WC-06 - Packaging</option>
+                  {workCenters.map((wc) => (
+                    <option key={wc.id} value={wc.id}>
+                      {wc.workCenterCode} - {wc.workCenterName}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>

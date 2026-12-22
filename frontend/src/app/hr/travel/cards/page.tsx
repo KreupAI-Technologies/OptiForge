@@ -207,7 +207,7 @@ export default function Page() {
           <CreditCard className={`h-5 w-5 ${getCardTypeIcon(row.cardType)}`} />
           <div>
             <div className="font-mono font-semibold text-gray-900">{v}</div>
-            <div className="text-xs text-gray-500">{row.cardType.toUpperCase()}</div>
+            <div className="text-xs text-gray-500">{(row.cardType ?? '').toUpperCase()}</div>
           </div>
         </div>
       )
@@ -514,7 +514,7 @@ export default function Page() {
                     <p className="font-semibold">Manufacturing Corp</p>
                   </div>
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${getLevelColor(selectedCard.cardLevel)}`}>
-                    {selectedCard.cardLevel.toUpperCase()}
+                    {(selectedCard.cardLevel ?? '').toUpperCase()}
                   </span>
                 </div>
                 <div className="mt-8">
@@ -552,7 +552,7 @@ export default function Page() {
                   <div>
                     <p className="text-gray-600">Status</p>
                     <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(selectedCard.status)}`}>
-                      {selectedCard.status === 'pending_activation' ? 'Pending' : selectedCard.status.charAt(0).toUpperCase() + selectedCard.status.slice(1)}
+                      {selectedCard.status === 'pending_activation' ? 'Pending' : (selectedCard.status ?? '').charAt(0).toUpperCase() + selectedCard.status.slice(1)}
                     </span>
                   </div>
                 </div>
@@ -564,15 +564,15 @@ export default function Page() {
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <p className="text-xs text-gray-600 mb-1">Credit Limit</p>
-                    <p className="text-xl font-bold text-blue-600">₹{selectedCard.creditLimit.toLocaleString('en-IN')}</p>
+                    <p className="text-xl font-bold text-blue-600">₹{(selectedCard.creditLimit ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-600 mb-1">Available Limit</p>
-                    <p className="text-xl font-bold text-green-600">₹{selectedCard.availableLimit.toLocaleString('en-IN')}</p>
+                    <p className="text-xl font-bold text-green-600">₹{(selectedCard.availableLimit ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-600 mb-1">Current Balance</p>
-                    <p className="text-xl font-bold text-red-600">₹{selectedCard.currentBalance.toLocaleString('en-IN')}</p>
+                    <p className="text-xl font-bold text-red-600">₹{(selectedCard.currentBalance ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 </div>
                 <div className="mt-4">
@@ -599,7 +599,7 @@ export default function Page() {
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <p className="text-gray-600">Monthly Spend</p>
-                    <p className="text-lg font-bold text-purple-600">₹{selectedCard.monthlySpend.toLocaleString('en-IN')}</p>
+                    <p className="text-lg font-bold text-purple-600">₹{(selectedCard.monthlySpend ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                   <div>
                     <p className="text-gray-600">Last Transaction</p>
@@ -613,7 +613,7 @@ export default function Page() {
                   </div>
                   <div>
                     <p className="text-gray-600">Card Type</p>
-                    <p className="font-semibold text-gray-900">{selectedCard.cardType.toUpperCase()}</p>
+                    <p className="font-semibold text-gray-900">{(selectedCard.cardType ?? '').toUpperCase()}</p>
                   </div>
                 </div>
               </div>

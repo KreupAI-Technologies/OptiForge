@@ -864,14 +864,14 @@ export default function ProductionFloorEditPage() {
                       >
                         <option value="">Select Reason</option>
                         <optgroup label="Planned Downtime">
-                          {downtimeCategories.planned.map((reason) => (
+                          {(downtimeCategories.planned ?? []).map((reason) => (
                             <option key={reason} value={reason}>
                               {reason}
                             </option>
                           ))}
                         </optgroup>
                         <optgroup label="Unplanned Downtime">
-                          {downtimeCategories.unplanned.map((reason) => (
+                          {(downtimeCategories.unplanned ?? []).map((reason) => (
                             <option key={reason} value={reason}>
                               {reason}
                             </option>

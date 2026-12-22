@@ -84,10 +84,10 @@ export default function VehicleMaster() {
 
   const filteredVehicles = vehicles.filter(vehicle => {
     const matchesSearch =
-      vehicle.registrationNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vehicle.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vehicle.make.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vehicle.model.toLowerCase().includes(searchTerm.toLowerCase());
+      (vehicle.registrationNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (vehicle.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (vehicle.make ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (vehicle.model ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesType = typeFilter === 'all' || vehicle.type === typeFilter;
     const matchesStatus = statusFilter === 'all' || vehicle.status === statusFilter;
@@ -192,7 +192,7 @@ export default function VehicleMaster() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Mileage</p>
-                <p className="text-2xl font-bold">{stats.totalMileage.toLocaleString()} km</p>
+                <p className="text-2xl font-bold">{(stats.totalMileage ?? 0).toLocaleString()} km</p>
               </div>
               <Gauge className="h-8 w-8 text-purple-600" />
             </div>
@@ -202,7 +202,7 @@ export default function VehicleMaster() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Avg Mileage</p>
-                <p className="text-2xl font-bold">{stats.avgMileage.toLocaleString()} km</p>
+                <p className="text-2xl font-bold">{(stats.avgMileage ?? 0).toLocaleString()} km</p>
               </div>
               <Gauge className="h-8 w-8 text-indigo-600" />
             </div>
@@ -343,7 +343,7 @@ export default function VehicleMaster() {
                         )}
                       </td>
                       <td className="px-3 py-2">
-                        <div className="text-sm">{vehicle.mileage.toLocaleString()} km</div>
+                        <div className="text-sm">{(vehicle.mileage ?? 0).toLocaleString()} km</div>
                         <div className="text-xs text-gray-500">{vehicle.averageSpeed} km/h avg</div>
                       </td>
                       <td className="px-3 py-2">
@@ -444,7 +444,7 @@ export default function VehicleMaster() {
                     </div>
                     <div className="bg-purple-50 p-3 rounded-lg">
                       <p className="text-xs text-purple-600">Total Mileage</p>
-                      <p className="text-sm font-bold text-purple-700">{selectedVehicle.mileage.toLocaleString()} km</p>
+                      <p className="text-sm font-bold text-purple-700">{(selectedVehicle.mileage ?? 0).toLocaleString()} km</p>
                     </div>
                     <div className="bg-indigo-50 p-3 rounded-lg">
                       <p className="text-xs text-indigo-600">Average Speed</p>

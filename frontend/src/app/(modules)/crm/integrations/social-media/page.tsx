@@ -236,7 +236,7 @@ export default function SocialMediaIntegrationPage() {
                 </div>
                 <div className="grid grid-cols-4 gap-3 mb-2">
                   {[
-                    ['Followers', account.followers.toLocaleString()],
+                    ['Followers', (account.followers ?? 0).toLocaleString()],
                     ['Posts', String(account.posts)],
                     ['Engagement', `${account.engagement}%`],
                     ['Leads', String(leadsFor(account.platform))],

@@ -239,13 +239,13 @@ export default function AfterSalesServiceDashboard() {
                       <div className="flex items-center gap-2 mb-1">
                         <Link href={`/after-sales-service/service-requests/view/${ticket.id}`} className="font-semibold text-gray-900 hover:text-blue-600">{(ticket as any).requestNumber ?? ticket.id}</Link>
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getPriorityColor(ticket.priority)}`}>
-                          {ticket.priority.toUpperCase()}
+                          {(ticket.priority ?? '').toUpperCase()}
                         </span>
                       </div>
                       <p className="text-sm text-gray-600">{ticket.customer}</p>
                     </div>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(ticket.status)}`}>
-                      {ticket.status.replace('_', ' ').toUpperCase()}
+                      {(ticket.status ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                   </div>
                   <div className="mb-3">
@@ -262,7 +262,7 @@ export default function AfterSalesServiceDashboard() {
                             'bg-red-50 text-red-700'
                         }`}>
                         <Zap className="h-3 w-3" />
-                        SLA: {ticket.slaStatus.replace('_', ' ')}
+                        SLA: {(ticket.slaStatus ?? '').replace('_', ' ')}
                       </div>
                     </div>
                     <span className="text-gray-600 text-xs font-medium">ETA: {ticket.estimatedResolution}</span>

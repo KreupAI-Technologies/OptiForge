@@ -69,11 +69,11 @@ export function ClaimDetail({ id }: { id: string }) {
           {c.resolution && row('Resolution', `${humanise(c.resolutionType)}: ${c.resolution}`)}
         </div>
       </div>
-      {c.partsReplaced && c.partsReplaced.length > 0 && (
+      {c.partsReplaced && (c.partsReplaced ?? []).length > 0 && (
         <div className="bg-white border rounded-lg p-4">
           <h2 className="font-semibold mb-2">Parts</h2>
           <table className="min-w-full text-sm"><tbody>
-            {c.partsReplaced.map((p, i) => (
+            {(c.partsReplaced ?? []).map((p, i) => (
               <tr key={i} className="border-t"><td className="py-1">{p.partNumber ?? '-'}</td><td>{p.description}</td><td>{p.quantity}</td><td>{fmtMoney(p.unitPrice)}</td></tr>
             ))}
           </tbody></table>

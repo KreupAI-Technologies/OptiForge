@@ -99,9 +99,9 @@ export default function CarrierRatesPage() {
 
   const filteredRates = carrierRates.filter(rate => {
     const matchesSearch =
-      rate.carrier.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      rate.destination.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      rate.zone.toLowerCase().includes(searchTerm.toLowerCase());
+      (rate.carrier ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (rate.destination ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (rate.zone ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesCarrier = carrierFilter === 'all' || rate.carrier === carrierFilter;
     const matchesService = serviceFilter === 'all' || rate.serviceType === serviceFilter;

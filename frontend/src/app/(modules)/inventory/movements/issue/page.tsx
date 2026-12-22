@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import {
   PackageMinus,
   Factory,
@@ -159,12 +160,12 @@ export default function InventoryIssuePage() {
   const urgentIssues = issues.filter(i => i.priority === 'urgent' && i.status !== 'completed').length;
 
   const filteredIssues = issues.filter(issue => {
-    const matchesSearch = issue.issueNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         issue.destinationDocument.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         issue.issuedTo.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (issue.issueNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (issue.destinationDocument ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (issue.issuedTo ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = selectedType === 'all' || issue.issueType === selectedType;
     const matchesStatus = selectedStatus === 'all' || issue.status === selectedStatus;
-    const matchesWarehouse = selectedWarehouse === 'all' || issue.warehouse.toLowerCase().includes(selectedWarehouse.toLowerCase());
+    const matchesWarehouse = selectedWarehouse === 'all' || (issue.warehouse ?? '').toLowerCase().includes(selectedWarehouse.toLowerCase());
     
     return matchesSearch && matchesType && matchesStatus && matchesWarehouse;
   });
@@ -285,10 +286,7 @@ export default function InventoryIssuePage() {
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">All Warehouses</option>
-            <option value="main">Main Warehouse</option>
-            <option value="rm">RM Store</option>
-            <option value="fg">FG Store</option>
-            <option value="spares">Spares Store</option>
+            <WarehouseOptions valueKey="name" />
           </select>
         </div>
       </div>
@@ -325,7 +323,7 @@ export default function InventoryIssuePage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(issue.issueType)}`}>
-                      {issue.issueType.toUpperCase()}
+                      {(issue.issueType ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900 font-medium">
@@ -360,7 +358,7 @@ export default function InventoryIssuePage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(issue.status)}`}>
-                      {issue.status.replace('-', ' ').toUpperCase()}
+                      {(issue.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

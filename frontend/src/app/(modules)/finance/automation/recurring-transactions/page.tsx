@@ -234,7 +234,7 @@ export default function RecurringTransactionsPage() {
                   <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-lg font-semibold text-gray-900">{txn.templateName}</h3>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getTypeColor(txn.transactionType)}`}>
-                      {txn.transactionType.replace('_', ' ').toUpperCase()}
+                      {(txn.transactionType ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                     <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
                       {getFrequencyBadge(txn.frequency)}
@@ -253,7 +253,7 @@ export default function RecurringTransactionsPage() {
                         txn.status === 'completed' ? 'bg-blue-100 text-blue-700' :
                           'bg-gray-100 text-gray-700'
                     }`}>
-                    {txn.status.toUpperCase()}
+                    {(txn.status ?? '').toUpperCase()}
                   </span>
                 </div>
               </div>
@@ -286,7 +286,7 @@ export default function RecurringTransactionsPage() {
               <div className="border-t border-gray-200 pt-3">
                 <p className="text-xs text-gray-600 mb-2">Accounts Affected:</p>
                 <div className="flex flex-wrap gap-2">
-                  {txn.accountsAffected.map((account, idx) => (
+                  {(txn.accountsAffected ?? []).map((account, idx) => (
                     <span key={idx} className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs">
                       {account}
                     </span>

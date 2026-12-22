@@ -532,11 +532,11 @@ export function ViewItemDetailsModal({ isOpen, onClose, item }: ViewItemDetailsM
           </div>
 
           {/* Affected Work Orders */}
-          {item.affectedWOs && item.affectedWOs.length > 0 && (
+          {item.affectedWOs && (item.affectedWOs ?? []).length > 0 && (
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Affected Work Orders</h3>
               <div className="flex flex-wrap gap-2">
-                {item.affectedWOs.map((wo: string, idx: number) => (
+                {(item.affectedWOs ?? []).map((wo: string, idx: number) => (
                   <span key={idx} className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
                     {wo}
                   </span>

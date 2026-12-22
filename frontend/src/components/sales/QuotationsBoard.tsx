@@ -303,7 +303,7 @@ export default function QuotationsBoard({
                     <p className="text-xs text-gray-500">
                       Dated {day(r.quotationDate)} · Valid until {day(r.validUntil)}
                       {['draft', 'sent', 'under_review'].includes(r.status) && (left < 0 ? ' (lapsed)' : ` (${left} days left)`)}
-                      {r.items ? ` · ${r.items.length} line${r.items.length === 1 ? '' : 's'}` : ''}
+                      {r.items ? ` · ${(r.items ?? []).length} line${(r.items ?? []).length === 1 ? '' : 's'}` : ''}
                     </p>
                     {r.notes && <p className="text-xs text-gray-500 whitespace-pre-line line-clamp-2">{r.notes}</p>}
                   </div>

@@ -113,8 +113,8 @@ export default function Page() {
 
   const filteredViolations = useMemo(() => {
     return sourceViolations.filter(violation => {
-      const matchesSearch = violation.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           violation.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (violation.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (violation.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesSeverity = selectedSeverity === 'all' || violation.severity === selectedSeverity;
       const matchesStatus = selectedStatus === 'all' || violation.status === selectedStatus;
       return matchesSearch && matchesSeverity && matchesStatus;
@@ -259,10 +259,10 @@ export default function Page() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{violation.policyViolated}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 ${severityColors[violation.severity]}`}>
-                    {violation.severity.toUpperCase()}
+                    {(violation.severity ?? '').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-medium rounded ${statusColors[violation.status]}`}>
-                    {violation.status.replace('_', ' ').toUpperCase()}
+                    {(violation.status ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                 </div>
                 <p className="text-sm text-gray-700 font-medium">{violation.employeeName} ({violation.employeeId})</p>
@@ -344,7 +344,7 @@ export default function Page() {
             <div className="grid grid-cols-2 gap-3 text-sm mb-3">
               <div><span className="text-gray-500">Employee ID:</span> <span className="font-medium text-gray-900">{detailViolation.employeeId}</span></div>
               <div><span className="text-gray-500">Department:</span> <span className="font-medium text-gray-900">{detailViolation.department}</span></div>
-              <div><span className="text-gray-500">Violation Type:</span> <span className="font-medium text-gray-900">{detailViolation.violationType.replace(/_/g, ' ')}</span></div>
+              <div><span className="text-gray-500">Violation Type:</span> <span className="font-medium text-gray-900">{(detailViolation.violationType ?? '').replace(/_/g, ' ')}</span></div>
               <div><span className="text-gray-500">Policy Violated:</span> <span className="font-medium text-gray-900">{detailViolation.policyViolated}</span></div>
               <div><span className="text-gray-500">Severity:</span> <span className="font-medium text-gray-900">{detailViolation.severity}</span></div>
               <div><span className="text-gray-500">Status:</span> <span className="font-medium text-gray-900">{detailViolation.status}</span></div>

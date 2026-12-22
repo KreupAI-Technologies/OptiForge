@@ -280,7 +280,7 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
   const removeItem = (index: number) => {
     setFormData({
       ...formData,
-      items: formData.items.filter((_, i) => i !== index)
+      items: (formData.items ?? []).filter((_, i) => i !== index)
     })
   }
 
@@ -288,7 +288,7 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
   const pickItem = (index: number, it: PickedItem | null) =>
     setFormData((prev) => ({
       ...prev,
-      items: prev.items.map((row, i) =>
+      items: (prev.items ?? []).map((row, i) =>
         i === index ? { ...row, itemId: it?.id ?? '', itemCode: it?.code ?? '', itemName: it?.name ?? '', uom: it?.uom ?? row.uom } : row,
       ),
     }))
@@ -304,9 +304,9 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
 
     if (!formData.supplier) newErrors.supplier = 'Supplier is required'
     if (!formData.deliveryNoteNumber) newErrors.deliveryNoteNumber = 'Delivery note number is required'
-    if (formData.items.length === 0) newErrors.items = 'At least one item is required'
+    if ((formData.items ?? []).length === 0) newErrors.items = 'At least one item is required'
 
-    formData.items.forEach((item, index) => {
+    ;(formData.items ?? []).forEach((item, index) => {
       if (!item.itemId) newErrors[`item_${index}_id`] = 'Item is required'
       if (item.receivedQuantity <= 0) newErrors[`item_${index}_qty`] = 'Quantity must be greater than 0'
       if (!item.warehouse) newErrors[`item_${index}_location`] = 'Location is required'
@@ -421,7 +421,7 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {formData.items.map((item, index) => (
+                  {(formData.items ?? []).map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="px-3 py-2">
                         <ItemPicker
@@ -540,7 +540,7 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
               </table>
             </div>
 
-            {formData.items.length === 0 && (
+            {(formData.items ?? []).length === 0 && (
               <div className="text-center py-8 text-gray-500">
                 <Package className="w-12 h-12 mb-2 opacity-50" />
                 <p>No items added. Click "Add Item" to begin.</p>
@@ -635,7 +635,7 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
   const removeItem = (index: number) => {
     setFormData({
       ...formData,
-      items: formData.items.filter((_, i) => i !== index)
+      items: (formData.items ?? []).filter((_, i) => i !== index)
     })
   }
 
@@ -648,7 +648,7 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
       const free = rows.reduce((sum, b: any) => sum + Number(b.freeQuantity ?? b.availableQuantity ?? 0), 0)
       setFormData((prev) => ({
         ...prev,
-        items: prev.items.map((row, i) => (i === index && row.itemId === itemId ? { ...row, availableQuantity: free } : row)),
+        items: (prev.items ?? []).map((row, i) => (i === index && row.itemId === itemId ? { ...row, availableQuantity: free } : row)),
       }))
     } catch {
       /* leave the last known figure */
@@ -658,7 +658,7 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
     let warehouseId = ''
     setFormData((prev) => ({
       ...prev,
-      items: prev.items.map((row, i) => {
+      items: (prev.items ?? []).map((row, i) => {
         if (i !== index) return row
         warehouseId = row.fromWarehouse
         return { ...row, itemId: it?.id ?? '', itemCode: it?.code ?? '', itemName: it?.name ?? '', uom: it?.uom ?? row.uom, availableQuantity: 0 }
@@ -669,7 +669,7 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
   const pickWarehouse = (index: number, warehouseId: string) => {
     setFormData((prev) => ({
       ...prev,
-      items: prev.items.map((row, i) => (i === index ? { ...row, fromWarehouse: warehouseId, availableQuantity: 0 } : row)),
+      items: (prev.items ?? []).map((row, i) => (i === index ? { ...row, fromWarehouse: warehouseId, availableQuantity: 0 } : row)),
     }))
     const row = formData.items[index]
     if (row?.itemId) refreshAvailable(index, row.itemId, warehouseId)
@@ -686,9 +686,9 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
 
     if (!formData.departmentWorkOrder) newErrors.departmentWorkOrder = 'Work order/Department is required'
     if (!formData.issuedTo) newErrors.issuedTo = 'Issued to is required'
-    if (formData.items.length === 0) newErrors.items = 'At least one item is required'
+    if ((formData.items ?? []).length === 0) newErrors.items = 'At least one item is required'
 
-    formData.items.forEach((item, index) => {
+    ;(formData.items ?? []).forEach((item, index) => {
       if (!item.itemId) newErrors[`item_${index}_id`] = 'Item is required'
       if (item.issueQuantity <= 0) newErrors[`item_${index}_qty`] = 'Quantity must be greater than 0'
       if (item.issueQuantity > item.availableQuantity) {
@@ -809,7 +809,7 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {formData.items.map((item, index) => (
+                  {(formData.items ?? []).map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="px-3 py-2">
                         <ItemPicker
@@ -924,7 +924,7 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
               </table>
             </div>
 
-            {formData.items.length === 0 && (
+            {(formData.items ?? []).length === 0 && (
               <div className="text-center py-8 text-gray-500">
                 <TruckIcon className="w-12 h-12 mb-2 opacity-50" />
                 <p>No items added. Click "Add Item" to begin.</p>
@@ -1029,7 +1029,7 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
     if (!formData.returnedBy) newErrors.returnedBy = 'Returned by is required'
     if (!formData.returnReason) newErrors.returnReason = 'Return reason is required'
 
-    formData.items.forEach((item, index) => {
+    ;(formData.items ?? []).forEach((item, index) => {
       if (item.returnQuantity <= 0) newErrors[`item_${index}_qty`] = 'Quantity must be greater than 0'
       if (item.returnQuantity > item.issuedQuantity) {
         newErrors[`item_${index}_qty`] = 'Cannot exceed issued quantity'
@@ -1061,7 +1061,7 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
   }
 
   const loadIssueData = async () => {
-    const ref = formData.originalIssueRef.trim()
+    const ref = (formData.originalIssueRef ?? '').trim()
     if (!ref) {
       setLoadError('Enter an issue reference first')
       return
@@ -1191,7 +1191,7 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {formData.items.map((item, index) => (
+                  {(formData.items ?? []).map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="px-3 py-2">
                         <span className="text-sm font-medium text-gray-700">{item.itemName}</span>
@@ -1268,7 +1268,7 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
               </table>
             </div>
 
-            {formData.items.length === 0 && (
+            {(formData.items ?? []).length === 0 && (
               <div className="text-center py-8 text-gray-500">
                 <RotateCcw className="w-12 h-12 mb-2 opacity-50" />
                 <p>Enter an issue reference and click search to load items.</p>
@@ -1349,7 +1349,7 @@ export const ViewMovementDetailsModal: React.FC<ViewMovementDetailsModalProps> =
   const handleExport = () => {
     exportToCsv(
       `movement-${movement.movementNumber}`,
-      movement.items.map((item) => ({
+      (movement.items ?? []).map((item) => ({
         movementNumber: movement.movementNumber,
         type: movement.type,
         date: movement.date,
@@ -1366,7 +1366,7 @@ export const ViewMovementDetailsModal: React.FC<ViewMovementDetailsModalProps> =
     )
   }
 
-  const totalCost = movement.items.reduce((sum, item) => sum + (item.cost * item.quantity), 0)
+  const totalCost = (movement.items ?? []).reduce((sum, item) => sum + (item.cost * item.quantity), 0)
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="">
@@ -1388,7 +1388,7 @@ export const ViewMovementDetailsModal: React.FC<ViewMovementDetailsModalProps> =
             <div>
               <p className="text-sm text-gray-600">Type</p>
               <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${getTypeBadge(movement.type)}`}>
-                {movement.type.charAt(0).toUpperCase() + movement.type.slice(1)}
+                {(movement.type ?? '').charAt(0).toUpperCase() + movement.type.slice(1)}
               </span>
             </div>
             <div>
@@ -1398,7 +1398,7 @@ export const ViewMovementDetailsModal: React.FC<ViewMovementDetailsModalProps> =
             <div>
               <p className="text-sm text-gray-600">Status</p>
               <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${getStatusBadge(movement.status)}`}>
-                {movement.status.charAt(0).toUpperCase() + movement.status.slice(1)}
+                {(movement.status ?? '').charAt(0).toUpperCase() + movement.status.slice(1)}
               </span>
             </div>
           </div>
@@ -1468,7 +1468,7 @@ export const ViewMovementDetailsModal: React.FC<ViewMovementDetailsModalProps> =
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {movement.items.map((item, index) => (
+                  {(movement.items ?? []).map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="px-4 py-3 text-sm text-gray-900">{item.itemCode}</td>
                       <td className="px-4 py-3 text-sm text-gray-900">{item.itemName}</td>
@@ -1476,15 +1476,15 @@ export const ViewMovementDetailsModal: React.FC<ViewMovementDetailsModalProps> =
                       <td className="px-4 py-3 text-sm text-gray-700">{item.uom}</td>
                       <td className="px-4 py-3 text-sm text-gray-700">
                         {item.batchNumber && <div>Batch: {item.batchNumber}</div>}
-                        {item.serialNumbers && item.serialNumbers.length > 0 && (
+                        {item.serialNumbers && (item.serialNumbers ?? []).length > 0 && (
                           <div className="text-xs text-gray-600">
-                            S/N: {item.serialNumbers.join(', ')}
+                            S/N: {(item.serialNumbers ?? []).join(', ')}
                           </div>
                         )}
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-700">{item.location}</td>
                       <td className="px-4 py-3 text-sm text-right text-gray-900">
-                        ${item.cost.toFixed(2)}
+                        ${Number(item.cost ?? 0).toFixed(2)}
                       </td>
                       <td className="px-4 py-3 text-sm text-right font-medium text-gray-900">
                         ${(item.cost * item.quantity).toFixed(2)}
@@ -1593,7 +1593,7 @@ export const BatchIssueModal: React.FC<BatchIssueModalProps> = ({
   }
 
   const autoAllocate = () => {
-    const newItems = formData.items.map(item => ({
+    const newItems = (formData.items ?? []).map(item => ({
       ...item,
       issueQuantity: Math.min(item.requiredQuantity, item.availableStock)
     }))
@@ -1606,7 +1606,7 @@ export const BatchIssueModal: React.FC<BatchIssueModalProps> = ({
     if (!formData.workOrderNumber) newErrors.workOrderNumber = 'Work order number is required'
     if (!formData.productionBatchNumber) newErrors.productionBatchNumber = 'Production batch number is required'
 
-    formData.items.forEach((item, index) => {
+    ;(formData.items ?? []).forEach((item, index) => {
       if (item.issueQuantity > item.availableStock) {
         newErrors[`item_${index}_qty`] = 'Exceeds available stock'
       }
@@ -1647,11 +1647,11 @@ export const BatchIssueModal: React.FC<BatchIssueModalProps> = ({
     setFormData({ ...formData, items: [...formData.items, newRow] })
   }
 
-  const fullyAllocatedCount = formData.items.filter(
+  const fullyAllocatedCount = (formData.items ?? []).filter(
     item => item.issueQuantity >= item.requiredQuantity
   ).length
 
-  const shortageCount = formData.items.filter(
+  const shortageCount = (formData.items ?? []).filter(
     item => item.issueQuantity < item.requiredQuantity
   ).length
 
@@ -1707,11 +1707,11 @@ export const BatchIssueModal: React.FC<BatchIssueModalProps> = ({
         </div>
 
         {/* Summary Cards */}
-        {formData.items.length > 0 && (
+        {(formData.items ?? []).length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
               <p className="text-sm text-blue-700 font-medium">Total Items</p>
-              <p className="text-2xl font-bold text-blue-900">{formData.items.length}</p>
+              <p className="text-2xl font-bold text-blue-900">{(formData.items ?? []).length}</p>
             </div>
             <div className="bg-green-50 rounded-lg p-3 border border-green-200">
               <p className="text-sm text-green-700 font-medium">Fully Allocated</p>
@@ -1731,7 +1731,7 @@ export const BatchIssueModal: React.FC<BatchIssueModalProps> = ({
             <button
               onClick={autoAllocate}
               className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors"
-              disabled={formData.items.length === 0}
+              disabled={(formData.items ?? []).length === 0}
             >
               <RefreshCw className="w-4 h-4" />
               Auto-Allocate
@@ -1753,7 +1753,7 @@ export const BatchIssueModal: React.FC<BatchIssueModalProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {formData.items.map((item, index) => {
+                  {(formData.items ?? []).map((item, index) => {
                     const shortage = item.issueQuantity - item.requiredQuantity
                     return (
                       <tr key={index} className="hover:bg-gray-50">
@@ -1853,7 +1853,7 @@ export const BatchIssueModal: React.FC<BatchIssueModalProps> = ({
               </table>
             </div>
 
-            {formData.items.length === 0 && (
+            {(formData.items ?? []).length === 0 && (
               <div className="text-center py-8 text-gray-500">
                 <Archive className="w-12 h-12 mb-2 opacity-50" />
                 <p>Enter the work order number, then click + to add BOM items.</p>
@@ -1886,14 +1886,14 @@ export const BatchIssueModal: React.FC<BatchIssueModalProps> = ({
         <button
           onClick={() => handleSubmit(true)}
           className="px-4 py-2 border border-purple-600 text-purple-700 rounded-md hover:bg-purple-50 transition-colors"
-          disabled={formData.items.length === 0}
+          disabled={(formData.items ?? []).length === 0}
         >
           Partial Issue
         </button>
         <button
           onClick={() => handleSubmit(false)}
           className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors"
-          disabled={formData.items.length === 0}
+          disabled={(formData.items ?? []).length === 0}
         >
           Issue All Items
         </button>
@@ -1932,7 +1932,7 @@ export const MovementHistoryModal: React.FC<MovementHistoryModalProps> = ({
   const filteredMovements = movements.filter(movement => {
     if (filters.dateFrom && movement.date < filters.dateFrom) return false
     if (filters.dateTo && movement.date > filters.dateTo) return false
-    if (filters.movementTypes.length > 0 && !filters.movementTypes.includes(movement.type)) return false
+    if ((filters.movementTypes ?? []).length > 0 && !filters.movementTypes.includes(movement.type)) return false
     if (filters.status && movement.status !== filters.status) return false
     return true
   })
@@ -1956,7 +1956,7 @@ export const MovementHistoryModal: React.FC<MovementHistoryModalProps> = ({
         movementNumber: m.movementNumber,
         type: m.type,
         status: m.status,
-        items: m.items.length,
+        items: (m.items ?? []).length,
         location: m.toLocation || m.fromLocation || '',
         createdBy: m.createdBy
       }))
@@ -2180,7 +2180,7 @@ export const MovementHistoryModal: React.FC<MovementHistoryModalProps> = ({
                       </td>
                       <td className="px-4 py-3">{getTypeBadge(movement.type)}</td>
                       <td className="px-4 py-3 text-sm text-gray-700">
-                        {movement.items.length} item(s)
+                        {(movement.items ?? []).length} item(s)
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-700">
                         {movement.toLocation || movement.fromLocation || '-'}
@@ -2190,7 +2190,7 @@ export const MovementHistoryModal: React.FC<MovementHistoryModalProps> = ({
                         <div className="flex items-center gap-1">
                           {getStatusIcon(movement.status)}
                           <span className="text-sm text-gray-700">
-                            {movement.status.charAt(0).toUpperCase() + movement.status.slice(1)}
+                            {(movement.status ?? '').charAt(0).toUpperCase() + movement.status.slice(1)}
                           </span>
                         </div>
                       </td>

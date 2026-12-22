@@ -146,9 +146,9 @@ export default function DeliverablesListPage() {
     // Filter deliverables
     const filteredDeliverables = deliverables.filter(deliverable => {
         const matchesSearch =
-            deliverable.deliverableName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            deliverable.deliverableNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            deliverable.projectName.toLowerCase().includes(searchTerm.toLowerCase());
+            (deliverable.deliverableName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (deliverable.deliverableNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (deliverable.projectName ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesStatus = statusFilter === 'All' || deliverable.status === statusFilter;
         const matchesType = typeFilter === 'All' || deliverable.type === typeFilter;
         return matchesSearch && matchesStatus && matchesType;
@@ -497,10 +497,10 @@ export default function DeliverablesListPage() {
                                             </div>
 
                                             {/* Dependencies */}
-                                            {deliverable.dependencies.length > 0 && (
+                                            {(deliverable.dependencies ?? []).length > 0 && (
                                                 <div className="mt-2">
                                                     <span className="text-xs text-gray-500">Dependencies: </span>
-                                                    <span className="text-xs text-blue-600">{deliverable.dependencies.join(', ')}</span>
+                                                    <span className="text-xs text-blue-600">{(deliverable.dependencies ?? []).join(', ')}</span>
                                                 </div>
                                             )}
 

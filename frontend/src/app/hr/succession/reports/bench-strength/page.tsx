@@ -181,7 +181,7 @@ export default function Page() {
                 <div className="flex items-center gap-3 mb-1">
                   <h3 className="text-lg font-bold text-gray-900">{item.position}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 ${getDepthColor(item.benchDepth)}`}>
-                    {item.benchDepth.toUpperCase()}
+                    {(item.benchDepth ?? '').toUpperCase()}
                   </span>
                   {item.retirementRisk && (
                     <span className="px-3 py-1 text-xs font-semibold rounded-full border-2 bg-orange-100 text-orange-700 border-orange-300">
@@ -212,7 +212,7 @@ export default function Page() {
                 {item.totalSuccessors > 0 ? (
                   <>
                     {BANDS.map((b) => (item.successors[b.key] ?? 0) > 0 && (
-                      <div key={b.key} className={`${b.bar} h-3 rounded`} style={{ width: `${((item.successors[b.key] ?? 0) / item.totalSuccessors) * 100}%` }} title={`${item.successors[b.key]} ${b.label.toLowerCase()}`}></div>
+                      <div key={b.key} className={`${b.bar} h-3 rounded`} style={{ width: `${((item.successors[b.key] ?? 0) / item.totalSuccessors) * 100}%` }} title={`${item.successors[b.key]} ${(b.label ?? '').toLowerCase()}`}></div>
                     ))}
                   </>
                 ) : (

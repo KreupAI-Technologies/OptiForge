@@ -247,7 +247,7 @@ export default function InsuranceDocumentsPage() {
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full flex items-center gap-1 ${statusColors[doc.status]}`}>
                       {doc.status === 'active' && <CheckCircle className="h-3 w-3" />}
                       {doc.status === 'pending' && <Clock className="h-3 w-3" />}
-                      {doc.status.charAt(0).toUpperCase() + doc.status.slice(1)}
+                      {(doc.status ?? '').charAt(0).toUpperCase() + doc.status.slice(1)}
                     </span>
                     {expiringSoon && (
                       <span className="px-3 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-700 flex items-center gap-1">
@@ -271,7 +271,7 @@ export default function InsuranceDocumentsPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Coverage Amount</p>
-                  <p className="text-lg font-bold text-green-600">₹{doc.coverageAmount.toLocaleString('en-IN')}</p>
+                  <p className="text-lg font-bold text-green-600">₹{(doc.coverageAmount ?? 0).toLocaleString('en-IN')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Policy Period</p>
@@ -283,7 +283,7 @@ export default function InsuranceDocumentsPage() {
                 {doc.premiumAmount && (
                   <div>
                     <p className="text-xs text-gray-500 uppercase font-medium mb-1">Premium Amount</p>
-                    <p className="text-sm font-semibold text-gray-900">₹{doc.premiumAmount.toLocaleString('en-IN')} per year</p>
+                    <p className="text-sm font-semibold text-gray-900">₹{(doc.premiumAmount ?? 0).toLocaleString('en-IN')} per year</p>
                   </div>
                 )}
                 <div>
@@ -294,11 +294,11 @@ export default function InsuranceDocumentsPage() {
                 </div>
               </div>
 
-              {doc.nominees && doc.nominees.length > 0 && (
+              {doc.nominees && (doc.nominees ?? []).length > 0 && (
                 <div className="bg-blue-50 border border-blue-200 rounded p-3 mb-2">
                   <p className="text-xs text-gray-500 uppercase font-medium mb-2">Nominees</p>
                   <div className="flex flex-wrap gap-2">
-                    {doc.nominees.map((nominee, idx) => (
+                    {(doc.nominees ?? []).map((nominee, idx) => (
                       <span key={idx} className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded">
                         {nominee}
                       </span>

@@ -491,7 +491,7 @@ export function EditBOMModal({ isOpen, onClose, onUpdate, currentBOM }: EditBOMM
                   currentBOM.status === 'inactive' ? 'bg-gray-100 text-gray-700' :
                   'bg-red-100 text-red-700'
                 }`}>
-                  {currentBOM.status.toUpperCase()}
+                  {(currentBOM.status ?? '').toUpperCase()}
                 </span>
               </div>
             </div>
@@ -597,7 +597,7 @@ export function EditBOMModal({ isOpen, onClose, onUpdate, currentBOM }: EditBOMM
               <h3 className="text-lg font-semibold text-gray-900">Components</h3>
             </div>
 
-            {currentBOM.components && currentBOM.components.length > 0 ? (
+            {currentBOM.components && (currentBOM.components ?? []).length > 0 ? (
               <div className="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full">
@@ -612,14 +612,14 @@ export function EditBOMModal({ isOpen, onClose, onUpdate, currentBOM }: EditBOMM
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
-                      {currentBOM.components.map((component) => (
+                      {(currentBOM.components ?? []).map((component) => (
                         <tr key={component.id} className="hover:bg-gray-50">
                           <td className="px-4 py-3 text-sm font-medium text-gray-900">{component.itemCode}</td>
                           <td className="px-4 py-3 text-sm text-gray-700">{component.itemName}</td>
                           <td className="px-4 py-3 text-sm text-right text-gray-900">{component.quantity}</td>
                           <td className="px-4 py-3 text-sm text-gray-700">{component.uom}</td>
-                          <td className="px-4 py-3 text-sm text-right text-gray-900">₹{component.unitCost.toLocaleString()}</td>
-                          <td className="px-4 py-3 text-sm text-right font-medium text-gray-900">₹{component.totalCost.toLocaleString()}</td>
+                          <td className="px-4 py-3 text-sm text-right text-gray-900">₹{(component.unitCost ?? 0).toLocaleString()}</td>
+                          <td className="px-4 py-3 text-sm text-right font-medium text-gray-900">₹{(component.totalCost ?? 0).toLocaleString()}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -897,7 +897,7 @@ export function ViewBOMDetailsModal({ isOpen, onClose, bom }: ViewBOMDetailsModa
                   bom.status === 'inactive' ? 'bg-gray-100 text-gray-700' :
                   'bg-red-100 text-red-700'
                 }`}>
-                  {bom.status.toUpperCase()}
+                  {(bom.status ?? '').toUpperCase()}
                 </span>
               </div>
             </div>
@@ -952,7 +952,7 @@ export function ViewBOMDetailsModal({ isOpen, onClose, bom }: ViewBOMDetailsModa
                   bom.status === 'inactive' ? 'bg-gray-100 text-gray-700' :
                   'bg-red-100 text-red-700'
                 }`}>
-                  {bom.status.toUpperCase()}
+                  {(bom.status ?? '').toUpperCase()}
                 </span>
               </div>
               <div>
@@ -991,19 +991,19 @@ export function ViewBOMDetailsModal({ isOpen, onClose, bom }: ViewBOMDetailsModa
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-sm text-blue-600 mb-1">Material Cost</p>
-                <p className="text-2xl font-bold text-blue-900">₹{bom.costs.material.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-blue-900">₹{(bom.costs.material ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-green-50 rounded-lg p-3">
                 <p className="text-sm text-green-600 mb-1">Labor Cost</p>
-                <p className="text-2xl font-bold text-green-900">₹{bom.costs.labor.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-green-900">₹{(bom.costs.labor ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-yellow-50 rounded-lg p-3">
                 <p className="text-sm text-yellow-600 mb-1">Overhead Cost</p>
-                <p className="text-2xl font-bold text-yellow-900">₹{bom.costs.overhead.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-yellow-900">₹{(bom.costs.overhead ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-indigo-50 rounded-lg p-3 border-2 border-indigo-200">
                 <p className="text-sm text-indigo-600 mb-1">Total Cost</p>
-                <p className="text-2xl font-bold text-indigo-900">₹{bom.costs.total.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-indigo-900">₹{(bom.costs.total ?? 0).toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -1027,7 +1027,7 @@ export function ViewBOMDetailsModal({ isOpen, onClose, bom }: ViewBOMDetailsModa
           </div>
 
           {/* Components List */}
-          {bom.components && bom.components.length > 0 && (
+          {bom.components && (bom.components ?? []).length > 0 && (
             <div className="mb-3">
               <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 <Package className="h-5 w-5 text-indigo-600" />
@@ -1048,7 +1048,7 @@ export function ViewBOMDetailsModal({ isOpen, onClose, bom }: ViewBOMDetailsModa
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
-                      {bom.components.map((component) => (
+                      {(bom.components ?? []).map((component) => (
                         <tr key={component.id} className="hover:bg-gray-50">
                           <td className="px-4 py-3 text-sm text-gray-700">
                             <span className="px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">
@@ -1059,8 +1059,8 @@ export function ViewBOMDetailsModal({ isOpen, onClose, bom }: ViewBOMDetailsModa
                           <td className="px-4 py-3 text-sm text-gray-700">{component.itemName}</td>
                           <td className="px-4 py-3 text-sm text-right text-gray-900">{component.quantity}</td>
                           <td className="px-4 py-3 text-sm text-gray-700">{component.uom}</td>
-                          <td className="px-4 py-3 text-sm text-right text-gray-900">₹{component.unitCost.toLocaleString()}</td>
-                          <td className="px-4 py-3 text-sm text-right font-medium text-gray-900">₹{component.totalCost.toLocaleString()}</td>
+                          <td className="px-4 py-3 text-sm text-right text-gray-900">₹{(component.unitCost ?? 0).toLocaleString()}</td>
+                          <td className="px-4 py-3 text-sm text-right font-medium text-gray-900">₹{(component.totalCost ?? 0).toLocaleString()}</td>
                         </tr>
                       ))}
                     </tbody>

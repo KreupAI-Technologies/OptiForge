@@ -150,13 +150,13 @@ export const QueueManager: React.FC<QueueManagerProps> = ({
                         <div className="flex items-center gap-2 mb-1">
                           <h4 className="font-semibold text-gray-900 truncate">{item.title}</h4>
                           <span className={`px-2 py-0.5 text-xs font-semibold rounded-full border ${getPriorityColor(item.priority)}`}>
-                            {item.priority.toUpperCase()}
+                            {(item.priority ?? '').toUpperCase()}
                           </span>
                         </div>
                         <p className="text-sm text-gray-600">{item.customer}</p>
                       </div>
                       <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(item.status)}`}>
-                        {item.status.replace('_', ' ').toUpperCase()}
+                        {(item.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
 

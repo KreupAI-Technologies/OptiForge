@@ -189,8 +189,8 @@ export default function DeliveryConfirmationPage() {
     };
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const setQty = (id: string, field: 'receivedQty' | 'damagedQty', value: number) => {
@@ -526,7 +526,7 @@ export default function DeliveryConfirmationPage() {
                                         <td className="p-4 text-right">
                                             <Button size="sm" variant="ghost" onClick={() => { setPhotoFor(item.id); itemPhotoInput.current?.click(); }}>
                                                 <Camera className="h-4 w-4" />
-                                                {item.photos.length > 0 && <span className="ml-1 text-xs">{item.photos.length}</span>}
+                                                {(item.photos ?? []).length > 0 && <span className="ml-1 text-xs">{(item.photos ?? []).length}</span>}
                                             </Button>
                                         </td>
                                     </tr>

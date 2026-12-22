@@ -111,11 +111,11 @@ export function ActivityRecordDialog({
       setMode('edit');
       return;
     }
-    if (form.subject.trim().length < 2) {
+    if ((form.subject ?? '').trim().length < 2) {
       setError('Enter a subject');
       return;
     }
-    const duration = form.durationMinutes.trim() ? Number(form.durationMinutes) : null;
+    const duration = (form.durationMinutes ?? '').trim() ? Number(form.durationMinutes) : null;
     if (duration != null && (!Number.isFinite(duration) || duration < 0)) {
       setError('Duration must be a positive number of minutes');
       return;
@@ -123,21 +123,21 @@ export function ActivityRecordDialog({
     const when = fromLocalInput(form.when);
     const data: ActivityRecordInput = {
       type,
-      subject: form.subject.trim(),
-      description: form.description.trim() || null,
+      subject: (form.subject ?? '').trim(),
+      description: (form.description ?? '').trim() || null,
       status: form.status,
       priority: form.priority,
       relatedType: form.relatedType || null,
-      relatedTo: form.relatedTo.trim() || null,
-      contactName: form.contactName.trim() || null,
-      assignedTo: form.assignedTo.trim() || null,
+      relatedTo: (form.relatedTo ?? '').trim() || null,
+      contactName: (form.contactName ?? '').trim() || null,
+      assignedTo: (form.assignedTo ?? '').trim() || null,
       dueDate: type === 'task' ? when : null,
       scheduledAt: type === 'task' ? null : when,
       durationMinutes: duration,
       outcome: form.outcome || null,
       direction: directions ? form.direction || null : null,
-      location: type === 'meeting' ? form.location.trim() || null : null,
-      meetingLink: type === 'meeting' ? form.meetingLink.trim() || null : null,
+      location: type === 'meeting' ? (form.location ?? '').trim() || null : null,
+      meetingLink: type === 'meeting' ? (form.meetingLink ?? '').trim() || null : null,
     };
     setBusy(true);
     setError(null);

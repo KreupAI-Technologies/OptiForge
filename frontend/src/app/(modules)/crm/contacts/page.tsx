@@ -151,12 +151,12 @@ export default function ContactsPage() {
     const fullName = `${contact.firstName} ${contact.lastName}`;
     const matchesSearch =
       fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      contact.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      contact.email.toLowerCase().includes(searchQuery.toLowerCase());
+      (contact.company ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (contact.email ?? '').toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || contact.status === statusFilter;
 
-    const matchesRole = roleFilter === 'all' || contact.roles.some(r => r.role === roleFilter);
+    const matchesRole = roleFilter === 'all' || (contact.roles ?? []).some(r => r.role === roleFilter);
 
     const matchesDepartment = departmentFilter === 'all' || contact.department === departmentFilter;
 
@@ -292,7 +292,7 @@ export default function ContactsPage() {
         c.type,
         c.status,
         c.value,
-        c.roles.map(r => r.role).join('; '),
+        (c.roles ?? []).map(r => r.role).join('; '),
         c.department || '',
         c.location || '',
         c.lastContactDate || ''
@@ -318,7 +318,7 @@ export default function ContactsPage() {
     setContacts(contacts.map(c => {
       if (c.id === contactId) {
         // If contact has no roles, add the new role
-        if (c.roles.length === 0) {
+        if ((c.roles ?? []).length === 0) {
           return {
             ...c,
             roles: [{ id: `r${Date.now()}`, role: newRole, department: c.department || 'Sales', isPrimary: true }]
@@ -350,7 +350,7 @@ export default function ContactsPage() {
           id: `r${Date.now()}`,
           role: newRoleData.role,
           department: newRoleData.department,
-          isPrimary: c.roles.length === 0
+          isPrimary: (c.roles ?? []).length === 0
         };
         return { ...c, roles: [...c.roles, newRole] };
       }
@@ -882,7 +882,7 @@ export default function ContactsPage() {
                   <div className="flex items-center space-x-3">
                     <div className="h-10 w-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center flex-shrink-0">
                       <span className="text-white font-semibold text-sm">
-                        {contact.firstName.charAt(0)}{contact.lastName.charAt(0)}
+                        {(contact.firstName ?? '').charAt(0)}{(contact.lastName ?? '').charAt(0)}
                       </span>
                     </div>
                     <div>
@@ -933,8 +933,8 @@ export default function ContactsPage() {
                 </td>
                 <td className="px-3 py-2">
                   <div className="flex flex-wrap gap-1 max-w-[200px]">
-                    {contact.roles.length > 0 ? (
-                      contact.roles.map((roleData, idx) => (
+                    {(contact.roles ?? []).length > 0 ? (
+                      (contact.roles ?? []).map((roleData, idx) => (
                         <div key={roleData.id} className="relative">
                           <button
                             onClick={() => setShowRoleDropdown(showRoleDropdown === `${contact.id}-${idx}` ? null : `${contact.id}-${idx}`)}
@@ -974,11 +974,11 @@ export default function ContactsPage() {
                 <td className="px-3 py-2">
                   <div className="space-y-1">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[contact.status]}`}>
-                      {contact.status.charAt(0).toUpperCase() + contact.status.slice(1)}
+                      {(contact.status ?? '').charAt(0).toUpperCase() + contact.status.slice(1)}
                     </span>
                     <div>
                       <span className={`px-2 py-1 text-xs font-semibold rounded-full ${typeColors[contact.type]}`}>
-                        {contact.type.charAt(0).toUpperCase() + contact.type.slice(1)}
+                        {(contact.type ?? '').charAt(0).toUpperCase() + contact.type.slice(1)}
                       </span>
                     </div>
                   </div>

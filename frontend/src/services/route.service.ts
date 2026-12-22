@@ -34,8 +34,8 @@ export interface Route {
     totalDistance: number; // in km
     estimatedDuration: number; // in minutes
     stops: RouteStop[];
-    status: 'Active' | 'Inactive' | 'Under Review';
-    routeType: 'Regular' | 'Express' | 'Economy';
+    status: 'Active' | 'Inactive' | 'Under Construction' | 'Blocked';
+    routeType: 'Direct' | 'Multi-stop' | 'Circular' | 'Scheduled';
     tollCost?: number;
     fuelCostEstimate?: number;
     preferredVehicleType?: string;
@@ -96,12 +96,9 @@ export interface CreateRouteDto {
     destinationState: string;
     totalDistance: number;
     estimatedDuration: number;
-    stops?: Omit<RouteStop, 'id'>[];
     routeType?: Route['routeType'];
     tollCost?: number;
     fuelCostEstimate?: number;
-    preferredVehicleType?: string;
-    restrictions?: string[];
 }
 
 export interface CreateTripDto {
@@ -118,6 +115,35 @@ export interface CreateTripDto {
 // Service Class
 // ============================================================================
 
+/** The API's route as the screens read it. */
+export function routeFromApi(r: any): Route {
+    return {
+        ...r,
+        origin: r.originName ?? r.originCity ?? '',
+        destination: r.destinationName ?? r.destinationCity ?? '',
+        totalDistance: Number(r.totalDistance) || 0,
+        estimatedDuration: Number(r.estimatedDurationMinutes) || 0,
+        tollCost: Number(r.estimatedTollCharges) || 0,
+        fuelCostEstimate: Number(r.estimatedFuelCost) || 0,
+        stops: (r.stops ?? []).map((s: any) => ({ ...s, locationName: s.locationName ?? s.stopName ?? '' })),
+    };
+}
+
+/** A route form as the API stores it. */
+export function routeToApi(data: Partial<CreateRouteDto>): Record<string, unknown> {
+    const { origin, destination, estimatedDuration, tollCost, fuelCostEstimate, ...rest } = data;
+    return {
+        ...rest,
+        originName: origin,
+        originAddress: origin,
+        destinationName: destination,
+        destinationAddress: destination,
+        estimatedDurationMinutes: estimatedDuration,
+        estimatedTollCharges: tollCost,
+        estimatedFuelCost: fuelCostEstimate,
+    };
+}
+
 class RouteService {
 
     // ========================================================================
@@ -129,7 +155,7 @@ class RouteService {
      */
     async getAllRoutes(): Promise<Route[]> {
         const response = await apiClient.get<Route[]>('/logistics/routes');
-        return response.data;
+        return response.data.map(routeFromApi);
     }
 
     /**
@@ -137,23 +163,23 @@ class RouteService {
      */
     async getRouteById(id: string): Promise<Route> {
         const response = await apiClient.get<Route>(`/logistics/routes/${id}`);
-        return response.data;
+        return routeFromApi(response.data);
     }
 
     /**
      * Create a new route
      */
     async createRoute(data: CreateRouteDto): Promise<Route> {
-        const response = await apiClient.post<Route>('/logistics/routes', data);
-        return response.data;
+        const response = await apiClient.post<Route>('/logistics/routes', routeToApi(data));
+        return routeFromApi(response.data);
     }
 
     /**
      * Update a route
      */
     async updateRoute(id: string, data: Partial<CreateRouteDto>): Promise<Route> {
-        const response = await apiClient.put<Route>(`/logistics/routes/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Route>(`/logistics/routes/${id}`, routeToApi(data));
+        return routeFromApi(response.data);
     }
     /**
      * Optimize a route
@@ -209,7 +235,7 @@ class RouteService {
      */
     async getActiveRoutes(): Promise<Route[]> {
         const response = await apiClient.get<Route[]>('/logistics/routes?status=Active');
-        return response.data;
+        return response.data.map(routeFromApi);
     }
 
     // ========================================================================

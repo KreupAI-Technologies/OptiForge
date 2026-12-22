@@ -25,14 +25,14 @@ function fromTrace(s: LogisticsShipment, t: Trace | null): Tracked {
     : remaining != null && travelled + remaining > 0
       ? Math.round((travelled / (travelled + remaining)) * 100)
       : ['Dispatched', 'In Transit', 'Out for Delivery'].includes(s.status) ? 10 : 0;
-  const lastEvent = t?.events?.[t.events.length - 1];
+  const lastEvent = t?.events?.[(t.events ?? []).length - 1];
   return {
     id: s.id,
     number: s.trackingNumber || s.shipmentNumber,
     status: s.status,
     location: delivered
       ? s.destinationName ?? s.destinationCity ?? ''
-      : lastEvent?.locationName ?? lastEvent?.city ?? (t?.lastPosition ? `${t.lastPosition.latitude.toFixed(3)}, ${t.lastPosition.longitude.toFixed(3)}` : s.originName ?? '—'),
+      : lastEvent?.locationName ?? lastEvent?.city ?? (t?.lastPosition ? `${Number(t.lastPosition.latitude ?? 0).toFixed(3)}, ${Number(t.lastPosition.longitude ?? 0).toFixed(3)}` : s.originName ?? '—'),
     eta: delivered ? 'Delivered' : t?.plannedArrival ? new Date(t.plannedArrival).toLocaleString() : '—',
     progress,
   };
@@ -131,11 +131,11 @@ export default function CustomerVisibilityPortal() {
                   {shipment.progress === 100 ? (
                     <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 flex items-center gap-1">
                       <CheckCircle className="w-4 h-4" />
-                      {shipment.status.toUpperCase()}
+                      {(shipment.status ?? '').toUpperCase()}
                     </span>
                   ) : (
                     <span className="px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                      {shipment.status.toUpperCase()}
+                      {(shipment.status ?? '').toUpperCase()}
                     </span>
                   )}
                 </div>

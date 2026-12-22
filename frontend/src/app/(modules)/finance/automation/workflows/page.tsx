@@ -172,7 +172,7 @@ export default function AutomatedWorkflowsPage() {
               <TrendingUp className="h-6 w-6 text-blue-600" />
               <span className="text-sm text-gray-600">Executions</span>
             </div>
-            <p className="text-2xl font-bold text-blue-600">{stats.totalExecutions.toLocaleString('en-IN')}</p>
+            <p className="text-2xl font-bold text-blue-600">{(stats.totalExecutions ?? 0).toLocaleString('en-IN')}</p>
           </div>
 
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
@@ -206,7 +206,7 @@ export default function AutomatedWorkflowsPage() {
                     workflow.status === 'paused' ? 'bg-yellow-100 text-yellow-700' :
                     'bg-gray-100 text-gray-700'
                   }`}>
-                    {workflow.status.toUpperCase()}
+                    {(workflow.status ?? '').toUpperCase()}
                   </span>
                 </div>
               </div>
@@ -221,7 +221,7 @@ export default function AutomatedWorkflowsPage() {
                 <div className="text-sm">
                   <span className="text-gray-600">Actions:</span>
                   <ul className="mt-1 space-y-1">
-                    {workflow.actions.map((action, idx) => (
+                    {(workflow.actions ?? []).map((action, idx) => (
                       <li key={idx} className="flex items-center gap-2 text-gray-700">
                         <span className="text-violet-600">•</span>
                         {action}

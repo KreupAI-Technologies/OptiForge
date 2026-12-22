@@ -84,7 +84,7 @@ export default function DesignAssetGallery() {
                 fileName: file.name,
                 category: uploadCategory,
                 fileUrl: url,
-                thumbnailUrl: file.type.startsWith('image/') ? url : null,
+                thumbnailUrl: (file.type ?? '').startsWith('image/') ? url : null,
             });
             await load();
         } catch (e) {
@@ -197,7 +197,7 @@ export default function DesignAssetGallery() {
                             ) : (
                                 <div className="flex flex-col items-center gap-2 text-gray-300">
                                     {asset.category === 'drawing' ? <FileText className="w-12 h-12" /> : <ImageIcon className="w-12 h-12" />}
-                                    <span className="text-[10px] font-black uppercase tracking-widest">{asset.fileName.split('.').pop()}</span>
+                                    <span className="text-[10px] font-black uppercase tracking-widest">{(asset.fileName ?? '').split('.').pop()}</span>
                                 </div>
                             )}
                             <div className="absolute top-2 left-2 flex gap-1">

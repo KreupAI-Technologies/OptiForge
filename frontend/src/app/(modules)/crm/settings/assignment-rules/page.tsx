@@ -117,7 +117,7 @@ export default function AssignmentRulesPage() {
             company: Array.isArray(rawCriteria?.company) ? rawCriteria.company : undefined,
           }
           const assignees: Assignee[] = Array.isArray(r?.assignees)
-            ? r.assignees.map((a: any, aIdx: number) => ({
+            ? (r.assignees ?? []).map((a: any, aIdx: number) => ({
                 id: a?.id ?? `${idx + 1}-${aIdx + 1}`,
                 name: a?.name ?? '',
                 email: a?.email ?? '',
@@ -253,18 +253,18 @@ export default function AssignmentRulesPage() {
   const formatCriteria = (criteria: AssignmentCriteria) => {
     const parts: string[] = []
     if (criteria.leadSource?.length) {
-      parts.push(`Source: ${criteria.leadSource.join(', ')}`)
+      parts.push(`Source: ${(criteria.leadSource ?? []).join(', ')}`)
     }
     if (criteria.valueRange) {
-      const min = criteria.valueRange.min.toLocaleString('en-IN')
-      const max = criteria.valueRange.max === Infinity ? '∞' : criteria.valueRange.max.toLocaleString('en-IN')
+      const min = (criteria.valueRange.min ?? 0).toLocaleString('en-IN')
+      const max = criteria.valueRange.max === Infinity ? '∞' : (criteria.valueRange.max ?? 0).toLocaleString('en-IN')
       parts.push(`Value: ₹${min} - ₹${max}`)
     }
     if (criteria.territory?.length) {
-      parts.push(`Territory: ${criteria.territory.join(', ')}`)
+      parts.push(`Territory: ${(criteria.territory ?? []).join(', ')}`)
     }
     if (criteria.industry?.length) {
-      parts.push(`Industry: ${criteria.industry.join(', ')}`)
+      parts.push(`Industry: ${(criteria.industry ?? []).join(', ')}`)
     }
     return parts.join(' • ')
   }
@@ -318,7 +318,7 @@ export default function AssignmentRulesPage() {
               <div className="text-2xl font-bold text-orange-900 mt-1">
                 {Math.round(
                   rules.reduce((sum, r) =>
-                    sum + r.assignees.reduce((s, a) => s + a.currentLoad, 0) / r.assignees.length, 0
+                    sum + (r.assignees ?? []).reduce((s, a) => s + a.currentLoad, 0) / (r.assignees ?? []).length, 0
                   ) / rules.length
                 )}%
               </div>
@@ -402,7 +402,7 @@ export default function AssignmentRulesPage() {
                             Priority: {rule.priority}
                           </span>
                           <span className="text-xs text-gray-500">
-                            {rule.assignees.length} assignees
+                            {(rule.assignees ?? []).length} assignees
                           </span>
                           <span className="text-xs text-gray-500">
                             {rule.totalAssignments} total assignments
@@ -461,15 +461,15 @@ export default function AssignmentRulesPage() {
                   <div className="border-t border-gray-200 p-3 bg-gray-50">
                     <h4 className="font-semibold text-gray-900 mb-3">Assignees & Load Distribution</h4>
                     <div className="space-y-3">
-                      {rule.assignees.map((assignee) => (
+                      {(rule.assignees ?? []).map((assignee) => (
                         <div key={assignee.id} className="bg-white rounded-lg p-3 border border-gray-200">
                           <div className="flex items-center justify-between mb-2">
                             <div>
                               <div className="font-medium text-gray-900">{assignee.name}</div>
                               <div className="text-sm text-gray-600">{assignee.email}</div>
-                              {assignee.territories && assignee.territories.length > 0 && (
+                              {assignee.territories && (assignee.territories ?? []).length > 0 && (
                                 <div className="text-xs text-gray-500 mt-1">
-                                  Territories: {assignee.territories.join(', ')}
+                                  Territories: {(assignee.territories ?? []).join(', ')}
                                 </div>
                               )}
                             </div>

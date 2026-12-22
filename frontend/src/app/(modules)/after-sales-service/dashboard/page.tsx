@@ -536,7 +536,7 @@ export default function AfterSalesDashboard() {
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-gray-700 font-medium">Status</span>
-                      <span className="text-sm font-semibold text-purple-600 capitalize">{selectedTicket.status.replace('_', ' ')}</span>
+                      <span className="text-sm font-semibold text-purple-600 capitalize">{(selectedTicket.status ?? '').replace('_', ' ')}</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-gray-700 font-medium">Time Left</span>

@@ -81,7 +81,7 @@ export default function StockAgingReport() {
                 <CardHeader><CardTitle>Inventory Aging Analysis - Click buckets to drill down</CardTitle></CardHeader>
                 <CardContent>
                     <div className="space-y-2">
-                        {data.agingBuckets.map((bucket, idx) => (
+                        {(data.agingBuckets ?? []).map((bucket, idx) => (
                             <div
                                 key={idx}
                                 className="cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
@@ -114,7 +114,7 @@ export default function StockAgingReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.slowMovingItems.map((item, idx) => (
+                            {(data.slowMovingItems ?? []).map((item, idx) => (
                                 <tr
                                     key={idx}
                                     className="hover:bg-gray-50 cursor-pointer"
@@ -122,7 +122,7 @@ export default function StockAgingReport() {
                                 >
                                     <td className="px-4 py-3 text-sm font-medium text-blue-600">{item.item}</td>
                                     <td className="px-4 py-3 text-sm text-right">{item.qty}</td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold">${item.value.toLocaleString()}</td>
+                                    <td className="px-4 py-3 text-sm text-right font-semibold">${(item.value ?? 0).toLocaleString()}</td>
                                     <td className="px-4 py-3 text-center text-sm font-semibold">{item.age}</td>
                                     <td className="px-4 py-3 text-center">
                                         <Badge className={item.age > 365 ? 'bg-red-600' : item.age > 180 ? 'bg-orange-600' : 'bg-yellow-600'}>

@@ -82,8 +82,8 @@ function toReport(schedule: ReportSchedule): Report {
     description: `${titleCase(schedule.frequency ?? 'scheduled')} ${titleCase(
       reportType
     )} report${
-      Array.isArray(schedule.recipients) && schedule.recipients.length
-        ? ` for ${schedule.recipients.length} recipient(s)`
+      Array.isArray(schedule.recipients) && (schedule.recipients ?? []).length
+        ? ` for ${(schedule.recipients ?? []).length} recipient(s)`
         : ''
     }`,
     frequency: titleCase(schedule.frequency ?? 'Scheduled'),

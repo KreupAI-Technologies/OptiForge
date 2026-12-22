@@ -73,7 +73,7 @@ export default function EncashmentRules() {
     setEditing(r);
     setForm(
       r
-        ? { name: r.name, description: r.description ?? '', minAmount: num(r.minAmount) ?? 0, maxAmount: num(r.maxAmount), levels: r.levels.map((l) => ({ ...l })), isActive: r.isActive }
+        ? { name: r.name, description: r.description ?? '', minAmount: num(r.minAmount) ?? 0, maxAmount: num(r.maxAmount), levels: (r.levels ?? []).map((l) => ({ ...l })), isActive: r.isActive }
         : EMPTY,
     );
     setFormError(null);
@@ -117,7 +117,7 @@ export default function EncashmentRules() {
     }
   };
 
-  const setLevel = (i: number, role: string) => setForm({ ...form, levels: form.levels.map((l, j) => (j === i ? { ...l, role } : l)) });
+  const setLevel = (i: number, role: string) => setForm({ ...form, levels: (form.levels ?? []).map((l, j) => (j === i ? { ...l, role } : l)) });
   const fallback = statsFor(null);
 
   return (
@@ -161,7 +161,7 @@ export default function EncashmentRules() {
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-                {r.levels.map((l, i) => (
+                {(r.levels ?? []).map((l, i) => (
                   <span key={i} className="px-2 py-1 bg-blue-50 text-blue-800 rounded">
                     {l.level}. {roles.find((x) => x.code === l.role)?.name ?? l.role}
                   </span>
@@ -202,7 +202,7 @@ export default function EncashmentRules() {
               </div>
               <div>
                 <div className="text-sm font-medium text-gray-700">Approval levels</div>
-                {form.levels.map((l, i) => (
+                {(form.levels ?? []).map((l, i) => (
                   <div key={i} className="flex items-center gap-2 mt-2">
                     <span className="w-14 text-sm text-gray-600">Level {i + 1}</span>
                     {roles.length ? (
@@ -213,12 +213,12 @@ export default function EncashmentRules() {
                     ) : (
                       <input required className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm" value={l.role} placeholder="Role code" onChange={(e) => setLevel(i, e.target.value)} />
                     )}
-                    {form.levels.length > 1 && (
-                      <button type="button" onClick={() => setForm({ ...form, levels: form.levels.filter((_, j) => j !== i).map((x, j) => ({ ...x, level: j + 1 })) })} className="p-1 text-red-600 hover:bg-red-50 rounded"><X className="h-4 w-4" /></button>
+                    {(form.levels ?? []).length > 1 && (
+                      <button type="button" onClick={() => setForm({ ...form, levels: (form.levels ?? []).filter((_, j) => j !== i).map((x, j) => ({ ...x, level: j + 1 })) })} className="p-1 text-red-600 hover:bg-red-50 rounded"><X className="h-4 w-4" /></button>
                     )}
                   </div>
                 ))}
-                <button type="button" onClick={() => setForm({ ...form, levels: [...form.levels, { level: form.levels.length + 1, role: '' }] })} className="mt-2 text-sm text-blue-700 hover:underline">+ Add level</button>
+                <button type="button" onClick={() => setForm({ ...form, levels: [...form.levels, { level: (form.levels ?? []).length + 1, role: '' }] })} className="mt-2 text-sm text-blue-700 hover:underline">+ Add level</button>
               </div>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} /> Active</label>
               {formError && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</div>}

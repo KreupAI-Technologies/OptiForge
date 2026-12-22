@@ -296,26 +296,26 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
                             <div className="grid grid-cols-3 gap-2 mb-3">
                               <div className="bg-gray-50 rounded-lg p-3">
                                 <p className="text-xs text-gray-600 mb-1">Total Cost</p>
-                                <p className="text-lg font-bold text-gray-900">${version.totalCost.toLocaleString()}</p>
+                                <p className="text-lg font-bold text-gray-900">${(version.totalCost ?? 0).toLocaleString()}</p>
                               </div>
                               <div className="bg-gray-50 rounded-lg p-3">
                                 <p className="text-xs text-gray-600 mb-1">Suggested Price</p>
                                 <p className="text-lg font-bold text-blue-600">
-                                  ${version.suggestedPrice.toLocaleString()}
+                                  ${(version.suggestedPrice ?? 0).toLocaleString()}
                                 </p>
                               </div>
                               <div className="bg-gray-50 rounded-lg p-3">
                                 <p className="text-xs text-gray-600 mb-1">Margin</p>
-                                <p className="text-lg font-bold text-green-600">{version.marginPercent.toFixed(1)}%</p>
+                                <p className="text-lg font-bold text-green-600">{Number(version.marginPercent ?? 0).toFixed(1)}%</p>
                               </div>
                             </div>
 
                             {/* Changes */}
-                            {version.changes && version.changes.length > 0 && (
+                            {version.changes && (version.changes ?? []).length > 0 && (
                               <div className="mb-3">
                                 <p className="text-xs font-semibold text-gray-700 mb-2">Changes in this version:</p>
                                 <ul className="list-disc list-inside space-y-1">
-                                  {version.changes.map((change, idx) => (
+                                  {(version.changes ?? []).map((change, idx) => (
                                     <li key={idx} className="text-sm text-gray-600">
                                       {change}
                                     </li>
@@ -441,16 +441,16 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
                   <div className="text-center">
                     <p className="text-lg font-semibold text-gray-900">
                       {diff.field.includes('Percent') || diff.field.includes('margin')
-                        ? `${diff.oldValue.toFixed(1)}%`
-                        : `$${diff.oldValue.toLocaleString()}`}
+                        ? `${Number(diff.oldValue ?? 0).toFixed(1)}%`
+                        : `$${(diff.oldValue ?? 0).toLocaleString()}`}
                     </p>
                   </div>
                   <div className="text-center">
                     <div className="flex items-center justify-center space-x-2">
                       <p className="text-lg font-semibold text-gray-900">
                         {diff.field.includes('Percent') || diff.field.includes('margin')
-                          ? `${diff.newValue.toFixed(1)}%`
-                          : `$${diff.newValue.toLocaleString()}`}
+                          ? `${Number(diff.newValue ?? 0).toFixed(1)}%`
+                          : `$${(diff.newValue ?? 0).toLocaleString()}`}
                       </p>
                       {diff.changePercent !== undefined && diff.changePercent !== 0 && (
                         <div className={`flex items-center ${changeColor}`}>

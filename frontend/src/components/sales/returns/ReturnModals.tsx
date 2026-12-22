@@ -116,7 +116,7 @@ export function NewReturnModal({
             </tr>
           </thead>
           <tbody>
-            {info.lines.map((l) => (
+            {(info.lines ?? []).map((l) => (
               <tr key={l.orderItemId} className="border-b last:border-0">
                 <td className="py-1">
                   {l.itemName}
@@ -204,7 +204,7 @@ export function RejectModal({ ret, onClose, onDone }: { ret: SalesReturn; onClos
 export function ReceiveModal({ ret, onClose, onDone }: { ret: SalesReturn; onClose: () => void; onDone: (r: SalesReturn) => void }) {
   const { busy, error, run } = useAction(onDone);
   const [qty, setQty] = useState<Record<string, string>>(
-    Object.fromEntries(ret.items.map((i) => [i.id, String(i.returnQuantity)])),
+    Object.fromEntries((ret.items ?? []).map((i) => [i.id, String(i.returnQuantity)])),
   );
   const [condition, setCondition] = useState<Record<string, string>>({});
   const [carrier, setCarrier] = useState(ret.returnCarrier ?? '');
@@ -219,7 +219,7 @@ export function ReceiveModal({ ret, onClose, onDone }: { ret: SalesReturn; onClo
           SalesReturnsService.receive(ret.id, {
             carrier: carrier || undefined,
             trackingNumber: trackingNumber || undefined,
-            lines: ret.items.map((i) => ({
+            lines: (ret.items ?? []).map((i) => ({
               id: i.id,
               receivedQuantity: Number(qty[i.id]) || 0,
               condition: condition[i.id] || undefined,
@@ -242,7 +242,7 @@ export function ReceiveModal({ ret, onClose, onDone }: { ret: SalesReturn; onClo
           </tr>
         </thead>
         <tbody>
-          {ret.items.map((i) => (
+          {(ret.items ?? []).map((i) => (
             <tr key={i.id} className="border-b last:border-0">
               <td className="py-1">{i.productName}</td>
               <td className="py-1 text-right">{i.returnQuantity}</td>
@@ -285,7 +285,7 @@ export function ReceiveModal({ ret, onClose, onDone }: { ret: SalesReturn; onClo
 
 export function InspectModal({ ret, onClose, onDone }: { ret: SalesReturn; onClose: () => void; onDone: (r: SalesReturn) => void }) {
   const { busy, error, run } = useAction(onDone);
-  const lines = ret.items.filter((i) => i.receivedQuantity > 0);
+  const lines = (ret.items ?? []).filter((i) => i.receivedQuantity > 0);
   const [result, setResult] = useState<Record<string, 'pass' | 'fail'>>(Object.fromEntries(lines.map((i) => [i.id, 'pass'])));
   const [disposition, setDisposition] = useState<Record<string, Disposition>>(
     Object.fromEntries(lines.map((i) => [i.id, i.productId ? 'restock' : 'scrap'])),
@@ -363,7 +363,7 @@ export function InspectModal({ ret, onClose, onDone }: { ret: SalesReturn; onClo
 
 export function CompleteModal({ ret, onClose, onDone }: { ret: SalesReturn; onClose: () => void; onDone: (r: SalesReturn) => void }) {
   const { busy, error, setError, run } = useAction(onDone);
-  const restock = ret.items.filter((i) => i.disposition === 'restock' && i.receivedQuantity > 0);
+  const restock = (ret.items ?? []).filter((i) => i.disposition === 'restock' && i.receivedQuantity > 0);
   const [warehouses, setWarehouses] = useState<Array<{ id: string; name: string; code: string }>>([]);
   const [warehouseId, setWarehouseId] = useState('');
   useEffect(() => {

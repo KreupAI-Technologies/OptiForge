@@ -83,9 +83,9 @@ function contractDocument(c: Contract): string {
 <tr><td><b>Value</b></td><td>${esc(formatCurrency(c.value, c.currency))}</td></tr>
 <tr><td><b>Term</b></td><td>${esc(c.startDate)} to ${esc(c.endDate)}</td></tr>
 <tr><td><b>Payment terms</b></td><td>${esc(c.paymentTerms || '-')}</td></tr>
-<tr><td><b>Status</b></td><td>${esc(c.status.replace('_', ' '))}</td></tr>
+<tr><td><b>Status</b></td><td>${esc((c.status ?? '').replace('_', ' '))}</td></tr>
 </table>
-<h2>Terms</h2><ol>${c.terms.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+<h2>Terms</h2><ol>${(c.terms ?? []).map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
 <p>${esc(c.description)}</p>
 <p style="margin-top:60px">Buyer signature: ____________________ &nbsp;&nbsp; Supplier signature: ____________________</p>
 </body></html>`
@@ -152,7 +152,7 @@ export default function ContractGeneration() {
     if (!awarded) return setFormError('This RFQ has not been awarded yet; award a vendor first')
     if (existing) return setFormError(`${existing.contractId} already covers ${selectedRfq.rfqNumber}`)
     if (!form.endDate || form.endDate <= form.startDate) return setFormError('End date must be after the start date')
-    const terms = form.terms.split('\n').map((t) => t.trim()).filter(Boolean)
+    const terms = (form.terms ?? '').split('\n').map((t) => t.trim()).filter(Boolean)
     setBusy('generate')
     try {
       const created = await procurementContractService.createContract({
@@ -233,7 +233,7 @@ export default function ContractGeneration() {
                   <p className="text-sm text-gray-600 mt-1">{contract.vendor}</p>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusColor[contract.status] ?? 'bg-gray-100 text-gray-700'}`}>
-                  {contract.status.replace('_', ' ').toUpperCase()}
+                  {(contract.status ?? '').replace('_', ' ').toUpperCase()}
                 </span>
               </div>
 
@@ -248,11 +248,11 @@ export default function ContractGeneration() {
                 </div>
               </div>
 
-              {contract.terms.length > 0 && (
+              {(contract.terms ?? []).length > 0 && (
                 <div className="mb-2">
                   <p className="text-sm font-semibold text-gray-700 mb-2">Contract Terms:</p>
                   <div className="space-y-1">
-                    {contract.terms.map((term, idx) => (
+                    {(contract.terms ?? []).map((term, idx) => (
                       <div key={idx} className="flex items-center gap-2 text-sm text-gray-700">
                         <CheckCircle className="h-4 w-4 text-green-600" />
                         <span>{term}</span>
@@ -308,10 +308,10 @@ export default function ContractGeneration() {
             <dt className="text-gray-500">Value</dt><dd>{formatCurrency(viewing.value, viewing.currency)}</dd>
             <dt className="text-gray-500">Term</dt><dd>{viewing.startDate} to {viewing.endDate}</dd>
             <dt className="text-gray-500">Payment terms</dt><dd>{viewing.paymentTerms || '-'}</dd>
-            <dt className="text-gray-500">Status</dt><dd>{viewing.status.replace('_', ' ')}</dd>
+            <dt className="text-gray-500">Status</dt><dd>{(viewing.status ?? '').replace('_', ' ')}</dd>
           </dl>
-          {viewing.terms.length > 0 && (
-            <ol className="list-decimal list-inside text-sm text-gray-700 mt-3">{viewing.terms.map((t, i) => <li key={i}>{t}</li>)}</ol>
+          {(viewing.terms ?? []).length > 0 && (
+            <ol className="list-decimal list-inside text-sm text-gray-700 mt-3">{(viewing.terms ?? []).map((t, i) => <li key={i}>{t}</li>)}</ol>
           )}
           <p className="text-sm text-gray-600 mt-3">{viewing.description}</p>
         </Shell>

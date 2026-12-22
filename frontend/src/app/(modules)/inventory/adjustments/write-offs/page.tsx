@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService } from '@/services/InventoryService';
 import {
   AlertTriangle,
@@ -76,7 +77,7 @@ export default function WriteOffsPage() {
         const mapped: WriteOff[] = records
           .filter((r: any) => r?.adjustmentType === 'Write Off')
           .map((r: any, idx: number) => {
-            const line = Array.isArray(r?.lines) && r.lines.length > 0 ? r.lines[0] : {};
+            const line = Array.isArray(r?.lines) && (r.lines ?? []).length > 0 ? r.lines[0] : {};
             const systemQty = Number(line?.systemQuantity ?? 0);
             const physicalQty = Number(line?.physicalQuantity ?? 0);
             const quantity = Math.abs(systemQty - physicalQty) || systemQty;
@@ -149,10 +150,10 @@ export default function WriteOffsPage() {
   const approvedThisMonth = writeOffs.filter(w => w.status === 'approved').length;
 
   const filteredWriteOffs = writeOffs.filter(wo => {
-    const matchesSearch = wo.writeOffNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         wo.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         wo.itemCode.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesWarehouse = selectedWarehouse === 'all' || wo.warehouse.toLowerCase().includes(selectedWarehouse.toLowerCase());
+    const matchesSearch = (wo.writeOffNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (wo.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (wo.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesWarehouse = selectedWarehouse === 'all' || (wo.warehouse ?? '').toLowerCase().includes(selectedWarehouse.toLowerCase());
     const matchesReason = selectedReason === 'all' || wo.reason === selectedReason;
     const matchesStatus = selectedStatus === 'all' || wo.status === selectedStatus;
     
@@ -237,10 +238,7 @@ export default function WriteOffsPage() {
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">All Warehouses</option>
-            <option value="main">Main Warehouse</option>
-            <option value="assembly">Assembly Plant</option>
-            <option value="fg">FG Store</option>
-            <option value="rm">RM Store</option>
+            <WarehouseOptions valueKey="name" />
           </select>
 
           <select
@@ -328,7 +326,7 @@ export default function WriteOffsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getReasonColor(wo.reason)}`}>
-                      {wo.reason.toUpperCase()}
+                      {(wo.reason ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-900 max-w-xs">
@@ -345,7 +343,7 @@ export default function WriteOffsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(wo.status)}`}>
-                      {wo.status.replace('-', ' ').toUpperCase()}
+                      {(wo.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                     {wo.approvedBy && (
                       <div className="text-xs text-gray-500 mt-1">

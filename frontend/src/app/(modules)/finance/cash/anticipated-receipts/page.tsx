@@ -286,9 +286,9 @@ export default function AnticipatedReceiptsPage() {
 
   const filteredReceipts = receipts.filter((receipt) => {
     const matchesSearch =
-      receipt.receiptNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      receipt.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      receipt.referenceNumber.toLowerCase().includes(searchQuery.toLowerCase());
+      (receipt.receiptNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (receipt.customerName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (receipt.referenceNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'All' || receipt.status === statusFilter;
     return matchesSearch && matchesStatus;
   });

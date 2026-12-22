@@ -297,7 +297,7 @@ const VendorManagementDashboard = () => {
   };
 
   const filteredVendors = vendors.filter(vendor => {
-    const matchesSearch = vendor.vendor_name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (vendor.vendor_name ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === 'all' || vendor.category === categoryFilter;
     const matchesRating = ratingFilter === 'all' || vendor.grade === ratingFilter;
     const matchesStatus = statusFilter === 'all' || vendor.status === statusFilter;
@@ -629,7 +629,7 @@ const VendorManagementDashboard = () => {
                     <div>
                       <h4 className="text-sm font-semibold text-gray-900">{vendor.vendor_name}</h4>
                       <span className={`inline-block px-2 py-0.5 text-xs font-medium rounded-full mt-1 ${getRiskColor(vendor.risk_level)}`}>
-                        {vendor.risk_level.toUpperCase()} RISK
+                        {(vendor.risk_level ?? '').toUpperCase()} RISK
                       </span>
                     </div>
                     <div className="text-right">
@@ -638,7 +638,7 @@ const VendorManagementDashboard = () => {
                     </div>
                   </div>
                   <div className="space-y-1 mb-2">
-                    {vendor.issues.map((issue, i) => (
+                    {(vendor.issues ?? []).map((issue, i) => (
                       <div key={i} className="flex items-center gap-2 text-xs text-gray-700">
                         <AlertCircle className="w-3 h-3 text-gray-500" />
                         <span>{issue}</span>
@@ -712,7 +712,7 @@ const VendorManagementDashboard = () => {
                       action.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-blue-100 text-blue-700'
                     }`}>
-                    {action.priority.toUpperCase()}
+                    {(action.priority ?? '').toUpperCase()}
                   </span>
                 </div>
               </div>
@@ -799,7 +799,7 @@ const VendorManagementDashboard = () => {
                     </td>
                     <td className="p-3 border-b text-center">
                       <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(vendor.status)}`}>
-                        {vendor.status.replace('_', ' ').toUpperCase()}
+                        {(vendor.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </td>
                     <td className="p-3 border-b text-center">

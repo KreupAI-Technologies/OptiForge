@@ -172,7 +172,7 @@ export default function WBSPage() {
    () =>
     wbsService.decompose(
      selectedNode!.id,
-     subtasks.filter((s) => s.name.trim()).map((s) => ({ name: s.name.trim(), hours: s.hours ? Number(s.hours) : undefined })),
+     subtasks.filter((s) => (s.name ?? '').trim()).map((s) => ({ name: (s.name ?? '').trim(), hours: s.hours ? Number(s.hours) : undefined })),
     ),
    () => setShowDecompose(false),
   );
@@ -225,7 +225,7 @@ export default function WBSPage() {
  const matches = (n: WBSNode): boolean =>
   !searchTerm ||
   [n.name, n.code, n.assignedTo].some((v) => String(v ?? '').toLowerCase().includes(searchTerm.toLowerCase())) ||
-  n.children.some(matches);
+  (n.children ?? []).some(matches);
 
  const openEditModal = (node: WBSNode) => {
   setSelectedNode(node);
@@ -250,7 +250,7 @@ export default function WBSPage() {
  const renderNode = (node: WBSNode): React.ReactNode => {
   if (!matches(node)) return null;
   const isExpanded = !expandedNodes.has(node.id) || !!searchTerm;
-  const hasChildren = node.children && node.children.length > 0;
+  const hasChildren = node.children && (node.children ?? []).length > 0;
   const indent = node.level * 32;
 
   const getStatusColor = (status: string) => {
@@ -408,7 +408,7 @@ export default function WBSPage() {
     {/* Render Children */}
     {hasChildren && isExpanded && (
      <div>
-      {node.children.map(child => renderNode(child))}
+      {(node.children ?? []).map(child => renderNode(child))}
      </div>
     )}
    </div>

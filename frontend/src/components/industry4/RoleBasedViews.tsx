@@ -220,13 +220,13 @@ export function RoleBasedViews({
     if (loading && !dashboard) {
       return <div className="bg-gray-800 rounded-lg p-6 text-gray-400">Loading…</div>;
     }
-    if (!dashboard || dashboard.tiles.length === 0) {
+    if (!dashboard || (dashboard.tiles ?? []).length === 0) {
       return <div className="bg-gray-800 rounded-lg p-6 text-gray-400">No figures available for this role yet.</div>;
     }
     return (
       <div className="space-y-3">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-          {dashboard.tiles.map(tile => (
+          {(dashboard.tiles ?? []).map(tile => (
             <div key={tile.label} className="bg-gray-800 rounded-lg p-3">
               <p className="text-sm text-gray-400">{tile.label}</p>
               <p className={`text-2xl font-bold ${toneClass(tile.tone)}`}>{tile.value}</p>
@@ -239,11 +239,11 @@ export function RoleBasedViews({
             {(dashboard.lists ?? []).map(list => (
               <div key={list.title} className="bg-gray-800 rounded-lg p-3">
                 <h3 className="text-lg font-semibold text-white mb-2">{list.title}</h3>
-                {list.items.length === 0 ? (
+                {(list.items ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">{list.emptyText ?? 'Nothing to show.'}</p>
                 ) : (
                   <ul className="space-y-2">
-                    {list.items.map((item, i) => (
+                    {(list.items ?? []).map((item, i) => (
                       <li key={i} className="flex justify-between gap-3 p-2 bg-gray-700 rounded">
                         <span className="text-gray-300 truncate">{item.label}</span>
                         <span className="text-white font-medium whitespace-nowrap">{item.value}</span>
@@ -361,14 +361,14 @@ export function RoleBasedViews({
                   {feature}
                 </span>
               ))}
-              {currentRoleConfig.features.length > 4 && (
+              {(currentRoleConfig.features ?? []).length > 4 && (
                 <span className="px-2 py-1 bg-gray-700 rounded text-xs text-gray-400">
-                  +{currentRoleConfig.features.length - 4} more
+                  +{(currentRoleConfig.features ?? []).length - 4} more
                 </span>
               )}
             </div>
           </div>
-          {currentRoleConfig.restrictions.length > 0 && (
+          {(currentRoleConfig.restrictions ?? []).length > 0 && (
             <div className="text-right">
               <h4 className="text-sm font-medium text-gray-400 mb-2">Restrictions</h4>
               <p className="text-xs text-gray-500">{currentRoleConfig.restrictions[0]}</p>

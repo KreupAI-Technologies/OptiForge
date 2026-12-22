@@ -192,7 +192,7 @@ export default function DesignerWorkloadPage() {
                                     <td className="p-4">
                                         <div className="flex items-center gap-2">
                                             <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-500">
-                                                {task.assignee.split(' ').map(n => n[0]).join('')}
+                                                {(task.assignee ?? '').split(' ').map(n => n[0]).join('')}
                                             </div>
                                             <span className="text-xs font-bold text-gray-700">{task.assignee}</span>
                                         </div>

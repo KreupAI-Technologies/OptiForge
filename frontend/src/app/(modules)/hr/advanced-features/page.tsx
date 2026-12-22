@@ -169,7 +169,7 @@ export default function HRAdvancedFeaturesPage() {
                     {summaryLoading ? (
                       <div className="h-7 w-12 bg-gray-100 rounded animate-pulse" />
                     ) : (
-                      <p className="text-2xl font-bold text-gray-900">{card.value.toLocaleString()}</p>
+                      <p className="text-2xl font-bold text-gray-900">{(card.value ?? 0).toLocaleString()}</p>
                     )}
                   </div>
                 );

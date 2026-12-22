@@ -82,7 +82,7 @@ export default function AdjustmentApprovalsPage() {
             submittedBy: a.submittedByName ?? a.createdByName ?? a.createdBy ?? '-',
             warehouse: a.warehouseName ?? a.warehouseId ?? '-',
             adjustmentType: typeMap[a.adjustmentType] ?? 'quantity',
-            itemsCount: Number(a.itemsCount ?? (Array.isArray(a.lines) ? a.lines.length : Array.isArray(a.items) ? a.items.length : 0)),
+            itemsCount: Number(a.itemsCount ?? (Array.isArray(a.lines) ? (a.lines ?? []).length : Array.isArray(a.items) ? (a.items ?? []).length : 0)),
             valueImpact: Math.abs(total),
             impactType: total < 0 ? 'decrease' : 'increase',
             reason: a.referenceType ?? a.approvalRemarks ?? '-',
@@ -376,7 +376,7 @@ export default function AdjustmentApprovalsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(approval.adjustmentType)}`}>
-                      {approval.adjustmentType.toUpperCase()}
+                      {(approval.adjustmentType ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-900">
@@ -402,7 +402,7 @@ export default function AdjustmentApprovalsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(approval.status)}`}>
-                      {approval.status.replace('-', ' ').toUpperCase()}
+                      {(approval.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                     {approval.approver && (
                       <div className="text-xs text-gray-500 mt-1">

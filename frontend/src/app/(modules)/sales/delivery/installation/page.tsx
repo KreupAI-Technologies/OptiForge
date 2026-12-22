@@ -98,7 +98,7 @@ export default function InstallationPage() {
           scheduledDate: j.scheduledDate ?? '',
           scheduledTime: j.scheduledTime ?? '',
           status: statusMap[(j.status ?? '').toString()] ?? 'scheduled',
-          itemsCount: Number(j.equipmentCount ?? (Array.isArray(j.equipmentList) ? j.equipmentList.length : 0)),
+          itemsCount: Number(j.equipmentCount ?? (Array.isArray(j.equipmentList) ? (j.equipmentList ?? []).length : 0)),
           estimatedDuration: Number(j.estimatedDuration ?? 0),
           technician: {
             name: j.teamLeaderName ?? j.technician?.name ?? '',
@@ -134,9 +134,9 @@ export default function InstallationPage() {
 
   const filteredInstallations = installations.filter(installation => {
     const matchesSearch =
-      installation.installationNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      installation.orderNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      installation.customerName.toLowerCase().includes(searchQuery.toLowerCase());
+      (installation.installationNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (installation.orderNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (installation.customerName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesStatus = selectedStatus === 'all' || installation.status === selectedStatus;
 
@@ -328,7 +328,7 @@ export default function InstallationPage() {
                       <h3 className="text-lg font-semibold text-gray-900">{installation.installationNumber}</h3>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${getStatusColor(installation.status)}`}>
                         {getStatusIcon(installation.status)}
-                        {installation.status.replace('_', ' ').toUpperCase()}
+                        {(installation.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
                     <p className="text-sm text-gray-600 mt-1">Order: {installation.orderNumber}</p>

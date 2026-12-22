@@ -299,7 +299,7 @@ export default function EstimateWorkflowPendingPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getPriorityColor(estimate.priority)}`}>
-                      {estimate.priority.toUpperCase()}
+                      {(estimate.priority ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2">

@@ -29,7 +29,7 @@ function toApproval(po: PurchaseOrder): PurchaseOrderApproval {
   return {
     id: po.id,
     poNumber: po.poNumber,
-    title: `${po.vendorName} — ${po.items.length} line(s)`,
+    title: `${po.vendorName} — ${(po.items ?? []).length} line(s)`,
     description: po.notes || `Delivery by ${po.deliveryDate}${po.department ? `, ${po.department}` : ''}.`,
     vendor: { name: po.vendorName, id: po.vendorId },
     amount: po.totalAmount,
@@ -154,7 +154,7 @@ export default function POApprovalWorkflowPage() {
                 >
                   <div className="font-medium text-gray-900">{po.poNumber}</div>
                   <div className="text-sm text-gray-600">{po.vendorName}</div>
-                  <div className="text-sm font-semibold text-gray-900">₹{po.totalAmount.toLocaleString('en-IN')}</div>
+                  <div className="text-sm font-semibold text-gray-900">₹{(po.totalAmount ?? 0).toLocaleString('en-IN')}</div>
                   {po.infoRequested && <div className="text-xs text-yellow-700">Information requested</div>}
                 </button>
               ))}

@@ -37,7 +37,7 @@ function loadItems(): Promise<ItemOption[]> {
             price: Number(i.lastPurchasePrice) || Number(i.standardCost) || 0,
             hsn: i.hsnCode ?? '',
           }))
-          .sort((a: ItemOption, b: ItemOption) => a.code.localeCompare(b.code));
+          .sort((a: ItemOption, b: ItemOption) => (a.code ?? '').localeCompare(b.code ?? ''));
       })
       .catch((err) => {
         cache = null;

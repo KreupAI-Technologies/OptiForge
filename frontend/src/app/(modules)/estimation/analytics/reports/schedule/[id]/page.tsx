@@ -36,7 +36,7 @@ export default function ScheduleReportByIdPage() {
         if (s.dayOfMonth) setDayOfMonth(s.dayOfMonth)
         if (s.time) setTime(s.time)
         if (s.format) setFormat(s.format)
-        if (Array.isArray(s.recipients)) setRecipients(s.recipients.join(', '))
+        if (Array.isArray(s.recipients)) setRecipients((s.recipients ?? []).join(', '))
         if (typeof s.isActive === 'boolean') setIsActive(s.isActive)
       } catch (e) {
         // No existing schedule for this id; treat as a new schedule for the report.

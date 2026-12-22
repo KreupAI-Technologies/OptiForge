@@ -108,7 +108,7 @@ export const ApprovalMatrix: React.FC<ApprovalMatrixProps> = ({
               <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-gray-700">
                 <Users className="h-4 w-4 text-gray-400" />
                 Needs{' '}
-                {t.requiredApprovers.map((a, i) => (
+                {(t.requiredApprovers ?? []).map((a, i) => (
                   <span key={a.role}>
                     {i > 0 && ' + '}
                     <span className="font-medium">

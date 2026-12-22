@@ -45,7 +45,7 @@ function RoleForm() {
           setCode(existing.code);
           setDescription(existing.description ?? '');
           setStatus(existing.status);
-          setSelected(new Set(existing.permissions.map((p) => p.id)));
+          setSelected(new Set((existing.permissions ?? []).map((p) => p.id)));
         }
       } catch (err) {
         if (live) setError(err instanceof Error ? err.message : 'Could not load the role');

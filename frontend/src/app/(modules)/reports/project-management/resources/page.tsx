@@ -110,14 +110,14 @@ export default function ResourceAllocationReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.byProject.map((proj) => (
+                            {(data.byProject ?? []).map((proj) => (
                                 <ClickableTableRow
                                     key={proj.id}
                                     onClick={() => router.push(`/project-management/${proj.id}`)}
                                 >
                                     <td className="px-4 py-3 text-sm font-medium text-blue-600">{proj.project}</td>
                                     <td className="px-4 py-3 text-center text-sm">{proj.resources}</td>
-                                    <td className="px-4 py-3 text-sm text-right">{proj.hours.toLocaleString()} hrs</td>
+                                    <td className="px-4 py-3 text-sm text-right">{(proj.hours ?? 0).toLocaleString()} hrs</td>
                                     <td className="px-4 py-3 text-center">
                                         <div className="flex items-center justify-center gap-2">
                                             <div className="w-16 bg-gray-200 rounded-full h-2">

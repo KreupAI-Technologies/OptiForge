@@ -386,7 +386,7 @@ export default function EditDraftPage() {
                         </td>
                         <td className="px-3 py-3">
                           <div className="text-sm font-semibold text-gray-900 text-right">
-                            ₹{item.amount.toLocaleString()}
+                            ₹{(item.amount ?? 0).toLocaleString()}
                           </div>
                         </td>
                         <td className="px-3 py-3 text-center">

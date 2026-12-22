@@ -90,7 +90,7 @@ export default function YearEndPage() {
                   </div>
                 </div>
                 <ul className="space-y-2">
-                  {proc.tasks.map((task, tidx) => (
+                  {(proc.tasks ?? []).map((task, tidx) => (
                     <li key={tidx} className="flex items-center gap-2 text-sm">
                       {tidx < proc.completed ? (
                         <CheckCircle className="h-4 w-4 text-green-600" />

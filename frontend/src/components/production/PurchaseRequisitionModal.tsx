@@ -48,7 +48,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
   }
 
   const calculateTotalEstimatedCost = () => {
-    return prFormData.items.reduce((sum, item) => sum + (parseFloat(item.estimatedCost) || 0), 0)
+    return (prFormData.items ?? []).reduce((sum, item) => sum + (parseFloat(item.estimatedCost) || 0), 0)
   }
 
   const handleSubmit = () => {
@@ -175,11 +175,11 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
           <div className="mb-3">
             <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center">
               <FileText className="h-4 w-4 mr-2 text-orange-600" />
-              Items to Procure ({prFormData.items.length})
+              Items to Procure ({(prFormData.items ?? []).length})
             </h3>
 
             <div className="space-y-3">
-              {prFormData.items.map((item, index) => (
+              {(prFormData.items ?? []).map((item, index) => (
                 <div key={index} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                   <div className="grid grid-cols-12 gap-3">
                     <div className="col-span-12 md:col-span-2">

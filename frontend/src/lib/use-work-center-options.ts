@@ -24,7 +24,7 @@ export function useWorkCenterOptions(): WorkCenterOption[] {
           return data
             .map((w: any) => ({ id: String(w.id), code: w.workCenterCode ?? '', name: w.workCenterName || w.workCenterCode || '' }))
             .filter((w: WorkCenterOption) => w.name)
-            .sort((a: WorkCenterOption, b: WorkCenterOption) => a.name.localeCompare(b.name));
+            .sort((a: WorkCenterOption, b: WorkCenterOption) => (a.name ?? '').localeCompare(b.name ?? ''));
         })
         .catch((err) => {
           cache = null;

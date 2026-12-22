@@ -157,8 +157,8 @@ export default function KPIMasterPage() {
 
   const filteredKPIs = useMemo(() => {
     return rows.filter(kpi => {
-      const matchesSearch = kpi.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           kpi.code.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (kpi.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (kpi.code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || kpi.category === selectedCategory;
       const matchesDepartment = selectedDepartment === 'all' || kpi.department === selectedDepartment;
       return matchesSearch && matchesCategory && matchesDepartment;

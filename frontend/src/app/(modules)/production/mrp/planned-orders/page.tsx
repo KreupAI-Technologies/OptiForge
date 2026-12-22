@@ -76,9 +76,9 @@ export default function MRPPlannedOrdersPage() {
         };
         const mapped: PlannedOrder[] = (Array.isArray(raw) ? raw : []).map((o: any, i: number) => {
           const srcs: string[] = Array.isArray(o?.demandSources)
-            ? o.demandSources.map((s: any) => s?.referenceNumber ?? s?.workOrderNumber ?? String(s)).filter(Boolean)
+            ? (o.demandSources ?? []).map((s: any) => s?.referenceNumber ?? s?.workOrderNumber ?? String(s)).filter(Boolean)
             : Array.isArray(o?.pegging)
-              ? o.pegging.map((p: any) => p?.workOrderNumber ?? String(p)).filter(Boolean)
+              ? (o.pegging ?? []).map((p: any) => p?.workOrderNumber ?? String(p)).filter(Boolean)
               : [];
           return {
             id: String(o?.id ?? i),
@@ -409,7 +409,7 @@ export default function MRPPlannedOrdersPage() {
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm font-medium text-gray-900">{order.quantity.toLocaleString()}</span>
+                    <span className="text-sm font-medium text-gray-900">{(order.quantity ?? 0).toLocaleString()}</span>
                     <span className="text-xs text-gray-500 ml-1">{order.uom}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -429,7 +429,7 @@ export default function MRPPlannedOrdersPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <span className="text-sm font-medium text-gray-900">
-                      {order.estimatedCost > 0 ? `₹${order.estimatedCost.toLocaleString()}` : '-'}
+                      {order.estimatedCost > 0 ? `₹${(order.estimatedCost ?? 0).toLocaleString()}` : '-'}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-center">

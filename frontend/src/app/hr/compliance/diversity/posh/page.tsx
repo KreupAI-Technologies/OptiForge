@@ -291,10 +291,10 @@ export default function Page() {
                   <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-lg font-bold text-gray-900">{complaint.complaintNumber}</h3>
                     <span className={`px-2 py-1 text-xs font-medium rounded ${severityColors[complaint.severity]}`}>
-                      {complaint.severity.toUpperCase()}
+                      {(complaint.severity ?? '').toUpperCase()}
                     </span>
                     <span className={`px-2 py-1 text-xs font-medium rounded ${statusColors[complaint.status]}`}>
-                      {complaint.status.replace('_', ' ').toUpperCase()}
+                      {(complaint.status ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                     {complaint.confidential && (
                       <span className="px-2 py-1 text-xs font-medium rounded bg-gray-700 text-white">
@@ -302,7 +302,7 @@ export default function Page() {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-600">Category: {complaint.category.replace('_', ' ').toUpperCase()}</p>
+                  <p className="text-xs text-gray-600">Category: {(complaint.category ?? '').replace('_', ' ').toUpperCase()}</p>
                 </div>
               </div>
 

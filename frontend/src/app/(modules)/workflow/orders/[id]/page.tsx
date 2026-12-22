@@ -262,7 +262,7 @@ export default function WorkflowOrderDetailPage() {
                                                     wo.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
                                                         'bg-gray-100 text-gray-700'
                                                 }`}>
-                                                {wo.status.replace('_', ' ').toUpperCase()}
+                                                {(wo.status ?? '').replace('_', ' ').toUpperCase()}
                                             </span>
                                         </div>
                                         <div className="mt-3">
@@ -310,7 +310,7 @@ export default function WorkflowOrderDetailPage() {
                                             <tr key={wo.workOrderId ?? wo.workOrderNumber}>
                                                 <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{wo.itemName}</td>
                                                 <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500 text-right">{wo.quantity}</td>
-                                                <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500 text-right">{wo.status.replace('_', ' ')}</td>
+                                                <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500 text-right">{(wo.status ?? '').replace('_', ' ')}</td>
                                             </tr>
                                         ))
                                     )}

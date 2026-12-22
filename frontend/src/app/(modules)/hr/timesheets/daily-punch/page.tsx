@@ -95,8 +95,8 @@ export default function DailyPunchPage() {
     const departments = Array.from(new Set(punches.map(p => p.department)));
 
     const filteredPunches = punches.filter(punch => {
-        const matchesSearch = punch.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            punch.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = (punch.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (punch.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesDept = departmentFilter === 'all' || punch.department === departmentFilter;
         return matchesSearch && matchesDept;
     });
@@ -231,7 +231,7 @@ export default function DailyPunchPage() {
                                     <td className="p-4">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
-                                                {punch.employeeName.charAt(0)}
+                                                {(punch.employeeName ?? '').charAt(0)}
                                             </div>
                                             <div>
                                                 <p className="text-white font-medium">{punch.employeeName}</p>

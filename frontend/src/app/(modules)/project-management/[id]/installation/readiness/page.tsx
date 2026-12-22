@@ -167,7 +167,7 @@ export default function SiteReadinessPortal() {
             const manpower = attend.manpowerCount === '' ? undefined : Number(attend.manpowerCount);
             await projectManagementService.confirmSiteAttendance(projectId, {
                 manpowerCount: manpower,
-                notes: attend.notes.trim() || undefined,
+                notes: (attend.notes ?? '').trim() || undefined,
             });
             toast({ title: 'Attendance confirmed', description: 'Recorded in the daily installation report.' });
             setAttendOpen(false);
@@ -271,8 +271,8 @@ export default function SiteReadinessPortal() {
                                         {ready && check.verifiedBy && (
                                             <span className="text-[8px] font-bold text-slate-400 ml-2">by {check.verifiedBy}</span>
                                         )}
-                                        {check.photos.length > 0 && (
-                                            <span className="text-[8px] font-bold text-indigo-500 ml-2">{check.photos.length} photo(s)</span>
+                                        {(check.photos ?? []).length > 0 && (
+                                            <span className="text-[8px] font-bold text-indigo-500 ml-2">{(check.photos ?? []).length} photo(s)</span>
                                         )}
                                     </div>
                                 </div>

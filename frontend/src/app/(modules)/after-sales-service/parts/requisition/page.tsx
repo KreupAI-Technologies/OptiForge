@@ -175,12 +175,12 @@ export default function PartsRequisitionPage() {
   // Filter and search requisitions
   const filteredRequisitions = requisitions.filter(req => {
     const matchesSearch = 
-      req.requisitionNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      req.requestedBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (req.requisitionNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (req.requestedBy ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       req.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      req.items.some(item => 
-        item.partNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.partName.toLowerCase().includes(searchTerm.toLowerCase())
+      (req.items ?? []).some(item => 
+        (item.partNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (item.partName ?? '').toLowerCase().includes(searchTerm.toLowerCase())
       );
     
     const matchesStatus = selectedStatus === 'all' || req.status === selectedStatus;
@@ -568,10 +568,10 @@ export default function PartsRequisitionPage() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="space-y-1">
                       <div className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(requisition.status)}`}>
-                        {requisition.status.replace('_', ' ').toUpperCase()}
+                        {(requisition.status ?? '').replace('_', ' ').toUpperCase()}
                       </div>
                       <div className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getPriorityColor(requisition.priority)}`}>
-                        {requisition.priority.toUpperCase()}
+                        {(requisition.priority ?? '').toUpperCase()}
                       </div>
                       {requisition.supplier && (
                         <div className="text-xs text-gray-500">
@@ -682,13 +682,13 @@ export default function PartsRequisitionPage() {
                   <div className="flex justify-between">
                     <span className="text-gray-600">Priority:</span>
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getPriorityColor(selectedRequisition.priority)}`}>
-                      {selectedRequisition.priority.toUpperCase()}
+                      {(selectedRequisition.priority ?? '').toUpperCase()}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Status:</span>
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(selectedRequisition.status)}`}>
-                      {selectedRequisition.status.replace('_', ' ').toUpperCase()}
+                      {(selectedRequisition.status ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -773,7 +773,7 @@ export default function PartsRequisitionPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
-                      {selectedRequisition.items.map((item) => (
+                      {(selectedRequisition.items ?? []).map((item) => (
                         <tr key={item.id}>
                           <td className="px-4 py-2">
                             <div>
@@ -794,13 +794,13 @@ export default function PartsRequisitionPage() {
                           </td>
                           <td className="px-4 py-2">
                             <div className="text-sm">
-                              <div>₹{item.unitCost.toLocaleString()}</div>
-                              <div className="text-gray-500">Total: ₹{item.totalCost.toLocaleString()}</div>
+                              <div>₹{(item.unitCost ?? 0).toLocaleString()}</div>
+                              <div className="text-gray-500">Total: ₹{(item.totalCost ?? 0).toLocaleString()}</div>
                             </div>
                           </td>
                           <td className="px-4 py-2">
                             <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(item.status)}`}>
-                              {item.status.toUpperCase()}
+                              {(item.status ?? '').toUpperCase()}
                             </span>
                           </td>
                           <td className="px-4 py-2">

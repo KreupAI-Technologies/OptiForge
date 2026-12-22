@@ -163,9 +163,9 @@ export default function ContactRolesPage() {
 
   const filteredRoles = roles
     .filter(role => {
-      const matchesSearch = role.roleName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          role.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          role.department.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (role.roleName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (role.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (role.department ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesLevel = filterLevel === 'all' || role.level === filterLevel;
       const matchesType = filterType === 'all' ||
                          (filterType === 'decision-maker' && role.isDecisionMaker) ||
@@ -176,7 +176,7 @@ export default function ContactRolesPage() {
     .sort((a, b) => {
       switch (sortBy) {
         case 'name':
-          return a.roleName.localeCompare(b.roleName);
+          return (a.roleName ?? '').localeCompare(b.roleName ?? '');
         case 'contacts':
           return b.contactCount - a.contactCount;
         case 'deals':
@@ -248,7 +248,7 @@ export default function ContactRolesPage() {
             <div className="flex items-center justify-between mb-2">
               <Users className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.totalContacts.toLocaleString()}</div>
+            <div className="text-3xl font-bold mb-1">{(stats.totalContacts ?? 0).toLocaleString()}</div>
             <div className="text-blue-100">Total Contacts</div>
           </div>
 
@@ -264,7 +264,7 @@ export default function ContactRolesPage() {
             <div className="flex items-center justify-between mb-2">
               <TrendingUp className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.avgConversion.toFixed(1)}%</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.avgConversion ?? 0).toFixed(1)}%</div>
             <div className="text-orange-100">Avg Conversion</div>
           </div>
 
@@ -280,7 +280,7 @@ export default function ContactRolesPage() {
             <div className="flex items-center justify-between mb-2">
               <Award className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.avgInfluence.toFixed(0)}</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.avgInfluence ?? 0).toFixed(0)}</div>
             <div className="text-pink-100">Avg Influence</div>
           </div>
         </div>
@@ -398,7 +398,7 @@ export default function ContactRolesPage() {
                     Contacts
                   </div>
                   <div className="text-2xl font-bold text-gray-900">
-                    {role.contactCount.toLocaleString()}
+                    {(role.contactCount ?? 0).toLocaleString()}
                   </div>
                 </div>
 
@@ -418,7 +418,7 @@ export default function ContactRolesPage() {
                     Conversion Rate
                   </div>
                   <div className="text-2xl font-bold text-green-600">
-                    {role.conversionRate.toFixed(1)}%
+                    {Number(role.conversionRate ?? 0).toFixed(1)}%
                   </div>
                 </div>
 

@@ -105,10 +105,10 @@ export default function CostingPage() {
 
   const filteredEstimations = estimations.filter((est) => {
     const matchesSearch =
-      est.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      est.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      est.boqReference.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      est.id.toLowerCase().includes(searchQuery.toLowerCase());
+      (est.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (est.customerName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (est.boqReference ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (est.id ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || est.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -271,8 +271,8 @@ export default function CostingPage() {
                 <td className="px-3 py-2 text-sm text-gray-600">{est.boqReference}</td>
                 <td className="px-3 py-2 text-sm">{est.estimationDate}</td>
                 <td className="px-3 py-2">
-                  <div className="font-bold text-blue-900">${est.finalPrice.toLocaleString()}</div>
-                  <div className="text-xs text-gray-500">Margin: ${est.margin.toLocaleString()}</div>
+                  <div className="font-bold text-blue-900">${(est.finalPrice ?? 0).toLocaleString()}</div>
+                  <div className="text-xs text-gray-500">Margin: ${(est.margin ?? 0).toLocaleString()}</div>
                 </td>
                 <td className="px-3 py-2">
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[est.status]}`}>

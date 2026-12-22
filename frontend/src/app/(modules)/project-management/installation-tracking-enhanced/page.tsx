@@ -294,19 +294,19 @@ export default function InstallationTrackingEnhancedPage() {
     };
 
     const updateTeamMember = (id: string, field: keyof TeamMember, value: string) => {
-        const updated = formData.teamMembers.map(member =>
+        const updated = (formData.teamMembers ?? []).map(member =>
             member.id === id ? { ...member, [field]: value } : member
         );
         updateFormData('teamMembers', updated);
     };
 
     const removeTeamMember = (id: string) => {
-        updateFormData('teamMembers', formData.teamMembers.filter(m => m.id !== id));
+        updateFormData('teamMembers', (formData.teamMembers ?? []).filter(m => m.id !== id));
     };
 
     // Safety checklist management
     const updateSafetyItem = (id: string, field: keyof SafetyCheckItem, value: unknown) => {
-        const updated = formData.safetyChecklist.map(item =>
+        const updated = (formData.safetyChecklist ?? []).map(item =>
             item.id === id ? { ...item, [field]: value } : item
         );
         updateFormData('safetyChecklist', updated);
@@ -314,7 +314,7 @@ export default function InstallationTrackingEnhancedPage() {
 
     // Quality checklist management
     const updateQualityItem = (id: string, field: keyof QualityCheckItem, value: unknown) => {
-        const updated = formData.qualityChecklist.map(item =>
+        const updated = (formData.qualityChecklist ?? []).map(item =>
             item.id === id ? { ...item, [field]: value } : item
         );
         updateFormData('qualityChecklist', updated);
@@ -331,7 +331,7 @@ export default function InstallationTrackingEnhancedPage() {
             if (!formData.plannedStartDate) newErrors.plannedStartDate = 'Start date is required';
             if (!formData.plannedEndDate) newErrors.plannedEndDate = 'End date is required';
         } else if (step === 2) {
-            if (formData.teamMembers.length === 0) newErrors.teamMembers = 'At least one team member is required';
+            if ((formData.teamMembers ?? []).length === 0) newErrors.teamMembers = 'At least one team member is required';
             if (!formData.supervisor) newErrors.supervisor = 'Supervisor is required';
         }
 
@@ -397,8 +397,8 @@ export default function InstallationTrackingEnhancedPage() {
         }
     };
 
-    const safetyProgress = formData.safetyChecklist.filter(item => item.checked).length;
-    const qualityProgress = formData.qualityChecklist.filter(item => item.status === 'pass').length;
+    const safetyProgress = (formData.safetyChecklist ?? []).filter(item => item.checked).length;
+    const qualityProgress = (formData.qualityChecklist ?? []).filter(item => item.status === 'pass').length;
 
     return (
         <div className="w-full py-2 space-y-3">
@@ -700,7 +700,7 @@ export default function InstallationTrackingEnhancedPage() {
                                     </div>
                                 )}
 
-                                {formData.teamMembers.length === 0 ? (
+                                {(formData.teamMembers ?? []).length === 0 ? (
                                     <div className="text-center py-8 text-gray-500 border-2 border-dashed rounded-lg">
                                         <Users className="h-12 w-12 mb-2 text-gray-300" />
                                         <p>No team members added yet</p>
@@ -710,7 +710,7 @@ export default function InstallationTrackingEnhancedPage() {
                                     </div>
                                 ) : (
                                     <div className="space-y-3">
-                                        {formData.teamMembers.map((member, index) => (
+                                        {(formData.teamMembers ?? []).map((member, index) => (
                                             <Card key={member.id} className="p-4">
                                                 <div className="flex items-center gap-2">
                                                     <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-medium">
@@ -771,7 +771,7 @@ export default function InstallationTrackingEnhancedPage() {
                                 <div className="flex items-center gap-2 text-gray-700">
                                     <Users className="h-5 w-5" />
                                     <span className="font-medium">Team Size:</span>
-                                    <span>{formData.teamMembers.length} members</span>
+                                    <span>{(formData.teamMembers ?? []).length} members</span>
                                     {formData.supervisor && (
                                         <>
                                             <span className="mx-2">|</span>
@@ -793,20 +793,20 @@ export default function InstallationTrackingEnhancedPage() {
                                         <Shield className="h-5 w-5 text-orange-600" />
                                         Safety Checklist
                                         <span className="text-sm font-normal text-gray-500">
-                                            ({safetyProgress}/{formData.safetyChecklist.length} completed)
+                                            ({safetyProgress}/{(formData.safetyChecklist ?? []).length} completed)
                                         </span>
                                     </Label>
                                     <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
                                         <div
                                             className="h-full bg-orange-500 transition-all"
-                                            style={{ width: `${(safetyProgress / formData.safetyChecklist.length) * 100}%` }}
+                                            style={{ width: `${(safetyProgress / (formData.safetyChecklist ?? []).length) * 100}%` }}
                                         />
                                     </div>
                                 </div>
 
                                 <Card>
                                     <CardContent className="pt-4 space-y-3">
-                                        {formData.safetyChecklist.map((item) => (
+                                        {(formData.safetyChecklist ?? []).map((item) => (
                                             <div key={item.id} className="flex items-center gap-2 py-2 border-b last:border-b-0">
                                                 <Checkbox
                                                     checked={item.checked}
@@ -834,20 +834,20 @@ export default function InstallationTrackingEnhancedPage() {
                                         <ClipboardCheck className="h-5 w-5 text-green-600" />
                                         Quality Checkpoints
                                         <span className="text-sm font-normal text-gray-500">
-                                            ({qualityProgress}/{formData.qualityChecklist.length} passed)
+                                            ({qualityProgress}/{(formData.qualityChecklist ?? []).length} passed)
                                         </span>
                                     </Label>
                                     <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
                                         <div
                                             className="h-full bg-green-500 transition-all"
-                                            style={{ width: `${(qualityProgress / formData.qualityChecklist.length) * 100}%` }}
+                                            style={{ width: `${(qualityProgress / (formData.qualityChecklist ?? []).length) * 100}%` }}
                                         />
                                     </div>
                                 </div>
 
                                 <Card>
                                     <CardContent className="pt-4 space-y-3">
-                                        {formData.qualityChecklist.map((item) => (
+                                        {(formData.qualityChecklist ?? []).map((item) => (
                                             <div key={item.id} className="flex items-center gap-2 py-2 border-b last:border-b-0">
                                                 <span className="flex-1 text-sm">{item.checkPoint}</span>
                                                 <Select
@@ -865,7 +865,7 @@ export default function InstallationTrackingEnhancedPage() {
                                                     </SelectContent>
                                                 </Select>
                                                 <span className={`px-2 py-1 rounded text-xs ${getQCStatusColor(item.status)}`}>
-                                                    {item.status.toUpperCase()}
+                                                    {(item.status ?? '').toUpperCase()}
                                                 </span>
                                             </div>
                                         ))}
@@ -989,7 +989,7 @@ export default function InstallationTrackingEnhancedPage() {
                                             <Users className="h-4 w-4 text-blue-600" />
                                             <span className="text-sm font-medium">Team</span>
                                         </div>
-                                        <p className="text-xs text-gray-600">{formData.teamMembers.length} members</p>
+                                        <p className="text-xs text-gray-600">{(formData.teamMembers ?? []).length} members</p>
                                         <p className="text-xs text-gray-500">Supervisor: {formData.supervisor || 'Not assigned'}</p>
                                     </CardContent>
                                 </Card>
@@ -1000,8 +1000,8 @@ export default function InstallationTrackingEnhancedPage() {
                                             <ClipboardCheck className="h-4 w-4 text-blue-600" />
                                             <span className="text-sm font-medium">Checklists</span>
                                         </div>
-                                        <p className="text-xs text-gray-600">Safety: {safetyProgress}/{formData.safetyChecklist.length}</p>
-                                        <p className="text-xs text-gray-500">Quality: {qualityProgress}/{formData.qualityChecklist.length}</p>
+                                        <p className="text-xs text-gray-600">Safety: {safetyProgress}/{(formData.safetyChecklist ?? []).length}</p>
+                                        <p className="text-xs text-gray-500">Quality: {qualityProgress}/{(formData.qualityChecklist ?? []).length}</p>
                                     </CardContent>
                                 </Card>
                             </div>
@@ -1009,7 +1009,7 @@ export default function InstallationTrackingEnhancedPage() {
                             <div className="flex items-center justify-center p-3 bg-blue-50 rounded-lg">
                                 <div className="flex items-center gap-2 text-blue-800">
                                     <span className={`px-3 py-1 rounded text-sm font-medium ${getStatusColor(formData.status)}`}>
-                                        {formData.status.replace('_', ' ').toUpperCase()}
+                                        {(formData.status ?? '').replace('_', ' ').toUpperCase()}
                                     </span>
                                     <span className="mx-2">|</span>
                                     <span className="font-medium">{formData.progress}% Complete</span>

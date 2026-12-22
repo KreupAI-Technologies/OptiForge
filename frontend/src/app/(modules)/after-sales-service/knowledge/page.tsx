@@ -88,8 +88,8 @@ export default function KnowledgeBasePage() {
     }, [])
 
     const filteredArticles = articles.filter(article => {
-        const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            article.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()))
+        const matchesSearch = (article.title ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (article.tags ?? []).some(t => t.toLowerCase().includes(searchQuery.toLowerCase()))
         const matchesCategory = activeCategory === 'All' || article.category === activeCategory
         return matchesSearch && matchesCategory
     })
@@ -168,7 +168,7 @@ export default function KnowledgeBasePage() {
                                     {article.description}
                                 </p>
                                 <div className="flex flex-wrap gap-1 mt-4">
-                                    {article.tags.map(tag => (
+                                    {(article.tags ?? []).map(tag => (
                                         <span key={tag} className="px-2 py-0.5 bg-gray-100 text-gray-500 text-[10px] rounded uppercase tracking-wider font-semibold">
                                             #{tag}
                                         </span>

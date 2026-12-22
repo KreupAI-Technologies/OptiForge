@@ -28,7 +28,7 @@ export function useCrmParties() {
           (Array.isArray(rows) ? rows : [])
             .map((c) => ({ id: String(c.id), name: c.customerName ?? c.name ?? c.companyName ?? '' }))
             .filter((c) => c.name)
-            .sort((a, b) => a.name.localeCompare(b.name)),
+            .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '')),
         );
       })
       .catch(() => live && setCustomers([]));

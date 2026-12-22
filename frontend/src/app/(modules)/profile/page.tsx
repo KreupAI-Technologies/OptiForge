@@ -38,7 +38,7 @@ const EMPTY_PROFILE: ProfileData = {
  * and reporting line live on the HR employee record and are not shown here.
  */
 function mapProfile(p: AuthProfile): ProfileData {
-  const roleLabel = Array.isArray(p?.roles) && p.roles.length > 0 ? p.roles[0] : '';
+  const roleLabel = Array.isArray(p?.roles) && (p.roles ?? []).length > 0 ? p.roles[0] : '';
   return {
     firstName: p?.firstName ?? '',
     lastName: p?.lastName ?? '',

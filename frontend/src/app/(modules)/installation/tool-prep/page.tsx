@@ -117,15 +117,15 @@ function ToolPrepPageContent() {
     const [registerError, setRegisterError] = useState<string | null>(null);
 
     const handleRegisterTool = async () => {
-        if (!registerForm.code.trim() || registerForm.name.trim().length < 2) {
+        if (!registerForm.code.trim() || (registerForm.name ?? '').trim().length < 2) {
             setRegisterError('Enter an asset code and a tool name.');
             return;
         }
         setRegisterBusy(true);
         setRegisterError(null);
         try {
-            await toolDeploymentService.createTool({ ...registerForm, code: registerForm.code.trim(), name: registerForm.name.trim() });
-            toast({ title: 'Tool Registered', description: `${registerForm.code.trim().toUpperCase()} added to stores.` });
+            await toolDeploymentService.createTool({ ...registerForm, code: (registerForm.code ?? '').trim(), name: (registerForm.name ?? '').trim() });
+            toast({ title: 'Tool Registered', description: `${(registerForm.code ?? '').trim().toUpperCase()} added to stores.` });
             setRegisterOpen(false);
             setRegisterForm({ code: '', name: '', category: 'Hand Tool', condition: 'Good' });
             if (selectedProject) await loadTools(selectedProject.id);
@@ -177,8 +177,8 @@ function ToolPrepPageContent() {
     const handleChangeProject = () => setSelectedProject(null);
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const handleToggleTool = (id: string) => {

@@ -63,7 +63,7 @@ function Builder() {
     if (!form.customerId) return setError('Select a customer or a quote')
     if (!form.name.trim()) return setError('Give the proposal a name')
     const body: Partial<Proposal> = {
-      name: form.name.trim(),
+      name: (form.name ?? '').trim(),
       customerId: form.customerId,
       customerName: form.customerName,
       quoteId: form.quoteId || undefined,

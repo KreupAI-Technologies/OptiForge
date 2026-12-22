@@ -97,7 +97,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
 
   const toggleMetric = (metric: string) => {
     if (formData.metrics.includes(metric)) {
-      setFormData({ ...formData, metrics: formData.metrics.filter(m => m !== metric) })
+      setFormData({ ...formData, metrics: (formData.metrics ?? []).filter(m => m !== metric) })
     } else {
       setFormData({ ...formData, metrics: [...formData.metrics, metric] })
     }
@@ -110,7 +110,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
       if (!formData.reportName) newErrors.reportName = 'Report name is required'
       if (!formData.reportType) newErrors.reportType = 'Report type is required'
     } else if (step === 2) {
-      if (formData.metrics.length === 0) newErrors.metrics = 'Select at least one metric'
+      if ((formData.metrics ?? []).length === 0) newErrors.metrics = 'Select at least one metric'
     }
 
     setErrors(newErrors)
@@ -572,13 +572,13 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
   const removeRecipient = (index: number) => {
     setFormData({
       ...formData,
-      recipients: formData.recipients.filter((_, i) => i !== index)
+      recipients: (formData.recipients ?? []).filter((_, i) => i !== index)
     })
   }
 
   const handleSubmit = () => {
     const newErrors: Record<string, string> = {}
-    if (formData.recipients.length === 0) newErrors.recipients = 'Add at least one recipient'
+    if ((formData.recipients ?? []).length === 0) newErrors.recipients = 'Add at least one recipient'
 
     setErrors(newErrors)
     if (Object.keys(newErrors).length === 0) {
@@ -717,9 +717,9 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
 
             {errors.recipient && <p className="text-red-500 text-xs mb-2">{errors.recipient}</p>}
 
-            {formData.recipients.length > 0 && (
+            {(formData.recipients ?? []).length > 0 && (
               <div className="space-y-2">
-                {formData.recipients.map((recipient, index) => (
+                {(formData.recipients ?? []).map((recipient, index) => (
                   <div key={index} className="flex justify-between items-center p-3 bg-gray-50 border border-gray-200 rounded-lg">
                     <span className="text-sm text-gray-900">{recipient}</span>
                     <button onClick={() => removeRecipient(index)} className="text-red-600 hover:text-red-700">
@@ -859,7 +859,7 @@ export const DashboardCustomizationModal: React.FC<DashboardCustomizationModalPr
                         <p className={`font-semibold ${isSelected ? 'text-teal-900' : 'text-gray-900'}`}>
                           {widget.title}
                         </p>
-                        <p className="text-xs text-gray-500">{widget.type.toUpperCase()}</p>
+                        <p className="text-xs text-gray-500">{(widget.type ?? '').toUpperCase()}</p>
                       </div>
                     </div>
                     {isSelected && <CheckCircle className="w-6 h-6 text-teal-600" />}

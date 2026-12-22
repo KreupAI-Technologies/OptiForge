@@ -33,7 +33,7 @@ export default function AndonBoardPage() {
           operator: r.operator ?? undefined,
           shift: r.shift ?? undefined,
           alerts: Array.isArray(r.alerts)
-            ? r.alerts.map((a: any) => ({
+            ? (r.alerts ?? []).map((a: any) => ({
                 ...a,
                 timestamp: a?.timestamp ? new Date(a.timestamp) : new Date(),
               }))

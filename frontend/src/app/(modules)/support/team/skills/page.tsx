@@ -88,11 +88,11 @@ export default function TeamSkills() {
     const current = qualifiedAgents(matrix, r).length
     return { ...r, current, gap: Math.max(0, r.requiredAgents - current) }
   })
-  const categories = ['All', ...Array.from(new Set(matrix.flatMap(a => a.skills.map(s => s.category)))).sort()]
+  const categories = ['All', ...Array.from(new Set(matrix.flatMap(a => (a.skills ?? []).map(s => s.category)))).sort()]
   const q = searchTerm.toLowerCase()
   const shown = matrix.filter(a =>
-    (!q || a.agentName.toLowerCase().includes(q) || a.team.toLowerCase().includes(q) || a.skills.some(s => s.skillName.toLowerCase().includes(q))) &&
-    (selectedCategory === 'All' || a.skills.some(s => s.category === selectedCategory)),
+    (!q || (a.agentName ?? '').toLowerCase().includes(q) || (a.team ?? '').toLowerCase().includes(q) || (a.skills ?? []).some(s => (s.skillName ?? '').toLowerCase().includes(q))) &&
+    (selectedCategory === 'All' || (a.skills ?? []).some(s => s.category === selectedCategory)),
   )
   const totalSkills = matrix.reduce((n, a) => n + a.totalSkills, 0)
   const stats = [
@@ -113,7 +113,7 @@ export default function TeamSkills() {
   const saveSkills = async () => {
     if (!editing) return
     if (!editing.agentId) { setModalError('Choose an agent.'); return }
-    if (editing.skills.some(s => !s.skillName.trim() || !s.category.trim())) { setModalError('Every skill needs a name and a category.'); return }
+    if ((editing.skills ?? []).some(s => !s.skillName.trim() || !s.category.trim())) { setModalError('Every skill needs a name and a category.'); return }
     setSaving(true)
     setModalError(null)
     try {
@@ -136,11 +136,11 @@ export default function TeamSkills() {
     try {
       await teamSkills.training.plan({
         agentIds: planning.agentIds,
-        skill: planning.skill.trim(),
-        category: planning.category.trim() || undefined,
+        skill: (planning.skill ?? '').trim(),
+        category: (planning.category ?? '').trim() || undefined,
         targetLevel: planning.targetLevel,
         dueDate: planning.dueDate || undefined,
-        notes: planning.notes.trim() || undefined,
+        notes: (planning.notes ?? '').trim() || undefined,
       })
       setPlanning(null)
       await load()
@@ -158,8 +158,8 @@ export default function TeamSkills() {
     setModalError(null)
     try {
       await teamSkills.requirements.save(reqForm.id, {
-        skill: reqForm.skill.trim(),
-        category: reqForm.category.trim() || undefined,
+        skill: (reqForm.skill ?? '').trim(),
+        category: (reqForm.category ?? '').trim() || undefined,
         requiredAgents: Math.max(1, Number(reqForm.requiredAgents) || 1),
         minimumLevel: reqForm.minimumLevel,
         priority: reqForm.priority,
@@ -199,7 +199,7 @@ export default function TeamSkills() {
   }
 
   const setSkill = (i: number, patch: Partial<AgentSkill>) =>
-    editing && setEditing({ ...editing, skills: editing.skills.map((s, j) => (j === i ? { ...s, ...patch } : s)) })
+    editing && setEditing({ ...editing, skills: (editing.skills ?? []).map((s, j) => (j === i ? { ...s, ...patch } : s)) })
 
   const openPlans = plans.filter(p => p.status === 'Planned' || p.status === 'In Progress')
 
@@ -332,8 +332,8 @@ export default function TeamSkills() {
                 <button onClick={() => setSelectedAgent(agent)} className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-50"><Eye className="h-4 w-4" /> View</button>
               </div>
               <div className="flex flex-wrap gap-1">
-                {agent.skills.length === 0 && <span className="text-sm text-gray-500">No skills recorded.</span>}
-                {agent.skills.map(s => <span key={s.skillName} className={`rounded px-2 py-0.5 text-xs font-medium ${levelTone(s.level)}`}>{s.skillName} · {s.level}</span>)}
+                {(agent.skills ?? []).length === 0 && <span className="text-sm text-gray-500">No skills recorded.</span>}
+                {(agent.skills ?? []).map(s => <span key={s.skillName} className={`rounded px-2 py-0.5 text-xs font-medium ${levelTone(s.level)}`}>{s.skillName} · {s.level}</span>)}
               </div>
               <div className="mt-2 flex gap-4 text-xs text-gray-500">
                 <span>{agent.totalSkills} skills</span><span>{agent.expertLevel} expert</span><span>{agent.certifications} certifications</span>
@@ -352,11 +352,11 @@ export default function TeamSkills() {
             <button onClick={() => planFor('', '', [selectedAgent.agentId])} className="flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50">Plan Training</button>
           </>}
         >
-          {selectedAgent.skills.length === 0 ? <p className="text-sm text-gray-500">No skills recorded.</p> : (
+          {(selectedAgent.skills ?? []).length === 0 ? <p className="text-sm text-gray-500">No skills recorded.</p> : (
             <table className="w-full text-sm">
               <thead className="text-left text-xs uppercase text-gray-500"><tr><th className="py-1">Skill</th><th>Category</th><th>Level</th><th>Years</th><th>Certifications</th><th>Updated</th></tr></thead>
               <tbody className="divide-y">
-                {selectedAgent.skills.map(s => (
+                {(selectedAgent.skills ?? []).map(s => (
                   <tr key={s.skillName}>
                     <td className="py-2 font-medium">{s.skillName}</td><td>{s.category}</td>
                     <td><span className={`rounded px-2 py-0.5 text-xs font-medium ${levelTone(s.level)}`}>{s.level}</span></td>
@@ -396,14 +396,14 @@ export default function TeamSkills() {
             </select>
             {editing.agentId && (
               <>
-                {editing.skills.map((s, i) => (
+                {(editing.skills ?? []).map((s, i) => (
                   <div key={i} className="grid grid-cols-12 gap-2">
                     <input className={`${field} col-span-3`} placeholder="Skill" value={s.skillName} onChange={e => setSkill(i, { skillName: e.target.value })} />
                     <input className={`${field} col-span-2`} placeholder="Category" value={s.category} onChange={e => setSkill(i, { category: e.target.value })} />
                     <select className={`${field} col-span-2`} value={s.level} onChange={e => setSkill(i, { level: e.target.value })}>{SKILL_LEVELS.map(l => <option key={l}>{l}</option>)}</select>
                     <input className={`${field} col-span-1`} type="number" min={0} max={60} title="Years of experience" value={s.yearsExperience} onChange={e => setSkill(i, { yearsExperience: Math.max(0, Number(e.target.value) || 0) })} />
-                    <input className={`${field} col-span-3`} placeholder="Certifications, comma separated" value={s.certifications.join(', ')} onChange={e => setSkill(i, { certifications: e.target.value.split(',').map(c => c.trim()).filter(Boolean) })} />
-                    <button onClick={() => setEditing({ ...editing, skills: editing.skills.filter((_, j) => j !== i) })} className="col-span-1 rounded p-2 text-red-600 hover:bg-red-50" title="Remove"><Trash2 className="h-4 w-4" /></button>
+                    <input className={`${field} col-span-3`} placeholder="Certifications, comma separated" value={(s.certifications ?? []).join(', ')} onChange={e => setSkill(i, { certifications: e.target.value.split(',').map(c => c.trim()).filter(Boolean) })} />
+                    <button onClick={() => setEditing({ ...editing, skills: (editing.skills ?? []).filter((_, j) => j !== i) })} className="col-span-1 rounded p-2 text-red-600 hover:bg-red-50" title="Remove"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 ))}
                 <button onClick={() => setEditing({ ...editing, skills: [...editing.skills, { skillName: '', category: '', level: 'Intermediate', yearsExperience: 0, certifications: [] }] })} className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline">
@@ -437,13 +437,13 @@ export default function TeamSkills() {
               <div className="mb-1 text-sm font-medium text-gray-700">Agents</div>
               <div className="grid max-h-56 grid-cols-2 gap-1 overflow-y-auto rounded border p-2">
                 {matrix.map(a => {
-                  const has = a.skills.find(s => s.skillName.trim().toLowerCase() === planning.skill.trim().toLowerCase())
+                  const has = (a.skills ?? []).find(s => (s.skillName ?? '').trim().toLowerCase() === (planning.skill ?? '').trim().toLowerCase())
                   return (
                     <label key={a.agentId} className="flex items-center gap-2 text-sm">
                       <input
                         type="checkbox"
                         checked={planning.agentIds.includes(a.agentId)}
-                        onChange={e => setPlanning({ ...planning, agentIds: e.target.checked ? [...planning.agentIds, a.agentId] : planning.agentIds.filter(id => id !== a.agentId) })}
+                        onChange={e => setPlanning({ ...planning, agentIds: e.target.checked ? [...planning.agentIds, a.agentId] : (planning.agentIds ?? []).filter(id => id !== a.agentId) })}
                       />
                       {a.agentName}{has ? <span className="text-xs text-gray-500"> (now {has.level})</span> : null}
                     </label>

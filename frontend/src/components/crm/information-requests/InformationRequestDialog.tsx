@@ -65,19 +65,19 @@ export function InformationRequestDialog({
   }, [existing, presetCustomer]);
 
   const submit = async () => {
-    if (form.subject.trim().length < 3) return setError('Enter a subject');
+    if ((form.subject ?? '').trim().length < 3) return setError('Enter a subject');
     setBusy(true);
     setError(null);
     try {
       const common = {
-        subject: form.subject.trim(),
-        description: form.description.trim() || undefined,
+        subject: (form.subject ?? '').trim(),
+        description: (form.description ?? '').trim() || undefined,
         requestType: form.requestType,
         channel: form.channel,
         priority: form.priority as any,
-        contactName: form.contactName.trim() || undefined,
-        contactEmail: form.contactEmail.trim() || undefined,
-        contactPhone: form.contactPhone.trim() || undefined,
+        contactName: (form.contactName ?? '').trim() || undefined,
+        contactEmail: (form.contactEmail ?? '').trim() || undefined,
+        contactPhone: (form.contactPhone ?? '').trim() || undefined,
         dueDate: form.dueDate || undefined,
       };
       const saved = existing
@@ -86,7 +86,7 @@ export function InformationRequestDialog({
             ...common,
             customerId: from === 'customer' ? form.customerId || undefined : undefined,
             leadId: from === 'lead' ? form.leadId || undefined : undefined,
-            assignedTo: form.assignedTo.trim() || undefined,
+            assignedTo: (form.assignedTo ?? '').trim() || undefined,
           });
       onSaved(saved);
     } catch (e: any) {

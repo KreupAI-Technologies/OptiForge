@@ -114,9 +114,9 @@ export default function ContractEmployeesPage() {
 
   const filteredData = useMemo(() => {
     return contractEmployees.filter(emp => {
-      const matchesSearch = emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          emp.employeeCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          emp.vendor.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (emp.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (emp.employeeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (emp.vendor ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDepartment = selectedDepartment === 'all' || emp.department === selectedDepartment;
       const matchesContractType = selectedContractType === 'all' || emp.contractType === selectedContractType;
       const matchesStatus = selectedStatus === 'all' || emp.status === selectedStatus;

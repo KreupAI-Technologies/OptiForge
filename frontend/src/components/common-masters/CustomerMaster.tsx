@@ -80,7 +80,16 @@ const CustomerMaster: React.FC = () => {
     try {
       setIsLoading(true);
       const data = await commonMastersService.getAllCustomers();
-      setCustomers(data);
+      setCustomers(
+        data.map((c) => ({
+          ...c,
+          address: c.address ?? {},
+          creditInfo: c.creditInfo ?? {},
+          salesInfo: c.salesInfo ?? {},
+          taxInfo: c.taxInfo ?? {},
+          pricing: c.pricing ?? {},
+        })) as typeof data,
+      );
     } catch (error) {
       console.error('Failed to load customers:', error);
     } finally {
@@ -89,8 +98,8 @@ const CustomerMaster: React.FC = () => {
   };
 
   const filteredCustomers = customers.filter(customer => {
-    const matchesSearch = customer.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      customer.customerCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const matchesSearch = (customer.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (customer.customerCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (customer.email ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = filterType === 'all' || customer.customerType === filterType;
     const matchesCategory = filterCategory === 'all' || customer.categoryId === filterCategory;
@@ -293,16 +302,16 @@ const CustomerMaster: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">${customer.creditInfo.creditLimit.toLocaleString()}</div>
+                      <div className="text-sm text-gray-900">${(customer.creditInfo.creditLimit ?? 0).toLocaleString()}</div>
                       <div className="text-sm text-gray-500">{customer.creditInfo.paymentTerms}</div>
                       <span className={getRatingBadge(customer.creditInfo.creditRating)}>
                         {customer.creditInfo.creditRating}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">${customer.salesInfo.totalSales.toLocaleString()}</div>
+                      <div className="text-sm text-gray-900">${(customer.salesInfo.totalSales ?? 0).toLocaleString()}</div>
                       <div className="text-sm text-gray-500">{customer.salesInfo.salesRep}</div>
-                      <div className="text-sm text-gray-500">Avg: ${customer.salesInfo.averageOrderValue.toLocaleString()}</div>
+                      <div className="text-sm text-gray-500">Avg: ${(customer.salesInfo.averageOrderValue ?? 0).toLocaleString()}</div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={getStatusBadge(customer.status)}>
@@ -377,7 +386,7 @@ const CustomerMaster: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <DollarSign className="w-4 h-4" />
-                  Credit: ${customer.creditInfo.creditLimit.toLocaleString()}
+                  Credit: ${(customer.creditInfo.creditLimit ?? 0).toLocaleString()}
                 </div>
               </div>
               <div className="flex justify-between items-center">

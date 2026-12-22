@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { manufacturingMastersService, KitchenLayout as BackendLayout } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface KitchenLayout {
   id: string;
@@ -207,7 +208,7 @@ export default function KitchenLayoutMaster() {
       'Inactive': { bg: 'bg-gray-100', text: 'text-gray-800', icon: XCircle },
       'Draft': { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: FileText }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -219,8 +220,8 @@ export default function KitchenLayoutMaster() {
 
   const filteredLayouts = useMemo(() => {
     return layouts.filter(layout => {
-      const matchesSearch = layout.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        layout.code.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (layout.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (layout.code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = filterType === 'All' || layout.layoutType === filterType;
       const matchesStyle = filterStyle === 'All' || layout.style === filterStyle;
       return matchesSearch && matchesType && matchesStyle;
@@ -313,7 +314,7 @@ export default function KitchenLayoutMaster() {
 
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <Ruler className="h-4 w-4 text-gray-400" />
-                    <span>{layout.dimensions.length} × {layout.dimensions.width} {layout.dimensions.unit}</span>
+                    <span>{(layout.dimensions ?? []).length} × {layout.dimensions.width} {layout.dimensions.unit}</span>
                   </div>
 
                   <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -322,7 +323,7 @@ export default function KitchenLayoutMaster() {
                   </div>
 
                   <div className="flex items-center gap-2 text-sm text-green-600 font-medium">
-                    ₹{layout.estimatedCost.toLocaleString()}
+                    ₹{(layout.estimatedCost ?? 0).toLocaleString()}
                   </div>
                 </div>
 
@@ -332,8 +333,8 @@ export default function KitchenLayoutMaster() {
                       {feature}
                     </span>
                   ))}
-                  {layout.features.length > 3 && (
-                    <span className="text-xs text-blue-600">+{layout.features.length - 3} more</span>
+                  {(layout.features ?? []).length > 3 && (
+                    <span className="text-xs text-blue-600">+{(layout.features ?? []).length - 3} more</span>
                   )}
                 </div>
 

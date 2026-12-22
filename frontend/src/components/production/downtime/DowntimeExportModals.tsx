@@ -862,9 +862,9 @@ export function ExportRCAReportModal({
 
   const filteredRCAs = rcaInvestigations.filter(
     (rca) =>
-      rca.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      rca.equipment.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      rca.issue.toLowerCase().includes(searchTerm.toLowerCase())
+      (rca.id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (rca.equipment ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (rca.issue ?? '').toLowerCase().includes(searchTerm.toLowerCase())
   )
 
   const handleSelectAll = () => {

@@ -155,7 +155,7 @@ export function ServiceRequestDetail({ id }: { id: string }) {
               </dl>
               {!!r.partsUsed?.length && (
                 <ul className="text-sm mt-2 list-disc pl-5">
-                  {r.partsUsed.map((p, i) => (
+                  {(r.partsUsed ?? []).map((p, i) => (
                     <li key={i}>
                       {p.quantity} × {p.description} {p.partNumber ? `(${p.partNumber})` : ''}
                     </li>

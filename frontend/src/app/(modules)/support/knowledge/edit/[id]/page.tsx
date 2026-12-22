@@ -43,7 +43,7 @@ export default function KnowledgeEditPage({ params: paramsPromise }: { params: P
             category: a.category || '',
             subcategory: a.subcategory || '',
             status: a.status || 'draft',
-            tags: Array.isArray(a.tags) ? a.tags.join(', ') : '',
+            tags: Array.isArray(a.tags) ? (a.tags ?? []).join(', ') : '',
           });
         }
       } catch (err) {
@@ -74,7 +74,7 @@ export default function KnowledgeEditPage({ params: paramsPromise }: { params: P
         category: form.category,
         subcategory: form.subcategory || undefined,
         status: form.status,
-        tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
+        tags: (form.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
       });
       router.push('/support/knowledge');
     } catch (err) {

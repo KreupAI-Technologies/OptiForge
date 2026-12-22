@@ -301,7 +301,7 @@ export default function BudgetManagementPage() {
         dataKey="value"
        >
         {pieData.map((entry, index) => (
-         <Cell key={`cell-${index}`} fill={COLORS[entry.name.toLowerCase() as keyof typeof COLORS] || '#8884d8'} />
+         <Cell key={`cell-${index}`} fill={COLORS[(entry.name ?? '').toLowerCase() as keyof typeof COLORS] || '#8884d8'} />
         ))}
        </Pie>
        <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
@@ -404,16 +404,16 @@ export default function BudgetManagementPage() {
           <div className="flex items-center gap-2">
            <div
             className="w-3 h-3 rounded"
-            style={{ backgroundColor: COLORS[cat.category.toLowerCase() as keyof typeof COLORS] || '#8884d8' }}
+            style={{ backgroundColor: COLORS[(cat.category ?? '').toLowerCase() as keyof typeof COLORS] || '#8884d8' }}
            ></div>
            <span className="text-sm font-medium text-gray-900">{cat.category}</span>
           </div>
          </td>
          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-          ${cat.budgetAllocated.toLocaleString()}
+          ${(cat.budgetAllocated ?? 0).toLocaleString()}
          </td>
          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-          ${cat.budgetSpent.toLocaleString()}
+          ${(cat.budgetSpent ?? 0).toLocaleString()}
          </td>
          <td className="px-3 py-2 whitespace-nowrap">
           <span
@@ -435,7 +435,7 @@ export default function BudgetManagementPage() {
           </div>
          </td>
          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-          ${cat.forecast.toLocaleString()}
+          ${(cat.forecast ?? 0).toLocaleString()}
          </td>
          <td className="px-3 py-2 whitespace-nowrap">
           <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getVarianceColor(cat.variance)}`}>

@@ -104,7 +104,7 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
           </div>
           <div className="flex items-center space-x-2">
             <span className={`px-2 py-1 rounded-full text-xs font-bold ${getRatingColor(score.rating)}`}>
-              {score.rating.toUpperCase()}
+              {(score.rating ?? '').toUpperCase()}
             </span>
             {getTrendIcon()}
           </div>
@@ -138,7 +138,7 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
               <p className="text-gray-600 mt-1">{leadCompany}</p>
               <div className="flex items-center space-x-2 mt-2">
                 <span className={`px-3 py-1 rounded-full text-xs font-bold ${getRatingColor(score.rating)}`}>
-                  {score.rating.toUpperCase()} LEAD
+                  {(score.rating ?? '').toUpperCase()} LEAD
                 </span>
                 <span className="text-sm text-gray-500">
                   {scoreChange > 0 ? '+' : ''}
@@ -220,7 +220,7 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
           <div>
             <h5 className="text-xs font-semibold text-gray-700 mb-2">Recommended Next Steps</h5>
             <div className="space-y-2">
-              {score.prediction.recommendedActions.map((action, index) => (
+              {(score.prediction.recommendedActions ?? []).map((action, index) => (
                 <div
                   key={index}
                   className="flex items-start justify-between bg-white rounded-lg p-3 border border-gray-200"

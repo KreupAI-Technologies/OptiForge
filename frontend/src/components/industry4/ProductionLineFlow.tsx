@@ -207,7 +207,7 @@ function StationNode({
       {/* Station Label */}
       <div className="mt-3 text-center">
         <p className="text-sm font-medium text-gray-900 dark:text-white">{station.name}</p>
-        <p className={`text-xs ${status.color.replace('bg-', 'text-')}`}>
+        <p className={`text-xs ${(status.color ?? '').replace('bg-', 'text-')}`}>
           {status.label}
         </p>
       </div>
@@ -283,11 +283,11 @@ export function ProductionLineFlow({ flow, loading = false, onStationClick }: Pr
           <div className="flex items-center gap-2 text-sm">
             <div className="flex items-center gap-1.5" title="Produced on open work orders">
               <CheckCircle className="w-4 h-4 text-green-300" />
-              <span>{flow.produced.toLocaleString()} / {flow.planned.toLocaleString()}</span>
+              <span>{(flow.produced ?? 0).toLocaleString()} / {(flow.planned ?? 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center gap-1.5" title="Rejected on open work orders">
               <XCircle className="w-4 h-4 text-red-300" />
-              <span>{flow.rejected.toLocaleString()}</span>
+              <span>{(flow.rejected ?? 0).toLocaleString()}</span>
             </div>
           </div>
         </div>

@@ -105,8 +105,8 @@ export default function ProbationEmployeesPage() {
 
   const filteredData = useMemo(() => {
     return probationEmployees.filter(emp => {
-      const matchesSearch = emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          emp.employeeCode.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (emp.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (emp.employeeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDepartment = selectedDepartment === 'all' || emp.department === selectedDepartment;
       const matchesStatus = selectedStatus === 'all' || emp.status === selectedStatus;
       return matchesSearch && matchesDepartment && matchesStatus;

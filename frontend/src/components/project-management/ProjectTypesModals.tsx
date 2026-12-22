@@ -358,7 +358,7 @@ export function ManageCustomFieldsModal({ isOpen, onClose, onSave, type }: Manag
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   if (type && loadedFor !== String(type.id ?? type.typeName)) {
     setLoadedFor(String(type.id ?? type.typeName));
-    setFields(Array.isArray(type.customFields) ? type.customFields.map((f: any) => ({ ...f })) : []);
+    setFields(Array.isArray(type.customFields) ? (type.customFields ?? []).map((f: any) => ({ ...f })) : []);
     setEditing(null);
   }
   if (!isOpen || !type) return null;
@@ -452,7 +452,7 @@ export function ManageCustomFieldsModal({ isOpen, onClose, onSave, type }: Manag
               Cancel
             </button>
             <button
-              onClick={() => onSave({ customFields: fields.map((f) => ({ ...f, fieldName: f.fieldName.trim() })) })}
+              onClick={() => onSave({ customFields: fields.map((f) => ({ ...f, fieldName: (f.fieldName ?? '').trim() })) })}
               disabled={invalid}
               className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50"
             >

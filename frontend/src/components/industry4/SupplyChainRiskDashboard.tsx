@@ -274,7 +274,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
                   className="px-2 py-1 rounded text-xs font-medium text-white"
                   style={{ backgroundColor: getRiskColor(alert.severity) }}
                 >
-                  {alert.severity.toUpperCase()}
+                  {(alert.severity ?? '').toUpperCase()}
                 </span>
               </div>
             </div>
@@ -350,11 +350,11 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
               </div>
             </div>
 
-            {supplier.issues.length > 0 && (
+            {(supplier.issues ?? []).length > 0 && (
               <div className="border-t pt-3">
                 <div className="text-xs font-medium text-gray-600 mb-1">Issues:</div>
                 <div className="flex flex-wrap gap-1">
-                  {supplier.issues.map((issue, idx) => (
+                  {(supplier.issues ?? []).map((issue, idx) => (
                     <span key={idx} className="px-2 py-0.5 bg-red-50 text-red-700 text-xs rounded">
                       {issue}
                     </span>
@@ -395,11 +395,11 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
                     className="px-2 py-1 rounded text-xs font-medium text-white"
                     style={{ backgroundColor: getStockStatusColor(item.status) }}
                   >
-                    {item.status.toUpperCase()}
+                    {(item.status ?? '').toUpperCase()}
                   </span>
                 </td>
                 <td className="p-3 text-center">
-                  <div className="text-sm font-medium">{item.currentStock != null ? `${item.currentStock.toLocaleString()} ${item.unit}` : '—'}</div>
+                  <div className="text-sm font-medium">{item.currentStock != null ? `${(item.currentStock ?? 0).toLocaleString()} ${item.unit}` : '—'}</div>
                   <div className="w-full h-1.5 bg-gray-200 rounded-full mt-1">
                     <div
                       className="h-full rounded-full"
@@ -411,7 +411,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
                   </div>
                 </td>
                 <td className="p-3 text-center text-sm">
-                  {item.bufferLevel.toLocaleString()} {item.unit}
+                  {(item.bufferLevel ?? 0).toLocaleString()} {item.unit}
                 </td>
                 <td className="p-3 text-center">
                   <span className={`font-medium ${item.daysOfSupply < 14 ? 'text-red-600' : 'text-gray-800'}`}>
@@ -467,7 +467,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
               className="px-2 py-1 rounded text-xs font-medium text-white"
               style={{ backgroundColor: getRiskColor(alert.severity) }}
             >
-              {alert.severity.toUpperCase()}
+              {(alert.severity ?? '').toUpperCase()}
             </span>
           </div>
 
@@ -475,7 +475,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
             <div>
               <div className="text-xs font-medium text-gray-500 mb-1">Affected Items</div>
               <div className="flex flex-wrap gap-1">
-                {alert.affectedItems.map((item, idx) => (
+                {(alert.affectedItems ?? []).map((item, idx) => (
                   <span key={idx} className="px-2 py-0.5 bg-gray-100 text-gray-700 text-xs rounded">
                     {item}
                   </span>

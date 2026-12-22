@@ -97,10 +97,10 @@ export default function PortMaster() {
 
   const filteredPorts = ports.filter((port) => {
     const matchesSearch =
-      port.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      port.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      port.portCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      port.city.toLowerCase().includes(searchTerm.toLowerCase());
+      (port.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (port.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (port.portCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (port.city ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = typeFilter === 'all' || port.type === typeFilter;
     const matchesStatus = statusFilter === 'all' || port.status === statusFilter;
 
@@ -310,9 +310,9 @@ export default function PortMaster() {
                           {facility}
                         </span>
                       ))}
-                      {port.facilities.length > 2 && (
+                      {(port.facilities ?? []).length > 2 && (
                         <span className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs">
-                          +{port.facilities.length - 2}
+                          +{(port.facilities ?? []).length - 2}
                         </span>
                       )}
                     </div>
@@ -423,7 +423,7 @@ export default function PortMaster() {
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                 <h3 className="text-lg font-semibold text-gray-900 mb-3">Facilities</h3>
                 <div className="flex flex-wrap gap-2">
-                  {selectedPort.facilities.map((facility, idx) => (
+                  {(selectedPort.facilities ?? []).map((facility, idx) => (
                     <span key={idx} className="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium">
                       {facility}
                     </span>
@@ -448,7 +448,7 @@ export default function PortMaster() {
         <RecordFormDialog
           title={editing ? `Edit Port · ${editing.name}` : 'Add New Port'}
           fields={PORT_FIELDS}
-          initial={editing ? ({ ...editing, facilities: editing.facilities.join(', ') }) : undefined}
+          initial={editing ? ({ ...editing, facilities: (editing.facilities ?? []).join(', ') }) : undefined}
           submitLabel={editing ? 'Save changes' : 'Create'}
           onSubmit={async (values: FormValues) => {
             const body: Record<string, any> = { ...values, facilities: String(values.facilities ?? '').split(',').map((f) => f.trim()).filter(Boolean) };

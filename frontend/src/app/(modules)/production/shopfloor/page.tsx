@@ -887,7 +887,7 @@ export default function ShopfloorTerminalPage() {
                             : 'bg-blue-200 text-blue-800'
                         }`}
                       >
-                        {job.priority.toUpperCase()}
+                        {(job.priority ?? '').toUpperCase()}
                       </span>
                     </div>
                     <p className="text-xl text-gray-700 mb-1">{job.productName}</p>

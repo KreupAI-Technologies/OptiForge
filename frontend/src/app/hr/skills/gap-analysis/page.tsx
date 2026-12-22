@@ -235,7 +235,7 @@ export default function SkillGapAnalysisPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-purple-600 text-sm font-medium">Avg Gap %</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{summary.averageGapPercentage.toFixed(0)}%</p>
+              <p className="text-2xl font-bold text-purple-900 mt-1">{Number(summary.averageGapPercentage ?? 0).toFixed(0)}%</p>
             </div>
             <TrendingUp className="h-10 w-10 text-purple-600 opacity-50" />
           </div>
@@ -388,11 +388,11 @@ export default function SkillGapAnalysisPage() {
                   </div>
 
                   {/* Required Competencies */}
-                  {gap.requiredCompetencies && gap.requiredCompetencies.length > 0 && (
+                  {gap.requiredCompetencies && (gap.requiredCompetencies ?? []).length > 0 && (
                     <div className="mt-4">
                       <h4 className="text-sm font-semibold text-gray-700 mb-2">Required Competencies</h4>
                       <div className="flex flex-wrap gap-2">
-                        {gap.requiredCompetencies.map((comp, index) => (
+                        {(gap.requiredCompetencies ?? []).map((comp, index) => (
                           <span
                             key={index}
                             className="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded-full"
@@ -410,7 +410,7 @@ export default function SkillGapAnalysisPage() {
                       {gap.trainingPlan ? 'Edit Action Plan' : 'Create Action Plan'}
                     </button>
                     <button onClick={() => openPanel(gap, 'training')} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors">
-                      Assign Training{gap.relatedTrainingIds?.length ? ` (${gap.relatedTrainingIds.length})` : ''}
+                      Assign Training{gap.relatedTrainingIds?.length ? ` (${(gap.relatedTrainingIds ?? []).length})` : ''}
                     </button>
                     <button onClick={() => openPanel(gap, 'candidates')} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors">
                       View Candidates
@@ -452,7 +452,7 @@ export default function SkillGapAnalysisPage() {
                           </button>
                           {!!gap.relatedTrainingIds?.length && (
                             <p className="w-full text-gray-600">
-                              Assigned: {gap.relatedTrainingIds.map((id) => programs.find((p) => p.id === id)?.title ?? id).join(', ')}
+                              Assigned: {(gap.relatedTrainingIds ?? []).map((id) => programs.find((p) => p.id === id)?.title ?? id).join(', ')}
                             </p>
                           )}
                         </div>

@@ -91,9 +91,9 @@ export default function ChangeOrdersPage() {
 
  const filteredOrders = changeOrders.filter((order) => {
   const matchesSearch =
-   order.changeOrderNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   order.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   order.title.toLowerCase().includes(searchQuery.toLowerCase());
+   (order.changeOrderNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (order.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (order.title ?? '').toLowerCase().includes(searchQuery.toLowerCase());
   const matchesStatus = filterStatus === 'all' || order.status === filterStatus;
   const matchesPriority = filterPriority === 'all' || order.priority === filterPriority;
   return matchesSearch && matchesStatus && matchesPriority;
@@ -175,7 +175,7 @@ export default function ChangeOrdersPage() {
    : await changeOrdersService.reject(id, remarks);
   replace(row);
   setNotice(decision === 'Approved'
-   ? `${row.changeOrderNumber} approved: project budget is now ₹${row.revisedBudget.toLocaleString('en-IN')}`
+   ? `${row.changeOrderNumber} approved: project budget is now ₹${(row.revisedBudget ?? 0).toLocaleString('en-IN')}`
    : `${row.changeOrderNumber} rejected`);
  };
 
@@ -188,7 +188,7 @@ export default function ChangeOrdersPage() {
   await reload();
   const num = (id: string) => changeOrders.find((o) => o.id === id)?.changeOrderNumber ?? id;
   return [
-   `${res.done.length} done.`,
+   `${(res.done ?? []).length} done.`,
    ...res.failed.map((f) => `${num(f.id)}: ${f.error}`),
   ].join('\n');
  };
@@ -200,9 +200,9 @@ export default function ChangeOrdersPage() {
  const handleSendNotification = async (id: string, data: { recipients: string[]; subject: string; message: string; includeDetails: boolean }) => {
   const res = await changeOrdersService.notify(id, data);
   replace(await changeOrdersService.get(id));
-  return res.failed.length
-   ? `Sent to ${res.sent.length}; could not send to ${res.failed.join(', ')} (check the mail settings).`
-   : `Sent to ${res.sent.join(', ')}.`;
+  return (res.failed ?? []).length
+   ? `Sent to ${(res.sent ?? []).length}; could not send to ${(res.failed ?? []).join(', ')} (check the mail settings).`
+   : `Sent to ${(res.sent ?? []).join(', ')}.`;
  };
 
  // Helper functions to open modals with specific order

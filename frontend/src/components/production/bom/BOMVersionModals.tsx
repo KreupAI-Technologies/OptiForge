@@ -92,7 +92,7 @@ export const ViewVersionDetailsModal: React.FC<ViewVersionDetailsModalProps> = (
               <div className="p-4 bg-white rounded-lg border-2">
                 <p className="text-xs text-gray-600 mb-2">Status</p>
                 <span className={`inline-flex px-3 py-1 rounded-full text-sm font-semibold border ${getStatusColor(version.status)}`}>
-                  {version.status.toUpperCase()}
+                  {(version.status ?? '').toUpperCase()}
                 </span>
               </div>
             </div>
@@ -129,13 +129,13 @@ export const ViewVersionDetailsModal: React.FC<ViewVersionDetailsModalProps> = (
             <div className="grid grid-cols-3 gap-2">
               <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
                 <p className="text-xs text-blue-600 mb-1">Current Total Cost</p>
-                <p className="text-xl font-bold text-blue-900">₹{version.totalCost.toLocaleString()}</p>
+                <p className="text-xl font-bold text-blue-900">₹{(version.totalCost ?? 0).toLocaleString()}</p>
               </div>
               {version.previousCost && (
                 <>
                   <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
                     <p className="text-xs text-gray-600 mb-1">Previous Total Cost</p>
-                    <p className="text-xl font-bold text-gray-900">₹{version.previousCost.toLocaleString()}</p>
+                    <p className="text-xl font-bold text-gray-900">₹{(version.previousCost ?? 0).toLocaleString()}</p>
                   </div>
                   <div className={`p-4 rounded-lg border ${
                     costChange > 0 ? 'bg-red-50 border-red-200' :

@@ -289,7 +289,7 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                   [
                     ['details', 'Details'],
                     ['history', 'History'],
-                    ['documents', `Documents (${view.attachments.length})`],
+                    ['documents', `Documents (${(view.attachments ?? []).length})`],
                     ['insights', 'Balance & cover'],
                   ] as [Tab, string][]
                 ).map(([id, label]) => (
@@ -420,9 +420,9 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                 {activeTab === 'documents' && (
                   <div>
                     <h3 className="text-lg font-bold text-gray-900 mb-2">Attached documents</h3>
-                    {view.attachments.length > 0 ? (
+                    {(view.attachments ?? []).length > 0 ? (
                       <div className="space-y-2">
-                        {view.attachments.map((doc, i) => (
+                        {(view.attachments ?? []).map((doc, i) => (
                           <div key={`${doc.url}-${i}`} className="p-4 bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-between">
                             <div className="flex items-center gap-3">
                               <FileText className="w-5 h-5 text-blue-600" />
@@ -489,15 +489,15 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                           {coverage.map((d) => (
                             <div
                               key={d.date}
-                              className={`rounded-lg p-2 text-center ${d.colleaguesOnLeave.length ? 'bg-amber-100' : 'bg-white'}`}
-                              title={d.colleaguesOnLeave.join(', ') || 'Nobody else on leave'}
+                              className={`rounded-lg p-2 text-center ${(d.colleaguesOnLeave ?? []).length ? 'bg-amber-100' : 'bg-white'}`}
+                              title={(d.colleaguesOnLeave ?? []).join(', ') || 'Nobody else on leave'}
                             >
                               <div className="text-xs text-gray-600">
                                 {d.weekday} {fmtDay(d.date).replace(/ \d{4}$/, '')}
                               </div>
                               <div className="text-lg font-bold text-gray-900">{d.available ?? '—'}</div>
                               <div className="text-xs text-gray-600">
-                                {d.colleaguesOnLeave.length ? `${d.colleaguesOnLeave.length} also away` : 'colleagues in'}
+                                {(d.colleaguesOnLeave ?? []).length ? `${(d.colleaguesOnLeave ?? []).length} also away` : 'colleagues in'}
                               </div>
                             </div>
                           ))}

@@ -326,12 +326,12 @@ export default function Page() {
     setBusy(true);
     try {
       await HrSelfServiceService.createAlumniOpportunity({
-        title: f.title.trim(), company: f.company.trim(), description: f.description.trim(),
-        ...(f.location.trim() ? { location: f.location.trim() } : {}),
+        title: (f.title ?? '').trim(), company: (f.company ?? '').trim(), description: (f.description ?? '').trim(),
+        ...((f.location ?? '').trim() ? { location: (f.location ?? '').trim() } : {}),
         ...(f.jobType ? { jobType: f.jobType } : {}),
-        ...(f.experience.trim() ? { experience: f.experience.trim() } : {}),
-        ...(f.skills.trim() ? { skills: f.skills.trim() } : {}),
-        ...(f.applyLink.trim() ? { applyLink: f.applyLink.trim() } : {}),
+        ...((f.experience ?? '').trim() ? { experience: (f.experience ?? '').trim() } : {}),
+        ...((f.skills ?? '').trim() ? { skills: (f.skills ?? '').trim() } : {}),
+        ...((f.applyLink ?? '').trim() ? { applyLink: (f.applyLink ?? '').trim() } : {}),
       });
       toast({ title: 'Opportunity posted', description: 'It is now listed under Opportunities' });
       reload();
@@ -502,7 +502,7 @@ export default function Page() {
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-start gap-3">
                   <div className="h-12 w-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold">
-                    {post.author.split(' ').map(n => n[0]).join('')}
+                    {(post.author ?? '').split(' ').map(n => n[0]).join('')}
                   </div>
                   <div>
                     <h3 className="font-semibold text-gray-900">{post.author}</h3>
@@ -511,7 +511,7 @@ export default function Page() {
                   </div>
                 </div>
                 <span className={`px-3 py-1 text-xs font-semibold rounded-full ${typeColors[post.type]}`}>
-                  {post.type.charAt(0).toUpperCase() + post.type.slice(1)}
+                  {(post.type ?? '').charAt(0).toUpperCase() + post.type.slice(1)}
                 </span>
               </div>
 
@@ -703,7 +703,7 @@ export default function Page() {
                 <div>
                   <h3 className="font-semibold text-gray-900">{o.title}</h3>
                   <p className="text-sm text-gray-600">
-                    {[o.company, o.location, o.jobType.replace('_', ' '), o.experience].filter(Boolean).join(' \u00b7 ')}
+                    {[o.company, o.location, (o.jobType ?? '').replace('_', ' '), o.experience].filter(Boolean).join(' \u00b7 ')}
                   </p>
                 </div>
                 {o.applyLink && (
@@ -713,9 +713,9 @@ export default function Page() {
                 )}
               </div>
               <p className="text-sm text-gray-800 mt-2 whitespace-pre-line">{o.description}</p>
-              {o.skills.length > 0 && (
+              {(o.skills ?? []).length > 0 && (
                 <div className="flex flex-wrap gap-1 mt-2">
-                  {o.skills.map((sk) => <span key={sk} className="px-2 py-0.5 text-xs bg-gray-100 text-gray-700 rounded">{sk}</span>)}
+                  {(o.skills ?? []).map((sk) => <span key={sk} className="px-2 py-0.5 text-xs bg-gray-100 text-gray-700 rounded">{sk}</span>)}
                 </div>
               )}
               <p className="text-xs text-gray-500 mt-2">Posted by {o.postedBy}{o.postedAt ? `, ${o.postedAt}` : ''}</p>
@@ -747,21 +747,21 @@ export default function Page() {
               {/* Event Type and Mode */}
               <div className="flex items-center gap-3">
                 <span className={`px-4 py-2 text-sm font-semibold rounded-full ${eventTypeColors[selectedEvent.type]}`}>
-                  {selectedEvent.type.charAt(0).toUpperCase() + selectedEvent.type.slice(1)}
+                  {(selectedEvent.type ?? '').charAt(0).toUpperCase() + selectedEvent.type.slice(1)}
                 </span>
                 <span className={`px-4 py-2 text-sm font-semibold rounded-full ${
                   selectedEvent.mode === 'online' ? 'bg-blue-100 text-blue-700' :
                   selectedEvent.mode === 'offline' ? 'bg-green-100 text-green-700' :
                   'bg-purple-100 text-purple-700'
                 }`}>
-                  {selectedEvent.mode.charAt(0).toUpperCase() + selectedEvent.mode.slice(1)}
+                  {(selectedEvent.mode ?? '').charAt(0).toUpperCase() + selectedEvent.mode.slice(1)}
                 </span>
                 <span className={`px-4 py-2 text-sm font-semibold rounded-full ${
                   selectedEvent.status === 'upcoming' ? 'bg-yellow-100 text-yellow-700' :
                   selectedEvent.status === 'ongoing' ? 'bg-green-100 text-green-700' :
                   'bg-gray-100 text-gray-700'
                 }`}>
-                  {selectedEvent.status.charAt(0).toUpperCase() + selectedEvent.status.slice(1)}
+                  {(selectedEvent.status ?? '').charAt(0).toUpperCase() + selectedEvent.status.slice(1)}
                 </span>
               </div>
 

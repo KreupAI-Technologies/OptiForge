@@ -131,7 +131,7 @@ export default function AttendanceReport() {
                     <CardHeader><CardTitle>Attendance by Department</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-2">
-                            {data.byDepartment.map((dept, idx) => (
+                            {(data.byDepartment ?? []).map((dept, idx) => (
                                 <div key={idx} className="cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors" onClick={() => router.push(`/reports/hr/attendance/department?department=${dept.dept}`)}>
                                     <div className="flex justify-between mb-2">
                                         <span className="font-medium">{dept.dept}</span>
@@ -153,7 +153,7 @@ export default function AttendanceReport() {
                     <CardHeader><CardTitle>Weekly Attendance Trend</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {data.weeklyTrend.map((day, idx) => (
+                            {(data.weeklyTrend ?? []).map((day, idx) => (
                                 <div key={idx} className="flex items-center justify-between">
                                     <span className="font-medium w-12">{day.day}</span>
                                     <div className="flex-1 mx-4">
@@ -185,7 +185,7 @@ export default function AttendanceReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.byDepartment.map((dept, idx) => (
+                            {(data.byDepartment ?? []).map((dept, idx) => (
                                 <ClickableTableRow
                                     key={idx}
                                     id={dept.dept}

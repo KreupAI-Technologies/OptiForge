@@ -253,16 +253,16 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[furniture.category]}`}>
-                    {furniture.category.charAt(0).toUpperCase() + furniture.category.slice(1)}
+                    {(furniture.category ?? '').charAt(0).toUpperCase() + furniture.category.slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[furniture.status]}`}>
-                    {furniture.status.charAt(0).toUpperCase() + furniture.status.slice(1)}
+                    {(furniture.status ?? '').charAt(0).toUpperCase() + furniture.status.slice(1)}
                   </span>
                 </div>
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Cost</p>
-                <p className="text-2xl font-bold text-blue-600">₹{furniture.cost.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-blue-600">₹{(furniture.cost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -273,7 +273,7 @@ export default function Page() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Condition</p>
-                <p className="text-sm font-semibold text-gray-900">{furniture.condition.charAt(0).toUpperCase() + furniture.condition.slice(1)}</p>
+                <p className="text-sm font-semibold text-gray-900">{(furniture.condition ?? '').charAt(0).toUpperCase() + furniture.condition.slice(1)}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1 flex items-center gap-1">
@@ -318,7 +318,7 @@ export default function Page() {
               <div><p className="text-xs text-gray-500 uppercase font-medium">Category</p><p className="font-semibold text-gray-900">{selected.category}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Status</p><p className="font-semibold text-gray-900">{selected.status}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Condition</p><p className="font-semibold text-gray-900">{selected.condition}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium">Cost</p><p className="font-semibold text-gray-900">₹{selected.cost.toLocaleString('en-IN')}</p></div>
+              <div><p className="text-xs text-gray-500 uppercase font-medium">Cost</p><p className="font-semibold text-gray-900">₹{(selected.cost ?? 0).toLocaleString('en-IN')}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Purchase Date</p><p className="font-semibold text-gray-900">{selected.purchaseDate || '—'}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium">Location</p><p className="font-semibold text-gray-900">{selected.location || '—'}</p></div>
               {selected.assignedTo && <div><p className="text-xs text-gray-500 uppercase font-medium">Assigned To</p><p className="font-semibold text-gray-900">{selected.assignedTo}</p></div>}

@@ -189,7 +189,7 @@ export default function TestingSandbox() {
                     {s.description && <p className="text-sm text-gray-600">{s.description}</p>}
                   </div>
                 </div>
-                <span className={`px-2 py-1 rounded text-xs font-medium ${statusColor[s.lastStatus]}`}>{s.lastStatus.toUpperCase()}</span>
+                <span className={`px-2 py-1 rounded text-xs font-medium ${statusColor[s.lastStatus]}`}>{(s.lastStatus ?? '').toUpperCase()}</span>
               </div>
               <pre className="mt-2 bg-gray-50 border rounded p-2 text-xs overflow-x-auto flex items-start gap-1">
                 <Database className="h-3 w-3 mt-0.5 shrink-0 text-gray-400" />
@@ -224,14 +224,14 @@ export default function TestingSandbox() {
               </div>
               <p>
                 Took <strong>{current.lastResult.outcome}</strong>, expected <strong>{current.lastResult.expected}</strong>
-                {current.lastResult.actions.length ? ` → ${current.lastResult.actions.join(', ')}` : ''}
+                {(current.lastResult.actions ?? []).length ? ` → ${(current.lastResult.actions ?? []).join(', ')}` : ''}
               </p>
-              {current.lastResult.errors.map((m) => <p key={m} className="text-red-600">{m}</p>)}
-              {current.lastResult.warnings.map((m) => <p key={m} className="text-yellow-700">{m}</p>)}
+              {(current.lastResult.errors ?? []).map((m) => <p key={m} className="text-red-600">{m}</p>)}
+              {(current.lastResult.warnings ?? []).map((m) => <p key={m} className="text-yellow-700">{m}</p>)}
               <div className="border rounded max-h-80 overflow-y-auto">
-                {current.lastResult.trace.map((t, i) => (
+                {(current.lastResult.trace ?? []).map((t, i) => (
                   <div key={i} className={`flex justify-between px-2 py-1 text-xs border-b ${t.result ? 'bg-green-50' : 'bg-red-50'}`}>
-                    <span>{t.branch}: {t.field} {t.operator.replace(/_/g, ' ')} {JSON.stringify(t.expected)}</span>
+                    <span>{t.branch}: {t.field} {(t.operator ?? '').replace(/_/g, ' ')} {JSON.stringify(t.expected)}</span>
                     <span>{t.missing ? 'missing' : JSON.stringify(t.actual)} → {String(t.result)}</span>
                   </div>
                 ))}

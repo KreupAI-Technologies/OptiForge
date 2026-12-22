@@ -430,7 +430,7 @@ export default function AssetsManagementPage() {
                           <h3 className="font-medium text-gray-900">{activity.assetName}</h3>
                           <div className="flex items-center gap-3 mt-1">
                             <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getActivityColor(activity.type)}`}>
-                              {activity.type.replace('-', ' ').toUpperCase()}
+                              {(activity.type ?? '').replace('-', ' ').toUpperCase()}
                             </span>
                             <span className="text-xs text-gray-600 flex items-center gap-1">
                               <Calendar className="h-3 w-3" />
@@ -446,7 +446,7 @@ export default function AssetsManagementPage() {
                       <div className="text-right ml-4">
                         <p className="font-semibold text-gray-900">{formatCurrency(activity.amount)}</p>
                         <span className={`inline-block mt-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(activity.status)}`}>
-                          {activity.status.replace('-', ' ').toUpperCase()}
+                          {(activity.status ?? '').replace('-', ' ').toUpperCase()}
                         </span>
                       </div>
                     </div>

@@ -229,9 +229,9 @@ export default function CustomFieldsPage() {
   }, [reloadKey]);
 
   const filteredFields = fields.filter(field => {
-    const matchesSearch = field.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         field.apiName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         field.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (field.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (field.apiName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (field.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesModule = moduleFilter === 'all' || field.module === moduleFilter;
     const matchesType = typeFilter === 'all' || field.fieldType === typeFilter;
     const matchesCategory = categoryFilter === 'all' || field.category === categoryFilter;
@@ -474,10 +474,10 @@ export default function CustomFieldsPage() {
                           {field.apiName}
                         </span>
                         <span className={`px-2 py-1 text-xs font-medium rounded ${getFieldTypeColor(field.fieldType)}`}>
-                          {field.fieldType.toUpperCase()}
+                          {(field.fieldType ?? '').toUpperCase()}
                         </span>
                         <span className={`px-2 py-1 text-xs font-medium rounded ${getCategoryColor(field.category)}`}>
-                          {field.category.toUpperCase()}
+                          {(field.category ?? '').toUpperCase()}
                         </span>
                       </div>
 
@@ -537,7 +537,7 @@ export default function CustomFieldsPage() {
                             )}
                             {field.validation.options && (
                               <span className="text-xs px-2 py-1 bg-green-50 text-green-700 rounded">
-                                {field.validation.options.length} options
+                                {(field.validation.options ?? []).length} options
                               </span>
                             )}
                           </div>
@@ -549,7 +549,7 @@ export default function CustomFieldsPage() {
                         <div className="mb-3">
                           <p className="text-xs font-medium text-gray-500 mb-1">OPTIONS</p>
                           <div className="flex flex-wrap gap-1">
-                            {field.validation.options.map((option, idx) => (
+                            {(field.validation.options ?? []).map((option, idx) => (
                               <span key={idx} className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded">
                                 {option}
                               </span>

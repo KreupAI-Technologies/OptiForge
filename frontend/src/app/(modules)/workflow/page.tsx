@@ -73,8 +73,8 @@ export default function WorkflowPage() {
   const categories = ['all', ...Array.from(new Set(workflowTemplates.map(w => w.category)))];
 
   const filteredWorkflows = workflowTemplates.filter(workflow => {
-    const matchesSearch = workflow.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         workflow.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (workflow.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (workflow.description ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = filterCategory === 'all' || workflow.category === filterCategory;
     const matchesStatus = filterStatus === 'all' || workflow.status === filterStatus;
     return matchesSearch && matchesCategory && matchesStatus;

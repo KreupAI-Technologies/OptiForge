@@ -399,7 +399,7 @@ export default function PendingApprovalsPage() {
                                             <div className="text-right flex-shrink-0">
                                                 {approval.amount && (
                                                     <p className="text-lg font-black text-gray-900 italic tracking-tighter">
-                                                        ${approval.amount.toLocaleString()}
+                                                        ${(approval.amount ?? 0).toLocaleString()}
                                                     </p>
                                                 )}
                                                 <div className="flex items-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">

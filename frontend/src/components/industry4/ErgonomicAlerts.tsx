@@ -78,7 +78,7 @@ export function ErgonomicAlerts({
     <div className={`space-y-3 ${className}`}>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {[
-          { label: 'Open alerts', value: summary.open.length, icon: AlertTriangle },
+          { label: 'Open alerts', value: (summary.open ?? []).length, icon: AlertTriangle },
           { label: 'High or critical', value: summary.critical, icon: HeartPulse },
           { label: 'Follow-ups due', value: summary.followUpsDue, icon: CalendarClock },
           { label: 'Resolved', value: summary.resolved, icon: ShieldCheck },
@@ -91,9 +91,9 @@ export function ErgonomicAlerts({
         ))}
       </div>
 
-      {summary.byCategory.length > 0 && (
+      {(summary.byCategory ?? []).length > 0 && (
         <div className="flex flex-wrap gap-1.5">
-          {summary.byCategory.map((c) => (
+          {(summary.byCategory ?? []).map((c) => (
             <span key={c.category} className="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-xs capitalize">
               {c.category}: {c.count}
             </span>
@@ -101,14 +101,14 @@ export function ErgonomicAlerts({
         </div>
       )}
 
-      {summary.open.length === 0 && (
+      {(summary.open ?? []).length === 0 && (
         <p className="text-sm text-gray-500 flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-green-600" />
           {loading ? 'Loading ergonomic alerts…' : 'No open ergonomic alerts.'}
         </p>
       )}
 
-      {summary.open.map((a) => {
+      {(summary.open ?? []).map((a) => {
         const busy = busyId === a.id;
         const tc = a.triggerConditions;
         const wc = a.workloadContext;

@@ -271,7 +271,7 @@ export function PaymentDialog({ x, onClose, onSaved }: { x: Exit; onClose: () =>
       error={error}
       onSubmit={() => {
         if (!f.paymentReference.trim()) return setError('Enter the payment reference (UTR / cheque number)');
-        return submit(() => api.paySettlement(x.id, { ...f, paymentReference: f.paymentReference.trim() }));
+        return submit(() => api.paySettlement(x.id, { ...f, paymentReference: (f.paymentReference ?? '').trim() }));
       }}
     >
       <Field label="Payment date"><input type="date" className={input} value={f.paymentDate} onChange={(e) => setF({ ...f, paymentDate: e.target.value })} /></Field>

@@ -306,7 +306,7 @@ export default function LayoutBriefingsPage() {
                         <p className="text-xs text-gray-500">Attendees</p>
                         <p className="font-medium text-gray-900 flex items-center gap-1">
                           <Users className="w-3 h-3" />
-                          {briefing.attendees.length} people
+                          {(briefing.attendees ?? []).length} people
                         </p>
                       </div>
                     </div>
@@ -316,11 +316,11 @@ export default function LayoutBriefingsPage() {
                       <p className="text-sm text-gray-700">{briefing.agenda}</p>
                     </div>
 
-                    {briefing.attachments.length > 0 && (
+                    {(briefing.attachments ?? []).length > 0 && (
                       <div className="flex items-center gap-2 text-sm">
                         <Paperclip className="w-4 h-4 text-gray-400" />
                         <span className="text-gray-600">
-                          {briefing.attachments.length} attachment(s)
+                          {(briefing.attachments ?? []).length} attachment(s)
                         </span>
                       </div>
                     )}
@@ -378,7 +378,7 @@ export default function LayoutBriefingsPage() {
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900 mb-2">Attendees</h3>
                   <div className="space-y-2">
-                    {selectedBriefing.attendees.map((attendee, idx) => (
+                    {(selectedBriefing.attendees ?? []).map((attendee, idx) => (
                       <div key={idx} className="flex items-center justify-between text-sm">
                         <div>
                           <p className="font-medium text-gray-900">{attendee.name}</p>
@@ -419,11 +419,11 @@ export default function LayoutBriefingsPage() {
                   </div>
                 )}
 
-                {selectedBriefing.attachments.length > 0 && (
+                {(selectedBriefing.attachments ?? []).length > 0 && (
                   <div>
                     <h3 className="text-sm font-semibold text-gray-900 mb-2">Attachments</h3>
                     <div className="space-y-2">
-                      {selectedBriefing.attachments.map((attachment) => (
+                      {(selectedBriefing.attachments ?? []).map((attachment) => (
                         <div
                           key={attachment.id}
                           className="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-lg p-3"

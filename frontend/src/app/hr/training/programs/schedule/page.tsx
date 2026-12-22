@@ -180,7 +180,7 @@ export default function ProgramSchedulePage() {
                           }`}
                       >
                         {session.conflict && <AlertCircle className="h-3 w-3 inline mr-1" />}
-                        {session.time.split(' ')[0]} {session.title}
+                        {(session.time ?? '').split(' ')[0]} {session.title}
                       </div>
                     ))}
                   </div>

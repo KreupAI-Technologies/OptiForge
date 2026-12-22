@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService, AdjustmentReason } from '@/services/InventoryService';
 import {
   TrendingUp,
@@ -192,10 +193,10 @@ export default function QuantityAdjustmentsPage() {
   const netValueImpact = adjustments.reduce((sum, a) => sum + a.valueImpact, 0);
 
   const filteredAdjustments = adjustments.filter(adj => {
-    const matchesSearch = adj.adjustmentNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         adj.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         adj.itemCode.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesWarehouse = selectedWarehouse === 'all' || adj.warehouse.toLowerCase().includes(selectedWarehouse.toLowerCase());
+    const matchesSearch = (adj.adjustmentNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (adj.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (adj.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesWarehouse = selectedWarehouse === 'all' || (adj.warehouse ?? '').toLowerCase().includes(selectedWarehouse.toLowerCase());
     const matchesType = selectedType === 'all' || adj.adjustmentType === selectedType;
     const matchesStatus = selectedStatus === 'all' || adj.status === selectedStatus;
     
@@ -302,10 +303,7 @@ export default function QuantityAdjustmentsPage() {
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">All Warehouses</option>
-            <option value="main">Main Warehouse</option>
-            <option value="assembly">Assembly Plant</option>
-            <option value="fg">FG Store</option>
-            <option value="rm">RM Store</option>
+            <WarehouseOptions valueKey="name" />
           </select>
 
           <select
@@ -400,7 +398,7 @@ export default function QuantityAdjustmentsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(adj.status)}`}>
-                      {adj.status.toUpperCase()}
+                      {(adj.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
 
-export type FieldType = 'text' | 'password' | 'number' | 'date' | 'datetime-local' | 'select' | 'textarea' | 'checkbox';
+export type FieldType = 'text' | 'password' | 'number' | 'date' | 'datetime-local' | 'time' | 'select' | 'textarea' | 'checkbox';
 
 export interface FieldDef {
   name: string;

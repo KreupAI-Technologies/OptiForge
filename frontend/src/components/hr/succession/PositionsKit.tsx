@@ -165,7 +165,7 @@ export function PlanFieldsDialog({
             {f.kind === 'select' ? (
               <select value={values[f.key]} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} className={field}>
                 <option value="">Not set</option>
-                {f.options.map(([v, l]) => (
+                {(f.options ?? []).map(([v, l]) => (
                   <option key={v} value={v}>
                     {l}
                   </option>
@@ -185,8 +185,8 @@ export function PlanFieldsDialog({
 
 /** Edits a plan's successors (name, code, readiness, flight risk) and development needs. */
 export function SuccessorsDialog({ position, onClose, onSaved }: { position: SuccessionPosition; onClose: () => void; onSaved: () => void }) {
-  const [list, setList] = useState<SuccessorEntry[]>(position.successors.map((s) => ({ ...s })));
-  const [needs, setNeeds] = useState(position.developmentNeeds.join('\n'));
+  const [list, setList] = useState<SuccessorEntry[]>((position.successors ?? []).map((s) => ({ ...s })));
+  const [needs, setNeeds] = useState((position.developmentNeeds ?? []).join('\n'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const update = (i: number, patch: Partial<SuccessorEntry>) => setList(list.map((s, j) => (j === i ? { ...s, ...patch } : s)));

@@ -213,7 +213,7 @@ export default function ViewReturnPage({ params: paramsPromise }: { params: Prom
 
       <div className="bg-white p-3 rounded-lg border border-gray-200">
         <h2 className="text-lg font-semibold text-gray-900 mb-2">Returned Parts</h2>
-        {ret.items && ret.items.length > 0 ? (
+        {ret.items && (ret.items ?? []).length > 0 ? (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead>
@@ -228,7 +228,7 @@ export default function ViewReturnPage({ params: paramsPromise }: { params: Prom
                 </tr>
               </thead>
               <tbody>
-                {ret.items.map((item, idx) => (
+                {(ret.items ?? []).map((item, idx) => (
                   <tr key={item.id ?? idx} className="border-b border-gray-100">
                     <td className="py-2 pr-4">
                       <div className="text-gray-900">{item.partName ?? '—'}</div>

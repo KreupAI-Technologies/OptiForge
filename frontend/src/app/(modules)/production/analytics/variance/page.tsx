@@ -367,14 +367,14 @@ export default function VarianceAnalytics() {
                     <div className="flex items-center gap-2 mb-1">
                       <h3 className="font-semibold text-gray-900">{variance.product}</h3>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(variance.status)}`}>
-                        {variance.status.toUpperCase()}
+                        {(variance.status ?? '').toUpperCase()}
                       </span>
                     </div>
                     <p className="text-xs text-gray-600">{variance.workOrder} | {variance.category}</p>
                   </div>
                   <div className="text-right">
                     <p className={`text-xl font-bold ${getVarianceColor(variance.variance)}`}>
-                      {variance.variance >= 0 ? '+' : ''}₹{variance.variance.toLocaleString()}
+                      {variance.variance >= 0 ? '+' : ''}₹{(variance.variance ?? 0).toLocaleString()}
                     </p>
                     <p className={`text-xs font-semibold ${getVarianceColor(variance.variance)}`}>
                       {variance.variancePercent >= 0 ? '+' : ''}{variance.variancePercent}%
@@ -385,11 +385,11 @@ export default function VarianceAnalytics() {
                 <div className="grid grid-cols-2 gap-2 mb-3 text-sm">
                   <div>
                     <p className="text-xs text-gray-600">Standard Cost</p>
-                    <p className="font-semibold text-gray-900">₹{variance.standardCost.toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">₹{(variance.standardCost ?? 0).toLocaleString()}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-600">Actual Cost</p>
-                    <p className="font-semibold text-gray-900">₹{variance.actualCost.toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">₹{(variance.actualCost ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
 
@@ -449,7 +449,7 @@ export default function VarianceAnalytics() {
                     </td>
                     <td className="py-4 px-4 text-center">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(variance.status)}`}>
-                        {variance.status.toUpperCase()}
+                        {(variance.status ?? '').toUpperCase()}
                       </span>
                     </td>
                     <td className="py-4 px-4 text-right">
@@ -483,7 +483,7 @@ export default function VarianceAnalytics() {
                       <p className="text-xs text-gray-600">{variance.workOrder}</p>
                     </div>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(variance.status)}`}>
-                      {variance.status.toUpperCase()}
+                      {(variance.status ?? '').toUpperCase()}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-3 text-xs mb-2">
@@ -525,7 +525,7 @@ export default function VarianceAnalytics() {
                       <p className="text-xs text-gray-600">{variance.inspectionDate}</p>
                     </div>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(variance.status)}`}>
-                      {variance.status.toUpperCase()}
+                      {(variance.status ?? '').toUpperCase()}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-3 text-xs mb-2">

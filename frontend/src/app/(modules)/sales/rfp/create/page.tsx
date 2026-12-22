@@ -70,7 +70,7 @@ export default function RegisterCustomerRFPPage() {
   };
   const update = (key: string, patch: Partial<ItemRow>) => setItems((rows) => rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const list = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean);
-  const filled = items.filter((i) => i.itemName.trim());
+  const filled = items.filter((i) => (i.itemName ?? '').trim());
 
   const validate = () => {
     const e: string[] = [];
@@ -118,8 +118,8 @@ export default function RegisterCustomerRFPPage() {
         paymentTerms: paymentTerms || undefined,
         salesPerson: salesPerson || undefined,
         items: filled.map((i) => ({
-          itemName: i.itemName.trim(),
-          description: i.description.trim() || i.itemName.trim(),
+          itemName: (i.itemName ?? '').trim(),
+          description: (i.description ?? '').trim() || (i.itemName ?? '').trim(),
           quantity: Number(i.quantity),
           unit: i.unit || 'Nos',
           specifications: i.specifications || undefined,
@@ -174,7 +174,7 @@ export default function RegisterCustomerRFPPage() {
         </button>
       </div>
 
-      {(errors.length > 0 || masters.errors.length > 0) && (
+      {(errors.length > 0 || (masters.errors ?? []).length > 0) && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex justify-between gap-2">
           <ul className="list-disc pl-4">
             {[...errors, ...masters.errors].map((e) => (

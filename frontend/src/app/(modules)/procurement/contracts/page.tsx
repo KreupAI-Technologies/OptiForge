@@ -171,7 +171,7 @@ export default function ContractsPage() {
           risk: 'low',
           documents: Array.isArray(c?.documents) ? c.documents : [],
           milestones: Array.isArray(c?.milestones) ? c.milestones : [],
-          amendments: Array.isArray(c?.priceRevisionHistory) ? c.priceRevisionHistory.length : 0,
+          amendments: Array.isArray(c?.priceRevisionHistory) ? (c.priceRevisionHistory ?? []).length : 0,
           lastReviewDate: c?.approvedAt ? toDate(c?.approvedAt) : undefined,
           nextReviewDate: undefined,
           tags: Array.isArray(c?.tags) ? c.tags : undefined,
@@ -259,9 +259,9 @@ export default function ContractsPage() {
 
   const handleAmendContract = (data: AmendContractData) => {
     if (!selectedContract) return
-    const valueChange = data.changes.find((c) => /value|amount|price/i.test(c.field) && c.newValue)
-    const endChange = data.changes.find((c) => /end/i.test(c.field) && c.newValue)
-    const termsChange = data.changes.find((c) => /payment/i.test(c.field) && c.newValue)
+    const valueChange = (data.changes ?? []).find((c) => /value|amount|price/i.test(c.field) && c.newValue)
+    const endChange = (data.changes ?? []).find((c) => /end/i.test(c.field) && c.newValue)
+    const termsChange = (data.changes ?? []).find((c) => /payment/i.test(c.field) && c.newValue)
     const summary = data.changes
       .filter((c) => c.field)
       .map((c) => `${c.field}: ${c.oldValue} -> ${c.newValue}${c.reason ? ` (${c.reason})` : ''}`)
@@ -490,9 +490,9 @@ export default function ContractsPage() {
     const matchesType = selectedType === 'all' || contract.type === selectedType
     const matchesRisk = selectedRisk === 'all' || contract.risk === selectedRisk
     const matchesSearch =
-      contract.contractNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      contract.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      contract.vendorName.toLowerCase().includes(searchTerm.toLowerCase())
+      (contract.contractNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (contract.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (contract.vendorName ?? '').toLowerCase().includes(searchTerm.toLowerCase())
 
     return matchesStatus && matchesType && matchesRisk && matchesSearch
   })
@@ -744,7 +744,7 @@ export default function ContractsPage() {
                         {contract.value > 0 && (
                           <span className="flex items-center gap-1 font-medium text-gray-900">
                             <DollarSign className="h-3 w-3" />
-                            {contract.currency} {contract.value.toLocaleString()}
+                            {contract.currency} {(contract.value ?? 0).toLocaleString()}
                           </span>
                         )}
                       </div>
@@ -782,14 +782,14 @@ export default function ContractsPage() {
                           <p className="text-xs text-gray-500">Documents</p>
                           <p className="text-sm font-medium text-gray-900 flex items-center gap-1">
                             <Paperclip className="h-3 w-3" />
-                            {contract.documents.length} files
+                            {(contract.documents ?? []).length} files
                           </p>
                         </div>
                       </div>
 
-                      {contract.tags && contract.tags.length > 0 && (
+                      {contract.tags && (contract.tags ?? []).length > 0 && (
                         <div className="flex gap-2">
-                          {contract.tags.map((tag) => (
+                          {(contract.tags ?? []).map((tag) => (
                             <span key={tag} className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
                               {tag}
                             </span>
@@ -883,14 +883,14 @@ export default function ContractsPage() {
                     </div>
 
                     {/* Milestones Section */}
-                    {contract.milestones.length > 0 && (
+                    {(contract.milestones ?? []).length > 0 && (
                       <div>
                         <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
                           <CalendarCheck className="h-4 w-4" />
                           Milestones
                         </h4>
                         <div className="space-y-2">
-                          {contract.milestones.map((milestone, index) => (
+                          {(contract.milestones ?? []).map((milestone, index) => (
                             <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                               <div className="flex items-center gap-3">
                                 {milestone.status === 'completed' ? (
@@ -907,7 +907,7 @@ export default function ContractsPage() {
                               </div>
                               {milestone.value && (
                                 <span className="text-sm font-medium text-gray-900">
-                                  ${milestone.value.toLocaleString()}
+                                  ${(milestone.value ?? 0).toLocaleString()}
                                 </span>
                               )}
                             </div>
@@ -985,14 +985,14 @@ export default function ContractsPage() {
                       </>
                       )}
                     </div>
-                    {contract.history && contract.history.length > 0 && (
+                    {contract.history && (contract.history ?? []).length > 0 && (
                       <div>
                         <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
                           <Activity className="h-4 w-4" />
                           History
                         </h4>
                         <ul className="space-y-1 text-xs text-gray-600">
-                          {contract.history.map((h, i) => (
+                          {(contract.history ?? []).map((h, i) => (
                             <li key={i}>
                               <span className="font-medium capitalize">{h.action}</span> by {h.by} on{' '}
                               {h.at.slice(0, 10)}

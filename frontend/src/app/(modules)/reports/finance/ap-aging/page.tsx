@@ -62,7 +62,7 @@ export default function APAgingReport() {
                     <h1 className="text-3xl font-bold mb-2">Accounts Payable Aging</h1>
                     <p className="text-gray-600">Track vendor payments and overdue bills</p>
                 </div>
-                <Button variant="outline" onClick={() => exportToCsv('ap-aging', data.agingBuckets)} disabled={data.agingBuckets.length === 0}><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportToCsv('ap-aging', data.agingBuckets)} disabled={(data.agingBuckets ?? []).length === 0}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
@@ -91,7 +91,7 @@ export default function APAgingReport() {
                 <CardHeader><CardTitle>Aging Analysis - Click buckets to drill down</CardTitle></CardHeader>
                 <CardContent>
                     <div className="space-y-2">
-                        {data.agingBuckets.map((bucket, idx) => (
+                        {(data.agingBuckets ?? []).map((bucket, idx) => (
                             <div
                                 key={idx}
                                 className="cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
@@ -129,15 +129,15 @@ export default function APAgingReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.topVendors.map((vendor, idx) => (
+                            {(data.topVendors ?? []).map((vendor, idx) => (
                                 <ClickableTableRow
                                     key={idx}
                                     onClick={() => router.push(`/reports/procurement/vendor-performance/vendor?id=${vendor.id}`)}
                                 >
                                     <td className="px-4 py-3 text-sm font-medium">{vendor.vendor}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-green-600">₹{vendor.current.toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-red-600">₹{vendor.overdue.toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-sm text-right font-bold">₹{vendor.total.toLocaleString()}</td>
+                                    <td className="px-4 py-3 text-sm text-right text-green-600">₹{(vendor.current ?? 0).toLocaleString()}</td>
+                                    <td className="px-4 py-3 text-sm text-right text-red-600">₹{(vendor.overdue ?? 0).toLocaleString()}</td>
+                                    <td className="px-4 py-3 text-sm text-right font-bold">₹{(vendor.total ?? 0).toLocaleString()}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>

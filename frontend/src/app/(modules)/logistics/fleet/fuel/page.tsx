@@ -156,10 +156,10 @@ export default function FleetFuelPage() {
   const anomalies = fuelRecords.filter(r => r.anomalyDetected).length;
 
   const filteredRecords = fuelRecords.filter(record => {
-    const matchesSearch = record.fuelId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         record.vehicleNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         record.driverName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         record.location.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (record.fuelId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (record.vehicleNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (record.driverName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (record.location ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesVehicle = selectedVehicle === 'all' || record.vehicleNumber === selectedVehicle;
     const matchesFuelType = selectedFuelType === 'all' || record.fuelType === selectedFuelType;
     const matchesStatus = selectedStatus === 'all' || record.status === selectedStatus;
@@ -316,7 +316,7 @@ export default function FleetFuelPage() {
                   <td className="px-3 py-2">
                     <div className="font-medium text-gray-900">{record.vehicleNumber}</div>
                     <div className="text-sm text-gray-600">{record.vehicleType}</div>
-                    <div className="text-xs text-gray-500">ODO: {record.odometer.toLocaleString()} km</div>
+                    <div className="text-xs text-gray-500">ODO: {(record.odometer ?? 0).toLocaleString()} km</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="text-sm text-gray-900">{record.driverName}</div>
@@ -326,13 +326,13 @@ export default function FleetFuelPage() {
                   </td>
                   <td className="px-3 py-2">
                     <div className="text-sm font-medium text-gray-900">
-                      {record.quantity.toFixed(1)} L {record.fuelType.toUpperCase()}
+                      {Number(record.quantity ?? 0).toFixed(1)} L {(record.fuelType ?? '').toUpperCase()}
                     </div>
                     <div className="text-xs text-gray-600">
-                      ₹{record.unitPrice.toFixed(2)}/L
+                      ₹{Number(record.unitPrice ?? 0).toFixed(2)}/L
                     </div>
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getFillTypeColor(record.fillType)}`}>
-                      {record.fillType.replace('-', ' ').toUpperCase()}
+                      {(record.fillType ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2">
@@ -352,7 +352,7 @@ export default function FleetFuelPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900">
-                      {record.fuelEfficiency.toFixed(1)} km/L
+                      {Number(record.fuelEfficiency ?? 0).toFixed(1)} km/L
                     </div>
                     <div className={`flex items-center space-x-1 text-xs ${getEfficiencyColor(record.efficiencyVariance)}`}>
                       {record.efficiencyVariance >= 0 ? (
@@ -371,15 +371,15 @@ export default function FleetFuelPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900">
-                      ₹{record.totalCost.toLocaleString()}
+                      ₹{(record.totalCost ?? 0).toLocaleString()}
                     </div>
                     <div className="text-xs text-gray-500">
-                      {record.paymentMethod.toUpperCase()}
+                      {(record.paymentMethod ?? '').toUpperCase()}
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(record.status)}`}>
-                      {record.status.toUpperCase()}
+                      {(record.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

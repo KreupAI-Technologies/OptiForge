@@ -101,7 +101,7 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
 
   const filteredRules = rules.filter((rule) => {
     const matchesSearch =
-      rule.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (rule.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       rule.description?.toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesFilter =
@@ -230,7 +230,7 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
                                 : 'bg-yellow-100 text-yellow-700'
                             }`}
                           >
-                            {rule.status.toUpperCase()}
+                            {(rule.status ?? '').toUpperCase()}
                           </span>
                         </div>
 
@@ -242,7 +242,7 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
                         <div className="mb-3">
                           <p className="text-xs font-semibold text-gray-700 mb-2">Conditions:</p>
                           <div className="flex flex-wrap gap-2">
-                            {rule.conditions.map((condition, idx) => (
+                            {(rule.conditions ?? []).map((condition, idx) => (
                               <div key={condition.id} className="flex items-center space-x-2">
                                 {idx > 0 && (
                                   <span className="text-xs font-bold text-purple-600">
@@ -261,7 +261,7 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
                         <div className="mb-3">
                           <p className="text-xs font-semibold text-gray-700 mb-2">Actions:</p>
                           <div className="flex flex-wrap gap-2">
-                            {rule.actions.map((action, idx) => (
+                            {(rule.actions ?? []).map((action, idx) => (
                               <div key={idx} className="px-2 py-1 bg-green-50 text-green-700 rounded text-xs">
                                 {action.type}: {action.value}
                                 {action.applyTo && ` → ${action.applyTo}`}

@@ -32,7 +32,7 @@ export function InvoicePartyPicker({
   useEffect(() => {
     let cancelled = false;
     InvoiceService.getParties(side)
-      .then((rows) => !cancelled && setParties(rows.sort((a, b) => a.name.localeCompare(b.name))))
+      .then((rows) => !cancelled && setParties(rows.sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))))
       .catch((e) => !cancelled && setError(e instanceof Error ? e.message : String(e)))
       .finally(() => !cancelled && setLoading(false));
     return () => {

@@ -107,7 +107,7 @@ export function InvoiceDetail({ id }: { id: string }) {
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 text-left text-gray-600"><tr><th className="px-3 py-2">Line</th><th className="px-3 py-2">Kind</th><th className="px-3 py-2">Qty</th><th className="px-3 py-2">Rate</th><th className="px-3 py-2">Amount</th></tr></thead>
           <tbody>
-            {inv.items.map((l, i) => (
+            {(inv.items ?? []).map((l, i) => (
               <tr key={i} className="border-t"><td className="px-3 py-2">{l.description}{l.partNumber && <span className="text-xs text-gray-500"> ({l.partNumber})</span>}</td><td className="px-3 py-2 capitalize">{l.kind}</td><td className="px-3 py-2">{l.quantity}</td><td className="px-3 py-2">{fmtMoney(l.unitPrice)}</td><td className="px-3 py-2">{fmtMoney(l.amount)}</td></tr>
             ))}
           </tbody>

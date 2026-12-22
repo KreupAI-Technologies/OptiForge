@@ -68,7 +68,7 @@ export default function Page() {
               <dd className="font-medium text-gray-900">{p.timeToFill !== null ? `${p.timeToFill} days` : '—'}</dd>
               <dt className="text-gray-600">Successors</dt>
               <dd className="font-medium text-gray-900">
-                {p.successors.length} ({p.readySuccessors} within a year)
+                {(p.successors ?? []).length} ({p.readySuccessors} within a year)
               </dd>
               <dt className="text-gray-600">Vacancy reason</dt>
               <dd className="font-medium text-gray-900 capitalize">
@@ -76,21 +76,21 @@ export default function Page() {
                 {p.retirementDate ? ` · retires ${p.retirementDate}` : ''}
               </dd>
             </dl>
-            {p.keyResponsibilities.length > 0 && (
+            {(p.keyResponsibilities ?? []).length > 0 && (
               <div className="mt-2">
                 <p className="text-xs font-medium uppercase text-gray-500">Key responsibilities</p>
                 <ul className="list-disc pl-5 text-sm text-gray-700">
-                  {p.keyResponsibilities.map((k) => (
+                  {(p.keyResponsibilities ?? []).map((k) => (
                     <li key={k}>{k}</li>
                   ))}
                 </ul>
               </div>
             )}
-            {p.risk.actions.length > 0 && (
+            {(p.risk.actions ?? []).length > 0 && (
               <div className="mt-2 rounded bg-orange-50 p-2">
                 <p className="text-xs font-medium uppercase text-orange-700">Risk factors</p>
                 <ul className="list-disc pl-5 text-sm text-orange-900">
-                  {p.risk.actions.map((a) => (
+                  {(p.risk.actions ?? []).map((a) => (
                     <li key={a}>{a}</li>
                   ))}
                 </ul>

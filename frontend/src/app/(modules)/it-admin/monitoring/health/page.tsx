@@ -30,7 +30,7 @@ export default function SystemHealthPage() {
     return () => clearInterval(t);
   }, [load]);
 
-  const categories = data ? [...new Set(data.checks.map((c) => c.category))] : [];
+  const categories = data ? [...new Set((data.checks ?? []).map((c) => c.category))] : [];
 
   return (
     <div className="p-6 max-w-[1600px] space-y-4">
@@ -68,7 +68,7 @@ export default function SystemHealthPage() {
             <span className="text-sm text-gray-700">Overall</span>
             <StatusBadge status={data.status} />
             <span className="text-sm text-gray-600">
-              {data.checks.filter((c) => c.status === 'healthy').length} of {data.checks.length} checks healthy
+              {(data.checks ?? []).filter((c) => c.status === 'healthy').length} of {(data.checks ?? []).length} checks healthy
             </span>
           </div>
 

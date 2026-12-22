@@ -129,7 +129,7 @@ export default function ResourceCapacityPage() {
   const utilizationChartData: UtilizationData[] = resources.map((resource) => {
     const allocated = calculateUtilization(resource)
     return {
-      name: resource.name.split(' ')[0],
+      name: (resource.name ?? '').split(' ')[0],
       allocated,
       available: resource.availability - allocated,
       utilizationRate: allocated,
@@ -140,8 +140,8 @@ export default function ResourceCapacityPage() {
 
   const filteredResources = resources.filter((resource) => {
     const matchesSearch =
-      resource.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      resource.role.toLowerCase().includes(searchQuery.toLowerCase())
+      (resource.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (resource.role ?? '').toLowerCase().includes(searchQuery.toLowerCase())
     const matchesSkill = skillFilter === 'all' || resource.skills.includes(skillFilter)
     return matchesSearch && matchesSkill
   })
@@ -374,16 +374,16 @@ export default function ResourceCapacityPage() {
                               {skill}
                             </span>
                           ))}
-                          {resource.skills.length > 2 && (
+                          {(resource.skills ?? []).length > 2 && (
                             <span className="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">
-                              +{resource.skills.length - 2}
+                              +{(resource.skills ?? []).length - 2}
                             </span>
                           )}
                         </div>
                       </td>
                       <td className="px-3 py-2">
                         <div className="space-y-2">
-                          {resource.allocations.map((alloc) => (
+                          {(resource.allocations ?? []).map((alloc) => (
                             <div key={alloc.projectId} className="flex items-center gap-2">
                               <div
                                 className="w-3 h-3 rounded"

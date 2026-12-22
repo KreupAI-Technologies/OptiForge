@@ -181,9 +181,9 @@ export default function NumberSeriesMasterPage() {
   const filteredData = useMemo(() => {
     return numberSeries.filter(series => {
       const matchesSearch =
-        series.seriesName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        series.seriesCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        series.documentType.toLowerCase().includes(searchTerm.toLowerCase());
+        (series.seriesName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (series.seriesCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (series.documentType ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesModule = filterModule === 'all' || series.module === filterModule;
 

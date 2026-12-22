@@ -249,10 +249,10 @@ export default function ViewTerritoryPage() {
                     {territory.code}
                   </span>
                   <span className={`px-3 py-1 text-sm font-medium rounded ${getTypeColor(territory.type)}`}>
-                    {territory.type.replace('_', ' ').toUpperCase()}
+                    {(territory.type ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                   <span className={`px-3 py-1 text-sm font-medium rounded ${getStatusColor(territory.status)}`}>
-                    {territory.status.toUpperCase()}
+                    {(territory.status ?? '').toUpperCase()}
                   </span>
                 </div>
                 <p className="text-gray-600">{territory.description}</p>
@@ -409,7 +409,7 @@ export default function ViewTerritoryPage() {
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-700 mb-1">Countries</p>
                       <div className="flex flex-wrap gap-2">
-                        {territory.coverage.countries.map((country) => (
+                        {(territory.coverage.countries ?? []).map((country) => (
                           <span
                             key={country}
                             className="px-3 py-1 bg-blue-50 text-blue-700 text-sm rounded-full"
@@ -428,7 +428,7 @@ export default function ViewTerritoryPage() {
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-700 mb-1">States/Provinces</p>
                       <div className="flex flex-wrap gap-2">
-                        {territory.coverage.states.map((state) => (
+                        {(territory.coverage.states ?? []).map((state) => (
                           <span
                             key={state}
                             className="px-3 py-1 bg-purple-50 text-purple-700 text-sm rounded-full"
@@ -447,7 +447,7 @@ export default function ViewTerritoryPage() {
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-700 mb-1">Major Cities</p>
                       <div className="flex flex-wrap gap-2">
-                        {territory.coverage.cities.map((city) => (
+                        {(territory.coverage.cities ?? []).map((city) => (
                           <span
                             key={city}
                             className="px-3 py-1 bg-green-50 text-green-700 text-sm rounded-full"
@@ -466,7 +466,7 @@ export default function ViewTerritoryPage() {
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-700 mb-1">Industries</p>
                       <div className="flex flex-wrap gap-2">
-                        {territory.coverage.industries.map((industry) => (
+                        {(territory.coverage.industries ?? []).map((industry) => (
                           <span
                             key={industry}
                             className="px-3 py-1 bg-orange-50 text-orange-700 text-sm rounded-full"
@@ -485,7 +485,7 @@ export default function ViewTerritoryPage() {
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-700 mb-1">Account Sizes</p>
                       <div className="flex flex-wrap gap-2">
-                        {territory.coverage.accountSizes.map((size) => (
+                        {(territory.coverage.accountSizes ?? []).map((size) => (
                           <span
                             key={size}
                             className="px-3 py-1 bg-gray-50 text-gray-700 text-sm rounded-full"
@@ -545,13 +545,13 @@ export default function ViewTerritoryPage() {
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Territory Type</p>
                   <span className={`inline-flex px-3 py-1 text-sm font-medium rounded ${getTypeColor(territory.type)}`}>
-                    {territory.type.replace('_', ' ').toUpperCase()}
+                    {(territory.type ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Status</p>
                   <span className={`inline-flex px-3 py-1 text-sm font-medium rounded ${getStatusColor(territory.status)}`}>
-                    {territory.status.toUpperCase()}
+                    {(territory.status ?? '').toUpperCase()}
                   </span>
                 </div>
                 <div className="pt-3 border-t border-gray-200">

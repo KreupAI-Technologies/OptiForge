@@ -68,7 +68,7 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
                     category: data.category ?? 'procurement',
                     type: data.type ?? 'sequential',
                     steps: Array.isArray(data.steps)
-                        ? data.steps.map((s: any, i: number) => ({
+                        ? (data.steps ?? []).map((s: any, i: number) => ({
                             stepNumber: s.stepNumber ?? s.order ?? i + 1,
                             name: s.name ?? '',
                             approverRole: s.approverRole ?? s.assigneeName ?? '',
@@ -89,7 +89,7 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
 
     const addStep = () => {
         const newStep: TemplateStep = {
-            stepNumber: template.steps.length + 1,
+            stepNumber: (template.steps ?? []).length + 1,
             name: '',
             approverRole: '',
             slaHours: 24,
@@ -101,7 +101,7 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
     };
 
     const removeStep = (index: number) => {
-        const updatedSteps = template.steps.filter((_, i) => i !== index);
+        const updatedSteps = (template.steps ?? []).filter((_, i) => i !== index);
         // Renumber steps
         const renumbered = updatedSteps.map((step, idx) => ({
             ...step,
@@ -114,7 +114,7 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
     };
 
     const updateStep = (index: number, field: keyof TemplateStep, value: any) => {
-        const updatedSteps = template.steps.map((step, idx) => {
+        const updatedSteps = (template.steps ?? []).map((step, idx) => {
             if (idx === index) {
                 return { ...step, [field]: value };
             }
@@ -128,7 +128,7 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
 
     const moveStep = (index: number, direction: 'up' | 'down') => {
         if (direction === 'up' && index === 0) return;
-        if (direction === 'down' && index === template.steps.length - 1) return;
+        if (direction === 'down' && index === (template.steps ?? []).length - 1) return;
 
         const newSteps = [...template.steps];
         const targetIndex = direction === 'up' ? index - 1 : index + 1;
@@ -157,7 +157,7 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
                 setError('Template name is required');
                 return;
             }
-            if (template.steps.length === 0) {
+            if ((template.steps ?? []).length === 0) {
                 setError('At least one step is required');
                 return;
             }
@@ -166,7 +166,7 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
                 name: template.name,
                 description: template.description,
                 category: template.category,
-                steps: template.steps.map((s) => ({ ...s, order: s.stepNumber })),
+                steps: (template.steps ?? []).map((s) => ({ ...s, order: s.stepNumber })),
             };
 
             if (isEditMode) {
@@ -305,7 +305,7 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
                     </div>
                 </CardHeader>
                 <CardContent>
-                    {template.steps.length === 0 ? (
+                    {(template.steps ?? []).length === 0 ? (
                         <div className="text-center py-8 text-gray-500">
                             <p>No steps defined yet.</p>
                             <Button onClick={addStep} variant="outline" className="mt-4">
@@ -315,7 +315,7 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
                         </div>
                     ) : (
                         <div className="space-y-2">
-                            {template.steps.map((step, index) => (
+                            {(template.steps ?? []).map((step, index) => (
                                 <Card key={index} className="border-2">
                                     <CardContent className="pt-6">
                                         <div className="flex gap-2">
@@ -338,7 +338,7 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
                                                         variant="ghost"
                                                         size="sm"
                                                         onClick={() => moveStep(index, 'down')}
-                                                        disabled={index === template.steps.length - 1}
+                                                        disabled={index === (template.steps ?? []).length - 1}
                                                     >
                                                         ↓
                                                     </Button>

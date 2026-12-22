@@ -138,7 +138,7 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
   const filteredRequests = requests.filter((req) => {
     if (filter === 'all') return true;
     if (filter === 'my-approvals' && currentUserRole) {
-      return req.approvers.some((a) => a.role === currentUserRole && a.status === 'pending');
+      return (req.approvers ?? []).some((a) => a.role === currentUserRole && a.status === 'pending');
     }
     return req.status === filter;
   });
@@ -149,7 +149,7 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
     approved: requests.filter((r) => r.status === 'approved').length,
     rejected: requests.filter((r) => r.status === 'rejected').length,
     myPending: currentUserRole
-      ? requests.filter((r) => r.approvers.some((a) => a.role === currentUserRole && a.status === 'pending')).length
+      ? requests.filter((r) => (r.approvers ?? []).some((a) => a.role === currentUserRole && a.status === 'pending')).length
       : 0,
   };
 
@@ -246,7 +246,7 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
                 const statusConfig = getStatusConfig(request.status);
                 const StatusIcon = statusConfig.icon;
                 const isExpanded = expandedRequests.has(request.id);
-                const canApprove = currentUserRole && request.approvers.some((a) => a.role === currentUserRole && a.status === 'pending');
+                const canApprove = currentUserRole && (request.approvers ?? []).some((a) => a.role === currentUserRole && a.status === 'pending');
 
                 return (
                   <div key={request.id} className="bg-white border-2 border-gray-200 rounded-lg hover:shadow-lg transition-all">
@@ -267,7 +267,7 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
                             <div className="grid grid-cols-3 gap-2 mb-3">
                               <div>
                                 <p className="text-xs text-gray-500">Estimate Value</p>
-                                <p className="text-sm font-bold text-gray-900">${request.estimateValue.toLocaleString()}</p>
+                                <p className="text-sm font-bold text-gray-900">${(request.estimateValue ?? 0).toLocaleString()}</p>
                               </div>
                               <div>
                                 <p className="text-xs text-gray-500">Margin</p>
@@ -283,7 +283,7 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
 
                             {/* Approval Chain */}
                             <div className="flex items-center space-x-2 mb-2">
-                              {request.approvers.map((approver, idx) => (
+                              {(request.approvers ?? []).map((approver, idx) => (
                                 <div key={approver.id} className="flex items-center">
                                   {idx > 0 && <ArrowRight className="h-3 w-3 text-gray-400 mx-1" />}
                                   <div
@@ -384,7 +384,7 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
                       <div className="border-t border-gray-200 p-3 bg-gray-50">
                         <h4 className="text-sm font-semibold text-gray-900 mb-3">Approver Details</h4>
                         <div className="space-y-2">
-                          {request.approvers.map((approver) => (
+                          {(request.approvers ?? []).map((approver) => (
                             <div key={approver.id} className="flex items-start space-x-3 bg-white p-3 rounded border border-gray-200">
                               <div
                                 className={`w-8 h-8 rounded-full flex items-center justify-center ${
@@ -471,7 +471,7 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
                       <div className="bg-blue-50 border border-blue-200 rounded p-3 mb-3">
                         <p className="text-xs font-semibold text-blue-900">Condition:</p>
                         <p className="text-sm text-blue-800">
-                          When {threshold.condition.type.replace('_', ' ')} {threshold.condition.operator.replace('_', ' ')}{' '}
+                          When {(threshold.condition.type ?? '').replace('_', ' ')} {(threshold.condition.operator ?? '').replace('_', ' ')}{' '}
                           {Array.isArray(threshold.condition.value)
                             ? `${threshold.condition.value[0]} and ${threshold.condition.value[1]}`
                             : threshold.condition.value}
@@ -480,7 +480,7 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
 
                       <div className="flex items-center space-x-2">
                         <span className="text-xs font-semibold text-gray-700">Required Approvers:</span>
-                        {threshold.requiredApprovers.map((req, idx) => (
+                        {(threshold.requiredApprovers ?? []).map((req, idx) => (
                           <div key={idx} className="flex items-center space-x-1">
                             {idx > 0 && <ArrowRight className="h-3 w-3 text-gray-400" />}
                             <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-semibold">

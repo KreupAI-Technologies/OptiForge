@@ -73,7 +73,7 @@ export function InstallationActionDialog({
   const [issue, setIssue] = useState(inst.hasIssues);
   const [issueText, setIssueText] = useState(inst.issueDescription ?? '');
   // complete
-  const [serials, setSerials] = useState<string[]>(inst.equipmentItems.map((i) => i.serialNumber ?? ''));
+  const [serials, setSerials] = useState<string[]>((inst.equipmentItems ?? []).map((i) => i.serialNumber ?? ''));
   const [report, setReport] = useState(inst.installationReport ?? '');
   const [config, setConfig] = useState(inst.configurationDone ?? '');
   // handover
@@ -294,7 +294,7 @@ export function InstallationActionDialog({
               </tr>
             </thead>
             <tbody>
-              {inst.equipmentItems.map((it, idx) => (
+              {(inst.equipmentItems ?? []).map((it, idx) => (
                 <tr key={idx} className="border-t">
                   <td className="py-1">{it.productName}</td>
                   <td>{it.quantity}</td>

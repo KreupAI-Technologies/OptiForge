@@ -278,12 +278,12 @@ export default function DepartmentReportPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <Calendar className="w-4 h-4" /> Total Leaves
           </div>
-          <div className="text-2xl font-bold text-blue-600">{overallStats.totalLeaves.toLocaleString()}</div>
+          <div className="text-2xl font-bold text-blue-600">{(overallStats.totalLeaves ?? 0).toLocaleString()}</div>
           <div className="text-xs text-gray-500 mt-1">days taken</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Utilization</div>
-          <div className="text-2xl font-bold text-orange-600">{overallStats.avgUtilization.toFixed(1)}%</div>
+          <div className="text-2xl font-bold text-orange-600">{Number(overallStats.avgUtilization ?? 0).toFixed(1)}%</div>
           <div className="text-xs text-gray-500 mt-1">across all depts</div>
         </div>
         <div className="bg-white rounded-lg border p-3">

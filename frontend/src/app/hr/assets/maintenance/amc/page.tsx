@@ -96,7 +96,7 @@ export default function Page() {
       numberOfAssets: String(contract.numberOfAssets),
       contractValue: String(contract.contractValue),
       paymentTerms: contract.paymentTerms,
-      coverage: contract.coverage.join(', '),
+      coverage: (contract.coverage ?? []).join(', '),
       responseTime: contract.responseTime,
       location: contract.location,
       contactPerson: contract.contactPerson,
@@ -416,10 +416,10 @@ export default function Page() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[contract.assetCategory]}`}>
-                      {contract.assetCategory.charAt(0).toUpperCase() + contract.assetCategory.slice(1)}
+                      {(contract.assetCategory ?? '').charAt(0).toUpperCase() + contract.assetCategory.slice(1)}
                     </span>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[contract.status]}`}>
-                      {contract.status === 'expiring_soon' ? 'Expiring Soon' : contract.status === 'pending_renewal' ? 'Pending Renewal' : contract.status.charAt(0).toUpperCase() + contract.status.slice(1)}
+                      {contract.status === 'expiring_soon' ? 'Expiring Soon' : contract.status === 'pending_renewal' ? 'Pending Renewal' : (contract.status ?? '').charAt(0).toUpperCase() + contract.status.slice(1)}
                     </span>
                     {contract.status === 'active' && daysLeft <= 90 && (
                       <span className="px-2 py-1 text-xs font-semibold rounded bg-yellow-50 text-yellow-700 flex items-center gap-1">
@@ -431,7 +431,7 @@ export default function Page() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Contract Value</p>
-                  <p className="text-2xl font-bold text-blue-600">₹{contract.contractValue.toLocaleString('en-IN')}</p>
+                  <p className="text-2xl font-bold text-blue-600">₹{(contract.contractValue ?? 0).toLocaleString('en-IN')}</p>
                   <p className="text-xs text-gray-600 mt-1">{paymentTermsLabel[contract.paymentTerms]}</p>
                 </div>
               </div>
@@ -458,7 +458,7 @@ export default function Page() {
               <div className="mb-2">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-2">Coverage</p>
                 <div className="flex flex-wrap gap-2">
-                  {contract.coverage.map((item, idx) => (
+                  {(contract.coverage ?? []).map((item, idx) => (
                     <span key={idx} className="flex items-center gap-1 px-3 py-1 bg-green-50 text-green-700 text-xs rounded-full border border-green-200">
                       <CheckCircle className="h-3 w-3" />
                       {item}
@@ -545,7 +545,7 @@ export default function Page() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase">Contract Value</p>
-                  <p className="font-semibold text-gray-900">₹{detailContract.contractValue.toLocaleString('en-IN')}</p>
+                  <p className="font-semibold text-gray-900">₹{(detailContract.contractValue ?? 0).toLocaleString('en-IN')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase">Payment Terms</p>
@@ -585,7 +585,7 @@ export default function Page() {
                 </div>
                 <div className="col-span-2">
                   <p className="text-xs text-gray-500 uppercase">Coverage</p>
-                  <p className="font-semibold text-gray-900">{detailContract.coverage.join(', ')}</p>
+                  <p className="font-semibold text-gray-900">{(detailContract.coverage ?? []).join(', ')}</p>
                 </div>
                 {detailContract.remarks && (
                   <div className="col-span-2">

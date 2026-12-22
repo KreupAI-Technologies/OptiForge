@@ -55,9 +55,9 @@ export default function EditPricingRulePage() {
           validFrom: (r.validFrom ?? prev.validFrom ?? '').toString().slice(0, 10),
           validUntil: r.validUntil ? r.validUntil.toString().slice(0, 10) : prev.validUntil,
         }));
-        if (Array.isArray(r.conditions) && r.conditions.length > 0) setConditions(r.conditions);
-        if (Array.isArray(r.applicableProducts) && r.applicableProducts.length > 0) setApplicableProducts(r.applicableProducts);
-        if (Array.isArray(r.applicableCustomers) && r.applicableCustomers.length > 0) setApplicableCustomers(r.applicableCustomers);
+        if (Array.isArray(r.conditions) && (r.conditions ?? []).length > 0) setConditions(r.conditions);
+        if (Array.isArray(r.applicableProducts) && (r.applicableProducts ?? []).length > 0) setApplicableProducts(r.applicableProducts);
+        if (Array.isArray(r.applicableCustomers) && (r.applicableCustomers ?? []).length > 0) setApplicableCustomers(r.applicableCustomers);
         setStats({
           usageCount: Number(r.usageCount ?? 0),
           totalSavings: Number(r.totalSavings ?? 0),
@@ -521,7 +521,7 @@ export default function EditPricingRulePage() {
                     <div className="text-sm text-gray-600 mb-1">Rule Type</div>
                     <div className="flex items-center gap-2 text-gray-900">
                       {getRuleTypeIcon(formData.ruleType)}
-                      <span className="capitalize">{formData.ruleType.replace('-', ' ')}</span>
+                      <span className="capitalize">{(formData.ruleType ?? '').replace('-', ' ')}</span>
                     </div>
                   </div>
 

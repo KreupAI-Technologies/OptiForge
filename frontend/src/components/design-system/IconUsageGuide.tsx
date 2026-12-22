@@ -142,7 +142,7 @@ const IconUsageGuide: React.FC<IconUsageGuideProps> = ({ className = '' }) => {
 
   const filteredIcons = icons.filter(icon => {
     const matchesCategory = selectedCategory === 'all' || icon.category === selectedCategory;
-    const matchesSearch = icon.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (icon.name ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 

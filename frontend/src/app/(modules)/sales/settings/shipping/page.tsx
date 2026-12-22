@@ -437,7 +437,7 @@ export default function ShippingSettingsPage() {
                   </div>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(method.type)}`}>
-                  {method.type.replace('-', ' ').toUpperCase()}
+                  {(method.type ?? '').replace('-', ' ').toUpperCase()}
                 </span>
               </div>
 
@@ -479,7 +479,7 @@ export default function ShippingSettingsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs text-green-700 mb-1 font-medium">Free Shipping Above</p>
-                      <p className="font-bold text-green-900">₹{method.freeShippingThreshold.toLocaleString('en-IN')}</p>
+                      <p className="font-bold text-green-900">₹{(method.freeShippingThreshold ?? 0).toLocaleString('en-IN')}</p>
                     </div>
                     <DollarSign className="h-6 w-6 text-green-600" />
                   </div>
@@ -490,7 +490,7 @@ export default function ShippingSettingsPage() {
               <div className="mb-2">
                 <p className="text-xs text-gray-600 mb-2 font-medium">Delivery Zones:</p>
                 <div className="flex flex-wrap gap-2">
-                  {method.zones.map((zone, index) => (
+                  {(method.zones ?? []).map((zone, index) => (
                     <span key={index} className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs flex items-center gap-1">
                       <MapPin className="h-3 w-3" />
                       {zone}
@@ -503,7 +503,7 @@ export default function ShippingSettingsPage() {
               <div className="mb-2">
                 <p className="text-xs text-gray-600 mb-2 font-medium">Applicable Products:</p>
                 <div className="flex flex-wrap gap-2">
-                  {method.applicableProducts.map((product, index) => (
+                  {(method.applicableProducts ?? []).map((product, index) => (
                     <span key={index} className="px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs flex items-center gap-1">
                       <Package className="h-3 w-3" />
                       {product}
@@ -526,7 +526,7 @@ export default function ShippingSettingsPage() {
               <div className="mb-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-gray-600 font-medium">Total Shipments</p>
-                  <p className="font-semibold text-gray-900">{method.usageCount.toLocaleString('en-IN')}</p>
+                  <p className="font-semibold text-gray-900">{(method.usageCount ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               </div>
 

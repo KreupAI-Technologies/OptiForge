@@ -55,9 +55,9 @@ export function InstallationForm({ existing }: { existing?: Installation }) {
     e.preventDefault();
     setError(null);
     const equipmentItems = rows
-      .filter((r) => r.productName.trim())
+      .filter((r) => (r.productName ?? '').trim())
       .map((r) => ({
-        productName: r.productName.trim(),
+        productName: (r.productName ?? '').trim(),
         productCode: opt(r.productCode),
         quantity: Math.max(1, Number(r.quantity) || 1),
         serialNumber: opt(r.serialNumber),
@@ -65,7 +65,7 @@ export function InstallationForm({ existing }: { existing?: Installation }) {
       }));
     if (!equipmentItems.length) return setError('Add at least one unit of equipment');
     const body: InstallationInput = {
-      installationAddress: f.installationAddress.trim(),
+      installationAddress: (f.installationAddress ?? '').trim(),
       customerContact: opt(f.customerContact),
       customerPhone: opt(f.customerPhone),
       customerEmail: opt(f.customerEmail),

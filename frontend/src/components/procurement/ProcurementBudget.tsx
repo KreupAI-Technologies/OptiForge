@@ -418,7 +418,7 @@ const ProcurementBudget: React.FC = () => {
             ) : (
               <div className="space-y-1">
                 {[...budgetLines]
-                  .sort((a, b) => b.lastModified.localeCompare(a.lastModified))
+                  .sort((a, b) => (b.lastModified ?? '').localeCompare(a.lastModified ?? ''))
                   .slice(0, 4)
                   .map((l) => (
                     <div key={l.id} className="flex items-center gap-3 text-sm">
@@ -536,7 +536,7 @@ const ProcurementBudget: React.FC = () => {
                             style={{ width: `${Math.min(line.utilizationPercent, 100)}%` }}
                           ></div>
                         </div>
-                        <span className="text-sm text-gray-700">{line.utilizationPercent.toFixed(1)}%</span>
+                        <span className="text-sm text-gray-700">{Number(line.utilizationPercent ?? 0).toFixed(1)}%</span>
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{line.owner}</td>
@@ -649,7 +649,7 @@ const ProcurementBudget: React.FC = () => {
             <h4 className="font-semibold mb-2">Utilization by Category</h4>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={budgetLines.map(line => ({
-                name: line.category.split(' ')[0],
+                name: (line.category ?? '').split(' ')[0],
                 utilization: line.utilizationPercent,
                 target: 85
               }))} layout="vertical">
@@ -686,7 +686,7 @@ const ProcurementBudget: React.FC = () => {
                       <div className={`text-sm ${
                         line.variance > 0 ? 'text-red-600' : 'text-green-600'
                       }`}>
-                        {line.variance > 0 ? '+' : ''}{money(line.variance)} ({line.variance > 0 ? '+' : ''}{line.variancePercent.toFixed(1)}%)
+                        {line.variance > 0 ? '+' : ''}{money(line.variance)} ({line.variance > 0 ? '+' : ''}{Number(line.variancePercent ?? 0).toFixed(1)}%)
                       </div>
                     </div>
                   </div>
@@ -724,14 +724,14 @@ const ProcurementBudget: React.FC = () => {
                         </span>
                         <div>
                           <p className="font-medium text-sm">{line.category}</p>
-                          <p className="text-xs text-gray-500">{line.utilizationPercent.toFixed(1)}% utilized</p>
+                          <p className="text-xs text-gray-500">{Number(line.utilizationPercent ?? 0).toFixed(1)}% utilized</p>
                         </div>
                       </div>
                       <div className="text-right">
                         <p className={`text-sm font-bold ${line.variance > 0 ? 'text-red-600' : 'text-green-600'}`}>
                           {line.variance > 0 ? '+' : '-'}{money(Math.abs(line.variance))}
                         </p>
-                        <p className="text-xs text-gray-500">{line.variancePercent.toFixed(1)}%</p>
+                        <p className="text-xs text-gray-500">{Number(line.variancePercent ?? 0).toFixed(1)}%</p>
                       </div>
                     </div>
                   ))}
@@ -925,7 +925,7 @@ const ProcurementBudget: React.FC = () => {
                     <td className="py-2">{line.category}</td>
                     <td>{line.owner}</td>
                     <td>{line.department}</td>
-                    <td>${line.budgetAmount.toLocaleString()}</td>
+                    <td>${(line.budgetAmount ?? 0).toLocaleString()}</td>
                     <td>{line.utilizationPercent}%</td>
                     <td><span className={`px-2 py-0.5 rounded-full text-xs ${getStatusColor(line.status)}`}>{line.status}</span></td>
                   </tr>

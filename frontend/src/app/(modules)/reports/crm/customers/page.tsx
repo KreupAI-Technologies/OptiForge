@@ -110,7 +110,7 @@ export default function CustomerGrowthReport() {
                             <div className="flex justify-between items-start">
                                 <div>
                                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Customers</p>
-                                    <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">{data.totalCustomers.toLocaleString()}</p>
+                                    <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">{(data.totalCustomers ?? 0).toLocaleString()}</p>
                                 </div>
                                 <div className="p-2 bg-blue-50 rounded-lg">
                                     <Users className="w-5 h-5 text-blue-600" />

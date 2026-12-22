@@ -112,7 +112,7 @@ export default function AddContactPage() {
   };
 
   const removeTag = (tag: string) => {
-    updateFormData('tags', formData.tags.filter(t => t !== tag));
+    updateFormData('tags', (formData.tags ?? []).filter(t => t !== tag));
   };
 
   const handleSubmit = async () => {
@@ -666,7 +666,7 @@ export default function AddContactPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
                   <div className="flex flex-wrap gap-2 mb-3">
-                    {formData.tags.map(tag => (
+                    {(formData.tags ?? []).map(tag => (
                       <span
                         key={tag}
                         className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm"

@@ -106,9 +106,9 @@ export default function JobCostingListPage() {
   // Filter costings
   const filteredCostings = costings.filter(costing => {
     const matchesSearch =
-      costing.jobName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      costing.costSheetNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      costing.customer.toLowerCase().includes(searchTerm.toLowerCase());
+      (costing.jobName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (costing.costSheetNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (costing.customer ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'All' || costing.status === statusFilter;
     const matchesType = typeFilter === 'All' || costing.projectType === typeFilter;
     return matchesSearch && matchesStatus && matchesType;
@@ -236,7 +236,7 @@ export default function JobCostingListPage() {
             <div>
               <p className="text-sm text-gray-600">Avg Profit Margin</p>
               <p className="text-2xl font-bold text-purple-900 mt-1">
-                {stats.avgProfitMargin.toFixed(1)}%
+                {Number(stats.avgProfitMargin ?? 0).toFixed(1)}%
               </p>
             </div>
             <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
@@ -358,7 +358,7 @@ export default function JobCostingListPage() {
                       {costing.variance >= 0 ? '+' : ''}{formatCurrency(costing.variance)}
                     </div>
                     <div className={`text-xs ${costing.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {costing.variance >= 0 ? '+' : ''}{costing.variancePercent.toFixed(1)}%
+                      {costing.variance >= 0 ? '+' : ''}{Number(costing.variancePercent ?? 0).toFixed(1)}%
                     </div>
                   </td>
                   <td className="px-3 py-2">

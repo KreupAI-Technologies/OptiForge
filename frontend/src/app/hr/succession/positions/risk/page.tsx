@@ -78,9 +78,9 @@ export default function Page() {
                 </div>
               ))}
             </div>
-            {p.risk.actions.length > 0 && (
+            {(p.risk.actions ?? []).length > 0 && (
               <ul className="mt-2 list-disc pl-5 text-sm text-gray-700">
-                {p.risk.actions.map((a) => (
+                {(p.risk.actions ?? []).map((a) => (
                   <li key={a}>{a}</li>
                 ))}
               </ul>

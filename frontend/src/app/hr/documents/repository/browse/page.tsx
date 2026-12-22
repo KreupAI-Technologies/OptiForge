@@ -166,7 +166,7 @@ export default function BrowseRepositoryPage() {
             >
               <FolderOpen className="h-8 w-8 text-blue-600 flex-shrink-0" />
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-gray-900 truncate capitalize">{folder.name.replace(/_/g, ' ')}</h3>
+                <h3 className="font-semibold text-gray-900 truncate capitalize">{(folder.name ?? '').replace(/_/g, ' ')}</h3>
                 <p className="text-sm text-gray-600">{folder.fileCount} {folder.fileCount === 1 ? 'file' : 'files'}</p>
               </div>
             </div>

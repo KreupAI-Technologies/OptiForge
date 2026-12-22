@@ -161,13 +161,13 @@ function QuoteEditor() {
   const save = async (andSend: boolean) => {
     setError(null)
     if (!form.customerId) return setError('Select a customer')
-    const valid = lines.filter((l) => l.name.trim() && l.quantity > 0)
+    const valid = lines.filter((l) => (l.name ?? '').trim() && l.quantity > 0)
     if (!valid.length) return setError('Add at least one line with a name and quantity')
     if (valid.some((l) => !l.sku.trim())) return setError('Every line needs a SKU (pick a product or type one)')
     const items: QuoteLineInput[] = valid.map((l) => ({
       productId: l.productId,
-      sku: l.sku.trim(),
-      name: l.name.trim(),
+      sku: (l.sku ?? '').trim(),
+      name: (l.name ?? '').trim(),
       description: l.description || undefined,
       quantity: l.quantity,
       listPrice: l.listPrice,
@@ -396,7 +396,7 @@ function QuoteEditor() {
               <div className="flex justify-between"><dt className="text-gray-600">Shipping</dt><dd>{money(form.shippingAmount, form.currency)}</dd></div>
               <div className="flex justify-between border-t pt-2 font-semibold text-gray-900"><dt>Total</dt><dd>{money(totals.total, form.currency)}</dd></div>
               {totals.margin != null && (
-                <div className="flex justify-between text-xs text-gray-500"><dt>Margin</dt><dd>{totals.margin.toFixed(1)}%</dd></div>
+                <div className="flex justify-between text-xs text-gray-500"><dt>Margin</dt><dd>{Number(totals.margin ?? 0).toFixed(1)}%</dd></div>
               )}
             </dl>
             <p className="mt-3 text-xs text-gray-500">

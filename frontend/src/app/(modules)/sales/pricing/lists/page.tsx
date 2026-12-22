@@ -116,8 +116,8 @@ export default function PriceListsPage() {
 
   const filteredProducts = priceList.filter(product => {
     const matchesSearch =
-      product.productCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.productName.toLowerCase().includes(searchQuery.toLowerCase());
+      (product.productCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (product.productName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
 
@@ -283,10 +283,10 @@ export default function PriceListsPage() {
                       </span>
                     </td>
                     <td className="px-3 py-2 text-right">
-                      <span className="text-gray-600">₹{product.basePrice.toLocaleString('en-IN')}</span>
+                      <span className="text-gray-600">₹{(product.basePrice ?? 0).toLocaleString('en-IN')}</span>
                     </td>
                     <td className="px-3 py-2 text-right">
-                      <span className="font-semibold text-gray-900">₹{product.currentPrice.toLocaleString('en-IN')}</span>
+                      <span className="font-semibold text-gray-900">₹{(product.currentPrice ?? 0).toLocaleString('en-IN')}</span>
                     </td>
                     <td className="px-3 py-2 text-center">
                       {product.priceChange !== 0 ? (
@@ -397,9 +397,9 @@ export default function PriceListsPage() {
             rows={[
               ['Category', viewing.category],
               ['Unit', viewing.unit],
-              ['Base price', `₹${viewing.basePrice.toLocaleString('en-IN')}`],
-              ['Current price', `₹${viewing.currentPrice.toLocaleString('en-IN')}`],
-              ['Last change', viewing.priceChange ? `${viewing.priceChange > 0 ? '+' : ''}₹${viewing.priceChange.toLocaleString('en-IN')} (${viewing.priceChangePercent}%)` : 'None'],
+              ['Base price', `₹${(viewing.basePrice ?? 0).toLocaleString('en-IN')}`],
+              ['Current price', `₹${(viewing.currentPrice ?? 0).toLocaleString('en-IN')}`],
+              ['Last change', viewing.priceChange ? `${viewing.priceChange > 0 ? '+' : ''}₹${(viewing.priceChange ?? 0).toLocaleString('en-IN')} (${viewing.priceChangePercent}%)` : 'None'],
               ['Effective from', viewing.effectiveFrom ? String(viewing.effectiveFrom).slice(0, 10) : ''],
               ['Minimum order qty', viewing.moq || ''],
             ]}
@@ -425,7 +425,7 @@ export default function PriceListsPage() {
                   <tr key={i} className="border-t">
                     <td className="py-1">{b.minQuantity}{b.maxQuantity && b.maxQuantity < 1e9 ? `–${b.maxQuantity}` : '+'}</td>
                     <td className="py-1 text-right">{b.discountPercentage}%</td>
-                    <td className="py-1 text-right">{b.pricePerUnit !== undefined ? `₹${b.pricePerUnit.toLocaleString('en-IN')}` : '—'}</td>
+                    <td className="py-1 text-right">{b.pricePerUnit !== undefined ? `₹${(b.pricePerUnit ?? 0).toLocaleString('en-IN')}` : '—'}</td>
                   </tr>
                 ))}
               </tbody>

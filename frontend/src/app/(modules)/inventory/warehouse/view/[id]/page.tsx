@@ -73,7 +73,7 @@ export default function WarehouseViewPage({ params: paramsPromise }: { params: P
   const exportZones = () =>
     exportToCsv(
       `warehouse-${wh.warehouseCode || id}-zones`,
-      insights.zones.map((z) => ({
+      (insights.zones ?? []).map((z) => ({
         warehouse: wh.warehouseCode,
         zone: z.zone,
         locations: z.locations,
@@ -87,7 +87,7 @@ export default function WarehouseViewPage({ params: paramsPromise }: { params: P
 
   const tabs: { key: Tab; label: string }[] = [
     { key: 'overview', label: 'Overview' },
-    { key: 'zones', label: `Zones (${insights.zones.length})` },
+    { key: 'zones', label: `Zones (${(insights.zones ?? []).length})` },
     { key: 'stock', label: 'Stock' },
     { key: 'activity', label: 'Activity' },
   ];
@@ -164,11 +164,11 @@ export default function WarehouseViewPage({ params: paramsPromise }: { params: P
           <div className="space-y-4 lg:col-span-2">
             <div className="rounded-lg border border-gray-200 bg-white p-4">
               <h3 className="mb-3 font-semibold text-gray-900">Needs attention</h3>
-              {insights.attention.length === 0 ? (
+              {(insights.attention ?? []).length === 0 ? (
                 <p className="text-sm text-gray-500">Nothing to flag: no zone above 75% and no item below its reorder level.</p>
               ) : (
                 <div className="space-y-2">
-                  {insights.attention.map((a, i) => (
+                  {(insights.attention ?? []).map((a, i) => (
                     <div key={i} className={`flex gap-2 rounded-lg border p-3 text-sm ${severityTone[a.severity]}`}>
                       {a.severity === 'info' ? <Info className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />}
                       <div>
@@ -184,7 +184,7 @@ export default function WarehouseViewPage({ params: paramsPromise }: { params: P
             <div className="rounded-lg border border-gray-200 bg-white p-4">
               <h3 className="mb-3 font-semibold text-gray-900">Receipts and issues, last 6 months (quantity)</h3>
               <div className="flex h-40 items-end gap-3">
-                {insights.movement.monthly.map((m) => (
+                {(insights.movement.monthly ?? []).map((m) => (
                   <div key={m.month} className="flex flex-1 flex-col items-center gap-1">
                     <div className="flex h-32 w-full items-end justify-center gap-1">
                       <div className="w-1/3 rounded-t bg-green-500" style={{ height: `${(m.received / maxMonthly) * 100}%` }} title={`Received ${qty(m.received)}`} />
@@ -240,7 +240,7 @@ export default function WarehouseViewPage({ params: paramsPromise }: { params: P
 
       {tab === 'zones' && (
         <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-          {insights.zones.length === 0 ? (
+          {(insights.zones ?? []).length === 0 ? (
             <p className="p-6 text-sm text-gray-500">No storage locations are defined for this warehouse.</p>
           ) : (
             <table className="min-w-full text-sm">
@@ -256,7 +256,7 @@ export default function WarehouseViewPage({ params: paramsPromise }: { params: P
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {insights.zones.map((z) => (
+                {(insights.zones ?? []).map((z) => (
                   <tr key={z.zone}>
                     <td className="px-4 py-2 font-medium text-gray-900">{z.zone}</td>
                     <td className="px-4 py-2 text-right">{z.locations}</td>
@@ -284,7 +284,7 @@ export default function WarehouseViewPage({ params: paramsPromise }: { params: P
 
       {tab === 'stock' && (
         <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-          {insights.stock.byCategory.length === 0 ? (
+          {(insights.stock.byCategory ?? []).length === 0 ? (
             <p className="p-6 text-sm text-gray-500">No stock is held in this warehouse.</p>
           ) : (
             <table className="min-w-full text-sm">
@@ -298,7 +298,7 @@ export default function WarehouseViewPage({ params: paramsPromise }: { params: P
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {insights.stock.byCategory.map((c) => (
+                {(insights.stock.byCategory ?? []).map((c) => (
                   <tr key={c.category}>
                     <td className="px-4 py-2 font-medium text-gray-900">{c.category}</td>
                     <td className="px-4 py-2 text-right">{c.itemCount}</td>
@@ -329,7 +329,7 @@ export default function WarehouseViewPage({ params: paramsPromise }: { params: P
 
       {tab === 'activity' && (
         <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-          {insights.activity.length === 0 ? (
+          {(insights.activity ?? []).length === 0 ? (
             <p className="p-6 text-sm text-gray-500">No posted stock entries touch this warehouse yet.</p>
           ) : (
             <table className="min-w-full text-sm">
@@ -345,7 +345,7 @@ export default function WarehouseViewPage({ params: paramsPromise }: { params: P
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {insights.activity.map((a) => (
+                {(insights.activity ?? []).map((a) => (
                   <tr key={a.entryId}>
                     <td className="px-4 py-2 text-gray-600">{new Date(a.at).toLocaleString()}</td>
                     <td className="px-4 py-2">

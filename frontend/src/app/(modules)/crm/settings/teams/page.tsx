@@ -220,7 +220,7 @@ export default function TeamsPage() {
             wonDeals: Number(summaries?.[t.id]?.wonDeals ?? 0),
             avgWinRate: Number(summaries?.[t.id]?.avgWinRate ?? 0),
           },
-          territories: Array.isArray(t.territories) ? t.territories.map((x: any) => String(x)) : [],
+          territories: Array.isArray(t.territories) ? (t.territories ?? []).map((x: any) => String(x)) : [],
           createdAt: t.createdAt ?? '',
         }));
         const teamName = new Map(mapped.map((t) => [t.id, t.name]));
@@ -291,9 +291,9 @@ export default function TeamsPage() {
   }, [reloadKey]);
 
   const filteredMembers = members.filter(member => {
-    const matchesSearch = member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         member.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         member.team.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (member.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (member.email ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (member.team ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesRole = roleFilter === 'all' || member.role === roleFilter;
     const matchesStatus = statusFilter === 'all' || member.status === statusFilter;
     return matchesSearch && matchesRole && matchesStatus;
@@ -436,7 +436,7 @@ export default function TeamsPage() {
                         <div className="flex items-center gap-3 mb-2">
                           <h3 className="text-xl font-bold text-gray-900">{team.name}</h3>
                           <span className={`px-2 py-1 text-xs font-medium rounded ${getStatusColor(team.status)}`}>
-                            {team.status.toUpperCase()}
+                            {(team.status ?? '').toUpperCase()}
                           </span>
                         </div>
                         <p className="text-sm text-gray-600 mb-3">{team.description}</p>
@@ -451,7 +451,7 @@ export default function TeamsPage() {
                             <span><strong className="text-gray-900">{team.members}</strong> members</span>
                           </div>
                           <span>•</span>
-                          <span>Territories: <strong className="text-gray-900">{team.territories.join(', ')}</strong></span>
+                          <span>Territories: <strong className="text-gray-900">{(team.territories ?? []).join(', ')}</strong></span>
                         </div>
                       </div>
                     </div>
@@ -628,10 +628,10 @@ export default function TeamsPage() {
                           </div>
                           <div className="flex items-center gap-2 mb-2">
                             <span className={`px-2 py-0.5 text-xs font-medium rounded ${getRoleColor(member.role)}`}>
-                              {member.role.replace('_', ' ').toUpperCase()}
+                              {(member.role ?? '').replace('_', ' ').toUpperCase()}
                             </span>
                             <span className={`px-2 py-0.5 text-xs font-medium rounded ${getStatusColor(member.status)}`}>
-                              {member.status.replace('_', ' ').toUpperCase()}
+                              {(member.status ?? '').replace('_', ' ').toUpperCase()}
                             </span>
                           </div>
                           <p className="text-sm text-gray-600">{member.team}</p>
@@ -669,7 +669,7 @@ export default function TeamsPage() {
                         <p className={`text-lg font-bold ${
                           member.performance.quotaAttainment >= 100 ? 'text-green-600' : 'text-gray-900'
                         }`}>
-                          {member.performance.quotaAttainment.toFixed(0)}%
+                          {Number(member.performance.quotaAttainment ?? 0).toFixed(0)}%
                         </p>
                       </div>
                       <div>
@@ -716,7 +716,7 @@ export default function TeamsPage() {
                     <div className="mb-2">
                       <p className="text-xs font-medium text-gray-500 mb-2">SPECIALIZATIONS</p>
                       <div className="flex flex-wrap gap-1">
-                        {member.specializations.map((spec, idx) => (
+                        {(member.specializations ?? []).map((spec, idx) => (
                           <span key={idx} className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded">
                             {spec}
                           </span>

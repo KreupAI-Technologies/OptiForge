@@ -68,7 +68,7 @@ function transformToPayable(invoice: ServiceInvoice): Payable {
   const dueDate = new Date(invoice.dueDate);
   return {
     id: `AP-${invoice.id}`,
-    payableNumber: `AP-${invoice.invoiceNumber.replace('INV-', '')}`,
+    payableNumber: `AP-${(invoice.invoiceNumber ?? '').replace('INV-', '')}`,
     vendorName: invoice.vendorName || invoice.customerName,
     vendorId: invoice.vendorId || '',
     invoiceNumber: invoice.reference || invoice.invoiceNumber,
@@ -79,7 +79,7 @@ function transformToPayable(invoice: ServiceInvoice): Payable {
     totalAmount: invoice.totalAmount,
     paidAmount: invoice.amountPaid,
     status: determinePayableStatus(invoice),
-    paymentTerms: invoice.paymentTerms.replace('_', ' '),
+    paymentTerms: (invoice.paymentTerms ?? '').replace('_', ' '),
     purchaseOrder: invoice.poNumber || '',
     category: determineCategory(invoice.vendorName || invoice.customerName),
     agingDays: calculateAgingDays(dueDate),
@@ -160,7 +160,7 @@ export default function PayablesPage() {
           limit: 100,
         });
         // Transform purchase invoices to payables
-        const payableInvoices = response.data.map(transformToPayable);
+        const payableInvoices = (response.data ?? []).map(transformToPayable);
         setPayables(payableInvoices);
       } catch (err) {
         console.error('Failed to fetch payables:', err);
@@ -181,7 +181,7 @@ export default function PayablesPage() {
         type: InvoiceType.PURCHASE,
         limit: 100,
       });
-      const payableInvoices = response.data.map(transformToPayable);
+      const payableInvoices = (response.data ?? []).map(transformToPayable);
       setPayables(payableInvoices);
     } catch (err) {
       console.error('Failed to refresh payables:', err);
@@ -192,10 +192,10 @@ export default function PayablesPage() {
 
   const filteredPayables = payables.filter((payable) => {
     const matchesSearch =
-      payable.payableNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      payable.vendorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      payable.invoiceNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      payable.purchaseOrder.toLowerCase().includes(searchQuery.toLowerCase());
+      (payable.payableNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (payable.vendorName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (payable.invoiceNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (payable.purchaseOrder ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || payable.status === statusFilter;
     const matchesCategory = categoryFilter === 'all' || payable.category === categoryFilter;
     return matchesSearch && matchesStatus && matchesCategory;
@@ -511,12 +511,12 @@ export default function PayablesPage() {
                       </div>
                     </td>
                     <td className="px-3 py-2">
-                      <div className="font-bold text-gray-900">${payable.totalAmount.toLocaleString()}</div>
-                      <div className="text-xs text-gray-500">Base: ${payable.amount.toLocaleString()}</div>
-                      <div className="text-xs text-gray-500">Tax: ${payable.taxAmount.toLocaleString()}</div>
+                      <div className="font-bold text-gray-900">${(payable.totalAmount ?? 0).toLocaleString()}</div>
+                      <div className="text-xs text-gray-500">Base: ${(payable.amount ?? 0).toLocaleString()}</div>
+                      <div className="text-xs text-gray-500">Tax: ${(payable.taxAmount ?? 0).toLocaleString()}</div>
                     </td>
                     <td className="px-3 py-2">
-                      <div className="font-semibold text-green-700">${payable.paidAmount.toLocaleString()}</div>
+                      <div className="font-semibold text-green-700">${(payable.paidAmount ?? 0).toLocaleString()}</div>
                       {payable.paidAmount > 0 && (
                         <div className="text-xs text-gray-500">
                           {((payable.paidAmount / payable.totalAmount) * 100).toFixed(0)}% paid

@@ -136,7 +136,7 @@ export function toEquipment(records: any[]): Equipment[] {
   }
   return Array.from(latest.values()).map((r) => {
     const score = num(r.healthScore);
-    const predictions: MaintenancePrediction[] = (r.predictedFailures ?? []).map((p: any) => ({
+    const predictions: MaintenancePrediction[] = asList(r.predictedFailures).map((p: any) => ({
       component: p.component,
       predictedFailure: new Date(Date.now() + num(p.estimatedTimeToFailure) * 3_600_000),
       confidence: Math.round(num(p.probability) * (num(p.probability) <= 1 ? 100 : 1)),
@@ -150,7 +150,7 @@ export function toEquipment(records: any[]): Equipment[] {
       location: r.workCenterId ?? r.productionLineId ?? '—',
       healthScore: score,
       status: healthStatus(r.healthStatus, score),
-      metrics: (r.sensorReadings ?? []).slice(0, 4).map((s: any) => ({
+      metrics: asList(r.sensorReadings).slice(0, 4).map((s: any) => ({
         name: s.sensorName,
         value: num(s.value),
         unit: s.unit ?? '',
@@ -197,7 +197,7 @@ export function toTrackedAssets(trackers: any[]): TrackedAsset[] {
       location: { zone: loc.zone || 'Unassigned', x: 0, y: 0, coordinates: coords },
       lastUpdate: date(loc.lastUpdated ?? t.updatedAt),
       workOrder: t.currentWorkOrder ?? undefined,
-      history: (t.locationHistory ?? []).slice(-10).map((h: any) => ({ zone: h.location, x: 0, y: 0, timestamp: date(h.timestamp) })),
+      history: asList(t.locationHistory).slice(-10).map((h: any) => ({ zone: h.location, x: 0, y: 0, timestamp: date(h.timestamp) })),
     };
   });
 }
@@ -338,7 +338,7 @@ export function toAnomalies(rows: any[]): Anomaly[] {
         description: r.description,
         acknowledged: r.status !== 'detected',
         autoResolved: r.status === 'resolved',
-        historicalData: (r.historicalData ?? []).map((h: any) => ({ time: String(h.timestamp ?? ''), value: num(h.value), expected: num(h.expected ?? expected) })),
+        historicalData: asList(r.historicalData).map((h: any) => ({ time: String(h.timestamp ?? ''), value: num(h.value), expected: num(h.expected ?? expected) })),
       };
     });
 }
@@ -413,7 +413,7 @@ export function toReorderSuggestions(risks: any[]): { suggestions: ReorderSugges
         suggestedDate: new Date().toISOString().slice(0, 10),
         urgency,
         status: item.stockStatus,
-        leadTimeDays: num((r.alternateSuppliers ?? [])[0]?.leadTime),
+        leadTimeDays: num(asList(r.alternateSuppliers)[0]?.leadTime),
         unitCost: 0,
         demandForecast: [],
         costImpact: { holdingCost: 0, stockoutCost: 0, orderingCost: 0, totalCost: 0, potentialSavings: 0 },
@@ -421,7 +421,7 @@ export function toReorderSuggestions(risks: any[]): { suggestions: ReorderSugges
         confidence: 'medium',
         daysToStockout: num(item.daysOfSupply),
         preferredVendor: r.supplierName ?? '',
-        alternativeVendors: (r.alternateSuppliers ?? []).map((a: any) => a.supplierName),
+        alternativeVendors: asList(r.alternateSuppliers).map((a: any) => a.supplierName),
       } as ReorderSuggestion);
     }
   }
@@ -558,7 +558,7 @@ export function toChatMessage(m: any, all: any[], meId: string): ChatMessage {
   const reactions = new Map<string, string[]>();
   for (const r of m.reactions ?? []) reactions.set(r.emoji, [...(reactions.get(r.emoji) ?? []), r.userId]);
   const parent = m.replyToId ? all.find((x) => x.id === m.replyToId) : null;
-  const readByMe = m.senderId === meId || (m.readBy ?? []).some((r: any) => r.userId === meId);
+  const readByMe = m.senderId === meId || asList(m.readBy).some((r: any) => r.userId === meId);
   return {
     id: m.id,
     channelId: m.channelId,
@@ -566,17 +566,17 @@ export function toChatMessage(m: any, all: any[], meId: string): ChatMessage {
     senderName: m.senderName ?? m.senderId,
     senderAvatar: m.senderAvatar && m.senderAvatar.length <= 3 ? m.senderAvatar : initials(m.senderName),
     content: m.isDeleted ? '(deleted)' : m.content ?? '',
-    type: m.messageType === 'alert' || m.messageType === 'system' ? 'system' : (m.mentions ?? []).length ? 'mention' : m.messageType === 'file' || m.messageType === 'image' ? m.messageType : 'text',
+    type: m.messageType === 'alert' || m.messageType === 'system' ? 'system' : asList(m.mentions).length ? 'mention' : m.messageType === 'file' || m.messageType === 'image' ? m.messageType : 'text',
     status: readByMe ? 'read' : 'delivered',
     timestamp: date(m.createdAt),
-    attachments: (m.attachments ?? []).map((a: any) => ({
+    attachments: asList(m.attachments).map((a: any) => ({
       id: a.id,
       name: a.name,
       type: /image/.test(a.type) ? 'image' : 'document',
       size: num(a.size),
       url: a.url,
     })),
-    mentions: (m.mentions ?? []).map((x: any) => x.userId),
+    mentions: asList(m.mentions).map((x: any) => x.userId),
     reactions: Array.from(reactions.entries()).map(([emoji, users]) => ({ emoji, count: users.length, users })),
     isEdited: !!m.isEdited,
     isPinned: !!m.isPinned,
@@ -646,7 +646,7 @@ export function toHandoffs(rows: any[]): HandoffView[] {
           ? { id: h.incomingUserId ?? '', name: h.incomingUserName, avatar: initials(h.incomingUserName) }
           : undefined,
         status: h.status,
-        checklist: (h.checklistItems ?? []).map((i: any) => ({
+        checklist: asList(h.checklistItems).map((i: any) => ({
           id: i.id,
           category: HANDOFF_CATEGORY[i.category] ?? 'general',
           description: i.item,
@@ -656,7 +656,7 @@ export function toHandoffs(rows: any[]): HandoffView[] {
           completedAt: optDate(i.completedAt) ?? undefined,
           notes: i.notes || undefined,
         })),
-        activeIssues: (h.activeIssues ?? []).map((i: any) => ({
+        activeIssues: asList(h.activeIssues).map((i: any) => ({
           id: i.id,
           title: i.issue,
           description: i.resolution ? `Resolution: ${i.resolution}` : '',
@@ -674,7 +674,7 @@ export function toHandoffs(rows: any[]): HandoffView[] {
               ordersPending: num(ps.ordersPending),
               unitsProduced: num(ps.unitsProduced),
               defectsFound: num(ps.defectsFound),
-              machines: (ps.machineStatus ?? []).map((m: any) => ({ id: m.machineId, name: m.machineName, status: String(m.status ?? '') })),
+              machines: asList(ps.machineStatus).map((m: any) => ({ id: m.machineId, name: m.machineName, status: String(m.status ?? '') })),
             }
           : null,
         generalNotes: h.generalNotes ?? '',
@@ -714,9 +714,9 @@ export const MILESTONE_STATUS_BACK: Record<MilestoneStatus, string> = {
 
 export function toProjects(portals: any[]): Project[] {
   return portals
-    .filter((p) => (p.milestones ?? []).length)
+    .filter((p) => asList(p.milestones).length)
     .map((p) => {
-      const ms: Milestone[] = (p.milestones ?? []).map((m: any) => {
+      const ms: Milestone[] = asList(p.milestones).map((m: any) => {
         const planned = date(m.plannedDate);
         let status = MILESTONE_STATUS[m.status] ?? 'upcoming';
         if (status === 'upcoming' && planned.getTime() < Date.now()) status = 'at_risk';
@@ -779,7 +779,7 @@ const DOC_TYPE = (t: unknown): CustomerDocument['type'] => {
 
 export function toCustomerOrders(portals: any[]): CustomerOrder[] {
   return portals.map((p) => {
-    const milestones = (p.milestones ?? [])
+    const milestones = asList(p.milestones)
       .filter((m: any) => m.isCustomerVisible !== false)
       .map((m: any) => ({
         id: m.id,
@@ -791,7 +791,7 @@ export function toCustomerOrders(portals: any[]): CustomerOrder[] {
         status: m.status === 'completed' ? 'completed' : m.status === 'in_progress' ? 'in_progress' : 'upcoming',
         requiresApproval: false,
       }));
-    const approvals = (p.pendingApprovals ?? []).map((a: any) => ({
+    const approvals = asList(p.pendingApprovals).map((a: any) => ({
       id: `approval-${a.id}`,
       approvalId: a.id,
       name: a.title,
@@ -801,7 +801,7 @@ export function toCustomerOrders(portals: any[]): CustomerOrder[] {
       status: a.status === 'approved' ? 'completed' : 'in_progress',
       requiresApproval: true,
       approvalStatus: a.status as ApprovalStatus,
-      documents: (a.attachments ?? []).map((x: any, i: number) => ({
+      documents: asList(a.attachments).map((x: any, i: number) => ({
         id: `${a.id}-att-${i}`,
         name: x.name,
         type: DOC_TYPE(x.name),
@@ -823,7 +823,7 @@ export function toCustomerOrders(portals: any[]): CustomerOrder[] {
       totalValue: null,
       currency: '',
       milestones: [...approvals, ...milestones],
-      documents: (p.sharedDocuments ?? []).map((d: any) => ({
+      documents: asList(p.sharedDocuments).map((d: any) => ({
         id: d.id,
         name: d.name,
         type: DOC_TYPE(d.type ?? d.name),
@@ -831,7 +831,7 @@ export function toCustomerOrders(portals: any[]): CustomerOrder[] {
         url: d.url,
         approvalStatus: d.requiresApproval ? d.approvalStatus : undefined,
       })),
-      recentUpdates: [...(p.updates ?? [])]
+      recentUpdates: [...asList(p.updates)]
         .sort((a: any, b: any) => date(b.date).getTime() - date(a.date).getTime())
         .map((u: any) => ({
           id: u.id,
@@ -854,9 +854,9 @@ const STOCK: Record<string, StockStatus> = { adequate: 'adequate', low: 'low', c
 
 export function toSupplyChainRisk(risks: any[]): SupplyChainRiskData {
   const active = risks.filter((r) => r.isActive !== false && r.status !== 'closed');
-  const sourceOf = (r: any): SourceType => (r.sourceType === 'single' && !(r.alternateSuppliers ?? []).length ? 'sole' : (r.sourceType as SourceType) || 'multi');
+  const sourceOf = (r: any): SourceType => (r.sourceType === 'single' && !asList(r.alternateSuppliers).length ? 'sole' : (r.sourceType as SourceType) || 'multi');
   const suppliers = active.map((r) => {
-    const alts = r.alternateSuppliers ?? [];
+    const alts = asList(r.alternateSuppliers);
     return {
       id: r.id,
       supplierName: r.supplierName ?? r.riskName,
@@ -875,7 +875,7 @@ export function toSupplyChainRisk(risks: any[]): SupplyChainRiskData {
     };
   });
   const bufferStock = active.flatMap((r) =>
-    (r.affectedItems ?? []).map((i: any) => ({
+    asList(r.affectedItems).map((i: any) => ({
       id: `${r.id}-${i.itemId}`,
       materialCode: i.itemId,
       materialName: i.itemName,
@@ -895,9 +895,9 @@ export function toSupplyChainRisk(risks: any[]): SupplyChainRiskData {
     })),
   );
   const alerts: RiskAlert[] = active
-    .filter((r) => r.riskLevel === 'critical' || r.riskLevel === 'high' || (r.affectedItems ?? []).some((i: any) => i.stockStatus !== 'adequate'))
+    .filter((r) => r.riskLevel === 'critical' || r.riskLevel === 'high' || asList(r.affectedItems).some((i: any) => i.stockStatus !== 'adequate'))
     .map((r) => {
-      const short = (r.affectedItems ?? []).filter((i: any) => i.stockStatus !== 'adequate');
+      const short = asList(r.affectedItems).filter((i: any) => i.stockStatus !== 'adequate');
       const type: RiskAlert['type'] = short.some((i: any) => i.stockStatus === 'critical' || i.stockStatus === 'stockout')
         ? 'critical_stock'
         : short.length
@@ -907,14 +907,14 @@ export function toSupplyChainRisk(risks: any[]): SupplyChainRiskData {
             : sourceOf(r) === 'sole'
               ? 'sole_source'
               : 'single_source';
-      const pending = (r.mitigationActions ?? []).find((m: any) => m.status !== 'completed');
+      const pending = asList(r.mitigationActions).find((m: any) => m.status !== 'completed');
       return {
         id: r.id,
         type,
         severity: r.riskLevel,
         title: r.riskName,
         description: r.description ?? '',
-        affectedItems: (r.affectedItems ?? []).map((i: any) => i.itemName),
+        affectedItems: asList(r.affectedItems).map((i: any) => i.itemName),
         recommendedAction: pending?.action ?? 'No mitigation action recorded yet',
         createdAt: date(r.identifiedDate ?? r.createdAt),
         acknowledged: r.status !== 'open',
@@ -957,8 +957,8 @@ const FE_SCENARIO_STATUS: Record<string, ScenarioStatus> = {
 
 export function toScenarios(rows: any[]): Scenario[] {
   return rows.map((r) => {
-    const params = (r.parameters ?? []).filter((p: any) => p.impact !== 'exposure');
-    const exposure = (r.parameters ?? []).find((p: any) => p.impact === 'exposure');
+    const params = asList(r.parameters).filter((p: any) => p.impact !== 'exposure');
+    const exposure = asList(r.parameters).find((p: any) => p.impact === 'exposure');
     const severity = FE_SEVERITY[r.severity] ?? 'minor';
     return {
       id: r.id,
@@ -976,7 +976,7 @@ export function toScenarios(rows: any[]): Scenario[] {
         max: Math.max(100, num(p.scenarioValue)),
         unit: p.unit ?? '',
       })),
-      impacts: (r.impactAnalysis ?? []).map((x: any) => ({
+      impacts: asList(r.impactAnalysis).map((x: any) => ({
         category: x.area,
         metric: x.metric,
         baselineValue: num(x.baselineValue),
@@ -985,7 +985,7 @@ export function toScenarios(rows: any[]): Scenario[] {
         changePercent: num(x.variance),
         severity,
       })),
-      mitigations: (r.mitigationStrategies ?? []).map((m: any, i: number) => ({
+      mitigations: asList(r.mitigationStrategies).map((m: any, i: number) => ({
         id: `m${i}`,
         action: m.strategy,
         effectiveness: num(m.effectivenessScore),
@@ -1040,8 +1040,8 @@ export function toBusinessContinuity(rows: any[]): BusinessContinuityData {
   const yearStart = new Date(new Date().getFullYear(), 0, 1).getTime();
   const cutoff30 = Date.now() - 30 * 24 * 3600 * 1000;
   const processes: CriticalProcess[] = active.map((r) => {
-    const incidents = r.incidentHistory ?? [];
-    const drills = r.drillHistory ?? [];
+    const incidents = asList(r.incidentHistory);
+    const drills = asList(r.drillHistory);
     const recent = incidents.filter((i: any) => date(i.incidentDate).getTime() >= cutoff30);
     const durations = incidents.map((i: any) => num(i.duration)).filter((d: number) => d > 0);
     const lastDrill = optDate(r.lastDrillDate) ?? (drills.length ? date(drills[drills.length - 1].drillDate) : null);
@@ -1057,10 +1057,10 @@ export function toBusinessContinuity(rows: any[]): BusinessContinuityData {
       mtpd: num(r.mtpd),
       lastTested: lastDrill,
       nextDrill: optDate(r.nextDrillDate),
-      hasRecoveryPlan: (r.recoveryProcedures ?? []).length > 0,
+      hasRecoveryPlan: asList(r.recoveryProcedures).length > 0,
       recoveryPriority: r.priority,
-      dependencies: (r.dependencies ?? []).map((d: any) => d.processName),
-      backupProcedure: (r.backupSystems ?? []).map((b: any) => b.systemName).join(', '),
+      dependencies: asList(r.dependencies).map((d: any) => d.processName),
+      backupProcedure: asList(r.backupSystems).map((b: any) => b.systemName).join(', '),
       responsibleTeam: r.planOwner ?? '',
       metrics: {
         uptime: null,
@@ -1070,8 +1070,8 @@ export function toBusinessContinuity(rows: any[]): BusinessContinuityData {
     };
   });
   const incidents: IncidentHistory[] = active
-    .flatMap((r) => [
-      ...(r.incidentHistory ?? []).map((i: any, idx: number) => ({
+    .flatMap((r): IncidentHistory[] => [
+      ...asList(r.incidentHistory).map((i: any, idx: number): IncidentHistory => ({
         id: `${r.id}-i${idx}`,
         processId: r.id,
         processName: r.processName,
@@ -1084,7 +1084,7 @@ export function toBusinessContinuity(rows: any[]): BusinessContinuityData {
         lessonsLearned: i.resolution ?? '',
         resolved: !!i.resolution,
       })),
-      ...(r.drillHistory ?? []).map((d: any, idx: number) => ({
+      ...asList(r.drillHistory).map((d: any, idx: number): IncidentHistory => ({
         id: `${r.id}-d${idx}`,
         processId: r.id,
         processName: r.processName,
@@ -1094,13 +1094,13 @@ export function toBusinessContinuity(rows: any[]): BusinessContinuityData {
         endTime: date(d.drillDate),
         duration: num(d.actualRecoveryTime),
         rootCause: `${String(d.drillType ?? '').replace(/_/g, ' ')} drill: ${d.outcome ?? ''}`,
-        lessonsLearned: (d.lessonsLearned ?? []).join('; '),
+        lessonsLearned: asList(d.lessonsLearned).join('; '),
         resolved: true,
       })),
     ])
     .sort((a, b) => b.startTime.getTime() - a.startTime.getTime());
 
-  const allDrills = active.flatMap((r) => (r.drillHistory ?? []).map((d: any) => ({ ...d, rto: num(r.rto) })));
+  const allDrills = active.flatMap((r) => asList(r.drillHistory).map((d: any) => ({ ...d, rto: num(r.rto) })));
   const ytd = allDrills.filter((d) => date(d.drillDate).getTime() >= yearStart);
   const recov = allDrills.map((d) => num(d.actualRecoveryTime)).filter((x) => x > 0);
   const rtos = active.map((r) => num(r.rto)).filter((x) => x > 0);
@@ -1142,7 +1142,7 @@ export function toRecoveryPlan(raw: any, processId: string): RecoveryPlan {
     id: processId,
     processId,
     processName: raw?.processName ?? '',
-    steps: (raw?.recoveryProcedures ?? []).map((s: any, i: number) => ({
+    steps: asList(raw?.recoveryProcedures).map((s: any, i: number) => ({
       order: num(s.step, i + 1),
       action: s.action,
       responsible: s.responsible ?? '',
@@ -1194,8 +1194,8 @@ export function toEsgView(scores: any[], period: 'monthly' | 'quarterly' | 'year
   };
   const target = num(latest.benchmarks?.averageScore, 0);
   return {
-    kpis: (latest.kpis ?? []).map((k: any) => {
-      const before = (prev?.kpis ?? []).find((x: any) => x.id === k.id || x.name === k.name);
+    kpis: asList(latest.kpis).map((k: any) => {
+      const before = asList(prev?.kpis).find((x: any) => x.id === k.id || x.name === k.name);
       const change = before && num(before.currentValue) ? ((num(k.currentValue) - num(before.currentValue)) / Math.abs(num(before.currentValue))) * 100 : 0;
       return {
         id: k.id ?? k.name,
@@ -1220,8 +1220,8 @@ export function toEsgView(scores: any[], period: 'monthly' | 'quarterly' | 'year
       score: Math.round(num(s.overallScore)),
       target: Math.round(num(s.benchmarks?.averageScore, target)),
     })),
-    initiatives: (latest.initiatives ?? []).map((i: any) => ({ id: i.id ?? i.name, name: i.name, category: i.category, status: i.status, impact: i.impact })),
-    certifications: (latest.certifications ?? []).map((c: any) => ({ name: c.name, issuer: c.issuer, status: c.status, validUntil: optDate(c.validUntil) })),
+    initiatives: asList(latest.initiatives).map((i: any) => ({ id: i.id ?? i.name, name: i.name, category: i.category, status: i.status, impact: i.impact })),
+    certifications: asList(latest.certifications).map((c: any) => ({ name: c.name, issuer: c.issuer, status: c.status, validUntil: optDate(c.validUntil) })),
     reportTitle: `${fmtPeriod(latest)} summary${latest.isPublished ? ' (published)' : ' (draft)'}`,
     executiveSummary: latest.executiveSummary ?? undefined,
   };

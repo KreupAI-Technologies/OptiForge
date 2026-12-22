@@ -35,7 +35,7 @@ interface TemplateView {
 
 const mapTemplate = (raw: any): TemplateView => {
   const items: TemplateItem[] = Array.isArray(raw?.items)
-    ? raw.items.map((it: any, idx: number) => ({
+    ? (raw.items ?? []).map((it: any, idx: number) => ({
         id: it?.id ?? String(idx + 1),
         itemCode: it?.itemCode ?? it?.itemNo ?? '',
         description: it?.description ?? '',
@@ -177,7 +177,7 @@ export default function ViewBOQTemplate() {
   }
 
   // Group items by category
-  const itemsByCategory = templateData.items.reduce((acc, item) => {
+  const itemsByCategory = (templateData.items ?? []).reduce((acc, item) => {
     if (!acc[item.category]) {
       acc[item.category] = [];
     }
@@ -256,7 +256,7 @@ export default function ViewBOQTemplate() {
               <div>
                 <p className="text-sm text-gray-500 mb-1">Estimated Value</p>
                 <p className="text-base font-medium text-gray-900">
-                  ₹{templateData.estimatedValue.toLocaleString()}
+                  ₹{(templateData.estimatedValue ?? 0).toLocaleString()}
                 </p>
               </div>
               <div>
@@ -304,7 +304,7 @@ export default function ViewBOQTemplate() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <h2 className="text-lg font-semibold text-gray-900 mb-2">BOQ Items</h2>
 
-            {templateData.items.length === 0 && (
+            {(templateData.items ?? []).length === 0 && (
               <p className="text-sm text-gray-500 py-6 text-center">
                 No items defined for this template.
               </p>
@@ -359,16 +359,16 @@ export default function ViewBOQTemplate() {
                             {item.specifications}
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-900 text-right">
-                            {item.quantity.toLocaleString()}
+                            {(item.quantity ?? 0).toLocaleString()}
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-600 text-center">
                             {item.unit}
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-900 text-right">
-                            {item.rate.toLocaleString()}
+                            {(item.rate ?? 0).toLocaleString()}
                           </td>
                           <td className="px-4 py-3 text-sm font-medium text-gray-900 text-right">
-                            {item.amount.toLocaleString()}
+                            {(item.amount ?? 0).toLocaleString()}
                           </td>
                         </tr>
                       ))}
@@ -395,7 +395,7 @@ export default function ViewBOQTemplate() {
                   Grand Total ({templateData.totalItems} items)
                 </div>
                 <div className="text-2xl font-bold text-gray-900">
-                  ₹{templateData.estimatedValue.toLocaleString()}
+                  ₹{(templateData.estimatedValue ?? 0).toLocaleString()}
                 </div>
               </div>
             </div>

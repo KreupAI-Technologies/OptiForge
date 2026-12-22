@@ -130,9 +130,9 @@ export default function MarkAttendancePage() {
   };
 
   const filteredEntries = attendanceEntries.filter(entry =>
-    entry.employeeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    entry.employeeId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    entry.department.toLowerCase().includes(searchQuery.toLowerCase())
+    (entry.employeeName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (entry.employeeId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (entry.department ?? '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const getStatusConfig = (status: string) => {

@@ -437,8 +437,8 @@ export default function CustomReportsPage() {
 
   const filteredReports = reports.filter((report) => {
     const matchesSearch =
-      report.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      report.description.toLowerCase().includes(searchQuery.toLowerCase());
+      (report.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (report.description ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory =
       selectedCategory === 'all' || report.category === selectedCategory;
     return matchesSearch && matchesCategory;
@@ -581,7 +581,7 @@ export default function CustomReportsPage() {
                           Type: {source.type}
                         </div>
                         <div className="text-sm text-gray-600">
-                          Tables: {source.tables.length}
+                          Tables: {(source.tables ?? []).length}
                         </div>
                       </button>
                     ))}
@@ -782,12 +782,12 @@ export default function CustomReportsPage() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            {runResult.rows.length > 0 ? (
+            {(runResult.rows ?? []).length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-gray-50 text-gray-600">
                     <tr>
-                      {runResult.columns.map((c) => (
+                      {(runResult.columns ?? []).map((c) => (
                         <th key={c.key} className="px-3 py-2 text-left font-medium">
                           {c.header}
                         </th>
@@ -797,7 +797,7 @@ export default function CustomReportsPage() {
                   <tbody>
                     {runResult.rows.slice(0, 50).map((row, i) => (
                       <tr key={i} className="border-t border-gray-100">
-                        {runResult.columns.map((c) => (
+                        {(runResult.columns ?? []).map((c) => (
                           <td key={c.key} className="px-3 py-2 text-gray-700">
                             {String(row[c.key] ?? '')}
                           </td>

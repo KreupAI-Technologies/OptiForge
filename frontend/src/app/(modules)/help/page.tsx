@@ -42,7 +42,7 @@ export default function HelpPage() {
         const q = searchQuery.trim().toLowerCase();
         if (!q) return faqs;
         return faqs.filter(
-            (f) => f.question.toLowerCase().includes(q) || (f.answer || '').toLowerCase().includes(q),
+            (f) => (f.question ?? '').toLowerCase().includes(q) || (f.answer || '').toLowerCase().includes(q),
         );
     }, [faqs, searchQuery]);
 

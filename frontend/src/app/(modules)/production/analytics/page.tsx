@@ -115,7 +115,7 @@ export default function ProductionAnalyticsPage() {
 
   const oeeMetrics: OEEMetrics = React.useMemo(() => {
     const all = rollupOee(oeeRecords, () => 'all')[0];
-    const months = rollupOee(oeeRecords, monthKey).sort((x, y) => x.key.localeCompare(y.key));
+    const months = rollupOee(oeeRecords, monthKey).sort((x, y) => (x.key ?? '').localeCompare(y.key ?? ''));
     const last = months[months.length - 1];
     const prev = months[months.length - 2];
     return {
@@ -552,7 +552,7 @@ export default function ProductionAnalyticsPage() {
                       style={{ height: `${plannedHeight}%` }}
                     >
                       <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap">
-                        Planned: {data.planned.toLocaleString()}
+                        Planned: {(data.planned ?? 0).toLocaleString()}
                       </div>
                     </div>
                     <div
@@ -560,7 +560,7 @@ export default function ProductionAnalyticsPage() {
                       style={{ height: `${actualHeight}%` }}
                     >
                       <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap">
-                        Actual: {data.actual.toLocaleString()}
+                        Actual: {(data.actual ?? 0).toLocaleString()}
                       </div>
                     </div>
                   </div>
@@ -616,10 +616,10 @@ export default function ProductionAnalyticsPage() {
                     <span className="text-sm text-gray-900">{product.productName}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className="text-sm text-gray-700">{product.planned.toLocaleString()}</span>
+                    <span className="text-sm text-gray-700">{(product.planned ?? 0).toLocaleString()}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className="text-sm font-medium text-gray-900">{product.actual.toLocaleString()}</span>
+                    <span className="text-sm font-medium text-gray-900">{(product.actual ?? 0).toLocaleString()}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
                     <span className={`text-sm font-medium ${product.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
@@ -628,7 +628,7 @@ export default function ProductionAnalyticsPage() {
                   </td>
                   <td className="py-3 px-4 text-right">
                     <span className={`text-sm font-semibold ${getEfficiencyColor(product.efficiency)}`}>
-                      {product.efficiency.toFixed(1)}%
+                      {Number(product.efficiency ?? 0).toFixed(1)}%
                     </span>
                   </td>
                   <td className="py-3 px-4">
@@ -723,7 +723,7 @@ export default function ProductionAnalyticsPage() {
                   </td>
                   <td className="py-3 px-4">
                     <div className={`text-center font-bold text-lg ${getUtilizationTextColor(wc.avgUtilization)}`}>
-                      {wc.avgUtilization.toFixed(1)}%
+                      {Number(wc.avgUtilization ?? 0).toFixed(1)}%
                     </div>
                   </td>
                 </tr>
@@ -757,8 +757,8 @@ export default function ProductionAnalyticsPage() {
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-semibold text-gray-900">{defect.count}</span>
-                      <span className="text-sm text-gray-600">({defect.percentage.toFixed(1)}%)</span>
-                      <span className="text-xs text-gray-500">Σ {defect.cumulativePercentage.toFixed(1)}%</span>
+                      <span className="text-sm text-gray-600">({Number(defect.percentage ?? 0).toFixed(1)}%)</span>
+                      <span className="text-xs text-gray-500">Σ {Number(defect.cumulativePercentage ?? 0).toFixed(1)}%</span>
                     </div>
                   </div>
                   <div className="h-8 bg-gray-100 rounded-lg overflow-hidden flex">
@@ -767,7 +767,7 @@ export default function ProductionAnalyticsPage() {
                       style={{ width: `${defect.percentage}%` }}
                     >
                       {defect.percentage > 10 && (
-                        <span className="text-white text-xs font-semibold">{defect.percentage.toFixed(1)}%</span>
+                        <span className="text-white text-xs font-semibold">{Number(defect.percentage ?? 0).toFixed(1)}%</span>
                       )}
                     </div>
                   </div>
@@ -838,7 +838,7 @@ export default function ProductionAnalyticsPage() {
                         <path d={path} fill={colorMap[item.color]} className="hover:opacity-80 cursor-pointer" />
                         {item.percentage > 8 && (
                           <text x={labelX} y={labelY} textAnchor="middle" fill="white" fontSize="4" fontWeight="bold">
-                            {item.percentage.toFixed(0)}%
+                            {Number(item.percentage ?? 0).toFixed(0)}%
                           </text>
                         )}
                       </g>
@@ -866,7 +866,7 @@ export default function ProductionAnalyticsPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-gray-900">{item.hours}h</span>
-                  <span className="text-sm text-gray-600">({item.percentage.toFixed(1)}%)</span>
+                  <span className="text-sm text-gray-600">({Number(item.percentage ?? 0).toFixed(1)}%)</span>
                 </div>
               </div>
             ))}
@@ -903,21 +903,21 @@ export default function ProductionAnalyticsPage() {
                     <span className="text-sm font-medium text-gray-900">{shift.shift}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className="text-sm font-semibold text-gray-900">{shift.production.toLocaleString()}</span>
+                    <span className="text-sm font-semibold text-gray-900">{(shift.production ?? 0).toLocaleString()}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className="text-sm text-gray-700">{shift.target.toLocaleString()}</span>
+                    <span className="text-sm text-gray-700">{(shift.target ?? 0).toLocaleString()}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
                     <span className={`text-sm font-semibold ${getEfficiencyColor(shift.efficiency)}`}>
-                      {shift.efficiency.toFixed(1)}%
+                      {Number(shift.efficiency ?? 0).toFixed(1)}%
                     </span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className="text-sm font-semibold text-blue-700">{shift.oee.toFixed(1)}%</span>
+                    <span className="text-sm font-semibold text-blue-700">{Number(shift.oee ?? 0).toFixed(1)}%</span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className="text-sm text-red-600 font-medium">{shift.downtime.toFixed(1)}</span>
+                    <span className="text-sm text-red-600 font-medium">{Number(shift.downtime ?? 0).toFixed(1)}</span>
                   </td>
                   <td className="py-3 px-4">
                     <div className="flex items-center justify-center">
@@ -1037,11 +1037,11 @@ export default function ProductionAnalyticsPage() {
                   </td>
                   <td className="py-3 px-4 text-right">
                     <span className={`text-sm font-semibold ${getEfficiencyColor(operator.efficiency)}`}>
-                      {operator.efficiency.toFixed(1)}%
+                      {Number(operator.efficiency ?? 0).toFixed(1)}%
                     </span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className="text-sm font-semibold text-green-600">{operator.qualityRate.toFixed(1)}%</span>
+                    <span className="text-sm font-semibold text-green-600">{Number(operator.qualityRate ?? 0).toFixed(1)}%</span>
                   </td>
                 </tr>
               ))}

@@ -73,8 +73,8 @@ export default function InactiveUsersPage() {
   const reasons = ['all', 'Left Organization', 'Maternity Leave', 'Medical Leave', 'Extended Leave'];
 
   const filteredUsers = inactiveUsers.filter(user => {
-    const matchSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                       user.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchSearch = (user.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                       (user.email ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchReason = selectedReason === 'all' || user.deactivationReason === selectedReason;
     return matchSearch && matchReason;
   });

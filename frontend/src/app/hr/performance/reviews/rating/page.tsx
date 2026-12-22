@@ -103,9 +103,9 @@ export default function ReviewRatingPage() {
     () =>
       reviews.filter(
         (r) =>
-          r.employeeName.toLowerCase().includes(search.toLowerCase()) ||
-          r.employeeCode.toLowerCase().includes(search.toLowerCase()) ||
-          r.reviewCode.toLowerCase().includes(search.toLowerCase()),
+          (r.employeeName ?? '').toLowerCase().includes(search.toLowerCase()) ||
+          (r.employeeCode ?? '').toLowerCase().includes(search.toLowerCase()) ||
+          (r.reviewCode ?? '').toLowerCase().includes(search.toLowerCase()),
       ),
     [reviews, search],
   );
@@ -136,7 +136,7 @@ export default function ReviewRatingPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-4">
             <p className="text-xs text-gray-500">Avg. Final Rating</p>
-            <p className="text-2xl font-bold text-blue-600">{stats.avg > 0 ? stats.avg.toFixed(1) : '—'}</p>
+            <p className="text-2xl font-bold text-blue-600">{stats.avg > 0 ? Number(stats.avg ?? 0).toFixed(1) : '—'}</p>
           </div>
         </div>
       )}

@@ -207,7 +207,7 @@ export function IntegrationConsole({ type, title, subtitle, providers, syncOptio
           .join(', ') || '—',
     },
     { label: 'Mappings', render: (r) => String(r.fieldMappings?.length ?? 0) },
-    { label: 'Secrets stored', render: (r) => (r.secretsSet.length ? r.secretsSet.join(', ') : 'none') },
+    { label: 'Secrets stored', render: (r) => ((r.secretsSet ?? []).length ? (r.secretsSet ?? []).join(', ') : 'none') },
     { label: 'Added by', render: (r) => r.createdBy ?? '' },
   ];
 

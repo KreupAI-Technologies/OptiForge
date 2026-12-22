@@ -127,7 +127,7 @@ export function RuleEditor({
             )}
           </div>
 
-          {b.conditionGroups.map((g, gi) => (
+          {(b.conditionGroups ?? []).map((g, gi) => (
             <div key={gi} className="bg-purple-50 rounded p-2 space-y-1">
               <div className="flex items-center gap-2 text-xs text-purple-800">
                 Group {gi + 1}: conditions joined by
@@ -135,11 +135,11 @@ export function RuleEditor({
                   <option>AND</option>
                   <option>OR</option>
                 </select>
-                {b.conditionGroups.length > 1 && (
+                {(b.conditionGroups ?? []).length > 1 && (
                   <button type="button" onClick={() => edit(bi, (x) => { x.conditionGroups.splice(gi, 1); })} className="text-red-600">remove group</button>
                 )}
               </div>
-              {g.conditions.map((c, ci) => (
+              {(g.conditions ?? []).map((c, ci) => (
                 <div key={ci} className="flex flex-wrap gap-1 items-center">
                   <input value={c.field} onChange={(e) => edit(bi, (x) => { x.conditionGroups[gi].conditions[ci].field = e.target.value; })} placeholder="field (e.g. amount)" className={`${input} w-36`} />
                   <select value={c.fieldType} onChange={(e) => edit(bi, (x) => { x.conditionGroups[gi].conditions[ci].fieldType = e.target.value as FieldType; })} className={input}>
@@ -151,7 +151,7 @@ export function RuleEditor({
                   {!['is_empty', 'is_not_empty'].includes(c.operator) && (
                     <input value={String(c.value ?? '')} onChange={(e) => edit(bi, (x) => { x.conditionGroups[gi].conditions[ci].value = e.target.value; })} placeholder="value" className={`${input} w-32`} />
                   )}
-                  {g.conditions.length > 1 && (
+                  {(g.conditions ?? []).length > 1 && (
                     <button type="button" onClick={() => edit(bi, (x) => { x.conditionGroups[gi].conditions.splice(ci, 1); })} className="text-red-600 p-1" title="Remove condition">
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -169,7 +169,7 @@ export function RuleEditor({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
             <label>
               <span className="block text-green-700 mb-1">THEN actions (comma separated) *</span>
-              <input defaultValue={b.thenActions.join(', ')} onBlur={(e) => edit(bi, (x) => { x.thenActions = list(e.target.value); })} className={`${input} w-full`} />
+              <input defaultValue={(b.thenActions ?? []).join(', ')} onBlur={(e) => edit(bi, (x) => { x.thenActions = list(e.target.value); })} className={`${input} w-full`} />
             </label>
             <label>
               <span className="block text-red-700 mb-1">ELSE actions</span>

@@ -120,7 +120,7 @@ export default function PerformanceReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.byDepartment.map((dept, idx) => (
+                            {(data.byDepartment ?? []).map((dept, idx) => (
                                 <ClickableTableRow
                                     key={idx}
                                     id={dept.dept}

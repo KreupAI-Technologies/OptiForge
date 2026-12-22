@@ -78,8 +78,8 @@ export default function PurchaseOrderDetailPage() {
 
     const emailHref = () => {
         if (!order) return '#';
-        const lines = order.items.map((i) => `- ${i.itemName}: ${i.quantity} ${i.unit} @ ${i.unitPrice}`).join('\n');
-        const body = `Dear ${order.vendorName},\n\nPlease find our purchase order ${order.poNumber} dated ${order.orderDate}.\n\n${lines}\n\nTotal: ${order.currency} ${order.totalAmount.toLocaleString()}\nDelivery by: ${order.deliveryDate}\n\nPlease confirm receipt.`;
+        const lines = (order.items ?? []).map((i) => `- ${i.itemName}: ${i.quantity} ${i.unit} @ ${i.unitPrice}`).join('\n');
+        const body = `Dear ${order.vendorName},\n\nPlease find our purchase order ${order.poNumber} dated ${order.orderDate}.\n\n${lines}\n\nTotal: ${order.currency} ${(order.totalAmount ?? 0).toLocaleString()}\nDelivery by: ${order.deliveryDate}\n\nPlease confirm receipt.`;
         return `mailto:${order.sentTo && order.sentTo.includes('@') ? order.sentTo : ''}?subject=${encodeURIComponent(`Purchase Order ${order.poNumber}`)}&body=${encodeURIComponent(body)}`;
     };
 
@@ -292,12 +292,12 @@ export default function PurchaseOrderDetailPage() {
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y">
-                                            {order.items.map((item, idx) => (
+                                            {(order.items ?? []).map((item, idx) => (
                                                 <tr key={item.id || idx}>
                                                     <td className="px-4 py-3 text-sm">{item.itemName || item.description}</td>
                                                     <td className="px-4 py-3 text-center text-sm">{item.quantity}</td>
-                                                    <td className="px-4 py-3 text-right text-sm">₹{item.unitPrice.toLocaleString()}</td>
-                                                    <td className="px-4 py-3 text-right text-sm font-semibold">₹{item.totalAmount.toLocaleString()}</td>
+                                                    <td className="px-4 py-3 text-right text-sm">₹{(item.unitPrice ?? 0).toLocaleString()}</td>
+                                                    <td className="px-4 py-3 text-right text-sm font-semibold">₹{(item.totalAmount ?? 0).toLocaleString()}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -308,15 +308,15 @@ export default function PurchaseOrderDetailPage() {
                                         <div className="w-64">
                                             <div className="flex justify-between py-2">
                                                 <span className="text-gray-600">Subtotal:</span>
-                                                <span className="font-semibold">₹{order.subtotal.toLocaleString()}</span>
+                                                <span className="font-semibold">₹{(order.subtotal ?? 0).toLocaleString()}</span>
                                             </div>
                                             <div className="flex justify-between py-2">
                                                 <span className="text-gray-600">Tax:</span>
-                                                <span className="font-semibold">₹{order.taxAmount.toLocaleString()}</span>
+                                                <span className="font-semibold">₹{(order.taxAmount ?? 0).toLocaleString()}</span>
                                             </div>
                                             <div className="flex justify-between py-3 border-t-2 border-gray-300">
                                                 <span className="text-lg font-bold">Total:</span>
-                                                <span className="text-lg font-bold text-blue-600">₹{order.totalAmount.toLocaleString()}</span>
+                                                <span className="text-lg font-bold text-blue-600">₹{(order.totalAmount ?? 0).toLocaleString()}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -371,7 +371,7 @@ export default function PurchaseOrderDetailPage() {
                         <CardContent className="text-sm text-gray-700 space-y-1">
                             {order.budgetCommitment ? (
                                 <p>
-                                    ₹{order.budgetCommitment.amount.toLocaleString()} committed against{' '}
+                                    ₹{(order.budgetCommitment.amount ?? 0).toLocaleString()} committed against{' '}
                                     <Link href="/procurement/budget" className="text-blue-600 hover:underline">
                                         {order.budgetCommitment.budgetName}
                                     </Link>

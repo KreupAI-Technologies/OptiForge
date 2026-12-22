@@ -161,10 +161,10 @@ export default function TripTrackingPage() {
   const onTimePercentage = completed > 0 ? ((onTimeTrips / completed) * 100).toFixed(1) : '0';
 
   const filteredTrips = trips.filter(trip => {
-    const matchesSearch = trip.tripId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         trip.vehicleNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         trip.driverName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         trip.routeCode.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (trip.tripId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (trip.vehicleNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (trip.driverName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (trip.routeCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === 'all' || trip.currentStatus === selectedStatus;
     // Date filter implementation
     return matchesSearch && matchesStatus;
@@ -367,7 +367,7 @@ export default function TripTrackingPage() {
                   <td className="px-3 py-2 text-xs">
                     {trip.actualDuration !== null && (
                       <>
-                        <div className="text-gray-900">Duration: {trip.actualDuration.toFixed(1)}h</div>
+                        <div className="text-gray-900">Duration: {Number(trip.actualDuration ?? 0).toFixed(1)}h</div>
                         <div className="text-gray-600 mt-1">Avg Speed: {trip.averageSpeed}km/h</div>
                         <div className="text-gray-600">Fuel: {trip.fuelConsumed}L</div>
                       </>
@@ -383,7 +383,7 @@ export default function TripTrackingPage() {
                     <div className="flex items-center space-x-2">
                       {getStatusIcon(trip.currentStatus)}
                       <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(trip.currentStatus)}`}>
-                        {trip.currentStatus.replace('-', ' ').toUpperCase()}
+                        {(trip.currentStatus ?? '').replace('-', ' ').toUpperCase()}
                       </span>
                     </div>
                   </td>

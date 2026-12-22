@@ -902,7 +902,7 @@ export function AddIssuesModal({ isOpen, onClose, onAdd, survey }: AddIssuesModa
             </div>
             <div>
               <h2 className="text-xl font-bold text-white">Add Site Issue</h2>
-              <p className="text-red-100 text-sm">{survey.surveyNumber} - Current issues: {survey.issues.length}</p>
+              <p className="text-red-100 text-sm">{survey.surveyNumber} - Current issues: {(survey.issues ?? []).length}</p>
             </div>
           </div>
           <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
@@ -936,11 +936,11 @@ export function AddIssuesModal({ isOpen, onClose, onAdd, survey }: AddIssuesModa
             />
           </div>
 
-          {survey.issues.length > 0 && (
+          {(survey.issues ?? []).length > 0 && (
             <div className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg">
               <p className="text-sm font-semibold text-gray-900 mb-2">Existing Issues:</p>
               <ul className="space-y-1 text-sm text-gray-700">
-                {survey.issues.map((iss: string, index: number) => (
+                {(survey.issues ?? []).map((iss: string, index: number) => (
                   <li key={index}>• {iss}</li>
                 ))}
               </ul>
@@ -989,7 +989,7 @@ export function AddRecommendationsModal({ isOpen, onClose, onAdd, survey }: AddR
             </div>
             <div>
               <h2 className="text-xl font-bold text-white">Add Recommendation</h2>
-              <p className="text-green-100 text-sm">{survey.surveyNumber} - Current: {survey.recommendations.length}</p>
+              <p className="text-green-100 text-sm">{survey.surveyNumber} - Current: {(survey.recommendations ?? []).length}</p>
             </div>
           </div>
           <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
@@ -1026,11 +1026,11 @@ export function AddRecommendationsModal({ isOpen, onClose, onAdd, survey }: AddR
             />
           </div>
 
-          {survey.recommendations.length > 0 && (
+          {(survey.recommendations ?? []).length > 0 && (
             <div className="bg-green-50 border border-green-200 p-3 rounded-lg">
               <p className="text-sm font-semibold text-gray-900 mb-2">Existing Recommendations:</p>
               <ul className="space-y-1 text-sm text-gray-700">
-                {survey.recommendations.map((rec: string, index: number) => (
+                {(survey.recommendations ?? []).map((rec: string, index: number) => (
                   <li key={index}>• {rec}</li>
                 ))}
               </ul>
@@ -1478,7 +1478,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, survey }: ViewFullDetail
             <div className="grid grid-cols-4 gap-2 bg-blue-50 p-3 rounded-lg">
               <div>
                 <p className="text-sm text-gray-600">Length</p>
-                <p className="text-xl font-bold text-gray-900">{survey.measurements.length} m</p>
+                <p className="text-xl font-bold text-gray-900">{(survey.measurements ?? []).length} m</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Width</p>
@@ -1570,7 +1570,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, survey }: ViewFullDetail
                 <span>Issues Identified</span>
               </h3>
               <ul className="space-y-2">
-                {survey.issues.map((issue: string, index: number) => (
+                {(survey.issues ?? []).map((issue: string, index: number) => (
                   <li key={index} className="bg-yellow-50 p-3 rounded-lg text-sm text-gray-900">
                     {index + 1}. {issue}
                   </li>
@@ -1583,7 +1583,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, survey }: ViewFullDetail
                 <span>Recommendations</span>
               </h3>
               <ul className="space-y-2">
-                {survey.recommendations.map((rec: string, index: number) => (
+                {(survey.recommendations ?? []).map((rec: string, index: number) => (
                   <li key={index} className="bg-green-50 p-3 rounded-lg text-sm text-gray-900">
                     {index + 1}. {rec}
                   </li>

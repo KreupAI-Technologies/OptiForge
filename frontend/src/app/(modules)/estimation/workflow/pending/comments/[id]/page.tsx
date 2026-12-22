@@ -177,7 +177,7 @@ export default function EstimateCommentsPage() {
                   </div>
                   <div className="text-right">
                     <p className="text-sm text-blue-600">Estimated Value</p>
-                    <p className="text-xl font-bold text-blue-900">₹{estimateData.estimatedValue.toLocaleString()}</p>
+                    <p className="text-xl font-bold text-blue-900">₹{(estimateData.estimatedValue ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
               </div>
@@ -211,7 +211,7 @@ export default function EstimateCommentsPage() {
                         </div>
                       </div>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCommentTypeBadge(comment.type)}`}>
-                        {comment.type.charAt(0).toUpperCase() + comment.type.slice(1)}
+                        {(comment.type ?? '').charAt(0).toUpperCase() + comment.type.slice(1)}
                       </span>
                     </div>
 

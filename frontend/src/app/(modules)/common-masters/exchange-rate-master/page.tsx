@@ -168,10 +168,10 @@ export default function ExchangeRateMasterPage() {
   const filteredData = useMemo(() => {
     return exchangeRates.filter(rate => {
       const matchesSearch =
-        rate.fromCurrency.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        rate.fromCurrencyCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        rate.toCurrency.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        rate.toCurrencyCode.toLowerCase().includes(searchTerm.toLowerCase());
+        (rate.fromCurrency ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (rate.fromCurrencyCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (rate.toCurrency ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (rate.toCurrencyCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesSource = filterSource === 'all' || rate.source === filterSource;
       const matchesCurrency = filterCurrency === 'all' ||
@@ -269,7 +269,7 @@ export default function ExchangeRateMasterPage() {
             {row.fromCurrencySymbol}1 = {row.toCurrencySymbol}{value.toFixed(4)}
           </div>
           <div className="text-xs text-gray-500">
-            Inverse: {row.toCurrencySymbol}1 = {row.fromCurrencySymbol}{row.inverseRate.toFixed(6)}
+            Inverse: {row.toCurrencySymbol}1 = {row.fromCurrencySymbol}{Number(row.inverseRate ?? 0).toFixed(6)}
           </div>
         </div>
       )
@@ -286,11 +286,11 @@ export default function ExchangeRateMasterPage() {
         const variance = getRateVariance(row);
         return (
           <div className="text-xs">
-            <div className="text-green-600">Buy: {row.toCurrencySymbol}{row.buyRate.toFixed(4)}</div>
-            <div className="text-red-600">Sell: {row.toCurrencySymbol}{row.sellRate.toFixed(4)}</div>
-            <div className="text-blue-600">Mid: {row.toCurrencySymbol}{row.midRate.toFixed(4)}</div>
+            <div className="text-green-600">Buy: {row.toCurrencySymbol}{Number(row.buyRate ?? 0).toFixed(4)}</div>
+            <div className="text-red-600">Sell: {row.toCurrencySymbol}{Number(row.sellRate ?? 0).toFixed(4)}</div>
+            <div className="text-blue-600">Mid: {row.toCurrencySymbol}{Number(row.midRate ?? 0).toFixed(4)}</div>
             {row.spreadPercentage && (
-              <div className="text-gray-500">Spread: {row.spreadPercentage.toFixed(2)}%</div>
+              <div className="text-gray-500">Spread: {Number(row.spreadPercentage ?? 0).toFixed(2)}%</div>
             )}
           </div>
         );
@@ -382,10 +382,10 @@ export default function ExchangeRateMasterPage() {
               {withinLimits ? '✓ Within' : '✗ Outside'}
             </div>
             <div className="text-gray-500">
-              Min: {row.toCurrencySymbol}{row.minRate.toFixed(2)}
+              Min: {row.toCurrencySymbol}{Number(row.minRate ?? 0).toFixed(2)}
             </div>
             <div className="text-gray-500">
-              Max: {row.toCurrencySymbol}{row.maxRate.toFixed(2)}
+              Max: {row.toCurrencySymbol}{Number(row.maxRate ?? 0).toFixed(2)}
             </div>
             {row.tolerancePercentage && (
               <div className="text-blue-600">±{row.tolerancePercentage}%</div>

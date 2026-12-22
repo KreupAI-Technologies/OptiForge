@@ -169,9 +169,9 @@ export default function ResourceUtilizationPage() {
 
  const filteredResources = resources.filter((resource) => {
   const matchesSearch =
-   resource.resourceName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   resource.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   resource.resourceId.toLowerCase().includes(searchTerm.toLowerCase());
+   (resource.resourceName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (resource.role ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (resource.resourceId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
   const matchesDepartment = departmentFilter === 'all' || resource.department === departmentFilter;
   const matchesAvailability = availabilityFilter === 'all' || resource.availability === availabilityFilter;
   return matchesSearch && matchesDepartment && matchesAvailability;
@@ -343,7 +343,7 @@ export default function ResourceUtilizationPage() {
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Avg Utilization</p>
-        <p className="text-2xl font-bold text-gray-900 mt-1">{overallMetrics.avgUtilization.toFixed(1)}%</p>
+        <p className="text-2xl font-bold text-gray-900 mt-1">{Number(overallMetrics.avgUtilization ?? 0).toFixed(1)}%</p>
         <p className="text-xs text-yellow-600 mt-1">Target: {utilizationTarget}%</p>
        </div>
        <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
@@ -417,7 +417,7 @@ export default function ResourceUtilizationPage() {
           <td className="py-3 px-4 text-sm text-gray-600 text-center">{dept.totalResources}</td>
           <td className="py-3 px-4 text-center">
            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getUtilizationColor(dept.avgUtilization)}`}>
-            {dept.avgUtilization.toFixed(1)}%
+            {Number(dept.avgUtilization ?? 0).toFixed(1)}%
            </span>
           </td>
           <td className="py-3 px-4 text-sm text-gray-600 text-right">{dept.totalCapacity}h</td>
@@ -432,7 +432,7 @@ export default function ResourceUtilizationPage() {
           </td>
           <td className="py-3 px-4 text-center">
            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${dept.efficiency >= 100 ? 'text-green-600 bg-green-50' : 'text-yellow-600 bg-yellow-50'}`}>
-            {dept.efficiency.toFixed(1)}%
+            {Number(dept.efficiency ?? 0).toFixed(1)}%
            </span>
           </td>
          </tr>
@@ -546,7 +546,7 @@ export default function ResourceUtilizationPage() {
           </td>
           <td className="px-3 py-2 whitespace-nowrap text-center">
            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getUtilizationColor(resource.utilization)}`}>
-            {resource.utilization.toFixed(1)}%
+            {Number(resource.utilization ?? 0).toFixed(1)}%
            </span>
            <div className="text-xs text-gray-500 mt-1">
             {resource.allocatedHours}h / {resource.totalCapacity}h
@@ -563,7 +563,7 @@ export default function ResourceUtilizationPage() {
           </td>
           <td className="px-3 py-2 whitespace-nowrap text-center">
            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${resource.efficiency >= 100 ? 'text-green-600 bg-green-50' : 'text-yellow-600 bg-yellow-50'}`}>
-            {resource.efficiency.toFixed(1)}%
+            {Number(resource.efficiency ?? 0).toFixed(1)}%
            </span>
           </td>
           <td className="px-3 py-2 whitespace-nowrap text-right">
@@ -635,7 +635,7 @@ export default function ResourceUtilizationPage() {
         <div className="flex items-center justify-between">
          <span className="text-sm text-gray-600">Utilization:</span>
          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getUtilizationColor(resource.utilization)}`}>
-          {resource.utilization.toFixed(1)}%
+          {Number(resource.utilization ?? 0).toFixed(1)}%
          </span>
         </div>
 
@@ -654,7 +654,7 @@ export default function ResourceUtilizationPage() {
         <div className="flex items-center justify-between">
          <span className="text-sm text-gray-600">Efficiency:</span>
          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${resource.efficiency >= 100 ? 'text-green-600 bg-green-50' : 'text-yellow-600 bg-yellow-50'}`}>
-          {resource.efficiency.toFixed(1)}%
+          {Number(resource.efficiency ?? 0).toFixed(1)}%
          </span>
         </div>
 
@@ -671,7 +671,7 @@ export default function ResourceUtilizationPage() {
         </div>
        </div>
 
-       {resource.currentProjects.length > 0 && (
+       {(resource.currentProjects ?? []).length > 0 && (
         <div className="mt-4 pt-4 border-t border-gray-200">
          <p className="text-xs font-medium text-gray-700 mb-2">Current Projects:</p>
          <div className="space-y-1">
@@ -681,8 +681,8 @@ export default function ResourceUtilizationPage() {
             <span className="ml-2 text-gray-500">{project.allocatedHours}h</span>
            </div>
           ))}
-          {resource.currentProjects.length > 3 && (
-           <p className="text-xs text-cyan-600">+{resource.currentProjects.length - 3} more</p>
+          {(resource.currentProjects ?? []).length > 3 && (
+           <p className="text-xs text-cyan-600">+{(resource.currentProjects ?? []).length - 3} more</p>
           )}
          </div>
         </div>

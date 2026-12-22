@@ -69,6 +69,12 @@ interface WorkCenterCapacity {
   costPerHour: number;
 }
 
+// Calculate Capacity for Work Center
+const calculateCapacity = (wc: WorkCenterCapacity): number => {
+  // Capacity = Machines × Shifts × Hours/Shift × Days/Week × Efficiency
+  return wc.numberOfMachines * wc.shiftsPerDay * wc.hoursPerShift * wc.workingDaysPerWeek * wc.efficiencyFactor;
+};
+
 const CapacityPlanningPage = () => {
   // State Management
   const [viewMode, setViewMode] = useState<'weekly' | 'monthly'>('weekly');
@@ -97,33 +103,38 @@ const CapacityPlanningPage = () => {
   // Raw capacity plans, used for the summary tiles (utilization, bottlenecks, overtime).
   const [rawPlans, setRawPlans] = useState<any[]>([]);
 
-  // Defensive mapper: raw ORM capacity-plan record -> local WorkCenterCapacity shape.
-  const mapWorkCenter = (r: any, idx: number): WorkCenterCapacity => ({
-    id: String(r?.id ?? r?._id ?? `WC${idx + 1}`),
-    workCenterCode: r?.workCenterCode ?? r?.work_center_code ?? r?.code ?? '',
-    workCenterName: r?.workCenterName ?? r?.work_center_name ?? r?.name ?? '',
-    department: r?.department ?? '',
-    numberOfMachines: r?.numberOfMachines ?? r?.number_of_machines ?? 0,
-    shiftsPerDay: (r?.shiftsPerDay ?? r?.shifts_per_day ?? 1) as 1 | 2 | 3,
-    hoursPerShift: r?.hoursPerShift ?? r?.hours_per_shift ?? 8,
-    workingDaysPerWeek: r?.workingDaysPerWeek ?? r?.working_days_per_week ?? 6,
-    efficiencyFactor: r?.efficiencyFactor ?? r?.efficiency_factor ?? 0.85,
-    availableCapacityHours: r?.availableCapacityHours ?? r?.available_capacity_hours ?? 0,
-    status: (r?.status as WorkCenterCapacity['status']) ?? 'active',
-    costPerHour: r?.costPerHour ?? r?.cost_per_hour ?? 0,
-  });
+  const mapWorkCenter = (r: any): WorkCenterCapacity => {
+    const hoursPerDay = Number(r?.workingHoursPerDay) || 8;
+    const shiftsPerDay = Math.min(3, Math.max(1, Math.round(hoursPerDay / 8))) as 1 | 2 | 3;
+    const wc: WorkCenterCapacity = {
+      id: String(r?.id ?? ''),
+      workCenterCode: r?.workCenterCode ?? '',
+      workCenterName: r?.workCenterName ?? '',
+      department: r?.department ?? '',
+      numberOfMachines: Number(r?.numberOfStations) || 1,
+      shiftsPerDay,
+      hoursPerShift: hoursPerDay / shiftsPerDay,
+      workingDaysPerWeek: Number(r?.workingDaysPerWeek) || 5,
+      efficiencyFactor: (Number(r?.efficiency) || 100) / 100,
+      availableCapacityHours: 0,
+      status: String(r?.status ?? 'active').toLowerCase() as WorkCenterCapacity['status'],
+      costPerHour: Number(r?.totalCostPerHour) || 0,
+    };
+    return { ...wc, availableCapacityHours: calculateCapacity(wc) };
+  };
 
-  // Load real capacity data; overwrite the mock workCenters fallback only when data returns.
   const loadCapacity = useCallback(async () => {
     setCapacityLoadError(null);
     try {
-      const res = await ProductionOrphanService.getCapacityPlans();
-      const data = Array.isArray(res) ? res : ((res as any)?.data ?? res);
-      setWorkCenters(Array.isArray(data) ? data.map(mapWorkCenter) : []);
-      setRawPlans(Array.isArray(data) ? data : []);
+      const [centers, plans] = await Promise.all([
+        ProductionOrphanService.getWorkCenters(),
+        ProductionOrphanService.getCapacityPlans(),
+      ]);
+      const rows = (res: any): any[] => (Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : []);
+      setWorkCenters(rows(centers).map(mapWorkCenter));
+      setRawPlans(rows(plans));
     } catch (err) {
-      console.error('Failed to load capacity plans:', err);
-      setCapacityLoadError(err instanceof Error ? err.message : 'Failed to load capacity plans.');
+      setCapacityLoadError(err instanceof Error ? err.message : 'Failed to load capacity.');
       setWorkCenters([]);
       setRawPlans([]);
     }
@@ -155,12 +166,6 @@ const CapacityPlanningPage = () => {
   };
 
   const stats = calculateStats();
-
-  // Calculate Capacity for Work Center
-  const calculateCapacity = (wc: WorkCenterCapacity): number => {
-    // Capacity = Machines × Shifts × Hours/Shift × Days/Week × Efficiency
-    return wc.numberOfMachines * wc.shiftsPerDay * wc.hoursPerShift * wc.workingDaysPerWeek * wc.efficiencyFactor;
-  };
 
   // Update Work Center
   const updateWorkCenter = (id: string, updates: Partial<WorkCenterCapacity>) => {
@@ -214,7 +219,7 @@ const CapacityPlanningPage = () => {
   // Optimize Schedule — runs the deterministic level-load pass for every loaded
   // capacity plan via POST /production/capacity-plans/:id/optimize.
   const optimizeSchedule = async () => {
-    const ids = workCenters.map((wc) => wc.id).filter(Boolean);
+    const ids = rawPlans.map((p) => p.id).filter(Boolean);
     if (ids.length === 0) {
       setCapacityActionMessage('No capacity plans available to optimize.');
       return;
@@ -237,7 +242,7 @@ const CapacityPlanningPage = () => {
   // Plan Overtime — persists overtime allocations covering the shortfall for each
   // loaded capacity plan via POST /production/capacity-plans/:id/plan-overtime.
   const planOvertime = async () => {
-    const ids = workCenters.map((wc) => wc.id).filter(Boolean);
+    const ids = rawPlans.map((p) => p.id).filter(Boolean);
     if (ids.length === 0) {
       setCapacityActionMessage('No capacity plans available for overtime planning.');
       return;
@@ -268,29 +273,51 @@ const CapacityPlanningPage = () => {
   };
 
   const handleResourceRequest = async (request: any) => {
+    const center = workCenters.find((wc) => wc.id === request.workCenter);
+    const quantity = Number(request.quantity) || 1;
+    const today = new Date().toISOString().slice(0, 10);
     try {
       await ProductionOrphanService.createCapacityPlan({
-        type: 'resource-request',
-        ...request,
+        planNumber: `RES-${Date.now()}`,
+        name: `${quantity} x ${request.resourceType} for ${center?.workCenterName ?? 'work center'}`,
+        description: request.justification,
+        planType: 'rough_cut',
+        startDate: today,
+        endDate: request.requiredBy < today ? today : request.requiredBy,
+        workCenterId: center?.id ?? null,
+        availableCapacity: center?.availableCapacityHours ?? 0,
+        requiredCapacity: (center?.availableCapacityHours ?? 0) + quantity * 40,
+        constraints: [
+          {
+            type: `${request.resourceType} (${request.duration})`,
+            description: request.justification,
+            impact: [request.priority, request.estimatedCost && `estimated cost ${request.estimatedCost}`]
+              .filter(Boolean)
+              .join(', '),
+          },
+        ],
       });
       await loadCapacity();
-      setIsResourceRequestModalOpen(false);
+      setCapacityActionMessage('Resource request saved as a draft capacity plan.');
     } catch (err) {
-      console.error('Failed to submit resource request:', err);
+      setCapacityLoadError(err instanceof Error ? err.message : 'Could not save the resource request.');
     }
   };
 
   const handleWorkCenterConfigSave = async (config: any) => {
+    if (!selectedWorkCenterForConfig) return;
     try {
-      await ProductionOrphanService.createCapacityPlan({
-        type: 'work-center-config',
-        ...config,
+      await ProductionOrphanService.updateWorkCenter(selectedWorkCenterForConfig.id, {
+        workCenterName: config.workCenterName,
+        numberOfStations: config.numberOfMachines,
+        workingHoursPerDay: Math.round(config.shiftsPerDay * config.hoursPerShift),
+        workingDaysPerWeek: config.workingDaysPerWeek,
+        efficiency: config.efficiencyFactor,
       });
       await loadCapacity();
-      setIsWorkCenterConfigModalOpen(false);
-      setSelectedWorkCenterForConfig(null);
+      setCapacityActionMessage(`${config.workCenterName} was updated.`);
     } catch (err) {
-      console.error('Failed to save work center config:', err);
+      setCapacityLoadError(err instanceof Error ? err.message : 'Could not save the work center.');
     }
   };
 
@@ -421,7 +448,7 @@ const CapacityPlanningPage = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-green-600">Avg Utilization</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.avgUtilization.toFixed(1)}%</p>
+                <p className="text-2xl font-bold text-green-900 mt-1">{Number(stats.avgUtilization ?? 0).toFixed(1)}%</p>
                 <p className="text-xs text-green-600 mt-1">Across all centers</p>
               </div>
               <BarChart3 className="h-10 w-10 text-green-400" />
@@ -521,6 +548,7 @@ const CapacityPlanningPage = () => {
       <RequestResourcesModal
         isOpen={isResourceRequestModalOpen}
         onClose={() => setIsResourceRequestModalOpen(false)}
+        workCenters={workCenters}
         onSubmit={handleResourceRequest}
       />
       <WorkCenterConfigModal
@@ -529,7 +557,13 @@ const CapacityPlanningPage = () => {
           setIsWorkCenterConfigModalOpen(false);
           setSelectedWorkCenterForConfig(null);
         }}
-        workCenter={selectedWorkCenterForConfig}
+        key={selectedWorkCenterForConfig?.id ?? 'none'}
+        workCenter={
+          selectedWorkCenterForConfig && {
+            ...selectedWorkCenterForConfig,
+            efficiencyFactor: Math.round(selectedWorkCenterForConfig.efficiencyFactor * 100),
+          }
+        }
         onSave={handleWorkCenterConfigSave}
       />
     </div>

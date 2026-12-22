@@ -535,7 +535,7 @@ export default function QuoteEditPage() {
                           <div className="font-medium text-gray-900 text-sm">{p.name}</div>
                           <div className="text-xs text-gray-600">{p.description}</div>
                         </div>
-                        <div className="text-sm font-semibold text-blue-600">${p.price.toLocaleString()}</div>
+                        <div className="text-sm font-semibold text-blue-600">${(p.price ?? 0).toLocaleString()}</div>
                       </div>
                     </button>
                   ))}
@@ -672,15 +672,15 @@ export default function QuoteEditPage() {
                   <div className="w-full max-w-xs space-y-2">
                     <div className="flex items-center justify-between text-gray-700">
                       <span>Subtotal:</span>
-                      <span className="font-semibold">${totals.subtotal.toLocaleString()}</span>
+                      <span className="font-semibold">${(totals.subtotal ?? 0).toLocaleString()}</span>
                     </div>
                     <div className="flex items-center justify-between text-orange-600">
                       <span>Total Discount:</span>
-                      <span className="font-semibold">-${totals.totalDiscount.toLocaleString()}</span>
+                      <span className="font-semibold">-${(totals.totalDiscount ?? 0).toLocaleString()}</span>
                     </div>
                     <div className="flex items-center justify-between text-xl font-bold text-gray-900 pt-2 border-t border-gray-300">
                       <span>Total:</span>
-                      <span>${totals.total.toLocaleString()}</span>
+                      <span>${(totals.total ?? 0).toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
@@ -714,7 +714,7 @@ export default function QuoteEditPage() {
 
                 <div className="pt-4 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Current Total</p>
-                  <p className="text-2xl font-bold text-green-600">${totals.total.toLocaleString()}</p>
+                  <p className="text-2xl font-bold text-green-600">${(totals.total ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>

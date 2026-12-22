@@ -45,7 +45,7 @@ export default function QuotationComparisonPage() {
         procurementRFQService.getRFQById(rfqId),
       ])
       setComparison(result)
-      setQuoteIds(Object.fromEntries(rfq.quotes.map((q) => [q.vendorId, q.id])))
+      setQuoteIds(Object.fromEntries((rfq.quotes ?? []).map((q) => [q.vendorId, q.id])))
     } catch (err) {
       console.error('Error loading quote comparison:', err)
       setError(err instanceof Error ? err.message : 'Failed to load quote comparison.')
@@ -178,7 +178,7 @@ export default function QuotationComparisonPage() {
           </div>
           <div className="ml-11 space-y-1">
             <p className="text-gray-600">RFQ: {comparison.rfqNumber}</p>
-            <p className="text-sm text-gray-500">Comparing {comparison.vendorSummary.length} vendor quotations</p>
+            <p className="text-sm text-gray-500">Comparing {(comparison.vendorSummary ?? []).length} vendor quotations</p>
             {comparison.recommendedVendorName && (
               <p className="text-sm text-green-700 font-medium">
                 Recommended: {comparison.recommendedVendorName}
@@ -213,7 +213,7 @@ export default function QuotationComparisonPage() {
 
       {/* Vendor Summary Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
-        {comparison.vendorSummary.map((vendor) => {
+        {(comparison.vendorSummary ?? []).map((vendor) => {
           const ranking = rankOf(vendor.vendorId)
           const isRecommended = comparison.recommendedVendorId === vendor.vendorId
           return (
@@ -251,11 +251,11 @@ export default function QuotationComparisonPage() {
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Avg Lead Time:</span>
-                    <span className="font-medium">{vendor.averageLeadTime.toFixed(0)} days</span>
+                    <span className="font-medium">{Number(vendor.averageLeadTime ?? 0).toFixed(0)} days</span>
                   </div>
                   <div className="flex justify-between text-lg font-semibold pt-2 border-t">
                     <span>Total:</span>
-                    <span className="text-blue-600">${vendor.totalAmount.toLocaleString()}</span>
+                    <span className="text-blue-600">${(vendor.totalAmount ?? 0).toLocaleString()}</span>
                   </div>
                 </div>
 
@@ -343,7 +343,7 @@ export default function QuotationComparisonPage() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {comparison.items.map((item) => (
+              {(comparison.items ?? []).map((item) => (
                 <tr key={item.itemId} className="hover:bg-gray-50 align-top">
                   <td className="px-3 py-3">
                     <div className="text-sm font-medium text-gray-900">{item.itemName}</div>
@@ -354,22 +354,22 @@ export default function QuotationComparisonPage() {
                     <div className="text-xs text-gray-500">{item.unit}</div>
                   </td>
                   <td className="px-3 py-3 text-center text-sm font-medium text-green-600">
-                    ${item.lowestPrice.toLocaleString()}
+                    ${(item.lowestPrice ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-3 text-center text-sm text-gray-900">
-                    ${item.averagePrice.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                    ${(item.averagePrice ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
                   </td>
                   <td className="px-3 py-3 text-center text-sm text-gray-900">
-                    ${item.highestPrice.toLocaleString()}
+                    ${(item.highestPrice ?? 0).toLocaleString()}
                   </td>
                   <td className="px-3 py-3 border-l">
                     <div className="space-y-1">
-                      {item.vendorQuotes.map((vq) => (
+                      {(item.vendorQuotes ?? []).map((vq) => (
                         <div key={vq.vendorId} className="flex items-center justify-between gap-4 text-sm">
                           <span className="text-gray-700">{vq.vendorName}</span>
                           <span className="flex items-center gap-2">
                             <span className={vq.isLowest ? 'text-green-600 font-medium' : 'text-gray-900'}>
-                              ${vq.unitPrice.toLocaleString()}
+                              ${(vq.unitPrice ?? 0).toLocaleString()}
                               {vq.isLowest && <TrendingDown className="h-3 w-3 inline ml-1" />}
                             </span>
                             <span className={vq.isFastest ? 'text-blue-600 font-medium' : 'text-gray-500'}>

@@ -441,14 +441,14 @@ export default function CreateArticlePage() {
                     <div className="text-sm text-gray-600 mb-1">Content Type</div>
                     <div className="flex items-center gap-2 text-gray-900">
                       {getTypeIcon(formData.type)}
-                      <span className="capitalize">{formData.type.replace('_', ' ')}</span>
+                      <span className="capitalize">{(formData.type ?? '').replace('_', ' ')}</span>
                     </div>
                   </div>
 
                   <div>
                     <div className="text-sm text-gray-600 mb-1">Category</div>
                     <div className="text-gray-900 capitalize">
-                      {formData.category.replace('_', ' ')}
+                      {(formData.category ?? '').replace('_', ' ')}
                     </div>
                   </div>
 

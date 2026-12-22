@@ -218,7 +218,7 @@ export default function EmployeeSelfService() {
     run(
       'leave',
       async () => {
-        const res = await MySelfServiceApi.applyLeave({ ...leaveForm, reason: leaveForm.reason.trim() });
+        const res = await MySelfServiceApi.applyLeave({ ...leaveForm, reason: (leaveForm.reason ?? '').trim() });
         toast({ title: 'Leave applied', description: `${res.applicationNumber} sent for approval` });
         setLeaveForm(null);
         await loadTab('leave', true);
@@ -280,9 +280,9 @@ export default function EmployeeSelfService() {
       async () => {
         const att = await AttachmentsService.upload(docForm.file!, MY_DOCUMENT_ATTACHMENT_TYPE, profile.id);
         const doc = await MySelfServiceApi.addDocument({
-          title: docForm.title.trim(),
+          title: (docForm.title ?? '').trim(),
           docCategory: docForm.docCategory,
-          documentNumber: docForm.documentNumber.trim() || undefined,
+          documentNumber: (docForm.documentNumber ?? '').trim() || undefined,
           expiryDate: docForm.expiryDate || undefined,
           attachmentId: att.id,
         });
@@ -322,8 +322,8 @@ export default function EmployeeSelfService() {
       async () => {
         const r = await MySelfServiceApi.addRequest({
           recordType: requestForm.recordType,
-          purpose: requestForm.purpose.trim(),
-          addressedTo: requestForm.addressedTo.trim() || undefined,
+          purpose: (requestForm.purpose ?? '').trim(),
+          addressedTo: (requestForm.addressedTo ?? '').trim() || undefined,
           deliveryMode: requestForm.deliveryMode,
         });
         setRequests((rs) => [r, ...(rs ?? [])]);
@@ -521,7 +521,7 @@ export default function EmployeeSelfService() {
               <h2 className="text-2xl font-bold text-gray-900">Leave</h2>
               <button
                 onClick={openLeave}
-                disabled={!leave || leave.types.length === 0}
+                disabled={!leave || (leave.types ?? []).length === 0}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 Apply Leave
@@ -532,11 +532,11 @@ export default function EmployeeSelfService() {
             ) : (
               <>
                 <h3 className="text-lg font-semibold text-gray-900">Balances {leave.year}</h3>
-                {leave.balances.length === 0 ? (
+                {(leave.balances ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">No leave balances have been allocated to you for {leave.year}.</p>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                    {leave.balances.map((b) => (
+                    {(leave.balances ?? []).map((b) => (
                       <div key={b.leaveTypeId} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200 text-sm">
                         <div className="flex items-center justify-between mb-2">
                           <h4 className="font-semibold text-gray-900">{b.leaveType}</h4>
@@ -550,11 +550,11 @@ export default function EmployeeSelfService() {
                   </div>
                 )}
                 <h3 className="text-lg font-semibold text-gray-900">Applications</h3>
-                {leave.applications.length === 0 ? (
+                {(leave.applications ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">You have not applied for leave yet.</p>
                 ) : (
                   <div className="space-y-2">
-                    {leave.applications.map((a) => {
+                    {(leave.applications ?? []).map((a) => {
                       const cancellable = ['Draft', 'Submitted', 'On Hold'].includes(a.status) || (a.status === 'Approved' && a.fromDate > new Date().toISOString().slice(0, 10));
                       return (
                         <div key={a.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
@@ -666,7 +666,7 @@ export default function EmployeeSelfService() {
                     </div>
                   ))}
                 </div>
-                {attendance.records.length === 0 ? (
+                {(attendance.records ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">No attendance recorded for this month.</p>
                 ) : (
                   <table className="w-full text-sm">
@@ -681,7 +681,7 @@ export default function EmployeeSelfService() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
-                      {attendance.records.map((r) => (
+                      {(attendance.records ?? []).map((r) => (
                         <tr key={r.id}>
                           <td className="px-3 py-2">{r.date}</td>
                           <td className="px-3 py-2"><span className={`px-2 py-0.5 rounded-full text-xs ${statusTone(r.status)}`}>{r.status}</span></td>
@@ -790,11 +790,11 @@ export default function EmployeeSelfService() {
             </div>
             {!training ? (
               spinner
-            ) : training.enrollments.length === 0 ? (
+            ) : (training.enrollments ?? []).length === 0 ? (
               <p className="text-sm text-gray-500">You are not enrolled on any training yet.</p>
             ) : (
               <div className="space-y-2">
-                {training.enrollments.map((t) => (
+                {(training.enrollments ?? []).map((t) => (
                   <div key={t.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <GraduationCap className="w-6 h-6 text-blue-600" />
@@ -806,7 +806,7 @@ export default function EmployeeSelfService() {
                         </p>
                       </div>
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusTone(t.status)}`}>{t.status.replace(/_/g, ' ')}</span>
+                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusTone(t.status)}`}>{(t.status ?? '').replace(/_/g, ' ')}</span>
                   </div>
                 ))}
               </div>
@@ -821,8 +821,8 @@ export default function EmployeeSelfService() {
             <label className="block text-sm text-gray-700">
               Leave type
               <select value={leaveForm.leaveTypeId} onChange={(e) => setLeaveForm({ ...leaveForm, leaveTypeId: e.target.value })} className={input}>
-                {leave.types.map((t) => {
-                  const b = leave.balances.find((x) => x.leaveTypeId === t.id);
+                {(leave.types ?? []).map((t) => {
+                  const b = (leave.balances ?? []).find((x) => x.leaveTypeId === t.id);
                   return (
                     <option key={t.id} value={t.id}>
                       {t.name}{b ? ` (${b.free} available)` : ''}
@@ -840,7 +840,7 @@ export default function EmployeeSelfService() {
                 To
                 <input type="date" value={leaveForm.toDate} min={leaveForm.fromDate} onChange={(e) => setLeaveForm({ ...leaveForm, toDate: e.target.value })} className={input} />
               </label>
-              {leave.types.find((t) => t.id === leaveForm.leaveTypeId)?.allowHalfDay && (
+              {(leave.types ?? []).find((t) => t.id === leaveForm.leaveTypeId)?.allowHalfDay && (
                 <>
                   <label className="block text-sm text-gray-700">
                     First day
@@ -873,7 +873,7 @@ export default function EmployeeSelfService() {
               <button onClick={() => setLeaveForm(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
               <button
                 onClick={submitLeave}
-                disabled={busy !== null || !leaveForm.leaveTypeId || leaveForm.reason.trim().length < 3}
+                disabled={busy !== null || !leaveForm.leaveTypeId || (leaveForm.reason ?? '').trim().length < 3}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {busy === 'leave' ? 'Submitting…' : 'Submit for approval'}
@@ -916,7 +916,7 @@ export default function EmployeeSelfService() {
               <button onClick={() => setDocForm(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
               <button
                 onClick={uploadDoc}
-                disabled={busy !== null || docForm.title.trim().length < 2 || !docForm.file}
+                disabled={busy !== null || (docForm.title ?? '').trim().length < 2 || !docForm.file}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {busy === 'doc' ? 'Uploading…' : 'Upload'}
@@ -959,7 +959,7 @@ export default function EmployeeSelfService() {
               <button onClick={() => setRequestForm(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
               <button
                 onClick={submitRequest}
-                disabled={busy !== null || requestForm.purpose.trim().length < 3}
+                disabled={busy !== null || (requestForm.purpose ?? '').trim().length < 3}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {busy === 'request' ? 'Sending…' : 'Send to HR'}
@@ -972,9 +972,9 @@ export default function EmployeeSelfService() {
       <ModalWrapper isOpen={browseOpen} onClose={() => setBrowseOpen(false)} title="Open training programs" size="lg">
         {training && (
           <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-            {training.programs.length === 0 && <p className="text-sm text-gray-500">No programs are open for enrolment right now.</p>}
-            {training.programs.map((p) => {
-              const held = training.enrollments.some((e) => e.programId === p.id && ['pending', 'approved', 'in_progress'].includes(e.status));
+            {(training.programs ?? []).length === 0 && <p className="text-sm text-gray-500">No programs are open for enrolment right now.</p>}
+            {(training.programs ?? []).map((p) => {
+              const held = (training.enrollments ?? []).some((e) => e.programId === p.id && ['pending', 'approved', 'in_progress'].includes(e.status));
               const full = !!p.capacity && p.capacity > 0 && (p.enrolled ?? 0) >= p.capacity;
               return (
                 <div key={p.id} className="border border-gray-200 rounded-lg p-3 flex items-center justify-between gap-3">

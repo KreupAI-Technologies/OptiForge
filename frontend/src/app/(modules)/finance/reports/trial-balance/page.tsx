@@ -29,7 +29,7 @@ export default function TrialBalanceReportPage() {
     return (tb?.data ?? []).filter(
       (r) =>
         (type === 'all' || r.accountType === type) &&
-        (!q || r.accountCode.toLowerCase().includes(q) || r.accountName.toLowerCase().includes(q)),
+        (!q || (r.accountCode ?? '').toLowerCase().includes(q) || (r.accountName ?? '').toLowerCase().includes(q)),
     );
   }, [tb, search, type]);
   const filtered = rows.length !== (tb?.data.length ?? 0);
@@ -76,7 +76,7 @@ export default function TrialBalanceReportPage() {
       {tb && (
         <>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-            <Figure label="Accounts" value={tb.data.length} />
+            <Figure label="Accounts" value={(tb.data ?? []).length} />
             <Figure label="Closing debits" value={formatAmount(tb.totals.closingDebit, cur)} />
             <Figure label="Closing credits" value={formatAmount(tb.totals.closingCredit, cur)} />
             <Figure
@@ -125,7 +125,7 @@ export default function TrialBalanceReportPage() {
                 {!rows.length && (
                   <tr>
                     <td colSpan={7} className="px-3 py-4 text-center text-gray-500">
-                      {tb.data.length ? 'No account matches the filter.' : 'Nothing has been posted in this period.'}
+                      {(tb.data ?? []).length ? 'No account matches the filter.' : 'Nothing has been posted in this period.'}
                     </td>
                   </tr>
                 )}

@@ -108,7 +108,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
   }
 
   const removeZone = (zone: string) => {
-    setFormData({ ...formData, zones: formData.zones.filter(z => z !== zone) })
+    setFormData({ ...formData, zones: (formData.zones ?? []).filter(z => z !== zone) })
   }
 
   const addCategory = () => {
@@ -119,7 +119,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
   }
 
   const removeCategory = (category: string) => {
-    setFormData({ ...formData, itemCategories: formData.itemCategories.filter(c => c !== category) })
+    setFormData({ ...formData, itemCategories: (formData.itemCategories ?? []).filter(c => c !== category) })
   }
 
   const calculateNextCountDate = (startDate: string, frequency: string) => {
@@ -151,7 +151,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
     if (!formData.scheduleName) newErrors.scheduleName = 'Schedule name is required'
     if (!formData.warehouse) newErrors.warehouse = 'Warehouse is required'
     if (!formData.assignedTo) newErrors.assignedTo = 'Assignee is required'
-    if (formData.zones.length === 0) newErrors.zones = 'Add at least one zone'
+    if ((formData.zones ?? []).length === 0) newErrors.zones = 'Add at least one zone'
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
@@ -309,7 +309,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {formData.zones.map((zone) => (
+              {(formData.zones ?? []).map((zone) => (
                 <span
                   key={zone}
                   className="inline-flex items-center gap-2 bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm"
@@ -355,7 +355,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {formData.itemCategories.map((category) => (
+              {(formData.itemCategories ?? []).map((category) => (
                 <span
                   key={category}
                   className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm"
@@ -453,7 +453,7 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
   }
 
   const removeZone = (zone: string) => {
-    setFormData({ ...formData, zones: formData.zones.filter(z => z !== zone) })
+    setFormData({ ...formData, zones: (formData.zones ?? []).filter(z => z !== zone) })
   }
 
   // Build the count list from the warehouse's real stock balances (expected = system on-hand).
@@ -498,7 +498,7 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
     if (!formData.sessionName) newErrors.sessionName = 'Session name is required'
     if (!formData.warehouse) newErrors.warehouse = 'Warehouse is required'
     if (!formData.assignedTo) newErrors.assignedTo = 'Assignee is required'
-    if (formData.zones.length === 0) newErrors.zones = 'Add at least one zone'
+    if ((formData.zones ?? []).length === 0) newErrors.zones = 'Add at least one zone'
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
@@ -621,7 +621,7 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {formData.zones.map((zone) => (
+              {(formData.zones ?? []).map((zone) => (
                 <span
                   key={zone}
                   className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm"
@@ -645,7 +645,7 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
             <button
               type="button"
               onClick={generateItems}
-              disabled={formData.zones.length === 0 || !formData.warehouse || isGenerating}
+              disabled={(formData.zones ?? []).length === 0 || !formData.warehouse || isGenerating}
               className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-2 rounded-lg hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               <ClipboardList className="w-5 h-5" />
@@ -715,10 +715,10 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
   const [countedQuantity, setCountedQuantity] = useState(0)
   const [itemNotes, setItemNotes] = useState('')
 
-  if (!isOpen || !session || session.items.length === 0) return null
+  if (!isOpen || !session || (session.items ?? []).length === 0) return null
 
   const currentItem = session.items[currentIndex]
-  const hasNext = currentIndex < session.items.length - 1
+  const hasNext = currentIndex < (session.items ?? []).length - 1
   const hasPrevious = currentIndex > 0
 
   const handleSaveAndNext = () => {
@@ -757,7 +757,7 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
             <div>
               <h2 className="text-xl font-bold">Perform Count</h2>
               <p className="text-sm opacity-90">
-                Item {currentIndex + 1} of {session.items.length}
+                Item {currentIndex + 1} of {(session.items ?? []).length}
               </p>
             </div>
           </div>
@@ -771,7 +771,7 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
           <div className="w-full bg-gray-200 rounded-full h-2">
             <div
               className="bg-gradient-to-r from-cyan-500 to-blue-500 h-2 rounded-full transition-all"
-              style={{ width: `${((currentIndex + 1) / session.items.length) * 100}%` }}
+              style={{ width: `${((currentIndex + 1) / (session.items ?? []).length) * 100}%` }}
             ></div>
           </div>
         </div>
@@ -963,7 +963,7 @@ export const ViewSessionDetailsModal: React.FC<ViewSessionDetailsModalProps> = (
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Status</p>
               <span className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${getStatusColor(session.status)}`}>
-                {session.status.toUpperCase()}
+                {(session.status ?? '').toUpperCase()}
               </span>
             </div>
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
@@ -1004,7 +1004,7 @@ export const ViewSessionDetailsModal: React.FC<ViewSessionDetailsModalProps> = (
           <div className="mb-3">
             <label className="block text-sm font-medium text-gray-700 mb-2">Zones</label>
             <div className="flex flex-wrap gap-2">
-              {session.zones.map((zone) => (
+              {(session.zones ?? []).map((zone) => (
                 <span
                   key={zone}
                   className="inline-flex items-center bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm font-medium"
@@ -1032,7 +1032,7 @@ export const ViewSessionDetailsModal: React.FC<ViewSessionDetailsModalProps> = (
                   </tr>
                 </thead>
                 <tbody>
-                  {session.items.map((item, index) => (
+                  {(session.items ?? []).map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemCode}</td>
                       <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemName}</td>
@@ -1143,7 +1143,7 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
             </div>
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
               <p className="text-sm text-orange-600 font-medium">Variance %</p>
-              <p className="text-3xl font-bold text-orange-700">{analysis.variancePercentage.toFixed(2)}%</p>
+              <p className="text-3xl font-bold text-orange-700">{Number(analysis.variancePercentage ?? 0).toFixed(2)}%</p>
             </div>
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
               <p className="text-sm text-yellow-600 font-medium">Items with Variance</p>
@@ -1167,7 +1167,7 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {analysis.highVarianceItems.map((item, index) => (
+                  {(analysis.highVarianceItems ?? []).map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemCode}</td>
                       <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemName}</td>
@@ -1179,7 +1179,7 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
                         {item.variance > 0 ? '+' : ''}{item.variance}
                       </td>
                       <td className="border border-gray-300 px-3 py-2 text-sm text-right font-semibold text-red-600">
-                        {item.variancePercentage.toFixed(2)}%
+                        {Number(item.variancePercentage ?? 0).toFixed(2)}%
                       </td>
                     </tr>
                   ))}
@@ -1193,7 +1193,7 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
             <div>
               <h3 className="font-semibold text-gray-700 mb-3">Variance by Category</h3>
               <div className="space-y-2">
-                {analysis.varianceByCategory.map((cat, index) => (
+                {(analysis.varianceByCategory ?? []).map((cat, index) => (
                   <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
                     <div className="flex justify-between items-center mb-1">
                       <span className="font-medium text-gray-700">{cat.category}</span>
@@ -1208,7 +1208,7 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
             <div>
               <h3 className="font-semibold text-gray-700 mb-3">Variance by Zone</h3>
               <div className="space-y-2">
-                {analysis.varianceByZone.map((zone, index) => (
+                {(analysis.varianceByZone ?? []).map((zone, index) => (
                   <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
                     <div className="flex justify-between items-center mb-1">
                       <span className="font-medium text-gray-700">{zone.zone}</span>
@@ -1226,7 +1226,7 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
             <h3 className="font-semibold text-gray-700 mb-3">Recommended Actions</h3>
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <ul className="space-y-2">
-                {analysis.recommendedActions.map((action, index) => (
+                {(analysis.recommendedActions ?? []).map((action, index) => (
                   <li key={index} className="flex items-start gap-2">
                     <CheckCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                     <span className="text-gray-700">{action}</span>

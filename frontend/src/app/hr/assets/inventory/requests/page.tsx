@@ -281,10 +281,10 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[request.priority]}`}>
-                    {request.priority.charAt(0).toUpperCase() + request.priority.slice(1)} Priority
+                    {(request.priority ?? '').charAt(0).toUpperCase() + request.priority.slice(1)} Priority
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
-                    {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+                    {(request.status ?? '').charAt(0).toUpperCase() + request.status.slice(1)}
                   </span>
                 </div>
               </div>
@@ -312,7 +312,7 @@ export default function Page() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Asset Type</p>
-                <p className="text-sm font-semibold text-gray-900">{request.assetType.charAt(0).toUpperCase() + request.assetType.slice(1)}</p>
+                <p className="text-sm font-semibold text-gray-900">{(request.assetType ?? '').charAt(0).toUpperCase() + request.assetType.slice(1)}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purpose</p>

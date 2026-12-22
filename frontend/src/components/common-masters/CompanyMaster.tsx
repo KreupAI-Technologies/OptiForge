@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import apiClient from '@/lib/api-client';
 import {
   Building2, Plus, Search, Filter, Edit3, Eye, Trash2, Upload,
   Download, Copy, MoreVertical, MapPin, Phone, Mail, Globe,
@@ -68,20 +68,19 @@ const CompanyMaster: React.FC = () => {
   const [filterType, setFilterType] = useState('all');
   const [isLoading, setIsLoading] = useState(false);
 
-  // API Base URL (NEXT_PUBLIC_API_URL already includes the /api/v1 prefix)
-  const API_URL = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1'}/companies`;
+  const API_URL = '/companies';
 
   const fetchCompanies = async () => {
     setIsLoading(true);
     try {
-      const response = await axios.get(API_URL);
+      const response = await apiClient.get(API_URL);
 
       // Adapt backend entity to frontend interface
-      const adaptedCompanies: Company[] = response.data.map((c: any) => ({
+      const adaptedCompanies: Company[] = (response.data ?? []).map((c: any) => ({
         id: c.id,
         code: c.registrationNumber || 'N/A', // Using Reg No as Code
         name: c.name,
-        shortName: c.name.length > 20 ? c.name.substring(0, 20) + '...' : c.name,
+        shortName: (c.name ?? []).length > 20 ? c.name.substring(0, 20) + '...' : c.name,
         type: c.isEliminationEntity ? 'holding' : 'subsidiary',
         status: c.isActive ? 'active' : 'inactive',
         incorporationDate: c.fiscalYearStart,
@@ -129,9 +128,9 @@ const CompanyMaster: React.FC = () => {
     // Filter by search term
     if (searchTerm) {
       filtered = filtered.filter(company =>
-        company.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        company.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        company.shortName.toLowerCase().includes(searchTerm.toLowerCase())
+        (company.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (company.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (company.shortName ?? '').toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
@@ -169,7 +168,7 @@ const CompanyMaster: React.FC = () => {
   const handleDeleteCompany = async (companyId: string) => {
     if (confirm('Are you sure you want to delete this company? This action cannot be undone.')) {
       try {
-        await axios.delete(`${API_URL}/${companyId}`);
+        await apiClient.delete(`${API_URL}/${companyId}`);
         fetchCompanies();
       } catch (error) {
         console.error('Failed to delete company:', error);
@@ -261,9 +260,9 @@ const CompanyMaster: React.FC = () => {
         };
 
         if (modalMode === 'create') {
-          await axios.post(API_URL, payload);
+          await apiClient.post(API_URL, payload);
         } else if (modalMode === 'edit' && selectedCompany) {
-          await axios.put(`${API_URL}/${selectedCompany.id}`, payload);
+          await apiClient.put(`${API_URL}/${selectedCompany.id}`, payload);
         }
         setIsModalOpen(false);
         fetchCompanies();

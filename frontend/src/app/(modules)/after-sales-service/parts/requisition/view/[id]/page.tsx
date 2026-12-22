@@ -203,7 +203,7 @@ export default function ViewRequisitionPage({ params: paramsPromise }: { params:
 
       <div className="bg-white p-3 rounded-lg border border-gray-200">
         <h2 className="text-lg font-semibold text-gray-900 mb-2">Requested Parts</h2>
-        {req.items && req.items.length > 0 ? (
+        {req.items && (req.items ?? []).length > 0 ? (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead>
@@ -218,7 +218,7 @@ export default function ViewRequisitionPage({ params: paramsPromise }: { params:
                 </tr>
               </thead>
               <tbody>
-                {req.items.map((item, idx) => (
+                {(req.items ?? []).map((item, idx) => (
                   <tr key={item.id ?? idx} className="border-b border-gray-100">
                     <td className="py-2 pr-4">
                       <div className="flex items-center gap-2">

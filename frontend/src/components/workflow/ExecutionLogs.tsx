@@ -140,7 +140,7 @@ export default function ExecutionLogs() {
       // Update running logs
       setLogs(prev => prev.map(log => {
         if (log.status === 'running') {
-          const runningStep = log.steps.find(s => s.status === 'running');
+          const runningStep = (log.steps ?? []).find(s => s.status === 'running');
           if (runningStep) {
             runningStep.duration = Math.round((Date.now() - new Date(runningStep.startTime).getTime()) / 100) / 10;
           }
@@ -280,7 +280,7 @@ export default function ExecutionLogs() {
                       </span>
                     )}
                     <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(log.status)}`}>
-                      {log.status.toUpperCase()}
+                      {(log.status ?? '').toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -289,7 +289,7 @@ export default function ExecutionLogs() {
               {isExpanded && (
                 <div className="p-4 bg-gray-50">
                   <div className="space-y-3">
-                    {log.steps.map((step, idx) => (
+                    {(log.steps ?? []).map((step, idx) => (
                       <div key={step.id} className="p-3 bg-white border border-gray-200 rounded">
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-2">

@@ -194,12 +194,12 @@ export default function Page() {
                   </div>
                 </div>
                 <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[monitor.status]}`}>
-                  {monitor.status.charAt(0).toUpperCase() + monitor.status.slice(1)}
+                  {(monitor.status ?? '').charAt(0).toUpperCase() + monitor.status.slice(1)}
                 </span>
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Cost</p>
-                <p className="text-2xl font-bold text-blue-600">₹{monitor.cost.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-blue-600">₹{(monitor.cost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 

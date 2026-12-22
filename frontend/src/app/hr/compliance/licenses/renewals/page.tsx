@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Calendar, CheckCircle, AlertCircle, Clock, FileText, Upload, RefreshCw } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceLicense } from '@/services/hr-compliance-docs.service';
+import { lookup } from '@/lib/lookup';
 
 interface LicenseRenewal {
   id: string;
@@ -278,7 +279,7 @@ export default function Page() {
       <div className="space-y-2">
         {filteredRenewals.length > 0 ? (
           filteredRenewals.map((renewal) => {
-            const StatusIcon = statusIcons[renewal.renewalStatus];
+            const StatusIcon = lookup(statusIcons, renewal.renewalStatus);
             const daysUntilDue = getDaysUntilDue(renewal.renewalDueDate);
 
             return (
@@ -289,10 +290,10 @@ export default function Page() {
                       <h3 className="text-lg font-bold text-gray-900">{renewal.licenseName}</h3>
                       <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[renewal.renewalStatus]}`}>
                         <StatusIcon className="h-3 w-3" />
-                        {renewal.renewalStatus.replace('_', ' ').toUpperCase()}
+                        {(renewal.renewalStatus ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                       <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[renewal.priority]}`}>
-                        {renewal.priority.toUpperCase()} PRIORITY
+                        {(renewal.priority ?? '').toUpperCase()} PRIORITY
                       </span>
                     </div>
                     <p className="text-sm text-gray-700 font-medium">License No: {renewal.licenseNumber}</p>
@@ -335,7 +336,7 @@ export default function Page() {
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mb-2">
                   <h4 className="text-sm font-bold text-blue-900 mb-3">Required Documents</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {renewal.documentsRequired.map((doc, idx) => (
+                    {(renewal.documentsRequired ?? []).map((doc, idx) => (
                       <div key={idx} className="flex items-center gap-2 bg-white rounded p-2 border border-blue-100">
                         <FileText className="h-4 w-4 text-blue-600" />
                         <span className="text-sm text-gray-700">{doc}</span>
@@ -418,15 +419,15 @@ export default function Page() {
               <div><span className="text-gray-500">Status:</span> <span className="font-medium text-gray-900">{detailRenewal.renewalStatus}</span></div>
               <div><span className="text-gray-500">Priority:</span> <span className="font-medium text-gray-900">{detailRenewal.priority}</span></div>
               <div><span className="text-gray-500">Assigned To:</span> <span className="font-medium text-gray-900">{detailRenewal.assignedTo}</span></div>
-              {detailRenewal.renewalCost !== undefined && <div><span className="text-gray-500">Renewal Cost:</span> <span className="font-medium text-gray-900">₹{detailRenewal.renewalCost.toLocaleString()}</span></div>}
+              {detailRenewal.renewalCost !== undefined && <div><span className="text-gray-500">Renewal Cost:</span> <span className="font-medium text-gray-900">₹{(detailRenewal.renewalCost ?? 0).toLocaleString()}</span></div>}
               {detailRenewal.applicationNumber && <div><span className="text-gray-500">Application Number:</span> <span className="font-medium text-gray-900">{detailRenewal.applicationNumber}</span></div>}
               {detailRenewal.newExpiryDate && <div><span className="text-gray-500">New Expiry Date:</span> <span className="font-medium text-gray-900">{detailRenewal.newExpiryDate}</span></div>}
             </div>
-            {detailRenewal.documentsRequired && detailRenewal.documentsRequired.length > 0 && (
+            {detailRenewal.documentsRequired && (detailRenewal.documentsRequired ?? []).length > 0 && (
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mb-3">
                 <p className="text-xs text-blue-600 uppercase font-medium mb-1">Documents Required</p>
                 <ul className="list-disc list-inside space-y-1">
-                  {detailRenewal.documentsRequired.map((doc, i) => (
+                  {(detailRenewal.documentsRequired ?? []).map((doc, i) => (
                     <li key={i} className="text-sm text-blue-900">{doc}</li>
                   ))}
                 </ul>

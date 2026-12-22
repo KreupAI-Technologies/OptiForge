@@ -85,7 +85,7 @@ export default function Page() {
       setActionError('Enter the card number, the statement month and the statement amount');
       return;
     }
-    await run('new', () => CardControls.reconcile({ cardNumber: form.cardNumber.trim(), period: form.period, statementAmount: amount, notes: form.notes.trim() || undefined }));
+    await run('new', () => CardControls.reconcile({ cardNumber: (form.cardNumber ?? '').trim(), period: form.period, statementAmount: amount, notes: (form.notes ?? '').trim() || undefined }));
     setShowStart(false);
   };
 
@@ -143,7 +143,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-blue-600">Statement Total</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">₹{stats.totalStatement.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-blue-900 mt-1">₹{(stats.totalStatement ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <FileText className="h-8 w-8 text-blue-600" />
           </div>
@@ -153,7 +153,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-600">Recorded Total</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">₹{stats.totalRecorded.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-purple-900 mt-1">₹{(stats.totalRecorded ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <TrendingUp className="h-8 w-8 text-purple-600" />
           </div>
@@ -173,7 +173,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-red-600">Discrepancies</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">₹{stats.totalDifference.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-red-900 mt-1">₹{(stats.totalDifference ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <AlertCircle className="h-8 w-8 text-red-600" />
           </div>
@@ -296,7 +296,7 @@ export default function Page() {
                     {item.month}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[item.status]}`}>
-                    {item.status === 'in_progress' ? 'In Progress' : item.status.charAt(0).toUpperCase() + item.status.slice(1)}
+                    {item.status === 'in_progress' ? 'In Progress' : (item.status ?? '').charAt(0).toUpperCase() + item.status.slice(1)}
                   </span>
                 </div>
               </div>
@@ -318,11 +318,11 @@ export default function Page() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-4 border-y border-gray-200">
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Statement Amount</p>
-                <p className="text-lg font-bold text-gray-900">₹{item.statementAmount.toLocaleString('en-IN')}</p>
+                <p className="text-lg font-bold text-gray-900">₹{(item.statementAmount ?? 0).toLocaleString('en-IN')}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Recorded Amount</p>
-                <p className="text-lg font-bold text-gray-900">₹{item.recordedAmount.toLocaleString('en-IN')}</p>
+                <p className="text-lg font-bold text-gray-900">₹{(item.recordedAmount ?? 0).toLocaleString('en-IN')}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Transactions</p>
@@ -391,9 +391,9 @@ export default function Page() {
 
             {expanded === item.id && (
               <div className="mb-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
-                <p>Statement {item.period}: ₹{item.statementAmount.toLocaleString('en-IN')} against ₹{item.recordedAmount.toLocaleString('en-IN')} recorded ({item.transactions} transactions).</p>
+                <p>Statement {item.period}: ₹{(item.statementAmount ?? 0).toLocaleString('en-IN')} against ₹{(item.recordedAmount ?? 0).toLocaleString('en-IN')} recorded ({item.transactions} transactions).</p>
                 {item.discrepancies > 0 && <p className="text-red-700">{item.discrepancies} issue(s): receipts missing for spends of ₹2,000 or more, or a statement difference.</p>}
-                {item.recoverableAmount > 0 && <p className="text-amber-700">₹{item.recoverableAmount.toLocaleString('en-IN')} of rejected spends to recover from the cardholder.</p>}
+                {item.recoverableAmount > 0 && <p className="text-amber-700">₹{(item.recoverableAmount ?? 0).toLocaleString('en-IN')} of rejected spends to recover from the cardholder.</p>}
                 {item.notes && <p className="mt-1 whitespace-pre-wrap">{item.notes}</p>}
               </div>
             )}

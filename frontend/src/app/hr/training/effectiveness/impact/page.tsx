@@ -82,7 +82,7 @@ export default function ImpactPage() {
         hrefLabel="Training costs"
         loading={loading}
         error={error}
-        empty={!!d && d.enrollments === 0 && d.scatter.length === 0}
+        empty={!!d && d.enrollments === 0 && (d.scatter ?? []).length === 0}
         emptyText="No training enrolments or performance reviews in the last 12 months."
         onRetry={retry}
       >
@@ -121,7 +121,7 @@ export default function ImpactPage() {
               <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
                 <h3 className="mb-3 font-bold text-gray-900">Training hours vs review score</h3>
                 <div className="h-72">
-                  {d.scatter.length === 0 ? (
+                  {(d.scatter ?? []).length === 0 ? (
                     <p className="text-sm text-gray-500">No performance reviews in the window.</p>
                   ) : (
                     <ResponsiveContainer width="100%" height="100%">

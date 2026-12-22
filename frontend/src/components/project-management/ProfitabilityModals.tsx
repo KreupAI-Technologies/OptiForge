@@ -91,20 +91,20 @@ export function ProfitabilityDetailsModal({ isOpen, onClose, project }: Profitab
           <div className="grid grid-cols-4 gap-2">
             <div className="bg-green-50 border border-green-200 rounded-lg p-3">
               <p className="text-xs text-green-600 mb-1">Contract Value</p>
-              <p className="text-xl font-bold text-green-900">₹{project.contractValue.toLocaleString('en-IN')}</p>
+              <p className="text-xl font-bold text-green-900">₹{(project.contractValue ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
               <p className="text-xs text-purple-600 mb-1">Revenue Recognized</p>
-              <p className="text-xl font-bold text-purple-900">₹{project.revenueRecognized.toLocaleString('en-IN')}</p>
+              <p className="text-xl font-bold text-purple-900">₹{(project.revenueRecognized ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
               <p className="text-xs text-orange-600 mb-1">Total Cost</p>
-              <p className="text-xl font-bold text-orange-900">₹{project.actualCost.toLocaleString('en-IN')}</p>
+              <p className="text-xl font-bold text-orange-900">₹{(project.actualCost ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className={`border rounded-lg p-3 ${project.netProfit >= 0 ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
               <p className={`text-xs mb-1 ${project.netProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>Net Profit</p>
               <p className={`text-xl font-bold ${project.netProfit >= 0 ? 'text-green-900' : 'text-red-900'}`}>
-                ₹{project.netProfit.toLocaleString('en-IN')}
+                ₹{(project.netProfit ?? 0).toLocaleString('en-IN')}
               </p>
             </div>
           </div>
@@ -115,23 +115,23 @@ export function ProfitabilityDetailsModal({ isOpen, onClose, project }: Profitab
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Material:</span>
-                  <span className="font-medium">₹{project.directCosts.material.toLocaleString('en-IN')}</span>
+                  <span className="font-medium">₹{(project.directCosts.material ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Labor:</span>
-                  <span className="font-medium">₹{project.directCosts.labor.toLocaleString('en-IN')}</span>
+                  <span className="font-medium">₹{(project.directCosts.labor ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Subcontractor:</span>
-                  <span className="font-medium">₹{project.directCosts.subcontractor.toLocaleString('en-IN')}</span>
+                  <span className="font-medium">₹{(project.directCosts.subcontractor ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Equipment:</span>
-                  <span className="font-medium">₹{project.directCosts.equipment.toLocaleString('en-IN')}</span>
+                  <span className="font-medium">₹{(project.directCosts.equipment ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-sm font-semibold pt-2 border-t">
                   <span className="text-gray-900">Total Direct:</span>
-                  <span>₹{project.directCosts.total.toLocaleString('en-IN')}</span>
+                  <span>₹{(project.directCosts.total ?? 0).toLocaleString('en-IN')}</span>
                 </div>
               </div>
             </div>
@@ -141,15 +141,15 @@ export function ProfitabilityDetailsModal({ isOpen, onClose, project }: Profitab
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Overhead:</span>
-                  <span className="font-medium">₹{project.indirectCosts.overhead.toLocaleString('en-IN')}</span>
+                  <span className="font-medium">₹{(project.indirectCosts.overhead ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Other:</span>
-                  <span className="font-medium">₹{project.indirectCosts.other.toLocaleString('en-IN')}</span>
+                  <span className="font-medium">₹{(project.indirectCosts.other ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-sm font-semibold pt-2 border-t">
                   <span className="text-gray-900">Total Indirect:</span>
-                  <span>₹{project.indirectCosts.total.toLocaleString('en-IN')}</span>
+                  <span>₹{(project.indirectCosts.total ?? 0).toLocaleString('en-IN')}</span>
                 </div>
               </div>
             </div>
@@ -161,24 +161,24 @@ export function ProfitabilityDetailsModal({ isOpen, onClose, project }: Profitab
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Gross Profit:</span>
-                  <span className="font-semibold text-gray-900">₹{project.grossProfit.toLocaleString('en-IN')}</span>
+                  <span className="font-semibold text-gray-900">₹{(project.grossProfit ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Gross Margin:</span>
-                  <span className="font-semibold text-gray-900">{project.grossMargin.toFixed(1)}%</span>
+                  <span className="font-semibold text-gray-900">{Number(project.grossMargin ?? 0).toFixed(1)}%</span>
                 </div>
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Net Profit:</span>
                   <span className={`font-semibold ${project.netProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    ₹{project.netProfit.toLocaleString('en-IN')}
+                    ₹{(project.netProfit ?? 0).toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Net Margin:</span>
                   <span className={`font-semibold ${project.netMargin >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {project.netMargin.toFixed(1)}%
+                    {Number(project.netMargin ?? 0).toFixed(1)}%
                   </span>
                 </div>
               </div>
@@ -255,7 +255,7 @@ export function MarginAnalysisModal({ isOpen, onClose, project, projects }: Marg
                 <h4 className="font-semibold text-yellow-900 mb-2">Projects Below Target ({belowTargetProjects.length})</h4>
                 <ul className="list-disc list-inside text-sm text-yellow-800 space-y-1">
                   {belowTargetProjects.slice(0, 5).map(p => (
-                    <li key={p.id}>{p.projectName} ({p.grossMargin.toFixed(1)}%)</li>
+                    <li key={p.id}>{p.projectName} ({Number(p.grossMargin ?? 0).toFixed(1)}%)</li>
                   ))}
                   {belowTargetProjects.length > 5 && <li>...and {belowTargetProjects.length - 5} more</li>}
                 </ul>
@@ -299,7 +299,7 @@ export function MarginAnalysisModal({ isOpen, onClose, project, projects }: Marg
               <p className="text-sm text-blue-600 mb-2">Gross Margin</p>
               <div className="flex items-end justify-between">
                 <div>
-                  <p className="text-3xl font-bold text-blue-900">{project.grossMargin.toFixed(1)}%</p>
+                  <p className="text-3xl font-bold text-blue-900">{Number(project.grossMargin ?? 0).toFixed(1)}%</p>
                   <p className="text-xs text-blue-700 mt-1">Actual</p>
                 </div>
                 <div className="text-right">
@@ -329,7 +329,7 @@ export function MarginAnalysisModal({ isOpen, onClose, project, projects }: Marg
               <p className="text-sm text-purple-600 mb-2">Net Margin</p>
               <div className="flex items-end justify-between">
                 <div>
-                  <p className="text-3xl font-bold text-purple-900">{project.netMargin.toFixed(1)}%</p>
+                  <p className="text-3xl font-bold text-purple-900">{Number(project.netMargin ?? 0).toFixed(1)}%</p>
                   <p className="text-xs text-purple-700 mt-1">Actual</p>
                 </div>
                 <div className="text-right">
@@ -362,24 +362,24 @@ export function MarginAnalysisModal({ isOpen, onClose, project, projects }: Marg
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">Revenue:</span>
-                  <span className="font-semibold">₹{project.revenueRecognized.toLocaleString('en-IN')}</span>
+                  <span className="font-semibold">₹{(project.revenueRecognized ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">Direct Costs:</span>
-                  <span className="font-semibold">₹{project.directCosts.total.toLocaleString('en-IN')}</span>
+                  <span className="font-semibold">₹{(project.directCosts.total ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-sm font-semibold mb-2 pt-2 border-t">
                   <span className="text-gray-900">Gross Profit:</span>
-                  <span className="text-green-600">₹{project.grossProfit.toLocaleString('en-IN')}</span>
+                  <span className="text-green-600">₹{(project.grossProfit ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">Indirect Costs:</span>
-                  <span className="font-semibold">₹{project.indirectCosts.total.toLocaleString('en-IN')}</span>
+                  <span className="font-semibold">₹{(project.indirectCosts.total ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-sm font-semibold pt-2 border-t">
                   <span className="text-gray-900">Net Profit:</span>
                   <span className={project.netProfit >= 0 ? 'text-green-600' : 'text-red-600'}>
-                    ₹{project.netProfit.toLocaleString('en-IN')}
+                    ₹{(project.netProfit ?? 0).toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
@@ -458,11 +458,11 @@ export function RevenueRecognitionModal({ isOpen, onClose, project, onUpdate }: 
             <div className="flex gap-2 mt-2 text-sm">
               <div>
                 <span className="text-purple-600">Contract Value: </span>
-                <span className="font-semibold">₹{project.contractValue.toLocaleString('en-IN')}</span>
+                <span className="font-semibold">₹{(project.contractValue ?? 0).toLocaleString('en-IN')}</span>
               </div>
               <div>
                 <span className="text-purple-600">Recognized: </span>
-                <span className="font-semibold">₹{project.revenueRecognized.toLocaleString('en-IN')}</span>
+                <span className="font-semibold">₹{(project.revenueRecognized ?? 0).toLocaleString('en-IN')}</span>
               </div>
               <div>
                 <span className="text-purple-600">Remaining: </span>
@@ -646,7 +646,7 @@ export function PaymentTrackingModal({ isOpen, onClose, project }: { isOpen: boo
           <div className="grid grid-cols-3 gap-2">
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-xs text-blue-600 mb-1">Billed Amount</p>
-              <p className="text-lg font-bold text-blue-900">₹{project.billedAmount.toLocaleString('en-IN')}</p>
+              <p className="text-lg font-bold text-blue-900">₹{(project.billedAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-green-50 border border-green-200 rounded-lg p-3">
               <p className="text-xs text-green-600 mb-1">Received</p>
@@ -656,7 +656,7 @@ export function PaymentTrackingModal({ isOpen, onClose, project }: { isOpen: boo
             </div>
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
               <p className="text-xs text-orange-600 mb-1">Outstanding</p>
-              <p className="text-lg font-bold text-orange-900">₹{project.outstandingAmount.toLocaleString('en-IN')}</p>
+              <p className="text-lg font-bold text-orange-900">₹{(project.outstandingAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
           </div>
         </div>
@@ -770,9 +770,9 @@ export function BenchmarkComparisonModal({ isOpen, onClose, projects }: { isOpen
                 {sortedProjects.slice(0, 5).map(project => (
                   <tr key={project.id} className="bg-white border-b hover:bg-gray-50">
                     <td className="px-3 py-2 font-medium text-gray-900">{project.projectName}</td>
-                    <td className="px-3 py-2 text-right">₹{project.revenueRecognized.toLocaleString('en-IN')}</td>
-                    <td className="px-3 py-2 text-right">₹{project.netProfit.toLocaleString('en-IN')}</td>
-                    <td className="px-3 py-2 text-right font-bold text-pink-600">{project.netMargin.toFixed(1)}%</td>
+                    <td className="px-3 py-2 text-right">₹{(project.revenueRecognized ?? 0).toLocaleString('en-IN')}</td>
+                    <td className="px-3 py-2 text-right">₹{(project.netProfit ?? 0).toLocaleString('en-IN')}</td>
+                    <td className="px-3 py-2 text-right font-bold text-pink-600">{Number(project.netMargin ?? 0).toFixed(1)}%</td>
                   </tr>
                 ))}
               </tbody>
@@ -832,7 +832,7 @@ export function RiskAssessmentModal({ isOpen, onClose, project, projects }: { is
                 <h4 className="font-semibold text-red-900 mb-2">High Risk Projects Attention Needed</h4>
                 <ul className="list-disc list-inside text-sm text-red-800">
                   {highRisk.map(p => (
-                    <li key={p.id}>{p.projectName} (Margin: {p.netMargin.toFixed(1)}%)</li>
+                    <li key={p.id}>{p.projectName} (Margin: {Number(p.netMargin ?? 0).toFixed(1)}%)</li>
                   ))}
                 </ul>
               </div>

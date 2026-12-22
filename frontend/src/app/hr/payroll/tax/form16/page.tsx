@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { File, Search, Download, CheckCircle, Clock, AlertCircle, FileText, User, Calendar, X, Mail, Printer, Eye, Send } from 'lucide-react';
 import { HrPayrollService } from '@/services/hr-payroll.service';
+import { lookup } from '@/lib/lookup';
 
 interface Form16Record {
   id: string;
@@ -132,9 +133,9 @@ export default function Form16Page() {
   const filteredRecords = useMemo(() => {
     return form16Records.filter(record => {
       const matchesSearch =
-        record.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        record.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        record.pan.toLowerCase().includes(searchTerm.toLowerCase());
+        (record.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (record.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (record.pan ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDepartment = selectedDepartment === 'all' || record.department === selectedDepartment;
       const matchesStatus = selectedStatus === 'all' || record.status === selectedStatus;
       const matchesFY = record.financialYear === selectedFinancialYear;
@@ -341,7 +342,7 @@ export default function Form16Page() {
 
       <div className="space-y-2">
         {filteredRecords.map(record => {
-          const StatusIcon = statusIcons[record.status];
+          const StatusIcon = lookup(statusIcons, record.status);
 
           return (
             <div key={record.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
@@ -354,7 +355,7 @@ export default function Form16Page() {
                     </span>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full flex items-center gap-1 ${statusColors[record.status]}`}>
                       <StatusIcon className="h-3 w-3" />
-                      {record.status.toUpperCase()}
+                      {(record.status ?? '').toUpperCase()}
                     </span>
                     {record.form16Number && (
                       <span className="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-700">
@@ -612,7 +613,7 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
               </div>
               <div>
                 <p className="text-xs text-blue-700">Status</p>
-                <p className="font-semibold text-blue-900">{record.status.toUpperCase()}</p>
+                <p className="font-semibold text-blue-900">{(record.status ?? '').toUpperCase()}</p>
               </div>
               <div>
                 <p className="text-xs text-blue-700">Generated Date</p>

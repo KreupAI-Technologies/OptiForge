@@ -284,7 +284,7 @@ export default function EditStatusPage() {
                         }`}
                       >
                         <IconComponent className="w-5 h-5" />
-                        <span className="text-xs">{iconOption.label.split(' ')[0]}</span>
+                        <span className="text-xs">{(iconOption.label ?? '').split(' ')[0]}</span>
                       </button>
                     );
                   })}

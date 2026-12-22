@@ -2,6 +2,7 @@
 
 import React, { CSSProperties } from 'react';
 import { TRANSITION_DURATIONS } from './TransitionSystem';
+import { lookup } from '@/lib/lookup';
 
 // ============================================================================
 // Loading Spinner Types
@@ -45,7 +46,7 @@ export function Spinner({
   className = '',
   label = 'Loading',
 }: SpinnerProps) {
-  const config = sizeConfig[size];
+  const config = lookup(sizeConfig, size);
   const duration = 1000 / speed;
 
   const renderSpinner = () => {
@@ -556,7 +557,7 @@ export function ProgressSpinner({
   showPercentage = true,
   className = '',
 }: ProgressSpinnerProps) {
-  const config = sizeConfig[size];
+  const config = lookup(sizeConfig, size);
   const strokeWidth = config.strokeWidth;
   const radius = (config.size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;

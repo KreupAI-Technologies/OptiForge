@@ -119,8 +119,8 @@ export default function WorkingHoursPage() {
     };
 
     const filteredHours = workingHours.filter(wh =>
-        wh.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        wh.description.toLowerCase().includes(searchTerm.toLowerCase())
+        (wh.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (wh.description ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     const getTypeIcon = (type: string) => {

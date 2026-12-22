@@ -365,7 +365,7 @@ export default function ProposalCreatePage() {
 
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Current Total Value</p>
-                  <p className="text-2xl font-bold text-green-600">${formData.totalValue.toLocaleString()}</p>
+                  <p className="text-2xl font-bold text-green-600">${(formData.totalValue ?? 0).toLocaleString()}</p>
                 </div>
 
                 <div>

@@ -14,11 +14,11 @@ const fields: FieldDef[] = [
   { key: 'validUntil', label: 'Valid until', type: 'date' },
   {
     key: 'items',
-    label: 'Items (product id from the catalog)',
+    label: 'Items',
     type: 'rows',
     required: true,
     columns: [
-      { key: 'productId', label: 'Product id' },
+      { key: 'productId', label: 'Product', type: 'product' },
       { key: 'quantity', label: 'Qty', type: 'number' },
       { key: 'itemDiscountPercentage', label: 'Item disc. %', type: 'number' },
       { key: 'isOptional', label: 'Optional', type: 'select', options: opts({ false: 'No', true: 'Yes' }) },

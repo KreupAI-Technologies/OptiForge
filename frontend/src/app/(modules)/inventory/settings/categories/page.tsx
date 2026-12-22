@@ -115,8 +115,8 @@ export default function InventoryCategoriesPage() {
   const parentCategories = categories.filter(c => !c.parentCategory).length;
 
   const filteredCategories = categories.filter(category => {
-    const matchesSearch = category.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         category.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (category.code ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (category.name ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === 'all' || category.status === selectedStatus;
     return matchesSearch && matchesStatus;
   });
@@ -237,7 +237,7 @@ export default function InventoryCategoriesPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(category.status)}`}>
-                      {category.status.toUpperCase()}
+                      {(category.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

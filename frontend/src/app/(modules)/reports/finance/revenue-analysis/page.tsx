@@ -30,7 +30,7 @@ export default function RevenueAnalysisReport() {
           <PeriodControls period={period} onPeriod={setPeriod} custom={custom} onCustom={setCustom} />
           <button
             disabled={!r?.customers.length}
-            onClick={() => r && exportToCsv(`revenue-by-customer-${r.periodStart}-${r.periodEnd}`, r.customers.map(({ partyId, ...c }) => c))}
+            onClick={() => r && exportToCsv(`revenue-by-customer-${r.periodStart}-${r.periodEnd}`, (r.customers ?? []).map(({ partyId, ...c }) => c))}
             className="ml-auto rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
           >
             Export CSV
@@ -59,7 +59,7 @@ export default function RevenueAnalysisReport() {
                 </tr>
               </thead>
               <tbody>
-                {r.customers.map((c) => (
+                {(r.customers ?? []).map((c) => (
                   <tr key={c.partyId} className="border-t border-gray-100">
                     <td className="px-3 py-1.5">
                       <Link href={`/reports/finance/revenue-analysis/details?party=${encodeURIComponent(c.partyId)}&${qs}`} className="text-blue-700 hover:underline">

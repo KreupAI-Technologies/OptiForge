@@ -205,12 +205,12 @@ export default function Page() {
                   </div>
                 </div>
                 <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[desktop.status]}`}>
-                  {desktop.status.charAt(0).toUpperCase() + desktop.status.slice(1)}
+                  {(desktop.status ?? '').charAt(0).toUpperCase() + desktop.status.slice(1)}
                 </span>
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Cost</p>
-                <p className="text-2xl font-bold text-blue-600">₹{desktop.cost.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-blue-600">₹{(desktop.cost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 

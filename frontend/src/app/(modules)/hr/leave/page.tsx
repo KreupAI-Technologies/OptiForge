@@ -10,6 +10,7 @@ import {
   LeaveApplicationStatus,
   LeaveTypeCode
 } from '@/services/leave.service';
+import { lookup } from '@/lib/lookup';
 
 interface LeaveRequest {
   id: string;
@@ -158,9 +159,9 @@ export default function LeavePage() {
   };
 
   const filteredLeaveRequests = leaveRequests.filter(request => {
-    const matchesSearch = request.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         request.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         request.department.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (request.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (request.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (request.department ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || request.status === statusFilter;
     const matchesLeaveType = leaveTypeFilter === 'all' || request.leaveType === leaveTypeFilter;
     return matchesSearch && matchesStatus && matchesLeaveType;
@@ -181,7 +182,7 @@ export default function LeavePage() {
       cancelled: { label: 'Cancelled', color: 'bg-gray-100 text-gray-800 border-gray-200' },
     };
 
-    const config = statusConfig[status];
+    const config = lookup(statusConfig, status);
     return (
       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${config.color}`}>
         {config.label}
@@ -201,7 +202,7 @@ export default function LeavePage() {
       other: { label: 'Leave', color: 'bg-gray-50 text-gray-700 border-gray-100' },
     };
 
-    const config = { ...typeConfig[leaveType], label: name || typeConfig[leaveType].label };
+    const config = { ...typeConfig[leaveType], label: name || lookup(typeConfig, leaveType).label };
     return (
       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${config.color}`}>
         {config.label}

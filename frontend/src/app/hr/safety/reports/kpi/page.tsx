@@ -183,7 +183,7 @@ export default function SafetyKPIsPage() {
           setLeadingIndicators(leading);
           setLaggingIndicators(lagging);
           setMonthlyKPITrend(
-            trends.monthlyTrends.map((m) => ({
+            (trends.monthlyTrends ?? []).map((m) => ({
               month: m.month,
               trir: m.trir,
               ltir: m.ltir,

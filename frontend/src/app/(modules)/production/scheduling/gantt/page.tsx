@@ -65,7 +65,7 @@ export default function GanttChartPage() {
           progress: Number(r?.progress ?? 0),
           station: String(r?.station ?? ''),
           team: String(r?.team ?? ''),
-          dependencies: Array.isArray(r?.dependencies) ? r.dependencies.map((d: any) => String(d)) : [],
+          dependencies: Array.isArray(r?.dependencies) ? (r.dependencies ?? []).map((d: any) => String(d)) : [],
           status: (r?.status ?? 'not-started') as GanttTask['status'],
           priority: (r?.priority ?? 'medium') as GanttTask['priority'],
         }));

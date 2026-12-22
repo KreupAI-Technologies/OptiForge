@@ -391,7 +391,7 @@ export default function EstimateWorkflowApprovedPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(estimate.status)}`}>
-                      {estimate.status.toUpperCase().replace('-', ' ')}
+                      {(estimate.status ?? '').toUpperCase().replace('-', ' ')}
                     </span>
                     {estimate.responseReceived && (
                       <p className="text-xs text-green-600 mt-1">✓ Response received</p>

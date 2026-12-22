@@ -206,7 +206,7 @@ export default function TeamLeaveCalendarPage() {
                                                     className={`${getLeaveColor(leave.leaveType)} px-1 py-0.5 rounded text-[10px] text-white truncate ${leave.status === 'Pending' ? 'opacity-60' : ''}`}
                                                     title={`${leave.employeeName} - ${leave.leaveType}`}
                                                 >
-                                                    {leave.employeeName.split(' ')[0]}
+                                                    {(leave.employeeName ?? '').split(' ')[0]}
                                                 </div>
                                             ))}
                                             {dayLeaves.length > 2 && (

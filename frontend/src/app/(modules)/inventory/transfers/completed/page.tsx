@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import {
   CheckCircle,
   TruckIcon,
@@ -66,7 +67,7 @@ export default function CompletedTransfersPage() {
             requestedBy: t.requestedByName ?? t.requestedBy ?? '',
             requestDate: dateOnly(t.requestDate),
             completedDate: dateOnly(t.receivedAt ?? t.actualArrivalDate ?? t.updatedAt),
-            itemCount: Number(t.totalItems ?? (Array.isArray(t.items) ? t.items.length : 0)),
+            itemCount: Number(t.totalItems ?? (Array.isArray(t.items) ? (t.items ?? []).length : 0)),
             totalQuantity: Number(t.totalReceivedQuantity ?? t.totalRequestedQuantity ?? 0),
             receivedBy: t.receivedByName ?? t.receivedBy ?? '',
             transportMode: t.shippingMethod ?? '',
@@ -109,12 +110,12 @@ export default function CompletedTransfersPage() {
   const totalItems = completedTransfers.reduce((sum, t) => sum + t.totalQuantity, 0);
 
   const filteredTransfers = completedTransfers.filter(transfer => {
-    const matchesSearch = transfer.transferNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         transfer.fromWarehouse.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         transfer.toWarehouse.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (transfer.transferNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (transfer.fromWarehouse ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (transfer.toWarehouse ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesWarehouse = selectedWarehouse === 'all' ||
-                           transfer.fromWarehouse.toLowerCase().includes(selectedWarehouse.toLowerCase()) ||
-                           transfer.toWarehouse.toLowerCase().includes(selectedWarehouse.toLowerCase());
+                           (transfer.fromWarehouse ?? '').toLowerCase().includes(selectedWarehouse.toLowerCase()) ||
+                           (transfer.toWarehouse ?? '').toLowerCase().includes(selectedWarehouse.toLowerCase());
     
     return matchesSearch && matchesWarehouse;
   });
@@ -223,10 +224,7 @@ export default function CompletedTransfersPage() {
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">All Warehouses</option>
-            <option value="main">Main Warehouse</option>
-            <option value="assembly">Assembly Plant</option>
-            <option value="fg">FG Store</option>
-            <option value="rm">RM Store</option>
+            <WarehouseOptions valueKey="name" />
           </select>
         </div>
       </div>
@@ -297,7 +295,7 @@ export default function CompletedTransfersPage() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(transfer.status)}`}>
                       <CheckCircle className="w-4 h-4" />
-                      <span className="capitalize">{transfer.status.replace('-', ' ')}</span>
+                      <span className="capitalize">{(transfer.status ?? '').replace('-', ' ')}</span>
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

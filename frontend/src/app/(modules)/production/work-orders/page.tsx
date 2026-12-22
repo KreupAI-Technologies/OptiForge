@@ -84,11 +84,11 @@ export default function WorkOrdersPage() {
 
   const filteredWOs = workOrders.filter((wo) => {
     const matchesSearch =
-      wo.woNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      wo.productName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      wo.productCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      wo.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      wo.salesOrder.toLowerCase().includes(searchQuery.toLowerCase());
+      (wo.woNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (wo.productName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (wo.productCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (wo.customer ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (wo.salesOrder ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || wo.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || wo.priority === priorityFilter;
     return matchesSearch && matchesStatus && matchesPriority;

@@ -139,7 +139,7 @@ export default function AIInsightsPage() {
                                     <p className="text-sm text-gray-600">{item.description}</p>
                                 )}
                                 <div className="mt-2 flex items-center gap-2 text-xs text-gray-500">
-                                    <span className="capitalize">{item.category.replace(/-/g, ' ')}</span>
+                                    <span className="capitalize">{(item.category ?? '').replace(/-/g, ' ')}</span>
                                     {item.module && <span>· {item.module}</span>}
                                     <span>· {item.status}</span>
                                 </div>

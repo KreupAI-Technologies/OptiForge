@@ -205,7 +205,7 @@ export default function AttendanceReportsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Attendance</p>
-              <p className="text-2xl font-bold text-green-600">{overallStats.avgAttendanceRate.toFixed(1)}%</p>
+              <p className="text-2xl font-bold text-green-600">{Number(overallStats.avgAttendanceRate ?? 0).toFixed(1)}%</p>
               <p className="text-xs text-gray-500 mt-1">Across employees in this report</p>
             </div>
             <TrendingUp className="h-10 w-10 text-green-400" />
@@ -215,7 +215,7 @@ export default function AttendanceReportsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Punctuality</p>
-              <p className="text-2xl font-bold text-blue-600">{overallStats.avgPunctualityRate.toFixed(1)}%</p>
+              <p className="text-2xl font-bold text-blue-600">{Number(overallStats.avgPunctualityRate ?? 0).toFixed(1)}%</p>
             </div>
             <CheckCircle className="h-10 w-10 text-blue-400" />
           </div>
@@ -277,7 +277,7 @@ export default function AttendanceReportsPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-bold text-green-600">{dept.attendanceRate.toFixed(1)}%</div>
+                    <div className="font-bold text-green-600">{Number(dept.attendanceRate ?? 0).toFixed(1)}%</div>
                     <div className="text-xs text-gray-500">Attendance</div>
                   </div>
                 </div>
@@ -307,7 +307,7 @@ export default function AttendanceReportsPage() {
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Late marks this month</span>
                     <span className="text-orange-600 font-medium">
-                      {dept.punctualityRate.toFixed(1)}% punctual
+                      {Number(dept.punctualityRate ?? 0).toFixed(1)}% punctual
                     </span>
                   </div>
                 </div>

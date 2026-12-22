@@ -281,7 +281,7 @@ class CoreServiceClass {
   // ==========================================================================
 
   async getAllCategories(): Promise < Category[] > {
-    const response = await apiClient.get<Category[]>('/api/v1/common-masters/item-categories');
+    const response = await apiClient.get<Category[]>('/common-masters/item-categories');
   return response.data;
 }
 
@@ -360,7 +360,7 @@ if (filters?.tags) params.append('tags', filters.tags.join(','));
 
 const queryString = params.toString();
 const response = await apiClient.get<Item[]>(
-  `/api/v1/common-masters/items${queryString ? `?${queryString}` : ''}`
+  `/common-masters/items${queryString ? `?${queryString}` : ''}`
 );
 return response.data;
   }

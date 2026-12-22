@@ -19,6 +19,7 @@ import {
   Wrench,
   XCircle,
 } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 // ============================================================================
 // Types
@@ -101,7 +102,7 @@ function Machine3D({
   showLabels: boolean;
 }) {
   const colors = statusColors[machine.status];
-  const StatusIcon = statusIcons[machine.status];
+  const StatusIcon = lookup(statusIcons, machine.status);
 
   // Calculate 3D-ish appearance with isometric projection
   const depth = 20 * scale;
@@ -265,7 +266,7 @@ function FloorZone3D({
         <text
           x={`${zone.x + zone.width / 2}%`}
           y={`${zone.y + 3}%`}
-          fill={borderColors[zone.type].replace('0.5', '1')}
+          fill={lookup(borderColors, zone.type).replace('0.5', '1')}
           fontSize="12"
           fontWeight="bold"
           textAnchor="middle"
@@ -364,7 +365,7 @@ export function FactoryFloor3D({
               <div key={status} className="flex items-center gap-1.5">
                 <div
                   className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: statusColors[status].fill }}
+                  style={{ backgroundColor: lookup(statusColors, status).fill }}
                 />
                 <span className="text-sm">{count}</span>
               </div>
@@ -488,7 +489,7 @@ export function FactoryFloor3D({
               const machine = machines.find(m => m.id === selectedMachine);
               if (!machine) return null;
               const colors = statusColors[machine.status];
-              const StatusIcon = statusIcons[machine.status];
+              const StatusIcon = lookup(statusIcons, machine.status);
 
               return (
                 <>
@@ -506,7 +507,7 @@ export function FactoryFloor3D({
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">Efficiency</span>
-                      <span className="font-medium">{machine.efficiency.toFixed(1)}%</span>
+                      <span className="font-medium">{Number(machine.efficiency ?? 0).toFixed(1)}%</span>
                     </div>
                     {machine.currentJob && (
                       <div className="flex justify-between text-sm">

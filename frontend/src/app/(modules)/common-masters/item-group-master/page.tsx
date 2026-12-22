@@ -1,5 +1,6 @@
 'use client';
 
+import { ItemCategoryOptions } from '@/components/ui/MasterOptions';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, Download, Filter, X, Package, ChevronRight, ChevronDown, Layers, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -42,6 +43,7 @@ export default function ItemGroupMasterPage() {
           id: row.id,
           groupCode: row.id ? row.id.slice(0, 8).toUpperCase() : '',
           groupName: row.name,
+          categoryId: row.categoryId,
           parentGroupId: null,
           parentGroupName: undefined,
           level: 0,
@@ -90,6 +92,8 @@ export default function ItemGroupMasterPage() {
     };
   }, []);
 
+  const [groupForm, setGroupForm] = useState<{ group: ItemGroup | null; name: string; categoryId: string } | null>(null);
+
   const showToast = (message: string, type: 'success' | 'error' | 'info') => {
     setToast({ message, type });
   };
@@ -102,6 +106,7 @@ export default function ItemGroupMasterPage() {
         id: row.id,
         groupCode: row.id ? row.id.slice(0, 8).toUpperCase() : '',
         groupName: row.name,
+        categoryId: row.categoryId,
         parentGroupId: null,
         parentGroupName: undefined,
         level: 0,
@@ -138,64 +143,30 @@ export default function ItemGroupMasterPage() {
     }
   };
 
-  const companyId = 'MAIN_COMPANY_ID';
+  const handleEditGroup = (group: ItemGroup) => setGroupForm({ group, name: group.groupName, categoryId: group.categoryId ?? '' });
+  // Groups have no parent: a sub-group is another group of the same category.
+  const handleAddSubGroup = (group: ItemGroup) => setGroupForm({ group: null, name: '', categoryId: group.categoryId ?? '' });
+  const handleAddItemGroup = () => setGroupForm({ group: null, name: '', categoryId: '' });
 
-  const handleEditGroup = async (group: ItemGroup) => {
-    const newName = window.prompt('Update item group name', group.groupName);
-    if (newName === null) return;
-    const trimmed = newName.trim();
-    if (!trimmed) {
-      showToast('Group name is required', 'error');
-      return;
-    }
+  const saveGroup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!groupForm) return;
+    const { group, categoryId } = groupForm;
+    const name = groupForm.name.trim();
     try {
-      await commonMastersService.updateItemGroup(group.id, { name: trimmed });
+      if (group) await commonMastersService.updateItemGroup(group.id, { name, categoryId });
+      else await commonMastersService.createItemGroup({ name, categoryId });
+      setGroupForm(null);
       await reloadItemGroups();
-      showToast('Item group updated', 'success');
+      showToast(group ? 'Item group updated' : 'Item group created', 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to update item group', 'error');
-    }
-  };
-
-  const handleAddSubGroup = async (group: ItemGroup) => {
-    const name = window.prompt(`Add sub-group under "${group.groupName}"`, '');
-    if (name === null) return;
-    const trimmed = name.trim();
-    if (!trimmed) {
-      showToast('Group name is required', 'error');
-      return;
-    }
-    try {
-      await commonMastersService.createItemGroup({ name: trimmed, categoryId: group.id, companyId });
-      await reloadItemGroups();
-      showToast('Sub-group created', 'success');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to create sub-group', 'error');
+      showToast(err instanceof Error ? err.message : 'Could not save the item group', 'error');
     }
   };
 
   const handleExport = () => {
     exportToCsv('item-group-master', filteredData as unknown as Record<string, unknown>[]);
     showToast('Exporting item groups data...', 'success');
-  };
-
-  const handleAddItemGroup = async () => {
-    const name = window.prompt('New item group name', '');
-    if (name === null) return;
-    const trimmed = name.trim();
-    if (!trimmed) {
-      showToast('Group name is required', 'error');
-      return;
-    }
-    const categoryId = window.prompt('Category ID for this group', '');
-    if (categoryId === null) return;
-    try {
-      await commonMastersService.createItemGroup({ name: trimmed, categoryId: categoryId.trim(), companyId });
-      await reloadItemGroups();
-      showToast('Item group created', 'success');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to create item group', 'error');
-    }
   };
 
   const handleDeleteGroup = async (group: ItemGroup) => {
@@ -224,9 +195,9 @@ export default function ItemGroupMasterPage() {
   const filteredData = useMemo(() => {
     return itemGroups.filter(group => {
       const matchesSearch =
-        group.groupName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        group.groupCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        group.description.toLowerCase().includes(searchTerm.toLowerCase());
+        (group.groupName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (group.groupCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (group.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesCategory = filterCategory === 'all' || group.category === filterCategory;
       const matchesLevel = filterLevel === 'all' || group.level.toString() === filterLevel;
@@ -638,6 +609,39 @@ export default function ItemGroupMasterPage() {
       </div>
         </div>
       </div>
+
+      {groupForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3">
+          <form onSubmit={saveGroup} className="w-full max-w-md space-y-3 rounded-lg bg-white p-4 shadow-xl">
+            <h2 className="text-lg font-semibold">{groupForm.group ? 'Edit item group' : 'New item group'}</h2>
+            <label className="block text-sm font-medium text-gray-700">
+              Group name
+              <input
+                required
+                value={groupForm.name}
+                onChange={(e) => setGroupForm({ ...groupForm, name: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+              />
+            </label>
+            <label className="block text-sm font-medium text-gray-700">
+              Item category
+              <select
+                required
+                value={groupForm.categoryId}
+                onChange={(e) => setGroupForm({ ...groupForm, categoryId: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+              >
+                <option value="">Select a category</option>
+                <ItemCategoryOptions />
+              </select>
+            </label>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setGroupForm(null)} className="rounded-lg border px-4 py-2">Cancel</button>
+              <button type="submit" className="rounded-lg bg-blue-600 px-4 py-2 text-white">Save</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

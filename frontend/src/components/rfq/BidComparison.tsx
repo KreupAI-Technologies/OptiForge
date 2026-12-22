@@ -48,7 +48,7 @@ export default function BidComparison({ rfqs }: RfqTabProps) {
               <h3 className="font-semibold text-gray-900">
                 {item.itemName} <span className="text-sm text-gray-500">({item.quantity} {item.unit})</span>
               </h3>
-              {item.bids.length === 0 ? (
+              {(item.bids ?? []).length === 0 ? (
                 <p className="mt-2 text-sm text-gray-500">No vendor quoted this line.</p>
               ) : (
                 <table className="mt-2 min-w-full text-sm">
@@ -61,7 +61,7 @@ export default function BidComparison({ rfqs }: RfqTabProps) {
                     </tr>
                   </thead>
                   <tbody>
-                    {item.bids.map((b) => (
+                    {(item.bids ?? []).map((b) => (
                       <tr key={b.vendorName} className="border-t border-gray-100">
                         <td className="py-1">{b.vendorName}</td>
                         <td className={`py-1 text-right ${b.unitPrice === low ? 'font-semibold text-green-700' : ''}`}>{money(b.unitPrice, rfq.currency)}</td>

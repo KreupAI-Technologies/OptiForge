@@ -79,9 +79,9 @@ export default function OvertimeRequestsPage() {
 
   const filteredData = useMemo(() => {
     return rows.filter(request => {
-      const matchesSearch = request.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           request.employeeCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           request.requestId.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (request.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (request.employeeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (request.requestId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = selectedStatus === 'all' || request.status === selectedStatus;
       const matchesDepartment = selectedDepartment === 'all' || request.department === selectedDepartment;
       return matchesSearch && matchesStatus && matchesDepartment;
@@ -243,7 +243,7 @@ export default function OvertimeRequestsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Amount</p>
-              <p className="text-xl font-bold text-green-600">₹{stats.totalAmount.toLocaleString('en-IN')}</p>
+              <p className="text-xl font-bold text-green-600">₹{(stats.totalAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <TrendingUp className="h-10 w-10 text-green-400" />
           </div>

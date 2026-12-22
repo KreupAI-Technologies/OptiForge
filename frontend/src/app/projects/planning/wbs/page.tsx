@@ -84,7 +84,7 @@ export default function WorkBreakdownStructurePage() {
         });
         // Drop empty children arrays so hasChildren checks behave.
         nodes.forEach((n) => {
-          if (n.children && n.children.length === 0) delete n.children;
+          if (n.children && (n.children ?? []).length === 0) delete n.children;
         });
 
         if (!cancelled) {
@@ -425,8 +425,8 @@ function WbsTree({
         const hasChildren = !!node.children?.length;
         const isExpanded = expanded[node.id];
         const matchesSearch = searchTerm === '' ||
-          node.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          node.wbsCode.toLowerCase().includes(searchTerm.toLowerCase());
+          (node.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (node.wbsCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
         if (!matchesSearch && searchTerm !== '') return null;
 
@@ -453,10 +453,10 @@ function WbsTree({
                   <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-base font-semibold text-gray-900">{node.name}</h3>
                     <span className={`px-2 py-0.5 text-xs font-medium rounded border ${getTypeColor(node.type)}`}>
-                      {node.type.toUpperCase().replace('-', ' ')}
+                      {(node.type ?? '').toUpperCase().replace('-', ' ')}
                     </span>
                     <span className={`px-2 py-0.5 text-xs font-medium rounded border ${getStatusColor(node.status)}`}>
-                      {node.status.replace('-', ' ').toUpperCase()}
+                      {(node.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                     {node.progress === 100 && (
                       <CheckCircle2 className="h-4 w-4 text-green-600" />

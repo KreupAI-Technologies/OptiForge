@@ -253,7 +253,7 @@ export function ComparePeriodsModal({
           <tbody>
             {rows.map((r) => (
               <tr key={r.type} className="border-t">
-                <td className="py-1 capitalize">{r.type.replace(/-/g, ' ')}</td>
+                <td className="py-1 capitalize">{(r.type ?? '').replace(/-/g, ' ')}</td>
                 <td className="py-1">{money(r.cur)} <span className="text-gray-500">({r.curCount})</span></td>
                 <td className="py-1">{money(r.prev)} <span className="text-gray-500">({r.prevCount})</span></td>
                 <td className="py-1">{change(r.cur, r.prev)}</td>

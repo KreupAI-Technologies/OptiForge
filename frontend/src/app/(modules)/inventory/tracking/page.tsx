@@ -79,8 +79,8 @@ export default function InventoryTrackingPage() {
     }, []);
 
     const filteredItems = items.filter(item => {
-        const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            item.sku.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = (item.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (item.sku ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
         return matchesSearch && matchesStatus;
     });

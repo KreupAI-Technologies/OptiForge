@@ -90,8 +90,8 @@ export default function ReorderOptimizationPage() {
   }, []);
 
   const filteredData = reorderData.filter(item => {
-    const matchesSearch = item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.itemName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = filterStatus === 'all' || item.status === filterStatus;
     return matchesSearch && matchesStatus;
   });
@@ -398,7 +398,7 @@ export default function ReorderOptimizationPage() {
                       {item.status === 'optimal' && <CheckCircle className="w-3 h-3" />}
                       {item.status === 'too-low' && <AlertTriangle className="w-3 h-3" />}
                       {item.status === 'too-high' && <TrendingUp className="w-3 h-3" />}
-                      {item.status.replace('-', ' ')}
+                      {(item.status ?? '').replace('-', ' ')}
                     </span>
                   </td>
                 </tr>
@@ -445,7 +445,7 @@ export default function ReorderOptimizationPage() {
           </div>
           <div className="text-sm text-red-800">
             <p><strong>{reorderResult.summary.criticalItems}</strong> items require immediate reordering</p>
-            <p className="mt-2">Total estimated reorder value: <strong>₹{reorderResult.summary.totalReorderValue.toLocaleString()}</strong></p>
+            <p className="mt-2">Total estimated reorder value: <strong>₹{(reorderResult.summary.totalReorderValue ?? 0).toLocaleString()}</strong></p>
           </div>
         </div>
       )}

@@ -86,7 +86,7 @@ export function ContractForm({ existing }: { existing?: ServiceContract }) {
         : await contractService.create({
             ...terms,
             customerId: f.customerId || undefined,
-            customerName: f.customerId ? undefined : f.customerName.trim(),
+            customerName: f.customerId ? undefined : (f.customerName ?? '').trim(),
             startDate: f.startDate,
             durationMonths: Number(f.durationMonths),
             contractValue: Number(f.contractValue || 0),

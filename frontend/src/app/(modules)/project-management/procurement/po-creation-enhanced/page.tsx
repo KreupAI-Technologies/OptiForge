@@ -251,7 +251,7 @@ export default function POCreationEnhancedPage() {
   );
 
   // Unsaved changes warning
-  const hasUnsavedChanges = formData.vendor !== '' || formData.items.length > 0;
+  const hasUnsavedChanges = formData.vendor !== '' || (formData.items ?? []).length > 0;
   useUnsavedChangesWarning(hasUnsavedChanges && !isSubmitting);
 
   // Handle draft restoration
@@ -263,19 +263,19 @@ export default function POCreationEnhancedPage() {
   // Form fields for progress
   const formFields = useMemo(() => [
     { name: 'vendor', required: true },
-    { name: 'items', required: true, validate: () => formData.items.length > 0 },
+    { name: 'items', required: true, validate: () => (formData.items ?? []).length > 0 },
     { name: 'deliveryAddress', required: true },
     { name: 'expectedDelivery', required: true },
-  ], [formData.items.length]);
+  ], [(formData.items ?? []).length]);
 
   // Calculate totals
   const totals = useMemo(() => {
-    const subtotal = formData.items.reduce((sum, item) => sum + item.amount, 0);
-    const totalDiscount = formData.items.reduce((sum, item) => {
+    const subtotal = (formData.items ?? []).reduce((sum, item) => sum + item.amount, 0);
+    const totalDiscount = (formData.items ?? []).reduce((sum, item) => {
       return sum + (item.unitPrice * item.quantity * item.discount / 100);
     }, 0);
     const taxableAmount = subtotal - totalDiscount;
-    const tax = formData.items.reduce((sum, item) => {
+    const tax = (formData.items ?? []).reduce((sum, item) => {
       const itemAmount = item.unitPrice * item.quantity * (1 - item.discount / 100);
       return sum + (itemAmount * item.taxRate / 100);
     }, 0);
@@ -285,7 +285,7 @@ export default function POCreationEnhancedPage() {
       taxableAmount,
       tax,
       grandTotal: taxableAmount + tax,
-      itemCount: formData.items.length,
+      itemCount: (formData.items ?? []).length,
     };
   }, [formData.items]);
 
@@ -324,7 +324,7 @@ export default function POCreationEnhancedPage() {
   const updateItem = (id: string, field: keyof POItem, value: any) => {
     setFormData(prev => ({
       ...prev,
-      items: prev.items.map(item => {
+      items: (prev.items ?? []).map(item => {
         if (item.id === id) {
           const updated = { ...item, [field]: value };
           // Recalculate amount
@@ -341,7 +341,7 @@ export default function POCreationEnhancedPage() {
   const removeItem = (id: string) => {
     setFormData(prev => ({
       ...prev,
-      items: prev.items.filter(item => item.id !== id),
+      items: (prev.items ?? []).filter(item => item.id !== id),
     }));
   };
 
@@ -365,8 +365,8 @@ export default function POCreationEnhancedPage() {
         if (!formData.vendor) newErrors.vendor = 'Please select a vendor';
         break;
       case 1:
-        if (formData.items.length === 0) newErrors.items = 'At least one item is required';
-        if (formData.items.some(i => !i.description || i.quantity <= 0)) {
+        if ((formData.items ?? []).length === 0) newErrors.items = 'At least one item is required';
+        if ((formData.items ?? []).some(i => !i.description || i.quantity <= 0)) {
           newErrors.items = 'All items must have description and quantity';
         }
         break;
@@ -413,7 +413,7 @@ export default function POCreationEnhancedPage() {
           formData.quotationRef ? `quotation ${formData.quotationRef}` : '',
           formData.paymentTerms ? `payment ${formData.paymentTerms}` : '',
         ].filter(Boolean).join(' - '),
-        lines: formData.items.map((i) => ({
+        lines: (formData.items ?? []).map((i) => ({
           itemId: i.itemCode || i.id,
           itemCode: i.itemCode || i.id,
           itemName: i.description,
@@ -465,7 +465,7 @@ export default function POCreationEnhancedPage() {
                     updateFormData('projectId', val);
                     const project = projects.find(p => p.value === val);
                     if (project) {
-                      updateFormData('projectName', project.label.split(' - ')[1] || '');
+                      updateFormData('projectName', (project.label ?? '').split(' - ')[1] || '');
                     }
                   }}
                   placeholder="Select Project"
@@ -547,7 +547,7 @@ export default function POCreationEnhancedPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {formData.items.map((item) => (
+                  {(formData.items ?? []).map((item) => (
                     <tr key={item.id}>
                       <td className="px-3 py-2">
                         <input

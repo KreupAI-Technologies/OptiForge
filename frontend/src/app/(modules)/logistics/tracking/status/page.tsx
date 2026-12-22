@@ -102,10 +102,10 @@ export default function TrackingStatusPage() {
 
   const filteredShipments = shipments.filter(shipment => {
     const matchesSearch =
-      shipment.shipmentNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      shipment.trackingNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      shipment.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      shipment.orderNo.toLowerCase().includes(searchTerm.toLowerCase());
+      (shipment.shipmentNo ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (shipment.trackingNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (shipment.customer ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (shipment.orderNo ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || shipment.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || shipment.priority === priorityFilter;
@@ -315,7 +315,7 @@ export default function TrackingStatusPage() {
                   <td className="px-3 py-2">
                     <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(shipment.status)}`}>
                       {getStatusIcon(shipment.status)}
-                      {shipment.status.replace('-', ' ')}
+                      {(shipment.status ?? '').replace('-', ' ')}
                     </span>
                   </td>
                   <td className="px-3 py-2">

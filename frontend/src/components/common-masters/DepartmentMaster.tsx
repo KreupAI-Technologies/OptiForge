@@ -133,9 +133,9 @@ export default function DepartmentMaster() {
   };
 
   const filteredDepartments = departments.filter(department => {
-    const matchesSearch = department.departmentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         department.departmentCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         department.headOfDepartment.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (department.departmentName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (department.departmentCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (department.headOfDepartment ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = filterType === 'all' || department.departmentType === filterType;
     const matchesStatus = filterStatus === 'all' || department.status === filterStatus;
 
@@ -333,7 +333,7 @@ export default function DepartmentMaster() {
                 {department.employeeInfo.totalEmployees} employees
               </div>
               <div className="text-sm text-gray-600">
-                Budget: ${department.budgetAllocated.toLocaleString()}
+                Budget: ${(department.budgetAllocated ?? 0).toLocaleString()}
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -543,10 +543,10 @@ export default function DepartmentMaster() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
-                        ${department.budgetAllocated.toLocaleString()}
+                        ${(department.budgetAllocated ?? 0).toLocaleString()}
                       </div>
                       <div className="text-sm text-gray-500">
-                        Spent: ${department.actualSpent.toLocaleString()}
+                        Spent: ${(department.actualSpent ?? 0).toLocaleString()}
                       </div>
                       <div className="text-sm text-gray-500">
                         {Math.round((department.actualSpent / department.budgetAllocated) * 100)}% utilized
@@ -674,7 +674,7 @@ function DepartmentModal({ department, departments, onSave, onClose, activeTab, 
   const removeResponsibility = (index: number) => {
     setFormData({
       ...formData,
-      responsibilities: formData.responsibilities.filter((_, i) => i !== index)
+      responsibilities: (formData.responsibilities ?? []).filter((_, i) => i !== index)
     });
   };
 
@@ -696,7 +696,7 @@ function DepartmentModal({ department, departments, onSave, onClose, activeTab, 
       ...formData,
       reportingStructure: {
         ...formData.reportingStructure,
-        collaboratesWith: formData.reportingStructure.collaboratesWith.filter((_, i) => i !== index)
+        collaboratesWith: (formData.reportingStructure.collaboratesWith ?? []).filter((_, i) => i !== index)
       }
     });
   };
@@ -847,7 +847,7 @@ function DepartmentModal({ department, departments, onSave, onClose, activeTab, 
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-2">Responsibilities</label>
                   <div className="space-y-2 mb-2">
-                    {formData.responsibilities.map((resp, index) => (
+                    {(formData.responsibilities ?? []).map((resp, index) => (
                       <div key={index} className="flex items-center gap-2 p-2 bg-gray-50 rounded">
                         <span className="flex-1">{resp}</span>
                         <button
@@ -922,7 +922,7 @@ function DepartmentModal({ department, departments, onSave, onClose, activeTab, 
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-2">Collaborates With</label>
                   <div className="space-y-2 mb-2">
-                    {formData.reportingStructure.collaboratesWith.map((dept, index) => (
+                    {(formData.reportingStructure.collaboratesWith ?? []).map((dept, index) => (
                       <div key={index} className="flex items-center gap-2 p-2 bg-gray-50 rounded">
                         <span className="flex-1">{dept}</span>
                         <button

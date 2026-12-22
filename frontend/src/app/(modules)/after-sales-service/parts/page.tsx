@@ -228,8 +228,8 @@ export default function SparePartsCatalog() {
 
   const filteredParts = parts.filter(
     (p) =>
-      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.partNumber.toLowerCase().includes(searchQuery.toLowerCase()),
+      (p.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (p.partNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()),
   )
 
   return (
@@ -337,10 +337,10 @@ export default function SparePartsCatalog() {
                   </button>
                 </div>
 
-                {part.compatibility.length > 0 && (
+                {(part.compatibility ?? []).length > 0 && (
                   <div className="flex items-center gap-1 text-[11px] text-gray-600 bg-gray-50 p-2 rounded-lg">
                     <Info className="h-3 w-3 text-blue-500" />
-                    <span>Compatible with: {part.compatibility.join(', ')}</span>
+                    <span>Compatible with: {(part.compatibility ?? []).join(', ')}</span>
                   </div>
                 )}
 

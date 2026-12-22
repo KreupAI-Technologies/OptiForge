@@ -182,7 +182,7 @@ export default function ComplianceAuditPage() {
         area: c.area,
         state: STATE[c.state].label,
         evidence: c.evidence,
-        references: c.references.join('; '),
+        references: (c.references ?? []).join('; '),
         fix: c.fix ?? '',
         checkedAt: data?.checkedAt ?? '',
       })),
@@ -270,7 +270,7 @@ export default function ComplianceAuditPage() {
                       </Link>
                     )}
                   </td>
-                  <td className="py-2 px-3 text-xs text-gray-600 whitespace-nowrap">{c.references.join(', ')}</td>
+                  <td className="py-2 px-3 text-xs text-gray-600 whitespace-nowrap">{(c.references ?? []).join(', ')}</td>
                 </tr>
               ))}
             </tbody>

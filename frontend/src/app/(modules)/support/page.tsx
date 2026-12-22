@@ -193,7 +193,7 @@ export default function SupportDashboard() {
             <KPICard title="Agents With Open Tickets" value={dashboard?.agentsWithOpenTickets ?? 0} icon={Users} color="indigo" />
             <KPICard
               title="Customer Satisfaction"
-              value={dashboard?.csat != null ? `${dashboard.csat.toFixed(1)} / 5` : 'No ratings yet'}
+              value={dashboard?.csat != null ? `${Number(dashboard.csat ?? 0).toFixed(1)} / 5` : 'No ratings yet'}
               icon={Target}
               color="green"
             />
@@ -278,7 +278,7 @@ export default function SupportDashboard() {
                   <span className="text-sm text-gray-700">{sla.metric}</span>
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-gray-900">
-                      {typeof sla.value === 'number' && sla.value < 10 ? sla.value.toFixed(1) : sla.value}{typeof sla.value === 'number' && sla.value >= 10 ? '%' : ''}
+                      {typeof sla.value === 'number' && sla.value < 10 ? Number(sla.value ?? 0).toFixed(1) : sla.value}{typeof sla.value === 'number' && sla.value >= 10 ? '%' : ''}
                     </span>
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getSLAStatusColor(sla.status)}`}>
                       {sla.status === 'met' ? '✓' : '!'}

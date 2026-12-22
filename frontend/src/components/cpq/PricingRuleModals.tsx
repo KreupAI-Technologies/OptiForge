@@ -566,7 +566,7 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
 
     // Evaluate the rule's own conditions and actions against the test values.
     const result = testRule(rule, testData)
-    const failed = result.checks.filter((c) => !c.matched).map((c) => `${c.condition.field} ${c.condition.operator} ${String(c.condition.value)}`)
+    const failed = (result.checks ?? []).filter((c) => !c.matched).map((c) => `${c.condition.field} ${c.condition.operator} ${String(c.condition.value)}`)
 
     setTestResult({
       passed: result.matched,
@@ -574,8 +574,8 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
         ? 'Rule conditions matched. These actions would be applied.'
         : `Rule conditions did not match${failed.length ? ` (${failed.join('; ')})` : ''}. No actions would be applied.`,
       calculations: [
-        { field: 'Original Price', value: `₹${result.originalPrice.toLocaleString()}` },
-        { field: 'Final Price', value: `₹${result.finalPrice.toLocaleString()}` },
+        { field: 'Original Price', value: `₹${(result.originalPrice ?? 0).toLocaleString()}` },
+        { field: 'Final Price', value: `₹${(result.finalPrice ?? 0).toLocaleString()}` },
         { field: result.difference >= 0 ? 'Savings' : 'Increase', value: `₹${Math.abs(result.difference).toLocaleString()}` },
         ...result.checks.map((c) => ({ field: `Condition: ${c.condition.field} ${c.condition.operator} ${String(c.condition.value)}`, value: c.matched ? 'matches' : 'no match' })),
       ]
@@ -608,7 +608,7 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
                 rule.status === 'active' ? 'bg-green-100 text-green-700' :
                 rule.status === 'inactive' ? 'bg-gray-100 text-gray-700' :
                 'bg-yellow-100 text-yellow-700'
-              }`}>{rule.status.toUpperCase()}</span></p>
+              }`}>{(rule.status ?? '').toUpperCase()}</span></p>
             </div>
           </div>
 
@@ -704,7 +704,7 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
               <div className="space-y-2">
                 <h5 className="text-sm font-semibold text-gray-700">Calculations:</h5>
                 <div className="bg-white rounded-lg p-3 space-y-2">
-                  {testResult.calculations.map((calc, index) => (
+                  {(testResult.calculations ?? []).map((calc, index) => (
                     <div key={index} className="flex justify-between text-sm">
                       <span className="text-gray-600">{calc.field}:</span>
                       <span className="font-semibold text-gray-900">{calc.value}</span>

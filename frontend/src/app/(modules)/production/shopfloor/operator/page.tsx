@@ -85,7 +85,7 @@ export default function ShopFloorOperatorPage() {
           weeklyRejected: Number(r.weeklyRejected ?? 0),
           weeklyEfficiency: Number(r.weeklyEfficiency ?? 0),
           qualityScore: Number(r.qualityScore ?? 0),
-          certifications: Array.isArray(r.certifications) ? r.certifications.map((c: any) => String(c)) : [],
+          certifications: Array.isArray(r.certifications) ? (r.certifications ?? []).map((c: any) => String(c)) : [],
           lastActivity: String(r.lastActivity ?? ''),
         }));
         if (!cancelled) setOperators(mapped);
@@ -181,7 +181,7 @@ export default function ShopFloorOperatorPage() {
       totalPartsToday: operator.todayProduced,
       totalDowntime: `${operator.breakHours}h`,
       lastActivityTime: operator.lastActivity,
-      skillLevel: operator.skillLevel.charAt(0).toUpperCase() + operator.skillLevel.slice(1),
+      skillLevel: (operator.skillLevel ?? '').charAt(0).toUpperCase() + operator.skillLevel.slice(1),
       certifications: operator.certifications,
     };
     setSelectedOperator(operatorDetail);
@@ -305,7 +305,7 @@ export default function ShopFloorOperatorPage() {
               </div>
               <div className="p-3 bg-pink-50 rounded-lg">
                 <p className="text-sm text-pink-600">Avg Efficiency</p>
-                <p className="text-2xl font-bold text-pink-900">{shift.avgEfficiency.toFixed(0)}%</p>
+                <p className="text-2xl font-bold text-pink-900">{Number(shift.avgEfficiency ?? 0).toFixed(0)}%</p>
               </div>
             </div>
           </div>
@@ -418,7 +418,7 @@ export default function ShopFloorOperatorPage() {
                   <td className="px-3 py-2 whitespace-nowrap text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Award className={`w-4 h-4 ${operator.qualityScore >= 95 ? 'text-green-600' : 'text-yellow-600'}`} />
-                      <span className="text-sm font-medium text-gray-900">{operator.qualityScore.toFixed(1)}%</span>
+                      <span className="text-sm font-medium text-gray-900">{Number(operator.qualityScore ?? 0).toFixed(1)}%</span>
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-center">

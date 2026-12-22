@@ -204,7 +204,7 @@ export default function ExpenseClaimDetailPage() {
                                             <td className="px-4 py-3 text-sm">
                                                 <Badge variant="outline">{item.category}</Badge>
                                             </td>
-                                            <td className="px-4 py-3 text-right text-sm font-semibold">₹{item.amount.toLocaleString()}</td>
+                                            <td className="px-4 py-3 text-right text-sm font-semibold">₹{(item.amount ?? 0).toLocaleString()}</td>
                                         </tr>
                                     ))}
                                 </tbody>

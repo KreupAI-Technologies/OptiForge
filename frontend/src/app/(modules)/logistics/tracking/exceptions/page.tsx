@@ -160,7 +160,7 @@ export default function TrackingExceptionsPage() {
         shipmentId: report.shipmentId,
         exceptionType: report.exceptionType,
         severity: report.severity as 'Info' | 'Warning' | 'Error' | 'Critical',
-        description: report.description.trim(),
+        description: (report.description ?? '').trim(),
         locationName: report.locationName || undefined,
       });
       toast({ title: 'Exception reported' });

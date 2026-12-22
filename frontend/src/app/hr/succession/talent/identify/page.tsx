@@ -70,11 +70,11 @@ export default function Page() {
               </div>
               <div className="rounded bg-gray-50 p-2">
                 <p className="text-xs text-gray-500">Successor for</p>
-                <p className="font-semibold text-gray-900">{t.successorFor.length ? t.successorFor.map((s) => s.position).join(', ') : '—'}</p>
+                <p className="font-semibold text-gray-900">{(t.successorFor ?? []).length ? (t.successorFor ?? []).map((s) => s.position).join(', ') : '—'}</p>
               </div>
             </div>
-            {t.strengths.length > 0 && <p className="mt-2 text-sm text-gray-700"><span className="font-medium">Strengths:</span> {t.strengths.join('; ')}</p>}
-            {t.developmentAreas.length > 0 && <p className="text-sm text-gray-700"><span className="font-medium">Develop:</span> {t.developmentAreas.join('; ')}</p>}
+            {(t.strengths ?? []).length > 0 && <p className="mt-2 text-sm text-gray-700"><span className="font-medium">Strengths:</span> {(t.strengths ?? []).join('; ')}</p>}
+            {(t.developmentAreas ?? []).length > 0 && <p className="text-sm text-gray-700"><span className="font-medium">Develop:</span> {(t.developmentAreas ?? []).join('; ')}</p>}
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={() => setEditing(t)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
                 Update assessment

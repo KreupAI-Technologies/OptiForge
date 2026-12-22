@@ -291,7 +291,7 @@ export default function ViewWorkOrderPage() {
     plannedEnd: '',
     actualEnd: day(o.lastEntry),
     status: o.status,
-    operator: o.operators.join(', ') || '—',
+    operator: (o.operators ?? []).join(', ') || '—',
     completionPercentage: o.completionPercentage,
   }));
   const progressTracking: ProgressTracking[] = (exec?.progress ?? []).map((p: any) => ({
@@ -618,7 +618,7 @@ export default function ViewWorkOrderPage() {
                 <div className="flex items-center space-x-3 mb-2">
                   <h1 className="text-3xl font-bold text-gray-900">{workOrder.woNumber}</h1>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${statusColors[workOrder.status]}`}>
-                    {workOrder.status.replace('_', ' ').toUpperCase()}
+                    {(workOrder.status ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${priorityColors[workOrder.priority]}`}>
                     {workOrder.priority} Priority
@@ -977,7 +977,7 @@ export default function ViewWorkOrderPage() {
                   <div>
                     <p className="text-xs font-medium text-gray-500 uppercase mb-2">Secondary Work Centers</p>
                     <div className="flex flex-wrap gap-2">
-                      {workOrder.secondaryWorkCenters.map((wc, index) => (
+                      {(workOrder.secondaryWorkCenters ?? []).map((wc, index) => (
                         <span key={index} className="px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-700">
                           {wc}
                         </span>
@@ -1129,7 +1129,7 @@ export default function ViewWorkOrderPage() {
                         <td className="px-4 py-4 text-center">
                           <div className="flex flex-col items-center">
                             <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${stockStatusColors[material.stockStatus]}`}>
-                              {material.stockStatus.toUpperCase()}
+                              {(material.stockStatus ?? '').toUpperCase()}
                             </span>
                             <span className="text-xs text-gray-600 mt-1">{material.stockAvailable} {material.uom} in stock</span>
                           </div>
@@ -1162,7 +1162,7 @@ export default function ViewWorkOrderPage() {
                         </div>
                       </div>
                       <span className={`px-3 py-1 text-xs font-semibold rounded-full ${operationStatusColors[operation.status]}`}>
-                        {operation.status.replace('_', ' ').toUpperCase()}
+                        {(operation.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
 
@@ -1331,7 +1331,7 @@ export default function ViewWorkOrderPage() {
                         <div>
                           <div className="flex items-center space-x-2">
                             <span className={`px-2 py-1 text-xs font-semibold rounded ${downtimeReasonColors[record.reason]}`}>
-                              {record.reason.replace('_', ' ').toUpperCase()}
+                              {(record.reason ?? '').replace('_', ' ').toUpperCase()}
                             </span>
                             <span className="text-sm font-semibold text-gray-900">{record.date} - {record.shift}</span>
                           </div>
@@ -1420,7 +1420,7 @@ export default function ViewWorkOrderPage() {
                       <tr key={record.id} className={`border-b border-gray-200 hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
                         <td className="px-4 py-4">
                           <span className="px-2 py-1 text-xs font-semibold rounded bg-purple-100 text-purple-700">
-                            {record.inspectionType.replace('_', ' ').toUpperCase()}
+                            {(record.inspectionType ?? '').replace('_', ' ').toUpperCase()}
                           </span>
                         </td>
                         <td className="px-4 py-4 text-sm text-gray-900">{record.date}</td>
@@ -1475,7 +1475,7 @@ export default function ViewWorkOrderPage() {
                               rejection.disposition === 'use_as_is' ? 'bg-green-100 text-green-700' :
                               'bg-gray-100 text-gray-700'
                             }`}>
-                              Disposition: {rejection.disposition.replace(/_/g, ' ').toUpperCase()}
+                              Disposition: {(rejection.disposition ?? '').replace(/_/g, ' ').toUpperCase()}
                             </span>
                             <span className="text-xs text-gray-600">
                               Approved by: <span className="font-medium">{rejection.approvedBy}</span>

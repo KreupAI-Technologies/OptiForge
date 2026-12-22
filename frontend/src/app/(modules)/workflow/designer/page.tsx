@@ -305,7 +305,7 @@ export default function WorkflowDesignerPage() {
                   <div className="h-full flex items-center justify-center text-red-600">
                     <AlertCircle className="w-6 h-6 mr-2" /> {error}
                   </div>
-                ) : !selected || !selected.steps || selected.steps.length === 0 ? (
+                ) : !selected || !selected.steps || (selected.steps ?? []).length === 0 ? (
                   <div className="border-2 border-dashed border-gray-300 rounded-lg h-full flex items-center justify-center bg-gray-50">
                     <div className="text-center">
                       <GitBranch className="w-16 h-16 text-gray-400 mb-2 mx-auto" />
@@ -319,7 +319,7 @@ export default function WorkflowDesignerPage() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {selected.steps.map((step, idx) => (
+                    {(selected.steps ?? []).map((step, idx) => (
                       <div key={step.id ?? idx}>
                         <div className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg bg-white">
                           <div className="w-8 h-8 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center text-sm font-bold flex-shrink-0">
@@ -339,9 +339,9 @@ export default function WorkflowDesignerPage() {
                                 {step.description}
                               </p>
                             )}
-                            {step.actions && step.actions.length > 0 && (
+                            {step.actions && (step.actions ?? []).length > 0 && (
                               <div className="flex flex-wrap gap-1 mt-2">
-                                {step.actions.map((a, ai) => (
+                                {(step.actions ?? []).map((a, ai) => (
                                   <span
                                     key={ai}
                                     className="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700 border border-blue-100"
@@ -370,9 +370,9 @@ export default function WorkflowDesignerPage() {
           <div className="col-span-3">
             <div className="bg-white rounded-lg shadow border border-gray-200 p-3">
               <h3 className="font-semibold text-gray-900 mb-2">Triggers</h3>
-              {selected && selected.triggers && selected.triggers.length > 0 ? (
+              {selected && selected.triggers && (selected.triggers ?? []).length > 0 ? (
                 <div className="space-y-2">
-                  {selected.triggers.map((t, i) => (
+                  {(selected.triggers ?? []).map((t, i) => (
                     <div
                       key={i}
                       className="p-2 border border-gray-200 rounded-lg text-sm text-gray-700"

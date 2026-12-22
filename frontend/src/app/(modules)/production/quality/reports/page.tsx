@@ -365,8 +365,8 @@ export default function QualityReportsPage() {
               {qualityMetrics.map((metric, idx) => (
                 <tr key={idx} className="hover:bg-gray-50">
                   <td className="px-4 py-3 text-sm font-medium text-gray-900">{metric.period}</td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right">{metric.totalProduced.toLocaleString()}</td>
-                  <td className="px-4 py-3 text-sm text-green-600 text-right">{metric.totalPassed.toLocaleString()}</td>
+                  <td className="px-4 py-3 text-sm text-gray-900 text-right">{(metric.totalProduced ?? 0).toLocaleString()}</td>
+                  <td className="px-4 py-3 text-sm text-green-600 text-right">{(metric.totalPassed ?? 0).toLocaleString()}</td>
                   <td className="px-4 py-3 text-sm font-bold text-right">
                     <span className={getQualityScoreColor(metric.passRate)}>{metric.passRate}%</span>
                   </td>
@@ -464,7 +464,7 @@ export default function QualityReportsPage() {
                   <td className="px-4 py-3 text-sm text-gray-900 text-right">{defect.occurrences}</td>
                   <td className="px-4 py-3 text-sm font-bold text-gray-900 text-right">{defect.percentage}%</td>
                   <td className="px-4 py-3 text-sm text-gray-700 text-right">{defect.affectedProducts}</td>
-                  <td className="px-4 py-3 text-sm text-orange-600 text-right">₹{defect.estimatedCost.toLocaleString()}</td>
+                  <td className="px-4 py-3 text-sm text-orange-600 text-right">₹{(defect.estimatedCost ?? 0).toLocaleString()}</td>
                   <td className="px-4 py-3 text-center">
                     <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getTrendColor(defect.trend)}`}>
                       {getTrendIcon(defect.trend)}

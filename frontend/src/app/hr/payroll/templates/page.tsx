@@ -153,8 +153,8 @@ export default function PayrollTemplatesPage() {
 
   const filteredTemplates = useMemo(() => {
     return templates.filter(template => {
-      const matchesSearch = template.templateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           template.templateCode.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (template.templateName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (template.templateCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesGrade = selectedGrade === 'all' || template.grade === selectedGrade;
       return matchesSearch && matchesGrade;
     });
@@ -267,7 +267,7 @@ export default function PayrollTemplatesPage() {
                     Grade {template.grade}
                   </span>
                   <span className="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-700">
-                    {template.status.toUpperCase()}
+                    {(template.status ?? '').toUpperCase()}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600">Template Code: {template.templateCode}</p>
@@ -304,12 +304,12 @@ export default function PayrollTemplatesPage() {
               <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                 <h4 className="font-semibold text-green-900 mb-3">Earnings</h4>
                 <div className="space-y-2">
-                  {template.components.filter(c => c.type === 'earning').map((component, idx) => (
+                  {(template.components ?? []).filter(c => c.type === 'earning').map((component, idx) => (
                     <div key={idx} className="flex justify-between text-sm">
                       <span className="text-green-700">{component.componentName}</span>
                       <span className="font-medium text-green-900">
                         {component.calculationType === 'flat'
-                          ? `₹${component.value.toLocaleString('en-IN')}`
+                          ? `₹${(component.value ?? 0).toLocaleString('en-IN')}`
                           : `${component.value}% of ${component.baseComponent}`}
                       </span>
                     </div>
@@ -320,12 +320,12 @@ export default function PayrollTemplatesPage() {
               <div className="bg-red-50 rounded-lg p-3 border border-red-200">
                 <h4 className="font-semibold text-red-900 mb-3">Deductions</h4>
                 <div className="space-y-2">
-                  {template.components.filter(c => c.type === 'deduction').map((component, idx) => (
+                  {(template.components ?? []).filter(c => c.type === 'deduction').map((component, idx) => (
                     <div key={idx} className="flex justify-between text-sm">
                       <span className="text-red-700">{component.componentName}</span>
                       <span className="font-medium text-red-900">
                         {component.calculationType === 'flat'
-                          ? `₹${component.value.toLocaleString('en-IN')}`
+                          ? `₹${(component.value ?? 0).toLocaleString('en-IN')}`
                           : `${component.value}% of ${component.baseComponent}`}
                       </span>
                     </div>
@@ -400,7 +400,7 @@ function TemplateModal({ template, onClose, onSave }: TemplateModalProps) {
       alert('Please fill all required fields');
       return;
     }
-    if (!formData.components || formData.components.length === 0) {
+    if (!formData.components || (formData.components ?? []).length === 0) {
       alert('Please add at least one component');
       return;
     }
@@ -531,9 +531,9 @@ function TemplateModal({ template, onClose, onSave }: TemplateModalProps) {
           <div className="border-t border-gray-200 pt-6 mb-3">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Salary Components</h3>
 
-            {formData.components && formData.components.length > 0 && (
+            {formData.components && (formData.components ?? []).length > 0 && (
               <div className="mb-2 space-y-2">
-                {formData.components.map((comp, index) => (
+                {(formData.components ?? []).map((comp, index) => (
                   <div key={index} className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
                     <div className="flex-1 grid grid-cols-4 gap-2 text-sm">
                       <div>
@@ -547,7 +547,7 @@ function TemplateModal({ template, onClose, onSave }: TemplateModalProps) {
                       </div>
                       <div className="text-gray-700">
                         {comp.calculationType === 'flat'
-                          ? `₹${comp.value.toLocaleString('en-IN')}`
+                          ? `₹${(comp.value ?? 0).toLocaleString('en-IN')}`
                           : `${comp.value}% of ${comp.baseComponent}`}
                       </div>
                     </div>

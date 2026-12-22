@@ -164,9 +164,9 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
     );
   }
 
-  const pendingApprovals = order.milestones.filter(m => m.requiresApproval && m.approvalStatus === 'pending');
+  const pendingApprovals = (order.milestones ?? []).filter(m => m.requiresApproval && m.approvalStatus === 'pending');
   const allDocuments = [...(order.documents ?? []), ...order.milestones.flatMap(m => m.documents || [])];
-  const unreadUpdates = order.recentUpdates.filter(u => !u.isRead).length;
+  const unreadUpdates = (order.recentUpdates ?? []).filter(u => !u.isRead).length;
 
   const renderOverview = () => (
     <div className="space-y-3">
@@ -222,7 +222,7 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
           ></div>
           <div className="flex justify-between relative">
             {(['design', 'procurement', 'production', 'quality', 'shipping', 'delivered'] as ProjectPhase[]).map((phase, idx) => {
-              const isCompleted = order.milestones.filter(m => m.phase === phase).every(m => m.status === 'completed');
+              const isCompleted = (order.milestones ?? []).filter(m => m.phase === phase).every(m => m.status === 'completed');
               const isActive = order.currentPhase === phase;
               const isPast = ['design', 'procurement', 'production', 'quality', 'shipping', 'delivered'].indexOf(order.currentPhase) > idx;
 
@@ -283,7 +283,7 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
       <div className="bg-white border border-gray-200 rounded-xl p-3">
         <h3 className="font-semibold text-gray-800 mb-2">Your Team</h3>
         <div className="grid grid-cols-3 gap-2">
-          {order.contacts.map(contact => (
+          {(order.contacts ?? []).map(contact => (
             <div key={contact.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-medium">
                 {contact.avatar}
@@ -313,7 +313,7 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
         </div>
       )}
 
-      {order.milestones.map(milestone => (
+      {(order.milestones ?? []).map(milestone => (
         <div
           key={milestone.id}
           className={`bg-white border rounded-xl p-5 transition-shadow hover:shadow-md ${
@@ -349,7 +349,7 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
                 milestone.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
                 'bg-gray-100 text-gray-600'
               }`}>
-                {milestone.status.replace('_', ' ')}
+                {(milestone.status ?? '').replace('_', ' ')}
               </span>
             </div>
           </div>
@@ -368,12 +368,12 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
               )}
             </div>
 
-            {milestone.documents && milestone.documents.length > 0 && (
+            {milestone.documents && (milestone.documents ?? []).length > 0 && (
               <button
                 onClick={() => setSelectedMilestone(milestone)}
                 className="text-blue-600 hover:underline flex items-center gap-1"
               >
-                📎 {milestone.documents.length} document(s)
+                📎 {(milestone.documents ?? []).length} document(s)
               </button>
             )}
           </div>
@@ -425,7 +425,7 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
               <tr><td colSpan={5} className="p-6 text-center text-sm text-gray-400">No documents shared yet.</td></tr>
             )}
             {allDocuments.map(doc => {
-              const milestone = order.milestones.find(m => m.documents?.some(d => d.id === doc.id));
+              const milestone = (order.milestones ?? []).find(m => m.documents?.some(d => d.id === doc.id));
               return (
                 <tr key={doc.id} className="border-t hover:bg-gray-50">
                   <td className="p-4">
@@ -434,7 +434,7 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
                       <span className="font-medium text-sm">{doc.name}</span>
                     </div>
                   </td>
-                  <td className="p-4 text-sm text-gray-600">{milestone?.name ?? (doc.approvalStatus ? doc.approvalStatus.replace('_', ' ') : '—')}</td>
+                  <td className="p-4 text-sm text-gray-600">{milestone?.name ?? (doc.approvalStatus ? (doc.approvalStatus ?? '').replace('_', ' ') : '—')}</td>
                   <td className="p-4 text-center text-sm">{formatDate(doc.uploadedAt)}</td>
                   <td className="p-4 text-center text-sm text-gray-500">{doc.size != null ? formatFileSize(doc.size) : '—'}</td>
                   <td className="p-4 text-center">
@@ -463,7 +463,7 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
 
   const renderUpdates = () => (
     <div className="space-y-2">
-      {order.recentUpdates.map(update => (
+      {(order.recentUpdates ?? []).map(update => (
         <div
           key={update.id}
           className={`bg-white border border-gray-200 rounded-xl p-5 ${!update.isRead ? 'ring-2 ring-blue-200' : ''}`}
@@ -517,7 +517,7 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
               <span>Order Date: {formatDate(order.orderDate)}</span>
               <span>•</span>
               {order.totalValue != null ? (
-                <span>Value: {order.totalValue.toLocaleString()} {order.currency}</span>
+                <span>Value: {(order.totalValue ?? 0).toLocaleString()} {order.currency}</span>
               ) : (
                 order.customerName && <span>Customer: {order.customerName}</span>
               )}
@@ -539,7 +539,7 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
               order.status === 'active' ? 'bg-green-500' :
               order.status === 'on_hold' ? 'bg-amber-500' : 'bg-gray-500'
             }`}>
-              {order.status.replace('_', ' ').toUpperCase()}
+              {(order.status ?? '').replace('_', ' ').toUpperCase()}
             </span>
           </div>
         </div>
@@ -599,7 +599,7 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
               </button>
             </div>
             <div className="space-y-2">
-              {selectedMilestone.documents.map(doc => (
+              {(selectedMilestone.documents ?? []).map(doc => (
                 <div key={doc.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <div className="flex items-center gap-2">
                     <span className="text-xl">{getDocumentIcon(doc.type)}</span>

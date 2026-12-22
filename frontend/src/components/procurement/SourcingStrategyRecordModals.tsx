@@ -153,9 +153,9 @@ export function EditStrategyModal({
     setError(null)
     try {
       await procurementPagesService.updateSourcingStrategy(strategy.id, {
-        name: form.name.trim(),
-        category: form.category.trim() || null,
-        owner: form.owner.trim() || null,
+        name: (form.name ?? '').trim(),
+        category: (form.category ?? '').trim() || null,
+        owner: (form.owner ?? '').trim() || null,
         status: form.status,
         progress: Math.round(progress),
         spendUnderManagement: Number(form.spendUnderManagement) || 0,

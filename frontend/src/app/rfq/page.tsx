@@ -21,6 +21,7 @@ import {
 import { procurementRFQService } from '@/services/procurement-rfq.service';
 import apiClient from '@/lib/api-client';
 import { Shell } from '@/components/sales/DialogShell';
+import { lookup } from '@/lib/lookup';
 
 const PAGE_SIZE = 10;
 
@@ -96,10 +97,10 @@ export default function RFQListPage() {
           closingDate: String(r.submissionDeadline ?? r.responseDeadline ?? '').slice(0, 10),
           status: STATUS_MAP[r.status] ?? 'draft',
           vendorCount: Array.isArray(r.invitedVendors)
-            ? r.invitedVendors.length
+            ? (r.invitedVendors ?? []).length
             : Number(r.quotationsReceived ?? 0) + Number(r.quotationsPending ?? 0),
-          responseCount: Array.isArray(r.quotes) ? r.quotes.length : Number(r.quotationsReceived ?? 0),
-          itemCount: Array.isArray(r.items) ? r.items.length : 0,
+          responseCount: Array.isArray(r.quotes) ? (r.quotes ?? []).length : Number(r.quotationsReceived ?? 0),
+          itemCount: Array.isArray(r.items) ? (r.items ?? []).length : 0,
         }));
         if (!cancelled) setRfqs(mapped);
       } catch (err) {
@@ -118,8 +119,8 @@ export default function RFQListPage() {
   }, [reload]);
 
   const filteredRFQs = rfqs.filter(rfq => {
-    const matchesSearch = rfq.rfqNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      rfq.title.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (rfq.rfqNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (rfq.title ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || rfq.status === statusFilter;
     const matchesCategory = categoryFilter === 'all' || rfq.category === categoryFilter;
     const matchesFrom = !closingFrom || (rfq.closingDate !== '' && rfq.closingDate >= closingFrom);
@@ -135,7 +136,7 @@ export default function RFQListPage() {
   const exportCsv = () => {
     const header = ['RFQ Number', 'Title', 'Category', 'Issue Date', 'Closing Date', 'Status', 'Vendors', 'Responses', 'Items'];
     const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-    const lines = [header, ...filteredRFQs.map((r) => [r.rfqNumber, r.title, r.category, r.issueDate, r.closingDate, statusConfig[r.status].label, r.vendorCount, r.responseCount, r.itemCount])]
+    const lines = [header, ...filteredRFQs.map((r) => [r.rfqNumber, r.title, r.category, r.issueDate, r.closingDate, lookup(statusConfig, r.status).label, r.vendorCount, r.responseCount, r.itemCount])]
       .map((row) => row.map(cell).join(','));
     const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
     const a = document.createElement('a');

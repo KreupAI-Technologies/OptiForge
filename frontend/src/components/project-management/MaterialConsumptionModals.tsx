@@ -361,7 +361,7 @@ export function ViewDetailsModal({ isOpen, onClose, consumption }: ViewDetailsMo
                 <p className="text-xs text-gray-600">Variance {consumption.unit}</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-3 text-center">
-                <p className="text-lg font-bold text-purple-600">₹{consumption.totalCost.toLocaleString('en-IN')}</p>
+                <p className="text-lg font-bold text-purple-600">₹{(consumption.totalCost ?? 0).toLocaleString('en-IN')}</p>
                 <p className="text-xs text-gray-600">Total Cost</p>
               </div>
             </div>
@@ -455,7 +455,7 @@ export function VarianceAnalysisModal({ isOpen, onClose, consumption }: Variance
 
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
               <p className="text-sm font-medium text-yellow-800">
-                Variance: {consumption.variancePercent > 0 ? '+' : ''}{consumption.variancePercent.toFixed(2)}%
+                Variance: {consumption.variancePercent > 0 ? '+' : ''}{Number(consumption.variancePercent ?? 0).toFixed(2)}%
               </p>
               <p className="text-sm text-yellow-700 mt-1">
                 {consumption.variance < 0 ? 'Material overused beyond planned quantity' : 'Material usage within planned limits'}

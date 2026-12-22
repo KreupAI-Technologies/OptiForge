@@ -197,9 +197,9 @@ export default function VendorCategoryMasterPage() {
   const filteredData = useMemo(() => {
     return categories.filter(category => {
       const matchesSearch =
-        category.categoryName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        category.categoryCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        category.description.toLowerCase().includes(searchTerm.toLowerCase());
+        (category.categoryName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (category.categoryCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (category.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesType = filterType === 'all' || category.vendorType === filterType;
 
@@ -308,9 +308,9 @@ export default function VendorCategoryMasterPage() {
               QC Required
             </div>
           )}
-          {row.certifications && row.certifications.length > 0 && (
+          {row.certifications && (row.certifications ?? []).length > 0 && (
             <div className="text-xs text-green-600">
-              {row.certifications.length} cert{row.certifications.length > 1 ? 's' : ''}
+              {(row.certifications ?? []).length} cert{(row.certifications ?? []).length > 1 ? 's' : ''}
             </div>
           )}
         </div>
@@ -483,7 +483,7 @@ export default function VendorCategoryMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Quality</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.avgQuality.toFixed(1)}/5</div>
+          <div className="text-2xl font-bold text-purple-600">{Number(stats.avgQuality ?? 0).toFixed(1)}/5</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">On-time Delivery</div>

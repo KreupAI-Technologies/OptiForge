@@ -76,7 +76,7 @@ export default function MaintenanceCoordination() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Open requests" value={openRequests.length} />
         <StatCard label="In progress" value={openRequests.filter((r) => r.status === 'in-progress').length} />
-        <StatCard label="Preventive tasks" value={preventive.items.length} />
+        <StatCard label="Preventive tasks" value={(preventive.items ?? []).length} />
         <StatCard label="Preventive overdue" value={overduePm.length} />
       </div>
 

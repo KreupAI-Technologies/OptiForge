@@ -85,11 +85,11 @@ export default function NCRPage() {
         setSubmitting(true);
         try {
             await NCRService.create({
-                title: form.title.trim(),
-                description: form.description.trim(),
+                title: (form.title ?? '').trim(),
+                description: (form.description ?? '').trim(),
                 severity: form.severity,
                 source: form.source,
-                reportedBy: form.reportedBy.trim(),
+                reportedBy: (form.reportedBy ?? '').trim(),
             });
             toast({ title: 'NCR Created', description: `${form.title} was created successfully.` });
             setCreateOpen(false);
@@ -160,8 +160,8 @@ export default function NCRPage() {
     };
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const IN_WORK = ['open', 'closed', 'rejected'];

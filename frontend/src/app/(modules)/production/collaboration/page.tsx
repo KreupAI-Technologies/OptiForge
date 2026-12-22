@@ -57,16 +57,16 @@ export default function CollaborationDashboardPage() {
   const projects = useMemo(() => toProjects(portals.items), [portals.items]);
   const orders = useMemo(() => toCustomerOrders(portals.items), [portals.items]);
 
-  const online = collab.users.filter((u) => u.status === 'online');
-  const unread = chat.messages.filter((m) => m.status !== 'read').length;
-  const pendingApprovals = portals.items.reduce(
+  const online = (collab.users ?? []).filter((u) => u.status === 'online');
+  const unread = (chat.messages ?? []).filter((m) => m.status !== 'read').length;
+  const pendingApprovals = (portals.items ?? []).reduce(
     (n: number, p: any) => n + (p.pendingApprovals ?? []).filter((a: any) => a.status === 'pending').length,
     0,
   );
   const stats = {
     teamOnline: online.length,
-    teamTotal: collab.users.length,
-    activeConversations: chat.channels.filter((c) => c.lastMessage).length,
+    teamTotal: (collab.users ?? []).length,
+    activeConversations: (chat.channels ?? []).filter((c) => c.lastMessage).length,
     unreadMessages: unread,
     pendingHandoffs: handoffs.filter((h) => h.status !== 'acknowledged').length,
     customerApprovals: pendingApprovals,

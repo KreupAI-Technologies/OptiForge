@@ -144,7 +144,7 @@ export function TicketsBoard({ preset = 'all' }: { preset?: TicketPreset }) {
       const res = await supportDesk.runSlaChecks();
       setNotice(
         `${res.checked} open checked: ${res.breachesFlagged} breach(es) flagged` +
-          (res.escalated.length ? `, escalated ${res.escalated.join(', ')}` : ', no escalations due'),
+          ((res.escalated ?? []).length ? `, escalated ${(res.escalated ?? []).join(', ')}` : ', no escalations due'),
       );
       load();
     } catch (e: any) {

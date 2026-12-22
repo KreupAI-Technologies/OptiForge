@@ -145,7 +145,7 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-gray-800">{s.resourceName}</span>
                     <span className="rounded px-2 py-0.5 text-xs font-medium text-white" style={{ backgroundColor: SURGE_COLOR[s.surgeLevel] }}>
-                      {s.surgeLevel.toUpperCase()}
+                      {(s.surgeLevel ?? '').toUpperCase()}
                     </span>
                   </div>
                   <div className="mt-1 text-xs text-gray-600">
@@ -255,9 +255,9 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
                 Surge capacity {fmt(r.surgeAvailable)} · flexibility {r.flexibilityScore ?? '—'}
                 {r.nextForecast ? ` · ${r.nextForecast.period}: demand ${fmt(r.nextForecast.demand)}` : ''}
               </div>
-              {r.constraints.length > 0 && (
+              {(r.constraints ?? []).length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1">
-                  {r.constraints.map((c) => (
+                  {(r.constraints ?? []).map((c) => (
                     <span key={c} className="rounded bg-amber-50 px-2 py-0.5 text-xs text-amber-700">
                       {c}
                     </span>
@@ -340,9 +340,9 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
                 <div className="text-gray-500">{o.costPerUnit != null ? `${money(o.costPerUnit)}/unit` : 'Cost'}</div>
               </div>
             </div>
-            {o.constraints.length > 0 && (
+            {(o.constraints ?? []).length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1 border-t pt-2">
-                {o.constraints.map((c) => (
+                {(o.constraints ?? []).map((c) => (
                   <span key={c} className="rounded bg-amber-50 px-2 py-0.5 text-xs text-amber-700">
                     {c}
                   </span>

@@ -111,12 +111,12 @@ export function ReportBuilderDialog({ report, createdBy, onClose, onSaved }: Rep
   const buildDefinition = (): ReportDefinition => ({
     ...(def ?? {}),
     dataSource,
-    metrics: metrics.map((m) => (m.fn === 'count' ? 'count' : `${m.fn}:${m.field.trim()}`)),
+    metrics: metrics.map((m) => (m.fn === 'count' ? 'count' : `${m.fn}:${(m.field ?? '').trim()}`)),
     dimensions: dimensions
       .split(',')
       .map((d) => d.trim())
       .filter(Boolean),
-    filters: filters.filter((f) => f.field.trim()),
+    filters: filters.filter((f) => (f.field ?? '').trim()),
     dateRange,
     dateField: dateField.trim() || 'createdAt',
     ...(dateRange === 'custom' ? { dateFrom, dateTo } : { dateFrom: undefined, dateTo: undefined }),

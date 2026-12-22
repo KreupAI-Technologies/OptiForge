@@ -219,7 +219,7 @@ export function RatingsBoard() {
                     r.reference
                   )}
                   {r.technician ? ` · ${r.technician}` : ''}
-                  {r.serviceType ? ` · ${r.serviceType.replace(/_/g, ' ')}` : ''} · {new Date(r.date).toLocaleDateString()}
+                  {r.serviceType ? ` · ${(r.serviceType ?? '').replace(/_/g, ' ')}` : ''} · {new Date(r.date).toLocaleDateString()}
                   {r.source === 'service_request' ? ' · given at closure' : ''}
                 </p>
               </div>

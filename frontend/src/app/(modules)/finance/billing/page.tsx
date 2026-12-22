@@ -139,8 +139,8 @@ export default function BillingPage() {
     };
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const handleGenerateInvoice = async (id: string) => {
@@ -366,9 +366,9 @@ export default function BillingPage() {
                                         <td className="p-4 font-medium">{entry.invoiceNumber}</td>
                                         <td className="p-4">{entry.orderNumber}</td>
                                         <td className="p-4">{entry.customerName}</td>
-                                        <td className="p-4">₹{entry.amount.toLocaleString()}</td>
-                                        <td className="p-4">₹{entry.taxAmount.toLocaleString()}</td>
-                                        <td className="p-4 font-semibold">₹{entry.totalAmount.toLocaleString()}</td>
+                                        <td className="p-4">₹{(entry.amount ?? 0).toLocaleString()}</td>
+                                        <td className="p-4">₹{(entry.taxAmount ?? 0).toLocaleString()}</td>
+                                        <td className="p-4 font-semibold">₹{(entry.totalAmount ?? 0).toLocaleString()}</td>
                                         <td className="p-4">{entry.dueDate}</td>
                                         <td className="p-4">{getStatusBadge(entry.status)}</td>
                                         <td className="p-4 text-right">

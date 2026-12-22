@@ -91,7 +91,7 @@ export default function QualityDashboardReport() {
                     <Button
                         variant="outline"
                         onClick={() => exportToCsv('quality-dashboard-inspections-by-type', data.byInspectionType)}
-                        disabled={data.byInspectionType.length === 0}
+                        disabled={(data.byInspectionType ?? []).length === 0}
                     >
                         <Download className="mr-2 h-4 w-4" />Export
                     </Button>
@@ -140,10 +140,10 @@ export default function QualityDashboardReport() {
                     <CardHeader><CardTitle>Inspections by Type</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-2">
-                            {!isLoading && data.byInspectionType.length === 0 && (
+                            {!isLoading && (data.byInspectionType ?? []).length === 0 && (
                                 <p className="text-sm text-gray-400 text-center py-6">No inspection data available</p>
                             )}
-                            {data.byInspectionType.map((item, idx) => {
+                            {(data.byInspectionType ?? []).map((item, idx) => {
                                 const passRate = (item.passed / item.count) * 100;
                                 return (
                                     <div
@@ -176,10 +176,10 @@ export default function QualityDashboardReport() {
                     <CardHeader><CardTitle>NCRs by Severity</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-2">
-                            {!isLoading && data.ncrBySeverity.length === 0 && (
+                            {!isLoading && (data.ncrBySeverity ?? []).length === 0 && (
                                 <p className="text-sm text-gray-400 text-center py-6">No NCR data available</p>
                             )}
-                            {data.ncrBySeverity.map((item, idx) => (
+                            {(data.ncrBySeverity ?? []).map((item, idx) => (
                                 <div
                                     key={idx}
                                     className="flex items-center justify-between p-3 rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
@@ -206,10 +206,10 @@ export default function QualityDashboardReport() {
                 <CardHeader><CardTitle>Active CAPAs Progress</CardTitle></CardHeader>
                 <CardContent>
                     <div className="space-y-2">
-                        {!isLoading && data.capas.length === 0 && (
+                        {!isLoading && (data.capas ?? []).length === 0 && (
                             <p className="text-sm text-gray-400 text-center py-6">No active CAPAs</p>
                         )}
-                        {data.capas.map((capa, idx) => (
+                        {(data.capas ?? []).map((capa, idx) => (
                             <div
                                 key={idx}
                                 className="border-b pb-4 last:border-0 cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
@@ -237,14 +237,14 @@ export default function QualityDashboardReport() {
             <Card>
                 <CardHeader><CardTitle>Defect Trend</CardTitle></CardHeader>
                 <CardContent>
-                    {data.defectTrend.length === 0 ? (
+                    {(data.defectTrend ?? []).length === 0 ? (
                         <p className="text-sm text-gray-400 text-center py-8">No defect trend data available</p>
                     ) : (
                         <>
                             <div className="flex items-end justify-between gap-2 h-48">
                                 {(() => {
                                     const maxDefects = Math.max(...data.defectTrend.map((d) => d.defects), 1);
-                                    return data.defectTrend.map((item, idx) => (
+                                    return (data.defectTrend ?? []).map((item, idx) => (
                                         <div key={idx} className="flex-1 flex flex-col items-center">
                                             <div className="w-full flex flex-col items-center justify-end flex-1">
                                                 <span className="text-xs font-semibold mb-1">{item.defects}</span>
@@ -260,7 +260,7 @@ export default function QualityDashboardReport() {
                             </div>
                             {(() => {
                                 const first = data.defectTrend[0]?.defects ?? 0;
-                                const last = data.defectTrend[data.defectTrend.length - 1]?.defects ?? 0;
+                                const last = data.defectTrend[(data.defectTrend ?? []).length - 1]?.defects ?? 0;
                                 if (first <= 0 || last >= first) return null;
                                 const reduction = Math.round(((first - last) / first) * 100);
                                 return (

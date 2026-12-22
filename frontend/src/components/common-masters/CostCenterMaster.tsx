@@ -8,6 +8,7 @@ import {
   BarChart2, AlertTriangle, CheckCircle2, XCircle, AlertCircle,
   Calculator, FileText, PieChart, Activity, ChevronRight, ChevronDown
 } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 interface CostCenter {
   id: string;
@@ -159,7 +160,7 @@ export default function CostCenterMaster() {
       'Blocked': { bg: 'bg-red-100', text: 'text-red-800', icon: AlertTriangle },
       'Under Review': { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: AlertCircle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -177,7 +178,7 @@ export default function CostCenterMaster() {
       'Service': { bg: 'bg-orange-100', text: 'text-orange-800' },
       'Administrative': { bg: 'bg-gray-100', text: 'text-gray-800' }
     };
-    const config = typeConfig[type as keyof typeof typeConfig];
+    const config = lookup(typeConfig, type);
     return (
       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
         {type}
@@ -192,7 +193,7 @@ export default function CostCenterMaster() {
       'Profit': { bg: 'bg-blue-100', text: 'text-blue-800', icon: Target },
       'Investment': { bg: 'bg-purple-100', text: 'text-purple-800', icon: Activity }
     };
-    const config = categoryConfig[category as keyof typeof categoryConfig];
+    const config = lookup(categoryConfig, category);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -242,7 +243,7 @@ export default function CostCenterMaster() {
       <div className={`flex items-center justify-between p-3 hover:bg-gray-50`}
         style={{ paddingLeft: `${level * 2 + 1}rem` }}>
         <div className="flex items-center gap-3 flex-1">
-          {node.children && node.children.length > 0 && (
+          {node.children && (node.children ?? []).length > 0 && (
             <button onClick={() => toggleNode(node.id)} className="p-1">
               {expandedNodes.has(node.id) ?
                 <ChevronDown className="h-4 w-4" /> :
@@ -275,9 +276,9 @@ export default function CostCenterMaster() {
           </button>
         </div>
       </div>
-      {node.children && node.children.length > 0 && expandedNodes.has(node.id) && (
+      {node.children && (node.children ?? []).length > 0 && expandedNodes.has(node.id) && (
         <div className="border-l-2 border-gray-200 ml-6">
-          {node.children.map((child: any) => renderTreeNode(child, level + 1))}
+          {(node.children ?? []).map((child: any) => renderTreeNode(child, level + 1))}
         </div>
       )}
     </div>
@@ -285,9 +286,9 @@ export default function CostCenterMaster() {
 
   const filteredCostCenters = useMemo(() => {
     return costCenters.filter(cc => {
-      const matchesSearch = cc.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        cc.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        cc.manager.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (cc.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (cc.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (cc.manager ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = filterType === 'All' || cc.type === filterType;
       const matchesCategory = filterCategory === 'All' || cc.category === filterCategory;
       return matchesSearch && matchesType && matchesCategory;

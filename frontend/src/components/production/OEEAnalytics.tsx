@@ -17,7 +17,7 @@ export default function OEEAnalytics() {
 
   const rows = useMemo(() => {
     const from = Date.now() - days * 86_400_000;
-    return records.items.filter((r: any) => !r.recordDate || new Date(r.recordDate).getTime() >= from);
+    return (records.items ?? []).filter((r: any) => !r.recordDate || new Date(r.recordDate).getTime() >= from);
   }, [records.items, days]);
 
   const byAsset = useMemo(() => {

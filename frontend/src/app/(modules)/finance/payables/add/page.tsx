@@ -259,12 +259,12 @@ export default function AddPayablePage() {
   };
 
   const removeLineItem = (index: number) => {
-    if (formData.lineItems.length === 1) {
+    if ((formData.lineItems ?? []).length === 1) {
       alert('At least one line item is required');
       return;
     }
 
-    const updatedItems = formData.lineItems.filter((_, i) => i !== index);
+    const updatedItems = (formData.lineItems ?? []).filter((_, i) => i !== index);
     const totals = calculateTotals(updatedItems);
 
     setFormData({
@@ -319,11 +319,11 @@ export default function AddPayablePage() {
         invoiceDate: formData.billDate,
         dueDate: formData.dueDate || undefined,
         paymentTerms: formData.paymentTerms,
-        gstMode: formData.lineItems.some((l) => l.igst > 0) ? 'inter' : 'intra',
+        gstMode: (formData.lineItems ?? []).some((l) => l.igst > 0) ? 'inter' : 'intra',
         lineItems: lines,
         notes: formData.notes || undefined,
         poNumber: formData.poReference || undefined,
-        partyInvoiceNumber: formData.billNumber.trim(),
+        partyInvoiceNumber: (formData.billNumber ?? '').trim(),
       });
       if (!draft) await InvoiceService.submitInvoice(bill.id);
       router.push('/finance/payables/bills');
@@ -527,11 +527,11 @@ export default function AddPayablePage() {
           </div>
 
           <div className="space-y-2">
-            {formData.lineItems.map((item, index) => (
+            {(formData.lineItems ?? []).map((item, index) => (
               <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="font-semibold text-gray-900">Item {index + 1}</h3>
-                  {formData.lineItems.length > 1 && (
+                  {(formData.lineItems ?? []).length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeLineItem(index)}

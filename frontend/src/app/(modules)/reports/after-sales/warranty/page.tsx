@@ -120,7 +120,7 @@ export default function WarrantyClaimsReport() {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.byProduct.map((prod) => (
+                            {(data.byProduct ?? []).map((prod) => (
                                 <ClickableTableRow
                                     key={prod.id}
                                     onClick={() => router.push(`/after-sales-service/warranties`)}

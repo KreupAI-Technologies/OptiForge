@@ -173,10 +173,10 @@ export default function AIAssistedResponses() {
             placeholder="Choose a ticket and draft a reply, or use a template below."
             className="w-full bg-gray-50 p-3 rounded-lg border border-gray-200 text-gray-900 leading-relaxed"
           />
-          {suggestion && suggestion.articles.length > 0 && (
+          {suggestion && (suggestion.articles ?? []).length > 0 && (
             <div className="text-sm text-gray-600 flex items-center gap-2 flex-wrap">
               <BookOpen className="h-4 w-4" /> Related articles:
-              {suggestion.articles.map(a => (
+              {(suggestion.articles ?? []).map(a => (
                 <a key={a.id} href={`/support/knowledge/view/${a.id}`} className="text-blue-600 hover:underline">{a.title}</a>
               ))}
             </div>

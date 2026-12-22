@@ -103,12 +103,12 @@ export default function ProcurementRiskManagement() {
     if (!form.category.trim()) return setError('Pick a category.');
     const payload = {
       supplierId: form.supplierId || undefined,
-      category: form.category.trim(),
+      category: (form.category ?? '').trim(),
       likelihood: form.likelihood,
       impact: form.impact,
       riskLevel: levelOf(form.likelihood, form.impact),
       status: form.status,
-      mitigationPlan: form.mitigationPlan.trim() || undefined,
+      mitigationPlan: (form.mitigationPlan ?? '').trim() || undefined,
       reviewDate: form.reviewDate || undefined,
     };
     setBusy(true);
@@ -278,7 +278,7 @@ export default function ProcurementRiskManagement() {
                 <h3 className="font-semibold text-gray-900 mb-2">Progress by category</h3>
                 {data?.byCategory?.length ? (
                   <div className="space-y-2">
-                    {data.byCategory.map((c) => (
+                    {(data.byCategory ?? []).map((c) => (
                       <div key={c.name}>
                         <div className="flex justify-between text-sm">
                           <span className="capitalize">{c.name}</span>

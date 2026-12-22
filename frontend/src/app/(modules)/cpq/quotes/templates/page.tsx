@@ -66,7 +66,7 @@ export default function CPQQuotesTemplatesPage() {
         name: t.name ?? t.templateName ?? '',
         description: t.description ?? '',
         category: t.category ?? '',
-        sections: Array.isArray(t.sections) ? t.sections.length : Number(t.sections ?? 0),
+        sections: Array.isArray(t.sections) ? (t.sections ?? []).length : Number(t.sections ?? 0),
         lastUsed: toDate(t.updatedAt ?? t.createdAt),
         usageCount: Number(t.usageCount ?? 0),
         isFavorite: Boolean(t.isFavorite ?? false),
@@ -270,19 +270,19 @@ export default function CPQQuotesTemplatesPage() {
   // Filtering logic
   const filteredTemplates = templates.filter(template => {
     const matchesSearch = searchQuery === '' ||
-      template.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      template.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      template.id.toLowerCase().includes(searchQuery.toLowerCase())
+      (template.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (template.description ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (template.id ?? '').toLowerCase().includes(searchQuery.toLowerCase())
 
     const matchesCategory = selectedCategoryFilter === null ||
       (selectedCategoryFilter === 'Favorites' ? template.isFavorite : template.category === selectedCategoryFilter)
 
     let matchesAdvancedFilters = true
     if (appliedFilters) {
-      if (appliedFilters.categories.length > 0 && !appliedFilters.categories.includes(template.category)) {
+      if ((appliedFilters.categories ?? []).length > 0 && !appliedFilters.categories.includes(template.category)) {
         matchesAdvancedFilters = false
       }
-      if (appliedFilters.status.length > 0 && !appliedFilters.status.includes(template.status)) {
+      if ((appliedFilters.status ?? []).length > 0 && !appliedFilters.status.includes(template.status)) {
         matchesAdvancedFilters = false
       }
       if (appliedFilters.favorites && !template.isFavorite) {

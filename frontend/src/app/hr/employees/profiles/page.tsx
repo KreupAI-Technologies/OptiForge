@@ -228,9 +228,9 @@ export default function EmployeeProfilesPage() {
 
   const filteredData = useMemo(() => {
     return profiles.filter(profile => {
-      const matchesSearch = profile.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          profile.employeeCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          profile.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      const matchesSearch = (profile.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (profile.employeeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (profile.email ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
                           profile.phone.includes(searchTerm);
       const matchesDepartment = selectedDepartment === 'all' || profile.department === selectedDepartment;
       const matchesDesignation = selectedDesignation === 'all' || profile.designation === selectedDesignation;
@@ -660,7 +660,7 @@ export default function EmployeeProfilesPage() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-gray-600">Probation:</span>
-                        <span className="font-medium text-gray-900 capitalize">{selectedProfile.probationStatus.replace('_', ' ')}</span>
+                        <span className="font-medium text-gray-900 capitalize">{(selectedProfile.probationStatus ?? '').replace('_', ' ')}</span>
                       </div>
                     </div>
                   </div>
@@ -669,7 +669,7 @@ export default function EmployeeProfilesPage() {
                   <div className="bg-gray-50 rounded-lg p-3">
                     <h3 className="text-lg font-bold text-gray-900 mb-2">Education</h3>
                     <div className="space-y-3">
-                      {selectedProfile.education.map((edu, idx) => (
+                      {(selectedProfile.education ?? []).map((edu, idx) => (
                         <div key={idx} className="border-l-4 border-indigo-500 pl-3">
                           <div className="font-semibold text-gray-900 text-sm">{edu.degree}</div>
                           <div className="text-xs text-gray-600">{edu.institution}</div>
@@ -680,11 +680,11 @@ export default function EmployeeProfilesPage() {
                   </div>
 
                   {/* Previous Experience */}
-                  {selectedProfile.experience.length > 0 && (
+                  {(selectedProfile.experience ?? []).length > 0 && (
                     <div className="bg-gray-50 rounded-lg p-3">
                       <h3 className="text-lg font-bold text-gray-900 mb-2">Previous Experience</h3>
                       <div className="space-y-3">
-                        {selectedProfile.experience.map((exp, idx) => (
+                        {(selectedProfile.experience ?? []).map((exp, idx) => (
                           <div key={idx} className="border-l-4 border-blue-500 pl-3">
                             <div className="font-semibold text-gray-900 text-sm">{exp.position}</div>
                             <div className="text-xs text-gray-600">{exp.company}</div>
@@ -702,7 +702,7 @@ export default function EmployeeProfilesPage() {
                   <div className="bg-gray-50 rounded-lg p-3">
                     <h3 className="text-lg font-bold text-gray-900 mb-2">Skills</h3>
                     <div className="flex flex-wrap gap-2">
-                      {selectedProfile.skills.map((skill, idx) => (
+                      {(selectedProfile.skills ?? []).map((skill, idx) => (
                         <span key={idx} className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-medium">
                           {skill}
                         </span>
@@ -711,14 +711,14 @@ export default function EmployeeProfilesPage() {
                   </div>
 
                   {/* Certifications */}
-                  {selectedProfile.certifications.length > 0 && (
+                  {(selectedProfile.certifications ?? []).length > 0 && (
                     <div className="bg-gray-50 rounded-lg p-3">
                       <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
                         <Award className="w-5 h-5 text-indigo-600" />
                         Certifications
                       </h3>
                       <div className="space-y-2">
-                        {selectedProfile.certifications.map((cert, idx) => (
+                        {(selectedProfile.certifications ?? []).map((cert, idx) => (
                           <div key={idx} className="flex items-start gap-2">
                             <Award className="w-4 h-4 text-green-600 mt-0.5" />
                             <span className="text-sm text-gray-700">{cert}</span>

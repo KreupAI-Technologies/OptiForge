@@ -140,9 +140,9 @@ export default function AddLeavePage() {
 
   const filteredEmployees = allEmployees.filter(
     (emp) =>
-      emp.name.toLowerCase().includes(employeeSearchQuery.toLowerCase()) ||
-      emp.employeeId.toLowerCase().includes(employeeSearchQuery.toLowerCase()) ||
-      emp.department.toLowerCase().includes(employeeSearchQuery.toLowerCase())
+      (emp.name ?? '').toLowerCase().includes(employeeSearchQuery.toLowerCase()) ||
+      (emp.employeeId ?? '').toLowerCase().includes(employeeSearchQuery.toLowerCase()) ||
+      (emp.department ?? '').toLowerCase().includes(employeeSearchQuery.toLowerCase())
   );
 
   const handleSelectEmployee = (employee: Employee) => {
@@ -228,7 +228,7 @@ export default function AddLeavePage() {
       }
     }
 
-    if (!formData.reason || formData.reason.trim().length < 10) {
+    if (!formData.reason || (formData.reason ?? '').trim().length < 10) {
       newErrors.reason = 'Reason must be at least 10 characters';
     }
 
@@ -261,8 +261,8 @@ export default function AddLeavePage() {
     const employeeId = selectedEmployee?.id ?? '';
     const match = leaveTypeOptions.find(
       (t) =>
-        t.name.toLowerCase() === formData.leaveType.toLowerCase() ||
-        t.name.toLowerCase().includes(formData.leaveType.toLowerCase()),
+        (t.name ?? '').toLowerCase() === (formData.leaveType ?? '').toLowerCase() ||
+        (t.name ?? '').toLowerCase().includes((formData.leaveType ?? '').toLowerCase()),
     );
     const leaveTypeId = match?.id ?? '';
     if (!employeeId) {

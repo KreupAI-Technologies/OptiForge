@@ -308,7 +308,7 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[item.category]}`}>
-                    {item.category.charAt(0).toUpperCase() + item.category.slice(1)}
+                    {(item.category ?? '').charAt(0).toUpperCase() + item.category.slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[item.status]}`}>
                     {item.status === 'in_stock' ? 'In Stock' : item.status === 'low_stock' ? 'Low Stock' : item.status === 'out_of_stock' ? 'Out of Stock' : 'Reorder Required'}
@@ -317,7 +317,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Total Value</p>
-                <p className="text-2xl font-bold text-blue-600">₹{item.totalValue.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-blue-600">₹{(item.totalValue ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -341,7 +341,7 @@ export default function Page() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Unit Cost</p>
-                <p className="text-lg font-semibold text-gray-900">₹{item.unitCost.toLocaleString('en-IN')}</p>
+                <p className="text-lg font-semibold text-gray-900">₹{(item.unitCost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -418,13 +418,13 @@ export default function Page() {
               </div>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div><p className="text-xs text-gray-500 uppercase">Category</p><p className="font-medium text-gray-900 capitalize">{detailItem.category}</p></div>
-                <div><p className="text-xs text-gray-500 uppercase">Status</p><p className="font-medium text-gray-900">{detailItem.status.replace(/_/g, ' ')}</p></div>
+                <div><p className="text-xs text-gray-500 uppercase">Status</p><p className="font-medium text-gray-900">{(detailItem.status ?? '').replace(/_/g, ' ')}</p></div>
                 <div><p className="text-xs text-gray-500 uppercase">Total Quantity</p><p className="font-medium text-gray-900">{detailItem.totalQuantity}</p></div>
                 <div><p className="text-xs text-gray-500 uppercase">Allocated</p><p className="font-medium text-gray-900">{detailItem.allocated}</p></div>
                 <div><p className="text-xs text-gray-500 uppercase">Available</p><p className="font-medium text-gray-900">{detailItem.available}</p></div>
                 <div><p className="text-xs text-gray-500 uppercase">Min / Reorder Level</p><p className="font-medium text-gray-900">{detailItem.minStockLevel} / {detailItem.reorderLevel}</p></div>
-                <div><p className="text-xs text-gray-500 uppercase">Unit Cost</p><p className="font-medium text-gray-900">₹{detailItem.unitCost.toLocaleString('en-IN')}</p></div>
-                <div><p className="text-xs text-gray-500 uppercase">Total Value</p><p className="font-medium text-gray-900">₹{detailItem.totalValue.toLocaleString('en-IN')}</p></div>
+                <div><p className="text-xs text-gray-500 uppercase">Unit Cost</p><p className="font-medium text-gray-900">₹{(detailItem.unitCost ?? 0).toLocaleString('en-IN')}</p></div>
+                <div><p className="text-xs text-gray-500 uppercase">Total Value</p><p className="font-medium text-gray-900">₹{(detailItem.totalValue ?? 0).toLocaleString('en-IN')}</p></div>
                 <div><p className="text-xs text-gray-500 uppercase">Location</p><p className="font-medium text-gray-900">{detailItem.location}</p></div>
                 <div><p className="text-xs text-gray-500 uppercase">Supplier</p><p className="font-medium text-gray-900">{detailItem.supplier}</p></div>
               </div>

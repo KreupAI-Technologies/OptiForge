@@ -105,9 +105,9 @@ export default function BOQPage() {
 
   const filteredBOQs = boqs.filter((boq) => {
     const matchesSearch =
-      boq.boqNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      boq.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      boq.customerName.toLowerCase().includes(searchQuery.toLowerCase());
+      (boq.boqNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (boq.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (boq.customerName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || boq.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -298,7 +298,7 @@ export default function BOQPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2">
-                    <div className="font-bold text-blue-900">${boq.estimatedValue.toLocaleString()}</div>
+                    <div className="font-bold text-blue-900">${(boq.estimatedValue ?? 0).toLocaleString()}</div>
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex items-center space-x-2">

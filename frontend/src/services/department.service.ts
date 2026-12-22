@@ -101,7 +101,7 @@ export class DepartmentService {
     if (filters?.parentDepartmentId) queryParams.set('parentDepartmentId', filters.parentDepartmentId);
     if (filters?.search) queryParams.set('search', filters.search);
 
-    return this.request<Department[]>(`/api/v1/common-masters/departments?${queryParams.toString()}`);
+    return this.request<Department[]>(`/common-masters/departments?${queryParams.toString()}`);
   }
 
   /**

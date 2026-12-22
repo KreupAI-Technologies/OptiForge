@@ -167,13 +167,13 @@ export default function ViewPerformancePage({ params: paramsPromise }: { params:
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <Section title="Strengths" icon={ThumbsUp}>
-                    {review.strengths.length ? (
-                      <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">{review.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul>
+                    {(review.strengths ?? []).length ? (
+                      <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">{(review.strengths ?? []).map((s, i) => <li key={i}>{s}</li>)}</ul>
                     ) : <Empty text="None recorded." />}
                   </Section>
                   <Section title="Areas of improvement" icon={AlertCircle}>
-                    {review.areasOfImprovement.length ? (
-                      <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">{review.areasOfImprovement.map((s, i) => <li key={i}>{s}</li>)}</ul>
+                    {(review.areasOfImprovement ?? []).length ? (
+                      <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">{(review.areasOfImprovement ?? []).map((s, i) => <li key={i}>{s}</li>)}</ul>
                     ) : <Empty text="None recorded." />}
                   </Section>
                 </div>
@@ -181,11 +181,11 @@ export default function ViewPerformancePage({ params: paramsPromise }: { params:
                   {review.achievements ? <p className="text-sm text-gray-700 whitespace-pre-line">{review.achievements}</p> : <Empty text="None recorded." />}
                 </Section>
                 <Section title="Goals" icon={Target}>
-                  {review.goals.length ? (
+                  {(review.goals ?? []).length ? (
                     <table className="w-full text-sm">
                       <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">Goal</th><th className="text-left">Target date</th><th className="text-right">Achievement</th><th className="text-right">Rating</th></tr></thead>
                       <tbody className="divide-y divide-gray-100">
-                        {review.goals.map((g, i) => (
+                        {(review.goals ?? []).map((g, i) => (
                           <tr key={i}><td className="py-1">{g.description}</td><td>{g.targetDate || '—'}</td><td className="text-right">{g.achievement === null ? '—' : `${g.achievement}%`}</td><td className="text-right">{fmt(g.rating)}</td></tr>
                         ))}
                       </tbody>
@@ -224,11 +224,11 @@ export default function ViewPerformancePage({ params: paramsPromise }: { params:
                   ))}
                 </div>
                 <Section title="Competencies" icon={Star}>
-                  {review.competencies.length ? (
+                  {(review.competencies ?? []).length ? (
                     <table className="w-full text-sm">
                       <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">Competency</th><th className="text-left">Category</th><th className="text-right">Self</th><th className="text-right">Manager</th><th className="text-right">Rating</th></tr></thead>
                       <tbody className="divide-y divide-gray-100">
-                        {review.competencies.map((c, i) => (
+                        {(review.competencies ?? []).map((c, i) => (
                           <tr key={i}><td className="py-1">{c.name}</td><td>{c.category || '—'}</td><td className="text-right">{fmt(c.selfRating)}</td><td className="text-right">{fmt(c.managerRating)}</td><td className="text-right">{fmt(c.rating)}</td></tr>
                         ))}
                       </tbody>
@@ -236,11 +236,11 @@ export default function ViewPerformancePage({ params: paramsPromise }: { params:
                   ) : <Empty text="No competencies on this review." />}
                 </Section>
                 <Section title="KPIs" icon={Target}>
-                  {review.kpis.length ? (
+                  {(review.kpis ?? []).length ? (
                     <table className="w-full text-sm">
                       <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">KPI</th><th className="text-right">Target</th><th className="text-right">Actual</th><th className="text-right">Score</th></tr></thead>
                       <tbody className="divide-y divide-gray-100">
-                        {review.kpis.map((k, i) => (
+                        {(review.kpis ?? []).map((k, i) => (
                           <tr key={i}><td className="py-1">{k.name}</td><td className="text-right">{k.target ?? '—'} {k.unit}</td><td className="text-right">{k.actual ?? '—'} {k.unit}</td><td className="text-right">{fmt(k.score)}</td></tr>
                         ))}
                       </tbody>

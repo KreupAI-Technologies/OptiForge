@@ -74,15 +74,15 @@ export default function AutoEscalation() {
     if (!form) return
     if (!form.name.trim()) { setFormError('Give the rule a name.'); return }
     if (!form.escalateTo.trim()) { setFormError('Say who the ticket escalates to.'); return }
-    const threshold = form.threshold.trim()
+    const threshold = (form.threshold ?? '').trim()
     if (threshold && !(Number(threshold) > 0 && Number(threshold) <= 100)) { setFormError('The threshold is a percent between 1 and 100.'); return }
     setSaving(true)
     setFormError(null)
     const body = {
-      name: form.name.trim(),
-      description: form.description.trim() || null,
+      name: (form.name ?? '').trim(),
+      description: (form.description ?? '').trim() || null,
       level: Number(form.level),
-      escalateTo: form.escalateTo.trim(),
+      escalateTo: (form.escalateTo ?? '').trim(),
       trigger: { type: 'SLA Threshold', threshold: threshold ? `${Number(threshold)}%` : '' },
       active: form.active,
     }

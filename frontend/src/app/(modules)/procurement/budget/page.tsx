@@ -150,7 +150,7 @@ export default function BudgetTracking() {
         await procurementOperationsService.updateBudget(editing.id, payload)
       } else {
         const dup = rows.find(
-          (r) => r.name.toLowerCase() === name.toLowerCase() && r.fiscalYear === payload.fiscalYear && r.budgetType === payload.budgetType,
+          (r) => (r.name ?? '').toLowerCase() === name.toLowerCase() && r.fiscalYear === payload.fiscalYear && r.budgetType === payload.budgetType,
         )
         if (dup) await procurementOperationsService.updateBudget(dup.id, payload)
         else await procurementOperationsService.createBudget(payload)

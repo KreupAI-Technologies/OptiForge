@@ -51,7 +51,7 @@ export default function CostCenterReport() {
                 </tr>
               </thead>
               <tbody>
-                {r.costCenters.map((c) => (
+                {(r.costCenters ?? []).map((c) => (
                   <tr key={c.code} className="border-t border-gray-100">
                     <td className="px-3 py-1.5">
                       <Link href={`/reports/finance/cost-center/details?code=${encodeURIComponent(c.code)}`} className="text-blue-700 hover:underline">

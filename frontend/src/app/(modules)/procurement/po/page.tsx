@@ -161,10 +161,10 @@ export default function PurchaseOrdersPage() {
 
   const filteredPOs = purchaseOrders.filter((po) => {
     const matchesSearch =
-      po.poNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      po.vendorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      po.vendorCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      po.createdBy.toLowerCase().includes(searchQuery.toLowerCase());
+      (po.poNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (po.vendorName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (po.vendorCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (po.createdBy ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || po.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || po.priority === priorityFilter;
     return matchesSearch && matchesStatus && matchesPriority;
@@ -390,9 +390,9 @@ export default function PurchaseOrdersPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2">
-                    <div className="font-bold text-green-700">${po.grandTotal.toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">Base: ${po.totalAmount.toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">Tax: ${po.taxAmount.toLocaleString()}</div>
+                    <div className="font-bold text-green-700">${(po.grandTotal ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-gray-500">Base: ${(po.totalAmount ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-gray-500">Tax: ${(po.taxAmount ?? 0).toLocaleString()}</div>
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${priorityColors[po.priority]}`}>

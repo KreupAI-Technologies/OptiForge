@@ -106,9 +106,9 @@ export default function FreightInvoicingPage() {
 
   const filteredInvoices = invoices.filter(invoice => {
     const matchesSearch =
-      invoice.invoiceNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      invoice.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      invoice.bookingNo.toLowerCase().includes(searchTerm.toLowerCase());
+      (invoice.invoiceNo ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (invoice.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (invoice.bookingNo ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || invoice.status === statusFilter;
 
@@ -289,15 +289,15 @@ export default function FreightInvoicingPage() {
                     <p className="text-xs text-gray-600 mt-1">{invoice.origin} � {invoice.destination}</p>
                   </td>
                   <td className="px-3 py-2 text-right">
-                    <p className="text-sm font-bold text-gray-900">�{invoice.totalAmount.toLocaleString()}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">Base: �{invoice.baseAmount.toLocaleString()}</p>
+                    <p className="text-sm font-bold text-gray-900">�{(invoice.totalAmount ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">Base: �{(invoice.baseAmount ?? 0).toLocaleString()}</p>
                   </td>
                   <td className="px-3 py-2 text-right">
-                    <p className="text-sm font-semibold text-green-600">�{invoice.paidAmount.toLocaleString()}</p>
+                    <p className="text-sm font-semibold text-green-600">�{(invoice.paidAmount ?? 0).toLocaleString()}</p>
                   </td>
                   <td className="px-3 py-2 text-right">
                     <p className={`text-sm font-semibold ${invoice.balanceAmount > 0 ? 'text-red-600' : 'text-gray-400'}`}>
-                      �{invoice.balanceAmount.toLocaleString()}
+                      �{(invoice.balanceAmount ?? 0).toLocaleString()}
                     </p>
                   </td>
                   <td className="px-3 py-2">

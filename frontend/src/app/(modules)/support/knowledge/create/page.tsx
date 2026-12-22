@@ -114,7 +114,7 @@ export default function CreateKnowledgeArticle() {
   const removeTag = (tag: string) => {
     setFormData(prev => ({
       ...prev,
-      tags: prev.tags.filter(t => t !== tag)
+      tags: (prev.tags ?? []).filter(t => t !== tag)
     }))
   }
 
@@ -131,7 +131,7 @@ export default function CreateKnowledgeArticle() {
   const removeRelatedArticle = (article: string) => {
     setFormData(prev => ({
       ...prev,
-      relatedArticles: prev.relatedArticles.filter(a => a !== article)
+      relatedArticles: (prev.relatedArticles ?? []).filter(a => a !== article)
     }))
   }
 
@@ -148,7 +148,7 @@ export default function CreateKnowledgeArticle() {
   const removeReviewer = (reviewer: string) => {
     setFormData(prev => ({
       ...prev,
-      reviewers: prev.reviewers.filter(r => r !== reviewer)
+      reviewers: (prev.reviewers ?? []).filter(r => r !== reviewer)
     }))
   }
 
@@ -538,7 +538,7 @@ export default function CreateKnowledgeArticle() {
               </div>
 
               <div className="flex flex-wrap gap-2">
-                {formData.tags.map((tag, idx) => (
+                {(formData.tags ?? []).map((tag, idx) => (
                   <span
                     key={idx}
                     className="inline-flex items-center gap-1 px-3 py-1 bg-purple-100 text-purple-800 text-sm rounded-full border border-purple-200"
@@ -583,7 +583,7 @@ export default function CreateKnowledgeArticle() {
               </div>
 
               <div className="space-y-2">
-                {formData.relatedArticles.map((article, idx) => (
+                {(formData.relatedArticles ?? []).map((article, idx) => (
                   <div
                     key={idx}
                     className="flex items-center justify-between p-2 bg-blue-50 border border-blue-200 rounded text-sm"
@@ -624,7 +624,7 @@ export default function CreateKnowledgeArticle() {
               </div>
 
               <div className="space-y-2">
-                {formData.reviewers.map((reviewer, idx) => (
+                {(formData.reviewers ?? []).map((reviewer, idx) => (
                   <div
                     key={idx}
                     className="flex items-center justify-between p-2 bg-green-50 border border-green-200 rounded text-sm"

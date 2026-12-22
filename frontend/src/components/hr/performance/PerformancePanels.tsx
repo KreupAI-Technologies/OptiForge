@@ -192,7 +192,7 @@ export function GoalForm({ onSaved }: { onSaved: () => void }) {
         const owner = employees.find((e) => e.id === f.ownerId);
         await HrPerformanceService.createRecord({
           recordType: f.recordType,
-          title: f.title.trim(),
+          title: (f.title ?? '').trim(),
           status,
           data: {
             description: f.description,
@@ -361,7 +361,7 @@ export function CyclesPanel({ cycles, reviews, onChanged }: { cycles: ReviewCycl
         if (!f.cycleName.trim()) throw new Error('Name the cycle');
         if (f.endDate < f.startDate) throw new Error('The cycle ends before it starts');
         await HrPerformanceService.createCycle({
-          cycleName: f.cycleName.trim(),
+          cycleName: (f.cycleName ?? '').trim(),
           cycleType: f.cycleType,
           fiscalYear: f.fiscalYear,
           startDate: f.startDate,
@@ -585,8 +585,8 @@ export function FeedbackForm({ onSent }: { onSent: () => void }) {
       .run(async () => {
         const to = employees.find((e) => e.id === f.to);
         if (!to) throw new Error('Choose who the feedback is for');
-        if (f.message.trim().length < 10) throw new Error('Write at least a sentence');
-        await HrPerformanceService.giveFeedback({ toEmployeeId: to.id, type: f.type as FeedbackType, message: f.message.trim(), anonymous: f.anonymous });
+        if ((f.message ?? '').trim().length < 10) throw new Error('Write at least a sentence');
+        await HrPerformanceService.giveFeedback({ toEmployeeId: to.id, type: f.type as FeedbackType, message: (f.message ?? '').trim(), anonymous: f.anonymous });
         setMsg(`Feedback sent to ${to.name}.`);
       })
       .then((ok) => {
@@ -664,7 +664,7 @@ export function RecognitionPanel({ recognitions, onChanged }: { recognitions: Re
       .run(async () => {
         if (!f.to) throw new Error('Choose who you are recognising');
         if (!f.title.trim() || !f.message.trim()) throw new Error('Add a title and a message');
-        await HrPerformanceService.createRecognition({ toEmployeeId: f.to, category: f.category, title: f.title.trim(), message: f.message.trim() });
+        await HrPerformanceService.createRecognition({ toEmployeeId: f.to, category: f.category, title: (f.title ?? '').trim(), message: (f.message ?? '').trim() });
       })
       .then((ok) => {
         if (ok) {
@@ -729,10 +729,10 @@ export function KpiPanel({ kpis, onChanged }: { kpis: KpiRow[]; onChanged: () =>
     act
       .run(async () => {
         if (!f.kpiName.trim()) throw new Error('Name the KPI');
-        const dup = kpis.find((k) => k.kpiName.trim().toLowerCase() === f.kpiName.trim().toLowerCase());
+        const dup = kpis.find((k) => (k.kpiName ?? '').trim().toLowerCase() === (f.kpiName ?? '').trim().toLowerCase());
         if (dup) throw new Error(`${dup.kpiCode ?? dup.kpiName} already measures this`);
         await HrPerformanceService.createKpi({
-          kpiName: f.kpiName.trim(),
+          kpiName: (f.kpiName ?? '').trim(),
           category: f.category,
           kpiType: f.kpiType,
           measurementUnit: f.measurementUnit,
@@ -834,8 +834,8 @@ export function PipForm({ onSaved }: { onSaved: () => void }) {
           employeeName: emp.name,
           role: emp.department,
           managerName: mgr?.name,
-          reason: f.reason.trim(),
-          goals: f.goals.trim(),
+          reason: (f.reason ?? '').trim(),
+          goals: (f.goals ?? '').trim(),
           startDate: f.startDate,
           endDate: f.endDate || undefined,
           status,

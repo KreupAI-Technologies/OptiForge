@@ -113,7 +113,7 @@ export default function Page() {
         </div>
         <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
           <p className="text-sm font-medium text-blue-600">Avg/Employee</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.avgAssetsPerEmployee.toFixed(1)}</p>
+          <p className="text-2xl font-bold text-blue-900 mt-1">{Number(stats.avgAssetsPerEmployee ?? 0).toFixed(1)}</p>
         </div>
       </div>
 
@@ -155,7 +155,7 @@ export default function Page() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-gray-900">{dept.department}</h3>
-                  <p className="text-sm text-gray-600">{dept.employees} Employees • {dept.assetsPerEmployee.toFixed(1)} assets per employee</p>
+                  <p className="text-sm text-gray-600">{dept.employees} Employees • {Number(dept.assetsPerEmployee ?? 0).toFixed(1)} assets per employee</p>
                 </div>
               </div>
               <div className="text-right">

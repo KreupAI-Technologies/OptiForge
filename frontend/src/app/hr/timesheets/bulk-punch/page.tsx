@@ -74,8 +74,8 @@ export default function BulkPunchPage() {
     return punchData.filter(emp => {
       const matchesSearch =
         searchTerm === '' ||
-        emp.employeeCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        emp.employeeName.toLowerCase().includes(searchTerm.toLowerCase());
+        (emp.employeeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (emp.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesDepartment = selectedDepartment === 'all' || emp.department === selectedDepartment;
       const matchesShift = selectedShift === 'all' || emp.shift === selectedShift;
@@ -599,7 +599,7 @@ export default function BulkPunchPage() {
                       emp.workHours > 0 ? 'text-orange-700' :
                       'text-gray-400'
                     }`}>
-                      {emp.workHours.toFixed(1)}
+                      {Number(emp.workHours ?? 0).toFixed(1)}
                     </span>
                   </td>
                   <td className="px-4 py-3">

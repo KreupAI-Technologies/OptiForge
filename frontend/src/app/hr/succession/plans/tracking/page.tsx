@@ -102,8 +102,8 @@ export default function Page() {
               </button>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
-              {p.successors.length === 0 && <span className="text-sm text-red-700">No successor named.</span>}
-              {p.successors.map((s) => (
+              {(p.successors ?? []).length === 0 && <span className="text-sm text-red-700">No successor named.</span>}
+              {(p.successors ?? []).map((s) => (
                 <span key={`${s.priority}-${s.employeeName}`} className={`rounded-full px-3 py-1 text-xs font-medium ${READINESS_TONE[s.readiness]}`}>
                   {s.priority}. {s.employeeName}
                   {s.employeeCode ? ` (${s.employeeCode})` : ''} · {READINESS_LABEL[s.readiness]}
@@ -111,9 +111,9 @@ export default function Page() {
                 </span>
               ))}
             </div>
-            {p.developmentNeeds.length > 0 && (
+            {(p.developmentNeeds ?? []).length > 0 && (
               <p className="mt-2 text-sm text-gray-700">
-                <span className="font-medium">Development needs:</span> {p.developmentNeeds.join('; ')}
+                <span className="font-medium">Development needs:</span> {(p.developmentNeeds ?? []).join('; ')}
               </p>
             )}
           </div>

@@ -120,10 +120,10 @@ export default function LoadPlanningPage() {
   const totalShipments = loads.reduce((sum, l) => sum + l.shipments, 0);
 
   const filteredLoads = loads.filter(load => {
-    const matchesSearch = load.loadId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         load.loadName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         load.origin.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         load.destination.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (load.loadId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (load.loadName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (load.origin ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (load.destination ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === 'all' || load.status === selectedStatus;
     const matchesPriority = selectedPriority === 'all' || load.priority === selectedPriority;
     return matchesSearch && matchesStatus && matchesPriority;
@@ -253,10 +253,10 @@ export default function LoadPlanningPage() {
                     <div className="font-medium text-gray-900">{load.loadId}</div>
                     <div className="text-sm text-gray-600">{load.loadName}</div>
                     <div className="text-xs text-gray-500 mt-1">Assigned: {load.assignedTo}</div>
-                    {load.specialRequirements.length > 0 && (
+                    {(load.specialRequirements ?? []).length > 0 && (
                       <div className="flex items-center space-x-1 mt-1">
                         <AlertTriangle className="w-3 h-3 text-orange-500" />
-                        <span className="text-xs text-orange-600">{load.specialRequirements.join(', ')}</span>
+                        <span className="text-xs text-orange-600">{(load.specialRequirements ?? []).join(', ')}</span>
                       </div>
                     )}
                   </td>
@@ -308,7 +308,7 @@ export default function LoadPlanningPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getPriorityColor(load.priority)}`}>
-                      {load.priority.toUpperCase()}
+                      {(load.priority ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
@@ -322,7 +322,7 @@ export default function LoadPlanningPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(load.status)}`}>
-                      {load.status.toUpperCase()}
+                      {(load.status ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

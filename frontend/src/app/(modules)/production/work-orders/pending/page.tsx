@@ -120,10 +120,10 @@ export default function PendingWorkOrdersPage() {
 
   const filteredOrders = pendingOrders.filter(order => {
     const matchesSearch =
-      order.workOrderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.salesOrderNumber.toLowerCase().includes(searchTerm.toLowerCase());
+      (order.workOrderNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (order.productName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (order.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (order.salesOrderNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesPriority = filterPriority === 'all' || order.priority === filterPriority;
     const matchesStatus = filterStatus === 'all' || order.status === filterStatus;
@@ -297,7 +297,7 @@ export default function PendingWorkOrdersPage() {
                       <h3 className="text-lg font-semibold text-gray-900">{order.workOrderNumber}</h3>
                       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${priorityInfo.color}`}>
                         <PriorityIcon className="h-3 w-3" />
-                        {order.priority.toUpperCase()}
+                        {(order.priority ?? '').toUpperCase()}
                       </span>
                       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusInfo.color}`}>
                         <StatusIcon className="h-3 w-3" />
@@ -341,7 +341,7 @@ export default function PendingWorkOrdersPage() {
                     </div>
                     <div className="text-right">
                       <div className="text-sm text-gray-600">Est. Cost</div>
-                      <div className="text-lg font-bold text-blue-900">₹{order.estimatedCost.toLocaleString()}</div>
+                      <div className="text-lg font-bold text-blue-900">₹{(order.estimatedCost ?? 0).toLocaleString()}</div>
                     </div>
                   </div>
                 </div>
@@ -382,14 +382,14 @@ export default function PendingWorkOrdersPage() {
                 </div>
 
                 {/* Blockers */}
-                {order.blockers.length > 0 && (
+                {(order.blockers ?? []).length > 0 && (
                   <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-2">
                     <div className="flex items-start gap-2">
                       <AlertTriangle className="h-4 w-4 text-red-600 mt-0.5" />
                       <div className="flex-1">
-                        <div className="text-xs font-medium text-red-900 mb-1">Blockers ({order.blockers.length})</div>
+                        <div className="text-xs font-medium text-red-900 mb-1">Blockers ({(order.blockers ?? []).length})</div>
                         <ul className="space-y-1">
-                          {order.blockers.map((blocker, idx) => (
+                          {(order.blockers ?? []).map((blocker, idx) => (
                             <li key={idx} className="text-xs text-red-700">• {blocker}</li>
                           ))}
                         </ul>

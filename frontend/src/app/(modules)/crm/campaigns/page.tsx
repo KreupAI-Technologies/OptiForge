@@ -81,7 +81,7 @@ export default function CampaignsPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const filteredCampaigns = campaigns.filter(campaign => {
-    const matchesSearch = campaign.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (campaign.name ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = filterStatus === 'all' || campaign.status === filterStatus;
     const matchesType = filterType === 'all' || campaign.type === filterType;
     return matchesSearch && matchesStatus && matchesType;
@@ -368,7 +368,7 @@ export default function CampaignsPage() {
                   <div className="grid grid-cols-6 gap-2 mb-2">
                     <div className="bg-blue-50 rounded-lg p-3">
                       <div className="text-xs text-blue-600 mb-1">Audience</div>
-                      <div className="text-lg font-bold text-blue-900">{campaign.audience.toLocaleString()}</div>
+                      <div className="text-lg font-bold text-blue-900">{(campaign.audience ?? 0).toLocaleString()}</div>
                     </div>
 
                     <div className="bg-green-50 rounded-lg p-3">

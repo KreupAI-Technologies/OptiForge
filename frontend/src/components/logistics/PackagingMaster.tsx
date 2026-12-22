@@ -100,9 +100,9 @@ export default function PackagingMaster() {
 
   const filteredPackaging = packaging.filter((pkg) => {
     const matchesSearch =
-      pkg.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      pkg.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      pkg.material.toLowerCase().includes(searchTerm.toLowerCase());
+      (pkg.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (pkg.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (pkg.material ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = typeFilter === 'all' || pkg.type === typeFilter;
     const matchesStatus = statusFilter === 'all' || pkg.status === statusFilter;
 

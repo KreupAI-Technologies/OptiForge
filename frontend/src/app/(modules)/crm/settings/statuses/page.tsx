@@ -92,7 +92,7 @@ export default function CustomStatusesPage() {
             createdAt: String(r.createdAt ?? '').slice(0, 10),
             createdBy: '',
           }))
-          .sort((x, y) => x.category.localeCompare(y.category) || x.order - y.order),
+          .sort((x, y) => (x.category ?? '').localeCompare(y.category ?? '') || x.order - y.order),
       );
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load statuses');
@@ -254,7 +254,7 @@ export default function CustomStatusesPage() {
       setActionError('Status name is required.');
       return;
     }
-    await run(() => crmService.pipelineStageConfigs.create(payloadOf({ ...draft, name: draft.name.trim() }, nextOrder(draft.category))));
+    await run(() => crmService.pipelineStageConfigs.create(payloadOf({ ...draft, name: (draft.name ?? '').trim() }, nextOrder(draft.category))));
     setShowAddModal(false);
     setDraft(emptyDraft);
   };
@@ -384,7 +384,7 @@ export default function CustomStatusesPage() {
                       </span>
                     )}
                     <span className={`px-2 py-0.5 text-xs font-medium rounded ${getTypeColor(status.type)}`}>
-                      {status.type.replace('_', ' ').toUpperCase()}
+                      {(status.type ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                     <span className="px-2 py-0.5 bg-gray-100 text-gray-700 text-xs font-medium rounded capitalize">
                       {status.category}
@@ -419,7 +419,7 @@ export default function CustomStatusesPage() {
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Transitions</p>
-                      <p className="text-sm font-semibold text-gray-900">{status.allowedTransitions.length}</p>
+                      <p className="text-sm font-semibold text-gray-900">{(status.allowedTransitions ?? []).length}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Created By</p>

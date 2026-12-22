@@ -171,7 +171,7 @@ export default function TaxSettingsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-green-100">Avg Tax Rate</p>
-              <p className="text-3xl font-bold mt-1">{stats.avgRate.toFixed(1)}%</p>
+              <p className="text-3xl font-bold mt-1">{Number(stats.avgRate ?? 0).toFixed(1)}%</p>
               <p className="text-xs text-green-100 mt-1">Weighted average</p>
             </div>
             <FileText className="h-10 w-10 text-green-200" />
@@ -297,7 +297,7 @@ export default function TaxSettingsPage() {
               <div className="mb-2">
                 <p className="text-xs text-gray-600 mb-2 font-medium">Applicable To:</p>
                 <div className="flex flex-wrap gap-2">
-                  {taxRate.applicableProducts.map((product, index) => (
+                  {(taxRate.applicableProducts ?? []).map((product, index) => (
                     <span key={index} className="px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs">
                       {product}
                     </span>
@@ -313,7 +313,7 @@ export default function TaxSettingsPage() {
                 </div>
                 <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
                   <p className="text-xs text-orange-700 mb-1">Usage Count</p>
-                  <p className="font-semibold text-orange-900">{taxRate.usageCount.toLocaleString('en-IN')}</p>
+                  <p className="font-semibold text-orange-900">{(taxRate.usageCount ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               </div>
 

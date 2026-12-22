@@ -91,9 +91,9 @@ function Generator() {
     if (!form.customerId) return setError('Select a customer (or a quote)')
     if (!form.name.trim()) return setError('Give the contract a name')
     if (form.endDate <= form.startDate) return setError('The end date must be after the start date')
-    const valid = signatories.filter((s) => s.name.trim() && s.email.trim())
+    const valid = signatories.filter((s) => (s.name ?? '').trim() && (s.email ?? '').trim())
     const body = {
-      name: form.name.trim(),
+      name: (form.name ?? '').trim(),
       customerId: form.customerId,
       customerName: form.customerName,
       quoteId: quoteId || undefined,

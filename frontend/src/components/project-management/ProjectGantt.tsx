@@ -70,7 +70,7 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
         progress: t.progress,
         type: t.milestone ? 'milestone' : hasKids.has(t.id) ? 'project' : 'task',
         project: t.parentTaskId && ids.has(t.parentTaskId) ? t.parentTaskId : undefined,
-        dependencies: t.dependencies.filter((d) => ids.has(d)),
+        dependencies: (t.dependencies ?? []).filter((d) => ids.has(d)),
         hideChildren: collapsed.has(t.id),
         isDisabled: false,
         styles: {
@@ -137,7 +137,7 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
         progress: t.progress,
         status: t.status,
         priority: t.priority,
-        dependsOn: t.dependencies.map((d) => rows.find((r) => r.id === d)?.name ?? d).join('; '),
+        dependsOn: (t.dependencies ?? []).map((d) => rows.find((r) => r.id === d)?.name ?? d).join('; '),
       })) as unknown as Record<string, unknown>[],
     );
 

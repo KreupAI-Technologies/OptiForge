@@ -322,7 +322,7 @@ export function ResourceConflictAlerts({
                           {conflict.resourceName}
                         </h3>
                         <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${styles.badge}`}>
-                          {conflict.severity.toUpperCase()}
+                          {(conflict.severity ?? '').toUpperCase()}
                         </span>
                         <span className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-full">
                           {getConflictTypeLabel(conflict.conflictType)}
@@ -336,7 +336,7 @@ export function ResourceConflictAlerts({
                         </span>
                         <span className="flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5" />
-                          {conflict.affectedTasks.length} tasks affected
+                          {(conflict.affectedTasks ?? []).length} tasks affected
                         </span>
                       </div>
 
@@ -391,7 +391,7 @@ export function ResourceConflictAlerts({
                         Affected Tasks
                       </h4>
                       <div className="space-y-2">
-                        {conflict.affectedTasks.map(task => (
+                        {(conflict.affectedTasks ?? []).map(task => (
                           <div
                             key={task.id}
                             className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-600 rounded"
@@ -417,7 +417,7 @@ export function ResourceConflictAlerts({
                         Suggested Resolutions
                       </h4>
                       <div className="space-y-2">
-                        {conflict.suggestedResolutions.map((resolution, idx) => (
+                        {(conflict.suggestedResolutions ?? []).map((resolution, idx) => (
                           <button
                             key={idx}
                             onClick={() => onResolveConflict?.(conflict.id, resolution)}

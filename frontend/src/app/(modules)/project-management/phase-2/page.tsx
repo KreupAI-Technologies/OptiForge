@@ -159,7 +159,7 @@ export default function Phase2Dashboard() {
           phases.find((p) => /design|site|assessment/i.test(p.name)) || phases[1] || phases[0];
         if (active && phase2) {
           setLiveTasks(
-            phase2.tasks.map((t) => ({ name: t.name, progress: t.progress, status: t.status })),
+            (phase2.tasks ?? []).map((t) => ({ name: t.name, progress: t.progress, status: t.status })),
           );
         }
       } catch {
@@ -176,8 +176,8 @@ export default function Phase2Dashboard() {
     if (!liveTasks.length) return baseWorkflowSteps;
     return baseWorkflowSteps.map((step) => {
       const match = liveTasks.find((t) => {
-        const a = t.name.toLowerCase();
-        const b = step.title.toLowerCase();
+        const a = (t.name ?? '').toLowerCase();
+        const b = (step.title ?? '').toLowerCase();
         return a.includes(b) || b.includes(a) || a.split(' ')[0] === b.split(' ')[0];
       });
       return match ? { ...step, status: toStepStatus(match.progress, match.status) } : step;

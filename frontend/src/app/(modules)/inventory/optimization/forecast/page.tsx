@@ -88,8 +88,8 @@ export default function ForecastOptimizationPage() {
   }, [reloadKey]);
 
   const filteredData = forecastData.filter(item => {
-    const matchesSearch = item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         item.itemName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (item.itemCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (item.itemName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesMethod = filterMethod === 'all' || item.forecastMethod === filterMethod;
     return matchesSearch && matchesMethod;
   });
@@ -297,28 +297,28 @@ export default function ForecastOptimizationPage() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="text-xs text-gray-700 space-y-0.5">
-                      {item.actualDemand.map((value, idx) => (
+                      {(item.actualDemand ?? []).map((value, idx) => (
                         <div key={idx} className="font-mono">{value} {item.uom}</div>
                       ))}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="text-xs text-blue-700 space-y-0.5">
-                      {item.forecastDemand.map((value, idx) => (
+                      {(item.forecastDemand ?? []).map((value, idx) => (
                         <div key={idx} className="font-mono font-semibold">{value} {item.uom}</div>
                       ))}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-center">
                     <div className={`text-sm font-bold ${getAccuracyColor(item.accuracy)}`}>
-                      {item.accuracy.toFixed(1)}%
+                      {Number(item.accuracy ?? 0).toFixed(1)}%
                     </div>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <div className="text-sm font-semibold text-gray-900">{item.mae.toFixed(1)}</div>
+                    <div className="text-sm font-semibold text-gray-900">{Number(item.mae ?? 0).toFixed(1)}</div>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <div className="text-sm font-semibold text-orange-600">{item.mape.toFixed(1)}%</div>
+                    <div className="text-sm font-semibold text-orange-600">{Number(item.mape ?? 0).toFixed(1)}%</div>
                   </td>
                   <td className="px-4 py-3 text-center">
                     <div className="flex items-center justify-center gap-1">
@@ -327,7 +327,7 @@ export default function ForecastOptimizationPage() {
                     </div>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <div className="text-sm font-semibold text-purple-600">{item.seasonalityIndex.toFixed(2)}</div>
+                    <div className="text-sm font-semibold text-purple-600">{Number(item.seasonalityIndex ?? 0).toFixed(2)}</div>
                   </td>
                 </tr>
               ))}

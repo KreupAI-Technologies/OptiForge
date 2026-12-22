@@ -1802,7 +1802,7 @@ export function TeamMembersModal({ isOpen, onClose, project, onUpdateTeam }: Tea
     }
   }
   const available = employees.filter(
-    (e) => !members.some((m) => m.userId === e.id) && e.name.toLowerCase().includes(searchTerm.toLowerCase()),
+    (e) => !members.some((m) => m.userId === e.id) && (e.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()),
   )
   const shown = members.filter((m) => nameOf(m.userId).toLowerCase().includes(searchTerm.toLowerCase()))
   const dirty = Object.keys(edits).length > 0
@@ -1992,7 +1992,7 @@ export function QuickNotesModal({ isOpen, onClose, project, onSaveNote, onDelete
   }
   const shown = [...notes]
     .filter((n) => filter === 'all' || n.category === filter)
-    .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.at.localeCompare(a.at))
+    .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || (b.at ?? '').localeCompare(a.at ?? ''))
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">

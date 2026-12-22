@@ -174,9 +174,9 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
                 style={{ width: `${((request?.approvalLevel || 1) / (request?.totalLevels || 1)) * 100}%` }}
               />
             </div>
-            {request?.nextApprovers && request.nextApprovers.length > 0 && (
+            {request?.nextApprovers && (request.nextApprovers ?? []).length > 0 && (
               <p className="text-sm text-blue-700 mt-2">
-                Next Approver: <span className="font-medium">{request.nextApprovers.join(', ')}</span>
+                Next Approver: <span className="font-medium">{(request.nextApprovers ?? []).join(', ')}</span>
               </p>
             )}
           </div>
@@ -783,7 +783,7 @@ export function ViewHistoryModal({ isOpen, onClose, request }: ApprovalModalProp
           </div>
 
           <div className="relative pl-6 border-l-2 border-gray-200 space-y-8">
-            {request?.approvalHistory && request.approvalHistory.map((history, index) => (
+            {request?.approvalHistory && (request.approvalHistory ?? []).map((history, index) => (
               <div key={index} className="relative">
                 <div className={`absolute -left-[33px] p-2 rounded-full border-2 ${history.action === 'approved' ? 'bg-green-100 border-green-500 text-green-600' :
                   history.action === 'rejected' ? 'bg-red-100 border-red-500 text-red-600' :
@@ -808,7 +808,7 @@ export function ViewHistoryModal({ isOpen, onClose, request }: ApprovalModalProp
                     history.action === 'rejected' ? 'text-red-700' :
                       'text-yellow-700'
                     }`}>
-                    {history.action.charAt(0).toUpperCase() + history.action.slice(1)}
+                    {(history.action ?? '').charAt(0).toUpperCase() + history.action.slice(1)}
                   </div>
                   {history.comments && (
                     <p className="text-sm text-gray-600 mt-2 bg-white p-2 rounded border border-gray-200 italic">
@@ -925,7 +925,7 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
                     <>
                       <div className="flex items-center gap-3 mb-3">
                         <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
-                          {request.vendor.charAt(0)}
+                          {(request.vendor ?? '').charAt(0)}
                         </div>
                         <div>
                           <p className="font-semibold text-gray-900">{request.vendor}</p>

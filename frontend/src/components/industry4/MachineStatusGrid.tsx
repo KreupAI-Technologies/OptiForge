@@ -174,7 +174,7 @@ function MachineCard({
           <div>
             <p className="text-xs text-gray-500">Efficiency</p>
             <p className={`text-sm font-semibold ${machine.efficiency >= 85 ? 'text-green-600' : machine.efficiency >= 70 ? 'text-yellow-600' : 'text-red-600'}`}>
-              {machine.efficiency.toFixed(1)}%
+              {Number(machine.efficiency ?? 0).toFixed(1)}%
             </p>
           </div>
         </div>
@@ -228,11 +228,11 @@ function MachineCard({
       </div>
 
       {/* Alerts */}
-      {machine.alerts.length > 0 && (
+      {(machine.alerts ?? []).length > 0 && (
         <div className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-600">
           <div className="flex items-center gap-2 text-red-600 mb-2">
             <AlertTriangle className="w-4 h-4" />
-            <span className="text-xs font-medium">{machine.alerts.length} Alert(s)</span>
+            <span className="text-xs font-medium">{(machine.alerts ?? []).length} Alert(s)</span>
           </div>
           <div className="space-y-1">
             {machine.alerts.slice(0, 2).map((alert, index) => (

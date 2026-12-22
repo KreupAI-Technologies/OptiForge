@@ -135,7 +135,7 @@ export default function CPQContractsPage() {
                     <td className="px-4 py-3 text-sm font-medium text-blue-600"><Link href={`/cpq/contracts/${c.id}`} className="hover:underline">{c.contractNumber}</Link></td>
                     <td className="px-4 py-3 text-sm text-gray-600">{c.name}</td>
                     <td className="px-4 py-3 text-sm text-gray-600">{c.customerName}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600 capitalize">{c.contractType.replace(/_/g, ' ')}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600 capitalize">{(c.contractType ?? '').replace(/_/g, ' ')}</td>
                     <td className="px-4 py-3 text-sm text-gray-900">
                       {c.currency} {Number(c.totalValue || 0).toLocaleString()}
                     </td>

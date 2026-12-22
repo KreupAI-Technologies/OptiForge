@@ -399,7 +399,7 @@ export default function Page() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[candidate.status]}`}>
-                      {candidate.status.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                      {(candidate.status ?? '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                     </span>
                   </td>
                   <td className="px-3 py-2">
@@ -597,7 +597,7 @@ export default function Page() {
                     selectedCandidate.backgroundCheckStatus === 'pending' ? 'bg-yellow-100 text-yellow-700' :
                     'bg-red-100 text-red-700'
                   }`}>
-                    {selectedCandidate.backgroundCheckStatus.charAt(0).toUpperCase() + selectedCandidate.backgroundCheckStatus.slice(1)}
+                    {(selectedCandidate.backgroundCheckStatus ?? '').charAt(0).toUpperCase() + selectedCandidate.backgroundCheckStatus.slice(1)}
                   </span>
                 </div>
               </div>
@@ -625,7 +625,7 @@ export default function Page() {
               <div className="flex items-center justify-between p-3 bg-gray-100 rounded-lg">
                 <span className="text-gray-700 font-medium">Current Status:</span>
                 <span className={`px-4 py-2 text-sm font-semibold rounded-full ${statusColors[selectedCandidate.status]}`}>
-                  {selectedCandidate.status.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                  {(selectedCandidate.status ?? '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                 </span>
               </div>
             </div>

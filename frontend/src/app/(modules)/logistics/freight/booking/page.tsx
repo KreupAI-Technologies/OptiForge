@@ -112,9 +112,9 @@ export default function FreightBookingPage() {
 
   const filteredBookings = bookings.filter(booking => {
     const matchesSearch =
-      booking.bookingNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      booking.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      booking.billOfLading.toLowerCase().includes(searchTerm.toLowerCase());
+      (booking.bookingNo ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (booking.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (booking.billOfLading ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || booking.status === statusFilter;
     const matchesMode = modeFilter === 'all' || booking.transportMode === modeFilter;
@@ -159,10 +159,10 @@ export default function FreightBookingPage() {
     }
     setIsCreatingBooking(true);
     const payload = {
-      customerName: formData.customerName.trim(),
-      customer: formData.customerName.trim(),
-      origin: formData.origin.trim(),
-      destination: formData.destination.trim(),
+      customerName: (formData.customerName ?? '').trim(),
+      customer: (formData.customerName ?? '').trim(),
+      origin: (formData.origin ?? '').trim(),
+      destination: (formData.destination ?? '').trim(),
       cargoType: formData.cargoType,
       weight: formData.weight ? Number(formData.weight) : 0,
       volume: formData.volume ? Number(formData.volume) : 0,
@@ -202,15 +202,15 @@ BOOKING INFORMATION:
 --------------------
 Booking Number: ${booking.bookingNo}
 Booking Date: ${booking.bookingDate}
-Status: ${booking.status.toUpperCase()}
+Status: ${(booking.status ?? '').toUpperCase()}
 Customer: ${booking.customerName}
-Booking Amount: INR ${booking.bookingAmount.toLocaleString()}
+Booking Amount: INR ${(booking.bookingAmount ?? 0).toLocaleString()}
 
 ROUTE & TRANSPORT:
 ------------------
 Origin: ${booking.origin}
 Destination: ${booking.destination}
-Transport Mode: ${booking.transportMode.toUpperCase()}
+Transport Mode: ${(booking.transportMode ?? '').toUpperCase()}
 Carrier: ${booking.carrier}
 ${booking.transportMode === 'air' ? 'Flight Number' : booking.transportMode === 'sea' ? 'Vessel Name' : 'Vehicle'}: ${booking.vesselFlight}
 Container/Vehicle No: ${booking.containerNo}
@@ -218,7 +218,7 @@ Container/Vehicle No: ${booking.containerNo}
 CARGO MANIFEST:
 ---------------
 Cargo Type: ${booking.cargoType}
-Total Weight: ${booking.weight.toLocaleString()} KG
+Total Weight: ${(booking.weight ?? 0).toLocaleString()} KG
 Total Volume: ${booking.volume} CBM
 Commodity Description: ${booking.cargoType} - Industrial/Commercial goods
 Number of Packages: ${Math.ceil(booking.volume / 2)} units
@@ -233,7 +233,7 @@ Commercial Invoice: INV-${booking.id}-2025
 Packing List: PKL-${booking.id}-2025
 Certificate of Origin: COO-${booking.id}-IND
 Customs Declaration: CD-${booking.id}-2025
-${booking.customsStatus !== 'not-required' ? `Customs Status: ${booking.customsStatus.toUpperCase()}` : 'Customs: Not Required (Domestic)'}
+${booking.customsStatus !== 'not-required' ? `Customs Status: ${(booking.customsStatus ?? '').toUpperCase()}` : 'Customs: Not Required (Domestic)'}
 ${booking.customsStatus === 'cleared' ? 'Customs Clearance Date: ' + booking.pickupDate : ''}
 
 SCHEDULE & TIMELINE:
@@ -255,7 +255,7 @@ Documentation Fee: INR ${(booking.bookingAmount * 0.03).toLocaleString()}
 Insurance (All Risk): INR ${(booking.bookingAmount * 0.04).toLocaleString()}
 Terminal Handling (${booking.transportMode === 'sea' ? 'THC' : 'THC'}): INR ${(booking.bookingAmount * 0.05).toLocaleString()}
 --------------------------------------------------
-Total Amount: INR ${booking.bookingAmount.toLocaleString()}
+Total Amount: INR ${(booking.bookingAmount ?? 0).toLocaleString()}
 GST @18%: INR ${(booking.bookingAmount * 0.18).toLocaleString()}
 --------------------------------------------------
 Grand Total: INR ${(booking.bookingAmount * 1.18).toLocaleString()}
@@ -278,7 +278,7 @@ CONTACT DETAILS:
 Shipper: ${booking.customerName}
 Contact Person: ${booking.contactPerson}
 Phone: ${booking.contactPhone}
-Email: ${booking.contactPerson.toLowerCase().replace(' ', '.')}@${booking.customerName.toLowerCase().split(' ')[0]}.com
+Email: ${(booking.contactPerson ?? '').toLowerCase().replace(' ', '.')}@${(booking.customerName ?? '').toLowerCase().split(' ')[0]}.com
 
 Consignee: ${booking.destination.includes('Port') ? 'International Buyer' : 'Domestic Warehouse'}
 Consignee Phone: ${booking.transportMode === 'air' ? '+971-XXX-XXXX' : '+65-XXX-XXXX'}
@@ -404,7 +404,7 @@ ${booking.transportMode === 'air' ? 'Flight' : booking.transportMode === 'sea' ?
 
 CURRENT STATUS:
 ---------------
-Status: ${booking.status.toUpperCase()}
+Status: ${(booking.status ?? '').toUpperCase()}
 Current Location: ${getLocationBasedOnStatus()}
 Last Updated: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST
 GPS Coordinates: ${booking.transportMode === 'sea' ? '13.0827°N, 80.2707°E' : booking.transportMode === 'air' ? 'Flight Level 350' : '22.7196°N, 75.8577°E'}
@@ -469,7 +469,7 @@ ${booking.status === 'confirmed' || booking.status === 'delivered' ? '✓ No exc
 SHIPMENT DETAILS:
 -----------------
 Cargo: ${booking.cargoType}
-Weight: ${booking.weight.toLocaleString()} KG
+Weight: ${(booking.weight ?? 0).toLocaleString()} KG
 Volume: ${booking.volume} CBM
 Temperature: ${booking.cargoType === 'Pharmaceuticals' ? 'Controlled (2-8°C) - Currently at 4°C ✓' : 'Ambient'}
 ${booking.cargoType === 'Pharmaceuticals' && booking.status === 'in-transit' ? 'Temperature Monitoring: Active\nLast Reading: 4.2°C at ' + new Date().toLocaleTimeString() : ''}
@@ -487,7 +487,7 @@ ${booking.status === 'delivered' ? '✓ Delivery completed successfully\n✓ POD
 CONTACT & SUPPORT:
 ------------------
 Carrier Customer Service: 1800-${booking.carrier.substring(0, 3).toUpperCase()}-TRACK
-Email Support: track@${booking.carrier.toLowerCase().replace(' ', '')}.com
+Email Support: track@${(booking.carrier ?? '').toLowerCase().replace(' ', '')}.com
 Online Tracking: ${booking.trackingUrl || 'Portal access pending'}
 Emergency Contact: +91-98XX-FREIGHT
 
@@ -684,7 +684,7 @@ For real-time updates, enable notifications above.
 
               <div className="text-right">
                 <p className="text-xs text-gray-500 mb-0.5">Booking Amount</p>
-                <p className="text-2xl font-bold text-indigo-600">�{booking.bookingAmount.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-indigo-600">�{(booking.bookingAmount ?? 0).toLocaleString()}</p>
                 <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium mt-1 ${getCustomsColor(booking.customsStatus)}`}>
                   Customs: {booking.customsStatus}
                 </span>
@@ -702,14 +702,14 @@ For real-time updates, enable notifications above.
               <div className="bg-green-50 rounded-lg p-3">
                 <p className="text-xs text-green-600 font-medium mb-1">Cargo</p>
                 <p className="text-sm font-semibold text-green-900">{booking.cargoType}</p>
-                <p className="text-xs text-green-700">{booking.weight.toLocaleString()} kg</p>
+                <p className="text-xs text-green-700">{(booking.weight ?? 0).toLocaleString()} kg</p>
                 <p className="text-xs text-green-700">{booking.volume} CBM</p>
               </div>
 
               <div className="bg-purple-50 rounded-lg p-3">
                 <p className="text-xs text-purple-600 font-medium mb-1">Transport</p>
                 <p className="text-sm font-semibold text-purple-900">{booking.carrier}</p>
-                <p className="text-xs text-purple-700">{booking.transportMode.toUpperCase()}</p>
+                <p className="text-xs text-purple-700">{(booking.transportMode ?? '').toUpperCase()}</p>
                 <p className="text-xs text-purple-700">{booking.vesselFlight}</p>
               </div>
 

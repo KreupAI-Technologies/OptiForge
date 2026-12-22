@@ -446,7 +446,7 @@ export default function GanttChartPage() {
                         </div>
 
                         {/* Dependencies (simplified) */}
-                        {task.dependencies.length > 0 && (
+                        {(task.dependencies ?? []).length > 0 && (
                           <div className="absolute top-1 left-2">
                             <Link2 className="h-3 w-3 text-gray-400" />
                           </div>

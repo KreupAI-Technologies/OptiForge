@@ -123,7 +123,7 @@ export const FUEL_FIELDS: FieldDef[] = [
   { name: 'paymentMethod', label: 'Payment', type: 'select', options: opts(['cash', 'card', 'fuel-card', 'credit']) },
   { name: 'invoiceNumber', label: 'Invoice number' },
   { name: 'filledDate', label: 'Date', type: 'date', required: true },
-  { name: 'filledTime', label: 'Time', placeholder: 'HH:MM' },
+  { name: 'filledTime', label: 'Time', type: 'time' },
   { name: 'status', label: 'Status', type: 'select', options: opts(['pending', 'verified', 'approved', 'disputed']) },
   { name: 'notes', label: 'Notes', type: 'textarea' },
 ];

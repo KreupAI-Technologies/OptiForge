@@ -186,10 +186,10 @@ export function ActivityQuickEntry({
     setContactsError(null);
     try {
       const c: any = await crmService.contacts.create({
-        firstName: newContact.firstName.trim(),
-        lastName: newContact.lastName.trim(),
-        email: newContact.email.trim() || undefined,
-        phone: newContact.phone.trim() || undefined,
+        firstName: (newContact.firstName ?? '').trim(),
+        lastName: (newContact.lastName ?? '').trim(),
+        email: (newContact.email ?? '').trim() || undefined,
+        phone: (newContact.phone ?? '').trim() || undefined,
       });
       const contact: Contact = {
         id: String(c.id),
@@ -216,9 +216,9 @@ export function ActivityQuickEntry({
   // Filter contacts
   const filteredContacts = contacts.filter(
     c =>
-      c.name.toLowerCase().includes(contactSearchQuery.toLowerCase()) ||
-      c.company.toLowerCase().includes(contactSearchQuery.toLowerCase()) ||
-      c.email.toLowerCase().includes(contactSearchQuery.toLowerCase())
+      (c.name ?? '').toLowerCase().includes(contactSearchQuery.toLowerCase()) ||
+      (c.company ?? '').toLowerCase().includes(contactSearchQuery.toLowerCase()) ||
+      (c.email ?? '').toLowerCase().includes(contactSearchQuery.toLowerCase())
   );
 
   // Get current activity type
@@ -353,7 +353,7 @@ export function ActivityQuickEntry({
               }`}
             >
               <type.icon className="w-4 h-4" />
-              {type.name.replace('Log ', '').replace('Schedule ', '').replace('Create ', '').replace('Add ', '')}
+              {(type.name ?? '').replace('Log ', '').replace('Schedule ', '').replace('Create ', '').replace('Add ', '')}
             </button>
           ))}
         </div>
@@ -373,7 +373,7 @@ export function ActivityQuickEntry({
             >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-medium">
-                  {selectedContact.name.split(' ').map(n => n[0]).join('')}
+                  {(selectedContact.name ?? '').split(' ').map(n => n[0]).join('')}
                 </div>
                 <div>
                   <p className="font-medium text-gray-900 dark:text-white">{selectedContact.name}</p>
@@ -420,7 +420,7 @@ export function ActivityQuickEntry({
                     className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 text-left"
                   >
                     <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-gray-600 dark:text-gray-300 text-sm font-medium">
-                      {contact.name.split(' ').map(n => n[0]).join('')}
+                      {(contact.name ?? '').split(' ').map(n => n[0]).join('')}
                     </div>
                     <div>
                       <p className="font-medium text-gray-900 dark:text-white text-sm">{contact.name}</p>
@@ -655,7 +655,7 @@ export function ActivityQuickEntry({
             ) : (
               <>
                 <Send className="w-4 h-4" />
-                Log {currentType.name.replace('Log ', '').replace('Schedule ', '').replace('Create ', '').replace('Add ', '')}
+                Log {(currentType.name ?? '').replace('Log ', '').replace('Schedule ', '').replace('Create ', '').replace('Add ', '')}
               </>
             )}
           </button>

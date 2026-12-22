@@ -147,7 +147,7 @@ export default function QuotationDetailPage() {
                                         quote.marginStatus === 'Warning' ? 'bg-orange-50 text-orange-700 border-orange-100' :
                                             'bg-red-50 text-red-700 border-red-100'}
                               `}>
-                                    {quote.marginStatus.toUpperCase()} MARGIN
+                                    {(quote.marginStatus ?? '').toUpperCase()} MARGIN
                                 </span>
                             </div>
                         </div>
@@ -162,7 +162,7 @@ export default function QuotationDetailPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
-                                    {quote.items.map((item, idx) => (
+                                    {(quote.items ?? []).map((item, idx) => (
                                         <tr key={idx} className="hover:bg-gray-50 transition-colors">
                                             <td className="px-6 py-4">
                                                 <div className="font-bold text-gray-900 text-sm">{item.productName}</div>
@@ -172,10 +172,10 @@ export default function QuotationDetailPage() {
                                                 {item.quantity} {item.uom}
                                             </td>
                                             <td className="px-6 py-4 text-right text-sm font-medium text-gray-700">
-                                                {currencySymbol}{item.unitPrice.toLocaleString()}
+                                                {currencySymbol}{(item.unitPrice ?? 0).toLocaleString()}
                                             </td>
                                             <td className="px-6 py-4 text-right">
-                                                <div className="text-sm font-bold text-gray-900">{currencySymbol}{item.totalPrice.toLocaleString()}</div>
+                                                <div className="text-sm font-bold text-gray-900">{currencySymbol}{(item.totalPrice ?? 0).toLocaleString()}</div>
                                                 {item.discount > 0 && (
                                                     <div className="text-[10px] text-orange-600 font-bold">-{item.discount}% OFF</div>
                                                 )}
@@ -189,21 +189,21 @@ export default function QuotationDetailPage() {
                                 <div className="flex flex-col items-end gap-2">
                                     <div className="flex justify-between w-64 text-sm">
                                         <span className="text-gray-500 font-medium">Subtotal</span>
-                                        <span className="font-bold text-gray-900">{currencySymbol}{quote.subtotal.toLocaleString()}</span>
+                                        <span className="font-bold text-gray-900">{currencySymbol}{(quote.subtotal ?? 0).toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between w-64 text-sm text-orange-600">
                                         <span className="font-medium">Total Discount</span>
-                                        <span className="font-bold">-{currencySymbol}{quote.discountAmount.toLocaleString()}</span>
+                                        <span className="font-bold">-{currencySymbol}{(quote.discountAmount ?? 0).toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between w-64 text-sm text-gray-700">
                                         <span className="font-medium">Tax</span>
-                                        <span className="font-bold">+{currencySymbol}{quote.taxAmount.toLocaleString()}</span>
+                                        <span className="font-bold">+{currencySymbol}{(quote.taxAmount ?? 0).toLocaleString()}</span>
                                     </div>
                                     <div className="w-64 border-t border-gray-200 my-2 pt-2">
                                         <div className="flex justify-between items-center">
                                             <span className="text-base font-black text-gray-900">Grand Total</span>
                                             <span className="text-xl font-black text-blue-600">
-                                                {currencySymbol}{quote.totalAmount.toLocaleString()}
+                                                {currencySymbol}{(quote.totalAmount ?? 0).toLocaleString()}
                                             </span>
                                         </div>
                                     </div>

@@ -316,7 +316,7 @@ export default function Page() {
                       </h3>
                       <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[pfReturn.status]}`}>
                         <StatusIcon className="h-3 w-3" />
-                        {pfReturn.status.replace('_', ' ').toUpperCase()}
+                        {(pfReturn.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
                     <p className="text-sm text-gray-700 font-medium">{pfReturn.establishment}</p>
@@ -459,11 +459,11 @@ export default function Page() {
               {detailReturn.filingDate && <div><span className="text-gray-500">Filing Date:</span> <span className="font-medium text-gray-900">{detailReturn.filingDate}</span></div>}
               <div><span className="text-gray-500">Total Employees:</span> <span className="font-medium text-gray-900">{detailReturn.totalEmployees}</span></div>
               <div><span className="text-gray-500">Eligible Employees:</span> <span className="font-medium text-gray-900">{detailReturn.eligibleEmployees}</span></div>
-              <div><span className="text-gray-500">Gross Wages:</span> <span className="font-medium text-gray-900">₹{detailReturn.grossWages.toLocaleString()}</span></div>
-              <div><span className="text-gray-500">Employee (12%):</span> <span className="font-medium text-gray-900">₹{detailReturn.employeeContribution.toLocaleString()}</span></div>
-              <div><span className="text-gray-500">Employer (13%):</span> <span className="font-medium text-gray-900">₹{detailReturn.employerContribution.toLocaleString()}</span></div>
-              <div><span className="text-gray-500">Admin Charges:</span> <span className="font-medium text-gray-900">₹{detailReturn.adminCharges.toLocaleString()}</span></div>
-              <div><span className="text-gray-500">Total Amount:</span> <span className="font-medium text-gray-900">₹{detailReturn.totalAmount.toLocaleString()}</span></div>
+              <div><span className="text-gray-500">Gross Wages:</span> <span className="font-medium text-gray-900">₹{(detailReturn.grossWages ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-gray-500">Employee (12%):</span> <span className="font-medium text-gray-900">₹{(detailReturn.employeeContribution ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-gray-500">Employer (13%):</span> <span className="font-medium text-gray-900">₹{(detailReturn.employerContribution ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-gray-500">Admin Charges:</span> <span className="font-medium text-gray-900">₹{(detailReturn.adminCharges ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-gray-500">Total Amount:</span> <span className="font-medium text-gray-900">₹{(detailReturn.totalAmount ?? 0).toLocaleString()}</span></div>
               {detailReturn.challanNumber && <div><span className="text-gray-500">Challan Number:</span> <span className="font-medium text-gray-900">{detailReturn.challanNumber}</span></div>}
             </div>
             {detailReturn.remarks && (

@@ -260,17 +260,17 @@ export default function ProjectTypesPage() {
 
  const filteredTypes = projectTypes.filter((type) => {
   const matchesSearch =
-   type.typeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   type.typeCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   type.description.toLowerCase().includes(searchTerm.toLowerCase());
+   (type.typeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (type.typeCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (type.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
   const matchesCategory = categoryFilter === 'all' || type.category === categoryFilter;
   return matchesSearch && matchesCategory;
  });
 
  const filteredCategories = categories.filter((category) =>
-  category.categoryName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-  category.categoryCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-  category.description.toLowerCase().includes(searchTerm.toLowerCase())
+  (category.categoryName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+  (category.categoryCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+  (category.description ?? '').toLowerCase().includes(searchTerm.toLowerCase())
  );
 
  const getCategoryColor = (category: string) => {
@@ -484,11 +484,11 @@ export default function ProjectTypesPage() {
        <div className="border-t border-gray-200 pt-4 mb-2">
         <div className="flex items-center justify-between text-sm mb-2">
          <span className="text-gray-600">Total Revenue:</span>
-         <span className="font-medium text-gray-900">₹{(type.totalRevenue / 10000000).toFixed(1)}Cr</span>
+         <span className="font-medium text-gray-900">₹{(Number(type.totalRevenue ?? 0) / 10000000).toFixed(1)}Cr</span>
         </div>
         <div className="flex items-center justify-between text-sm">
          <span className="text-gray-600">Custom Fields:</span>
-         <span className="font-medium text-gray-900">{type.customFields.length} fields</span>
+         <span className="font-medium text-gray-900">{(type.customFields ?? []).length} fields</span>
         </div>
        </div>
 
@@ -579,7 +579,7 @@ export default function ProjectTypesPage() {
        <div className="bg-gray-50 rounded-lg p-3 mb-2">
         <p className="text-xs text-gray-600 mb-2">Linked Project Types:</p>
         <div className="flex flex-wrap gap-1">
-         {category.projectTypes.map((typeCode, idx) => (
+         {(category.projectTypes ?? []).map((typeCode, idx) => (
           <span key={idx} className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-white border border-gray-200 text-gray-700">
            {typeCode}
           </span>

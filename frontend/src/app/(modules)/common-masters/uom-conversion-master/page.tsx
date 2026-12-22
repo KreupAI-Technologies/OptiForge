@@ -158,9 +158,9 @@ export default function UomconversionmasterPage() {
   const filteredData = useMemo(() => {
     return conversions.filter(conversion => {
       const matchesSearch =
-        conversion.fromUOM.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        conversion.toUOM.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        conversion.conversionCode.toLowerCase().includes(searchTerm.toLowerCase());
+        (conversion.fromUOM ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (conversion.toUOM ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (conversion.conversionCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = filterCategory === 'all' || conversion.category === filterCategory;
       return matchesSearch && matchesCategory;
     });
@@ -444,7 +444,7 @@ export default function UomconversionmasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Usage</div>
-          <div className="text-2xl font-bold text-teal-600">{stats.totalUsage.toLocaleString('en-IN')}</div>
+          <div className="text-2xl font-bold text-teal-600">{(stats.totalUsage ?? 0).toLocaleString('en-IN')}</div>
         </div>
       </div>
 

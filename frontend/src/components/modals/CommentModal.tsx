@@ -103,13 +103,13 @@ export default function CommentModal({ isOpen, onClose, onSave, comment, mode = 
   }
 
   const filteredUsers = availableUsers.filter(user =>
-    user.username.toLowerCase().includes(mentionSearch.toLowerCase()) ||
-    user.name.toLowerCase().includes(mentionSearch.toLowerCase())
+    (user.username ?? '').toLowerCase().includes(mentionSearch.toLowerCase()) ||
+    (user.name ?? '').toLowerCase().includes(mentionSearch.toLowerCase())
   )
 
   const renderPreview = () => {
     let content = formData.content
-    formData.mentions.forEach(mention => {
+    ;(formData.mentions ?? []).forEach(mention => {
       const regex = new RegExp(`@${mention}`, 'g')
       content = content.replace(regex, `<span class="bg-blue-100 text-blue-700 px-1 rounded">@${mention}</span>`)
     })
@@ -123,7 +123,7 @@ export default function CommentModal({ isOpen, onClose, onSave, comment, mode = 
       newErrors.content = 'Comment is required'
     }
 
-    if (formData.content.length > 500) {
+    if ((formData.content ?? []).length > 500) {
       newErrors.content = 'Comment must not exceed 500 characters'
     }
 
@@ -249,21 +249,21 @@ export default function CommentModal({ isOpen, onClose, onSave, comment, mode = 
               {errors.content && (
                 <p className="text-sm text-red-600">{errors.content}</p>
               )}
-              <p className={`text-sm ${formData.content.length > 500 ? 'text-red-600' : 'text-gray-500'} ml-auto`}>
-                {formData.content.length} / 500 characters
+              <p className={`text-sm ${(formData.content ?? []).length > 500 ? 'text-red-600' : 'text-gray-500'} ml-auto`}>
+                {(formData.content ?? []).length} / 500 characters
               </p>
             </div>
           </div>
 
           {/* Mentioned Users */}
-          {formData.mentions.length > 0 && (
+          {(formData.mentions ?? []).length > 0 && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
                 <AtSign className="w-4 h-4" />
                 Mentioned Users
               </label>
               <div className="flex flex-wrap gap-2">
-                {formData.mentions.map((mention) => (
+                {(formData.mentions ?? []).map((mention) => (
                   <span
                     key={mention}
                     className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm"
@@ -274,7 +274,7 @@ export default function CommentModal({ isOpen, onClose, onSave, comment, mode = 
                       onClick={() => {
                         setFormData(prev => ({
                           ...prev,
-                          mentions: prev.mentions.filter(m => m !== mention)
+                          mentions: (prev.mentions ?? []).filter(m => m !== mention)
                         }))
                       }}
                       className="hover:bg-blue-200 rounded-full p-0.5"

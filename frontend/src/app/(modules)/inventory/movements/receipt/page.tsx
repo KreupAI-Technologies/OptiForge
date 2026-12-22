@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import {
   PackageCheck,
   Truck,
@@ -160,12 +161,12 @@ export default function InventoryReceiptPage() {
   const qualityHold = receipts.filter(r => r.status === 'quality-hold').length;
 
   const filteredReceipts = receipts.filter(receipt => {
-    const matchesSearch = receipt.receiptNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         receipt.sourceDocument.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         (receipt.supplier && receipt.supplier.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesSearch = (receipt.receiptNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (receipt.sourceDocument ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (receipt.supplier && (receipt.supplier ?? '').toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesType = selectedType === 'all' || receipt.receiptType === selectedType;
     const matchesStatus = selectedStatus === 'all' || receipt.status === selectedStatus;
-    const matchesWarehouse = selectedWarehouse === 'all' || receipt.warehouse.toLowerCase().includes(selectedWarehouse.toLowerCase());
+    const matchesWarehouse = selectedWarehouse === 'all' || (receipt.warehouse ?? '').toLowerCase().includes(selectedWarehouse.toLowerCase());
     
     return matchesSearch && matchesType && matchesStatus && matchesWarehouse;
   });
@@ -285,10 +286,7 @@ export default function InventoryReceiptPage() {
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">All Warehouses</option>
-            <option value="main">Main Warehouse</option>
-            <option value="assembly">Assembly Plant</option>
-            <option value="fg">FG Store</option>
-            <option value="rm">RM Store</option>
+            <WarehouseOptions valueKey="name" />
           </select>
         </div>
       </div>
@@ -325,7 +323,7 @@ export default function InventoryReceiptPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(receipt.receiptType)}`}>
-                      {receipt.receiptType.toUpperCase()}
+                      {(receipt.receiptType ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900 font-medium">
@@ -355,13 +353,13 @@ export default function InventoryReceiptPage() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     {receipt.qcStatus && (
                       <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getQcStatusColor(receipt.qcStatus)}`}>
-                        {receipt.qcStatus.toUpperCase()}
+                        {(receipt.qcStatus ?? '').toUpperCase()}
                       </span>
                     )}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(receipt.status)}`}>
-                      {receipt.status.replace('-', ' ').toUpperCase()}
+                      {(receipt.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

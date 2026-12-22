@@ -107,10 +107,10 @@ export function FieldJobActionDialog({
       } else if (action === 'complete') {
         if (text.trim().length < 3) throw new Error('Describe the work performed');
         const used = parts
-          .filter((p) => p.description.trim())
+          .filter((p) => (p.description ?? '').trim())
           .map((p) => ({
-            partNumber: p.partNumber.trim() || undefined,
-            description: p.description.trim(),
+            partNumber: (p.partNumber ?? '').trim() || undefined,
+            description: (p.description ?? '').trim(),
             quantity: Number(p.quantity) || 1,
             unitPrice: Number(p.unitPrice) || 0,
           }));
@@ -157,7 +157,7 @@ export function FieldJobActionDialog({
               <span className="text-sm">
                 <span className="font-medium">{s.technicianName}</span>
                 {s.full && <span className="ml-2 text-xs text-red-600">day full</span>}
-                <span className="block text-xs text-gray-500">{s.reasons.join(' · ')}</span>
+                <span className="block text-xs text-gray-500">{(s.reasons ?? []).join(' · ')}</span>
               </span>
             </label>
           ))}

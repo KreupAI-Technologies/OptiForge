@@ -40,7 +40,7 @@ export default function AuditPage() {
         const result = await AuditLogService.getAuditLogs({ offset: 0, limit: 100 });
 
         // Transform service audit logs to page format
-        const transformedLogs: AuditLog[] = result.data.map((log: ServiceAuditLog) => ({
+        const transformedLogs: AuditLog[] = (result.data ?? []).map((log: ServiceAuditLog) => ({
           id: log.id,
           at: String(log.timestamp),
           timestamp: new Date(log.timestamp).toLocaleString('en-IN', {
@@ -93,10 +93,10 @@ export default function AuditPage() {
 
   const filteredLogs = auditLogs.filter(log => {
     const matchesSearch =
-      log.user.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.module.toLowerCase().includes(searchTerm.toLowerCase());
+      (log.user ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (log.id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (log.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (log.module ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesEventType = eventTypeFilter === 'all' || log.actionType === eventTypeFilter;
     const matchesSeverity = severityFilter === 'all' || log.severity === severityFilter;
@@ -368,7 +368,7 @@ export default function AuditPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getActionTypeBadgeClass(log.actionType)}`}>
-                      {log.actionType.toUpperCase()}
+                      {(log.actionType ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
@@ -382,7 +382,7 @@ export default function AuditPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getSeverityBadgeClass(log.severity)}`}>
-                      {log.severity.toUpperCase()}
+                      {(log.severity ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
@@ -474,7 +474,7 @@ export default function AuditPage() {
                 <label className="block text-xs font-medium text-gray-500 mb-1">Action</label>
                 <div className="bg-gray-50 rounded-lg p-2">
                   <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getActionTypeBadgeClass(detailRow.actionType)}`}>
-                    {detailRow.actionType.toUpperCase()}
+                    {(detailRow.actionType ?? '').toUpperCase()}
                   </span>
                 </div>
               </div>
@@ -486,7 +486,7 @@ export default function AuditPage() {
                 <label className="block text-xs font-medium text-gray-500 mb-1">Severity</label>
                 <div className="bg-gray-50 rounded-lg p-2">
                   <span className={`px-2 py-1 text-xs font-semibold rounded-full border ${getSeverityBadgeClass(detailRow.severity)}`}>
-                    {detailRow.severity.toUpperCase()}
+                    {(detailRow.severity ?? '').toUpperCase()}
                   </span>
                 </div>
               </div>

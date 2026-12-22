@@ -498,7 +498,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
         <div key={member.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
          <div className="flex items-center gap-2">
           <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold">
-           {member.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+           {(member.name ?? '').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
           </div>
           <div>
            <p className="font-semibold text-gray-900">{member.name}</p>

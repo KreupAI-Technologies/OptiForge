@@ -46,7 +46,7 @@ export function TechnicianDay() {
         .catch((e) => setError(e.message));
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (p) => go(`${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`),
+        (p) => go(`${Number(p.coords.latitude ?? 0).toFixed(5)},${Number(p.coords.longitude ?? 0).toFixed(5)}`),
         () => go(),
         { timeout: 5000 },
       );
@@ -63,7 +63,7 @@ export function TechnicianDay() {
         ))}
       </select>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {route && route.stops.length === 0 && <p className="text-sm text-gray-500">Nothing booked today.</p>}
+      {route && (route.stops ?? []).length === 0 && <p className="text-sm text-gray-500">Nothing booked today.</p>}
       {route?.stops.map((s) => (
         <div key={s.job.id} className="bg-white border rounded-lg p-3 space-y-1">
           <div className="flex justify-between">

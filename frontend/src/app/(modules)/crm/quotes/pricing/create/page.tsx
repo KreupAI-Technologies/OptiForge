@@ -466,7 +466,7 @@ export default function CreatePricingRulePage() {
                     <div className="text-sm text-gray-600 mb-1">Rule Type</div>
                     <div className="flex items-center gap-2 text-gray-900">
                       {getRuleTypeIcon(formData.ruleType)}
-                      <span className="capitalize">{formData.ruleType.replace('-', ' ')}</span>
+                      <span className="capitalize">{(formData.ruleType ?? '').replace('-', ' ')}</span>
                     </div>
                   </div>
 

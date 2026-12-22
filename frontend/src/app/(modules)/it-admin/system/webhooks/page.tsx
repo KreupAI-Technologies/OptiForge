@@ -253,7 +253,7 @@ export default function WebhooksPage() {
                                             : 'bg-gray-100 text-gray-700 border-gray-300'
                                     }`}
                                 >
-                                    {w.status.toUpperCase()}
+                                    {(w.status ?? '').toUpperCase()}
                                 </button>
                             </div>
 

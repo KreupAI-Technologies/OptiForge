@@ -176,11 +176,11 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
         <div className="grid grid-cols-4 gap-2">
           <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
             <p className="text-sm opacity-90 mb-1">Total Direct Cost</p>
-            <p className="text-3xl font-bold">${data.totalCost.toLocaleString()}</p>
+            <p className="text-3xl font-bold">${(data.totalCost ?? 0).toLocaleString()}</p>
           </div>
           <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
             <p className="text-sm opacity-90 mb-1">Contingency ({data.contingency}%)</p>
-            <p className="text-3xl font-bold">${data.contingencyAmount.toLocaleString()}</p>
+            <p className="text-3xl font-bold">${(data.contingencyAmount ?? 0).toLocaleString()}</p>
           </div>
           <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
             <p className="text-sm opacity-90 mb-1">Target Margin ({data.targetMargin}%)</p>
@@ -203,7 +203,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
               <div className="relative w-64 h-64">
                 {/* Simple stacked bar representation (simplified pie chart) */}
                 <div className="grid grid-cols-1 gap-2">
-                  {data.categorySummary.map((summary) => {
+                  {(data.categorySummary ?? []).map((summary) => {
                     const config = getCategoryConfig(summary.category);
                     const CategoryIcon = config.icon;
                     const statusConfig = getStatusConfig(summary.status);
@@ -217,18 +217,18 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
                           <div className="flex items-center justify-between mb-1">
                             <span className="text-sm font-semibold text-gray-900">{config.label}</span>
                             <span className="text-sm font-bold text-gray-900">
-                              ${summary.totalCost.toLocaleString()}
+                              ${(summary.totalCost ?? 0).toLocaleString()}
                             </span>
                           </div>
                           <div className="w-full bg-gray-200 rounded-full h-2">
                             <div
-                              className={`h-2 rounded-full ${config.bg.replace('50', '500')}`}
+                              className={`h-2 rounded-full ${(config.bg ?? '').replace('50', '500')}`}
                               style={{ width: `${summary.percentage}%` }}
                             />
                           </div>
                           <div className="flex items-center justify-between mt-1">
                             <span className="text-xs text-gray-600">
-                              {summary.percentage.toFixed(1)}% • {summary.itemCount} items
+                              {Number(summary.percentage ?? 0).toFixed(1)}% • {summary.itemCount} items
                             </span>
                             {summary.variance !== undefined && (
                               <div className="flex items-center text-xs">
@@ -253,7 +253,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
 
             {/* Category Cards */}
             <div className="space-y-3">
-              {data.categorySummary.map((summary) => {
+              {(data.categorySummary ?? []).map((summary) => {
                 const config = getCategoryConfig(summary.category);
                 const statusConfig = getStatusConfig(summary.status);
                 const StatusIcon = statusConfig.icon;
@@ -281,9 +281,9 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-lg font-bold text-gray-900">${summary.totalCost.toLocaleString()}</p>
+                        <p className="text-lg font-bold text-gray-900">${(summary.totalCost ?? 0).toLocaleString()}</p>
                         <div className="flex items-center justify-end space-x-2">
-                          <span className="text-xs text-gray-600">{summary.percentage.toFixed(1)}%</span>
+                          <span className="text-xs text-gray-600">{Number(summary.percentage ?? 0).toFixed(1)}%</span>
                           <StatusIcon className={`h-4 w-4 ${statusConfig.color}`} />
                         </div>
                       </div>
@@ -313,10 +313,10 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
           </div>
 
           <div className="divide-y divide-gray-200">
-            {data.categorySummary.map((summary) => {
+            {(data.categorySummary ?? []).map((summary) => {
               const config = getCategoryConfig(summary.category);
               const isExpanded = expandedCategories.has(summary.category);
-              const categoryItems = data.lineItems.filter((item) => item.category === summary.category);
+              const categoryItems = (data.lineItems ?? []).filter((item) => item.category === summary.category);
 
               return (
                 <div key={summary.category}>
@@ -332,12 +332,12 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
                       <div className="text-left">
                         <h4 className="text-sm font-bold text-gray-900">{config.label}</h4>
                         <p className="text-xs text-gray-600">
-                          {summary.itemCount} items • ${summary.totalCost.toLocaleString()}
+                          {summary.itemCount} items • ${(summary.totalCost ?? 0).toLocaleString()}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-4">
-                      <span className="text-sm font-semibold text-gray-900">{summary.percentage.toFixed(1)}%</span>
+                      <span className="text-sm font-semibold text-gray-900">{Number(summary.percentage ?? 0).toFixed(1)}%</span>
                       {isExpanded ? (
                         <ChevronUp className="h-5 w-5 text-gray-400" />
                       ) : (
@@ -375,10 +375,10 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
                               <td className="py-3 text-right text-sm text-gray-900">{item.quantity}</td>
                               <td className="py-3 text-right text-sm text-gray-900">{item.unit}</td>
                               <td className="py-3 text-right text-sm text-gray-900">
-                                ${item.unitCost.toLocaleString()}
+                                ${(item.unitCost ?? 0).toLocaleString()}
                               </td>
                               <td className="py-3 text-right text-sm font-bold text-gray-900">
-                                ${item.totalCost.toLocaleString()}
+                                ${(item.totalCost ?? 0).toLocaleString()}
                               </td>
                               {editable && (
                                 <td className="py-3 text-right">
@@ -423,7 +423,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between py-2">
             <span className="text-gray-700">Total Direct Cost</span>
-            <span className="text-lg font-semibold text-gray-900">${data.totalCost.toLocaleString()}</span>
+            <span className="text-lg font-semibold text-gray-900">${(data.totalCost ?? 0).toLocaleString()}</span>
           </div>
           <div className="flex items-center justify-between py-2 border-t border-gray-200">
             <div className="flex items-center space-x-2">
@@ -441,7 +441,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
             <div className="text-right">
               <span className="text-sm text-gray-600 mr-2">({data.contingency}%)</span>
               <span className="text-lg font-semibold text-gray-900">
-                ${data.contingencyAmount.toLocaleString()}
+                ${(data.contingencyAmount ?? 0).toLocaleString()}
               </span>
             </div>
           </div>

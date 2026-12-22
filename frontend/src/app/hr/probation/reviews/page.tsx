@@ -113,8 +113,8 @@ export default function Page() {
     if (!selectedReview) return;
     setIsSubmitting(true);
     const performanceRating = Number(conductFormData.performanceRating);
-    const areasStrength = conductFormData.areasStrength.split(',').map((s) => s.trim()).filter(Boolean);
-    const areasImprovement = conductFormData.areasImprovement.split(',').map((s) => s.trim()).filter(Boolean);
+    const areasStrength = (conductFormData.areasStrength ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+    const areasImprovement = (conductFormData.areasImprovement ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     const completedDate = new Date().toISOString().split('T')[0];
     const recommendation = conductFormData.recommendation as Review['recommendation'];
     try {
@@ -328,7 +328,7 @@ export default function Page() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{review.employeeName}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[review.status]}`}>
-                    {review.status.charAt(0).toUpperCase() + review.status.slice(1)}
+                    {(review.status ?? '').charAt(0).toUpperCase() + review.status.slice(1)}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600">{review.designation} • {review.department} • {review.employeeCode}</p>
@@ -369,18 +369,18 @@ export default function Page() {
                           review.recommendation === 'extend' ? 'bg-orange-100 text-orange-700' :
                           'bg-red-100 text-red-700'
                         }`}>
-                          {review.recommendation.charAt(0).toUpperCase() + review.recommendation.slice(1)}
+                          {(review.recommendation ?? '').charAt(0).toUpperCase() + review.recommendation.slice(1)}
                         </span>
                       )}
                     </div>
                   </div>
 
                   <div>
-                    {review.areasStrength && review.areasStrength.length > 0 && (
+                    {review.areasStrength && (review.areasStrength ?? []).length > 0 && (
                       <div className="mb-3">
                         <p className="text-sm font-semibold text-gray-900 mb-2">Strengths</p>
                         <div className="flex flex-wrap gap-2">
-                          {review.areasStrength.map((strength, idx) => (
+                          {(review.areasStrength ?? []).map((strength, idx) => (
                             <span key={idx} className="px-2 py-1 bg-green-50 text-green-700 text-xs rounded">
                               {strength}
                             </span>
@@ -389,11 +389,11 @@ export default function Page() {
                       </div>
                     )}
 
-                    {review.areasImprovement && review.areasImprovement.length > 0 && (
+                    {review.areasImprovement && (review.areasImprovement ?? []).length > 0 && (
                       <div>
                         <p className="text-sm font-semibold text-gray-900 mb-2">Areas for Improvement</p>
                         <div className="flex flex-wrap gap-2">
-                          {review.areasImprovement.map((area, idx) => (
+                          {(review.areasImprovement ?? []).map((area, idx) => (
                             <span key={idx} className="px-2 py-1 bg-orange-50 text-orange-700 text-xs rounded">
                               {area}
                             </span>

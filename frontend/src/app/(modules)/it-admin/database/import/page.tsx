@@ -115,8 +115,8 @@ export default function DatabaseImportPage() {
     }
   };
 
-  const canImport = !!preview && preview.total > 0 && preview.errors.length === 0;
-  const shownColumns = dataset ? dataset.columns.map((c) => c.name).filter((c) => preview?.rows.some((r) => r[c] !== undefined)) : [];
+  const canImport = !!preview && preview.total > 0 && (preview.errors ?? []).length === 0;
+  const shownColumns = dataset ? (dataset.columns ?? []).map((c) => c.name).filter((c) => preview?.rows.some((r) => r[c] !== undefined)) : [];
 
   return (
     <div className="w-full h-full px-3 py-2 space-y-4">
@@ -252,18 +252,18 @@ export default function DatabaseImportPage() {
             <span className="text-green-700">
               Ready: <strong>{preview.valid}</strong>
             </span>
-            <span className={preview.errors.length ? 'text-red-700' : 'text-gray-600'}>
-              Need fixing: <strong>{preview.errors.length}</strong>
+            <span className={(preview.errors ?? []).length ? 'text-red-700' : 'text-gray-600'}>
+              Need fixing: <strong>{(preview.errors ?? []).length}</strong>
             </span>
           </div>
-          {preview.unknownColumns.length > 0 && (
+          {(preview.unknownColumns ?? []).length > 0 && (
             <p className="text-xs text-yellow-800 bg-yellow-50 border border-yellow-200 rounded p-2">
-              These columns are not used and will be ignored: {preview.unknownColumns.join(', ')}
+              These columns are not used and will be ignored: {(preview.unknownColumns ?? []).join(', ')}
             </p>
           )}
           {shownColumns.length > 0 && (
             <div className="overflow-x-auto">
-              <p className="text-xs text-gray-500 mb-1">First {preview.rows.length} rows as they will be saved</p>
+              <p className="text-xs text-gray-500 mb-1">First {(preview.rows ?? []).length} rows as they will be saved</p>
               <table className="min-w-full text-xs border border-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
@@ -276,7 +276,7 @@ export default function DatabaseImportPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {preview.rows.map((r, i) => (
+                  {(preview.rows ?? []).map((r, i) => (
                     <tr key={i} className="border-t border-gray-100">
                       <td className="px-2 py-1 text-gray-500">{i + 2}</td>
                       {shownColumns.map((c) => (

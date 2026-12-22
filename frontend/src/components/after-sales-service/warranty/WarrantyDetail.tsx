@@ -83,7 +83,7 @@ export function WarrantyDetail({ id, initialAction }: { id: string; initialActio
           {w.voidReason && row('Void', w.voidReason)}
         </div>
       </div>
-      {w.exclusions && w.exclusions.length > 0 && <p className="text-sm bg-white border rounded-lg p-3"><b>Exclusions:</b> {w.exclusions.join(', ')}</p>}
+      {w.exclusions && (w.exclusions ?? []).length > 0 && <p className="text-sm bg-white border rounded-lg p-3"><b>Exclusions:</b> {(w.exclusions ?? []).join(', ')}</p>}
       <div className="bg-white border rounded-lg">
         <h2 className="font-semibold px-4 py-3 border-b">Claims</h2>
         <table className="min-w-full text-sm">

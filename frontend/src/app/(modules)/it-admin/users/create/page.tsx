@@ -58,7 +58,7 @@ export default function CreateUserPage() {
     if (!formData.role) newErrors.role = 'Role is required';
     if (!formData.joinDate) newErrors.joinDate = 'Join date is required';
     if (!formData.password) newErrors.password = 'Password is required';
-    if (formData.password.length < 8) newErrors.password = 'Password must be at least 8 characters';
+    if ((formData.password ?? []).length < 8) newErrors.password = 'Password must be at least 8 characters';
     if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = 'Passwords do not match';
 
     setErrors(newErrors);

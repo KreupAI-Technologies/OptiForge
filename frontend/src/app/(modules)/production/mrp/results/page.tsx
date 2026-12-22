@@ -117,7 +117,7 @@ export default function MRPResultsPage() {
             quantity: Number(o?.quantity ?? 0),
             uom: o?.uom ?? '',
             reason: `${o?.orderType ?? 'purchase'} order ${o?.orderNumber ?? ''} suggested by MRP`,
-            affectedWOs: Array.isArray(o?.demandSources) ? o.demandSources.map((d: any) => d?.sourceId).filter(Boolean) : [],
+            affectedWOs: Array.isArray(o?.demandSources) ? (o.demandSources ?? []).map((d: any) => d?.sourceId).filter(Boolean) : [],
             status: statusMap[o?.status] ?? 'pending',
             runId: o?.mrpRunId ?? null,
           } as ActionMessage;
@@ -300,7 +300,7 @@ export default function MRPResultsPage() {
             onClick={() =>
               exportToCsv(
                 `mrp-results-${currentRun.runNumber || 'all'}`,
-                filteredMessages.map((m) => ({ ...m, affectedWOs: m.affectedWOs.join(' ') })),
+                filteredMessages.map((m) => ({ ...m, affectedWOs: (m.affectedWOs ?? []).join(' ') })),
               )
             }
             className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
@@ -476,14 +476,14 @@ export default function MRPResultsPage() {
                   </div>
                   <p className="text-sm text-gray-600 mb-2">{message.reason}</p>
                   <div className="flex items-center gap-2 text-xs text-gray-500">
-                    <span>Qty: {message.quantity.toLocaleString()} {message.uom}</span>
+                    <span>Qty: {(message.quantity ?? 0).toLocaleString()} {message.uom}</span>
                     {message.suggestedDate !== '-' && (
                       <>
                         <span>Current: {message.currentDate}</span>
                         <span>Suggested: {message.suggestedDate}</span>
                       </>
                     )}
-                    <span>Affected WOs: {message.affectedWOs.length}</span>
+                    <span>Affected WOs: {(message.affectedWOs ?? []).length}</span>
                   </div>
                 </div>
                 <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
@@ -532,7 +532,7 @@ export default function MRPResultsPage() {
                 selectedActionMessage.messageType === 'cancel' ? 'Cancel Order' :
                 selectedActionMessage.messageType === 'create-order' ? 'Purchase Order' :
                 'Transfer',
-          priority: (selectedActionMessage.priority.charAt(0).toUpperCase() + selectedActionMessage.priority.slice(1)) as 'Critical' | 'High' | 'Medium' | 'Low',
+          priority: ((selectedActionMessage.priority ?? '').charAt(0).toUpperCase() + selectedActionMessage.priority.slice(1)) as 'Critical' | 'High' | 'Medium' | 'Low',
           materialCode: selectedActionMessage.materialCode,
           materialName: selectedActionMessage.materialName,
           quantity: selectedActionMessage.quantity,
@@ -540,7 +540,7 @@ export default function MRPResultsPage() {
           currentDate: selectedActionMessage.currentDate,
           suggestedDate: selectedActionMessage.suggestedDate,
           reason: selectedActionMessage.reason,
-          impact: `This action affects ${selectedActionMessage.affectedWOs.length} work order(s): ${selectedActionMessage.affectedWOs.join(', ')}`,
+          impact: `This action affects ${(selectedActionMessage.affectedWOs ?? []).length} work order(s): ${(selectedActionMessage.affectedWOs ?? []).join(', ')}`,
           affectedWorkOrders: selectedActionMessage.affectedWOs,
           currentStatus: selectedActionMessage.status
         } : null}
@@ -560,7 +560,7 @@ export default function MRPResultsPage() {
                 selectedActionMessage.messageType === 'cancel' ? 'Cancel Order' :
                 selectedActionMessage.messageType === 'create-order' ? 'Purchase Order' :
                 'Transfer',
-          priority: (selectedActionMessage.priority.charAt(0).toUpperCase() + selectedActionMessage.priority.slice(1)) as 'Critical' | 'High' | 'Medium' | 'Low',
+          priority: ((selectedActionMessage.priority ?? '').charAt(0).toUpperCase() + selectedActionMessage.priority.slice(1)) as 'Critical' | 'High' | 'Medium' | 'Low',
           materialCode: selectedActionMessage.materialCode,
           materialName: selectedActionMessage.materialName,
           quantity: selectedActionMessage.quantity,
@@ -568,7 +568,7 @@ export default function MRPResultsPage() {
           currentDate: selectedActionMessage.currentDate,
           suggestedDate: selectedActionMessage.suggestedDate,
           reason: selectedActionMessage.reason,
-          impact: `This action affects ${selectedActionMessage.affectedWOs.length} work order(s): ${selectedActionMessage.affectedWOs.join(', ')}`,
+          impact: `This action affects ${(selectedActionMessage.affectedWOs ?? []).length} work order(s): ${(selectedActionMessage.affectedWOs ?? []).join(', ')}`,
           affectedWorkOrders: selectedActionMessage.affectedWOs,
           currentStatus: selectedActionMessage.status
         } : null}
@@ -587,7 +587,7 @@ export default function MRPResultsPage() {
                 selectedActionMessage.messageType === 'cancel' ? 'Cancel Order' :
                 selectedActionMessage.messageType === 'create-order' ? 'Purchase Order' :
                 'Transfer',
-          priority: (selectedActionMessage.priority.charAt(0).toUpperCase() + selectedActionMessage.priority.slice(1)) as 'Critical' | 'High' | 'Medium' | 'Low',
+          priority: ((selectedActionMessage.priority ?? '').charAt(0).toUpperCase() + selectedActionMessage.priority.slice(1)) as 'Critical' | 'High' | 'Medium' | 'Low',
           materialCode: selectedActionMessage.materialCode,
           materialName: selectedActionMessage.materialName,
           quantity: selectedActionMessage.quantity,
@@ -595,7 +595,7 @@ export default function MRPResultsPage() {
           currentDate: selectedActionMessage.currentDate,
           suggestedDate: selectedActionMessage.suggestedDate,
           reason: selectedActionMessage.reason,
-          impact: `This action affects ${selectedActionMessage.affectedWOs.length} work order(s): ${selectedActionMessage.affectedWOs.join(', ')}`,
+          impact: `This action affects ${(selectedActionMessage.affectedWOs ?? []).length} work order(s): ${(selectedActionMessage.affectedWOs ?? []).join(', ')}`,
           affectedWorkOrders: selectedActionMessage.affectedWOs,
           currentStatus: selectedActionMessage.status
         } : null}

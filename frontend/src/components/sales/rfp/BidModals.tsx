@@ -42,7 +42,7 @@ export default function BidModal({
 }) {
   const { busy, error, setError, run } = useRun(onDone);
   const [prices, setPrices] = useState<Record<string, string>>(
-    Object.fromEntries(rfp.items.map((i) => [i.id, rfp.bidPrices?.[i.id] !== undefined ? String(rfp.bidPrices[i.id]) : ''])),
+    Object.fromEntries((rfp.items ?? []).map((i) => [i.id, rfp.bidPrices?.[i.id] !== undefined ? String(rfp.bidPrices[i.id]) : ''])),
   );
   const [validityDays, setValidityDays] = useState(String(rfp.proposalValidityDays ?? 30));
   const [date, setDate] = useState(today());
@@ -52,7 +52,7 @@ export default function BidModal({
   const [reason, setReason] = useState('');
   const [competitor, setCompetitor] = useState('');
   const subtitle = `${rfp.rfpNumber} · ${rfp.customerName}`;
-  const total = rfp.items.reduce((s, i) => s + (Number(prices[i.id]) || 0) * (Number(i.quantity) || 0), 0);
+  const total = (rfp.items ?? []).reduce((s, i) => s + (Number(prices[i.id]) || 0) * (Number(i.quantity) || 0), 0);
 
   if (action === 'submit') {
     return (
@@ -65,11 +65,11 @@ export default function BidModal({
         submitLabel="Submit bid"
         wide
         onSubmit={() => {
-          const missing = rfp.items.find((i) => prices[i.id] === '' || !(Number(prices[i.id]) >= 0));
+          const missing = (rfp.items ?? []).find((i) => prices[i.id] === '' || !(Number(prices[i.id]) >= 0));
           if (missing) return setError(`Give the bid price for ${missing.itemName}`);
           run(() =>
             RFPService.submitBid(rfp.id, {
-              prices: Object.fromEntries(rfp.items.map((i) => [i.id, Number(prices[i.id])])),
+              prices: Object.fromEntries((rfp.items ?? []).map((i) => [i.id, Number(prices[i.id])])),
               validityDays: Number(validityDays) || undefined,
               submittedDate: date,
               notes: notes || undefined,
@@ -88,7 +88,7 @@ export default function BidModal({
             </tr>
           </thead>
           <tbody>
-            {rfp.items.map((i) => (
+            {(rfp.items ?? []).map((i) => (
               <tr key={i.id} className="border-b last:border-0">
                 <td className="py-1">{i.itemName}</td>
                 <td className="py-1 text-right">

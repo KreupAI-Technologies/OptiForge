@@ -120,7 +120,7 @@ export default function ExceptionHandling() {
                       <div className="flex items-center gap-2 mb-1">
                         <h3 className="font-semibold text-gray-900">{(exception.exceptionType ?? exception.eventType).toUpperCase()}</h3>
                         <span className={`px-2 py-1 rounded text-xs font-medium ${severityColor(exception.severity)}`}>
-                          {exception.severity.toUpperCase()}
+                          {(exception.severity ?? '').toUpperCase()}
                         </span>
                       </div>
                       <p className="text-sm text-gray-600">
@@ -130,7 +130,7 @@ export default function ExceptionHandling() {
                     </div>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusColor(exception.exceptionStatus)}`}>
-                    {exception.exceptionStatus.toUpperCase()}
+                    {(exception.exceptionStatus ?? '').toUpperCase()}
                   </span>
                 </div>
 

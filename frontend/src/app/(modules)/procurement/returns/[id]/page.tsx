@@ -372,14 +372,14 @@ export default function PurchaseReturnDetailPage({ params }: { params: Promise<{
                   run(() =>
                     purchaseReturnService.vendorReceived(ret.id, {
                       receivedDate: received.receivedDate || undefined,
-                      reference: received.reference.trim() || undefined,
-                      remarks: received.remarks.trim() || undefined,
+                      reference: (received.reference ?? '').trim() || undefined,
+                      remarks: (received.remarks ?? '').trim() || undefined,
                     }),
                   )
                 else if (panel === 'complete')
                   run(() =>
                     purchaseReturnService.complete(ret.id, {
-                      creditNoteNumber: credit.creditNoteNumber.trim(),
+                      creditNoteNumber: (credit.creditNoteNumber ?? '').trim(),
                       creditNoteAmount: Number(credit.creditNoteAmount),
                       creditNoteDate: credit.creditNoteDate || undefined,
                     }),

@@ -132,9 +132,9 @@ export default function DiscountsPage() {
   }
 
   const filteredDiscounts = discounts.filter(discount => {
-    const matchesSearch = discount.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         discount.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         discount.category.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSearch = (discount.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (discount.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (discount.category ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     const matchesCategory = selectedCategory === 'all' || discount.category === selectedCategory
     return matchesSearch && matchesCategory
   })
@@ -184,7 +184,7 @@ export default function DiscountsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-blue-100">Avg Discount Rate</p>
-              <p className="text-3xl font-bold mt-1">{stats.avgDiscountRate.toFixed(1)}%</p>
+              <p className="text-3xl font-bold mt-1">{Number(stats.avgDiscountRate ?? 0).toFixed(1)}%</p>
               <p className="text-xs text-blue-100 mt-1">Across all products</p>
             </div>
             <Percent className="h-10 w-10 text-blue-200" />
@@ -252,7 +252,7 @@ export default function DiscountsPage() {
                   </div>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(discount.status)}`}>
-                  {discount.status.toUpperCase()}
+                  {(discount.status ?? '').toUpperCase()}
                 </span>
               </div>
 
@@ -266,7 +266,7 @@ export default function DiscountsPage() {
                   <p className="text-xs text-gray-600 mb-1">Value</p>
                   <p className="font-semibold text-gray-900">
                     {discount.type === 'percentage' ? `${discount.value}%` :
-                     discount.type === 'fixed' ? `₹${discount.value.toLocaleString('en-IN')}` :
+                     discount.type === 'fixed' ? `₹${(discount.value ?? 0).toLocaleString('en-IN')}` :
                      'See Details'}
                   </p>
                 </div>
@@ -329,7 +329,7 @@ export default function DiscountsPage() {
               {discount.maxDiscount && (
                 <div className="mb-2 p-3 bg-orange-50 rounded-lg">
                   <p className="text-xs text-orange-700 mb-1">Maximum Discount Cap</p>
-                  <p className="font-semibold text-orange-900">₹{discount.maxDiscount.toLocaleString('en-IN')}</p>
+                  <p className="font-semibold text-orange-900">₹{(discount.maxDiscount ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               )}
 
@@ -375,11 +375,11 @@ export default function DiscountsPage() {
           <DetailRows
             rows={[
               ['Type', viewing.type],
-              ['Value', viewing.type === 'percentage' ? `${viewing.value}%` : `₹${viewing.value.toLocaleString('en-IN')}`],
+              ['Value', viewing.type === 'percentage' ? `${viewing.value}%` : `₹${(viewing.value ?? 0).toLocaleString('en-IN')}`],
               ['Minimum quantity', viewing.minQuantity],
-              ['Minimum line value', viewing.minOrderValue ? `₹${viewing.minOrderValue.toLocaleString('en-IN')}` : ''],
-              ['Maximum discount', viewing.maxDiscount ? `₹${viewing.maxDiscount.toLocaleString('en-IN')}` : ''],
-              ['Products', viewing.applicableProducts.length ? viewing.applicableProducts.join(', ') : 'All products'],
+              ['Minimum line value', viewing.minOrderValue ? `₹${(viewing.minOrderValue ?? 0).toLocaleString('en-IN')}` : ''],
+              ['Maximum discount', viewing.maxDiscount ? `₹${(viewing.maxDiscount ?? 0).toLocaleString('en-IN')}` : ''],
+              ['Products', (viewing.applicableProducts ?? []).length ? (viewing.applicableProducts ?? []).join(', ') : 'All products'],
               ['Category', viewing.category],
               ['Valid', `${viewing.validFrom ? String(viewing.validFrom).slice(0, 10) : 'open'} to ${viewing.validTo ? String(viewing.validTo).slice(0, 10) : 'open'}`],
               ['Usage', `${viewing.usageCount}${viewing.usageLimit ? ` of ${viewing.usageLimit}` : ''}`],

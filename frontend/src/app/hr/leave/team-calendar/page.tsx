@@ -173,7 +173,7 @@ export default function TeamCalendarPage() {
           <div className="space-y-1">
             {leavesForDay.slice(0, 3).map(leave => (
               <div key={leave.id} className={`text-xs ${leave.leaveColor} text-white px-1 py-0.5 rounded truncate`} title={`${leave.employeeName} - ${leave.leaveType}`}>
-                {leave.employeeName.split(' ')[0]}
+                {(leave.employeeName ?? '').split(' ')[0]}
                 {leave.isHalfDay && <span className="ml-1">({leave.session === 'morning' ? 'AM' : 'PM'})</span>}
               </div>
             ))}

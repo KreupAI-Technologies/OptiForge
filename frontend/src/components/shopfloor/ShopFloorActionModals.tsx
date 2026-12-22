@@ -82,7 +82,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
       newErrors.alertType = 'Alert type is required'
     }
 
-    if (!formData.description || formData.description.trim().length < 10) {
+    if (!formData.description || (formData.description ?? '').trim().length < 10) {
       newErrors.description = 'Description must be at least 10 characters'
     }
 
@@ -284,7 +284,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
                     <p className="text-red-500 text-sm">{errors.description}</p>
                   )}
                 </div>
-                <span className="text-sm text-gray-500">{formData.description.length} / min 10 chars</span>
+                <span className="text-sm text-gray-500">{(formData.description ?? []).length} / min 10 chars</span>
               </div>
             </div>
 
@@ -525,7 +525,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
       newErrors.requestType = 'Request type is required'
     }
 
-    if (!formData.description || formData.description.trim().length < 5) {
+    if (!formData.description || (formData.description ?? '').trim().length < 5) {
       newErrors.description = 'Description must be at least 5 characters'
     }
 
@@ -935,7 +935,7 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
     setFormData(prev => ({
       ...prev,
       immediateActions: prev.immediateActions.includes(action)
-        ? prev.immediateActions.filter(a => a !== action)
+        ? (prev.immediateActions ?? []).filter(a => a !== action)
         : [...prev.immediateActions, action],
     }))
   }
@@ -1154,11 +1154,11 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
                       {new Date(formData.startTime).toLocaleString()}
                     </span>
                   </div>
-                  {formData.immediateActions.length > 0 && (
+                  {(formData.immediateActions ?? []).length > 0 && (
                     <div className="flex justify-between">
                       <span className="text-gray-600">Actions Taken:</span>
                       <span className="font-semibold text-gray-900">
-                        {formData.immediateActions.length}
+                        {(formData.immediateActions ?? []).length}
                       </span>
                     </div>
                   )}

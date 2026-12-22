@@ -73,9 +73,9 @@ export default function LeaveApprovalsPage() {
     return applications.filter(app => {
       const matchesSearch =
         app.employeeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        app.leaveTypeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        app.reason.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        app.id.toLowerCase().includes(searchTerm.toLowerCase());
+        (app.leaveTypeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (app.reason ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (app.id ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesLeaveType = filterLeaveType === 'all' || app.leaveTypeCode === filterLeaveType;
 

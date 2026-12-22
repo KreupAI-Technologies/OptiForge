@@ -86,9 +86,9 @@ export default function MaterialConsumptionPage() {
 
  const filteredConsumptions = mockConsumptions.filter((consumption) => {
   const matchesSearch =
-   consumption.materialName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   consumption.materialCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-   consumption.projectName.toLowerCase().includes(searchQuery.toLowerCase());
+   (consumption.materialName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (consumption.materialCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+   (consumption.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
   const matchesStatus = filterStatus === 'all' || consumption.status === filterStatus;
   const matchesProject = filterProject === 'all' || consumption.projectId === filterProject;
   return matchesSearch && matchesStatus && matchesProject;
@@ -520,12 +520,12 @@ export default function MaterialConsumptionPage() {
            {consumption.variance > 0 ? '+' : ''}{consumption.variance} {consumption.unit}
           </div>
           <div className={`text-xs ${getVarianceColor(consumption.variance)}`}>
-           ({consumption.variancePercent > 0 ? '+' : ''}{consumption.variancePercent.toFixed(2)}%)
+           ({consumption.variancePercent > 0 ? '+' : ''}{Number(consumption.variancePercent ?? 0).toFixed(2)}%)
           </div>
          </td>
          <td className="px-4 py-4 text-right">
           <div className="text-sm font-medium text-gray-900">
-           ₹{consumption.totalCost.toLocaleString('en-IN')}
+           ₹{(consumption.totalCost ?? 0).toLocaleString('en-IN')}
           </div>
           <div className="text-xs text-gray-500">
            @ ₹{consumption.unitCost}/{consumption.unit}

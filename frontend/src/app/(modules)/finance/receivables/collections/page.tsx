@@ -99,7 +99,7 @@ export default function CollectionsPage() {
       await FinanceService.createCollectionActivity({
         receivableId: activityForm.receivableId,
         activityType: activityForm.activityType,
-        notes: activityForm.notes.trim(),
+        notes: (activityForm.notes ?? '').trim(),
         followUpDate: activityForm.followUpDate || undefined,
         outcome: activityForm.outcome || undefined,
       });
@@ -204,9 +204,9 @@ export default function CollectionsPage() {
   };
 
   const filteredCollections = collections.filter(collection => {
-    const matchesSearch = collection.collectionNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      collection.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (collection.invoiceNumber && collection.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesSearch = (collection.collectionNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (collection.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (collection.invoiceNumber && (collection.invoiceNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesStatus = statusFilter === 'all' || collection.status === statusFilter;
     const matchesMethod = methodFilter === 'all' || collection.paymentMethod === methodFilter;
     return matchesSearch && matchesStatus && matchesMethod;
@@ -459,9 +459,9 @@ export default function CollectionsPage() {
                         )}
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap text-right">
-                        <div className="text-sm font-bold text-gray-900">₹{collection.netCollection.toLocaleString()}</div>
+                        <div className="text-sm font-bold text-gray-900">₹{(collection.netCollection ?? 0).toLocaleString()}</div>
                         {collection.tdsDeducted > 0 && (
-                          <div className="text-xs text-gray-500">TDS: ₹{collection.tdsDeducted.toLocaleString()}</div>
+                          <div className="text-xs text-gray-500">TDS: ₹{(collection.tdsDeducted ?? 0).toLocaleString()}</div>
                         )}
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap text-center">

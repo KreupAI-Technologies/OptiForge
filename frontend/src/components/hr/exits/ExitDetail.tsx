@@ -145,7 +145,7 @@ export default function ExitDetail({
             <p className="text-xs text-gray-500">Clearance starts when the resignation is accepted.</p>
           ) : (
             <>
-              <p className="text-xs text-gray-500">{c.clearanceNumber} · {c.status.replace('_', ' ')}{c.allClearedAt ? ` · all cleared ${day(c.allClearedAt)}` : ''}</p>
+              <p className="text-xs text-gray-500">{c.clearanceNumber} · {(c.status ?? '').replace('_', ' ')}{c.allClearedAt ? ` · all cleared ${day(c.allClearedAt)}` : ''}</p>
               {depts.map((d) => {
                 const k = DEPT_KEY[d];
                 const cleared = (c as any)[`${k}Clearance`] as boolean;
@@ -179,7 +179,7 @@ export default function ExitDetail({
                       ))}
                     </ul>
                     {!cleared && c.status === 'in_progress' && d === newItem.department && (
-                      <form className="flex gap-1 mt-2" onSubmit={(e) => { e.preventDefault(); if (newItem.itemName.trim()) run(() => api.addClearanceItem(x.id, { department: d, itemName: newItem.itemName.trim() })).then(() => setNewItem({ ...newItem, itemName: '' })); }}>
+                      <form className="flex gap-1 mt-2" onSubmit={(e) => { e.preventDefault(); if ((newItem.itemName ?? '').trim()) run(() => api.addClearanceItem(x.id, { department: d, itemName: (newItem.itemName ?? '').trim() })).then(() => setNewItem({ ...newItem, itemName: '' })); }}>
                         <input className={`${input} py-1 text-xs`} placeholder={`Add a ${d} item`} value={newItem.itemName} onChange={(e) => setNewItem({ ...newItem, itemName: e.target.value })} />
                         <button type="submit" className={secondary}>Add</button>
                       </form>
@@ -197,7 +197,7 @@ export default function ExitDetail({
                   <ul className="space-y-1">
                     {(c.assetReturns ?? []).map((a) => (
                       <li key={a.id} className="text-xs flex items-center gap-2">
-                        <span className="flex-1">{a.assetName}{a.assetTag ? ` (${a.assetTag})` : ''} — <Badge value={a.status.replace('_', ' ')} />{Number(a.recoveryAmount) ? ` recover ${money(a.recoveryAmount)}` : ''}</span>
+                        <span className="flex-1">{a.assetName}{a.assetTag ? ` (${a.assetTag})` : ''} — <Badge value={(a.status ?? '').replace('_', ' ')} />{Number(a.recoveryAmount) ? ` recover ${money(a.recoveryAmount)}` : ''}</span>
                         {a.status === 'pending' && !c.itClearance && (
                           <>
                             <button disabled={busy} className="text-green-700 hover:underline" onClick={() => run(() => api.recordAsset(x.id, a.id, { status: 'returned' }))}>Returned</button>
@@ -209,7 +209,7 @@ export default function ExitDetail({
                     ))}
                   </ul>
                   {!c.itClearance && c.status === 'in_progress' && (
-                    <form className="flex gap-1 mt-2" onSubmit={(e) => { e.preventDefault(); if (newAsset.assetName.trim()) run(() => api.addAsset(x.id, { ...newAsset, assetName: newAsset.assetName.trim(), assetTag: newAsset.assetTag || undefined })).then(() => setNewAsset({ ...newAsset, assetName: '', assetTag: '' })); }}>
+                    <form className="flex gap-1 mt-2" onSubmit={(e) => { e.preventDefault(); if ((newAsset.assetName ?? '').trim()) run(() => api.addAsset(x.id, { ...newAsset, assetName: (newAsset.assetName ?? '').trim(), assetTag: newAsset.assetTag || undefined })).then(() => setNewAsset({ ...newAsset, assetName: '', assetTag: '' })); }}>
                       <select className={`${input} py-1 text-xs w-28`} value={newAsset.assetType} onChange={(e) => setNewAsset({ ...newAsset, assetType: e.target.value })}>
                         {['laptop', 'mobile', 'id_card', 'access_card', 'keys', 'vehicle', 'other'].map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
                       </select>
@@ -266,7 +266,7 @@ export default function ExitDetail({
         <div className="space-y-2 text-sm">
           {s ? (
             <>
-              <p className="text-xs text-gray-600">{s.settlementNumber} · <Badge value={s.status.replace('_', ' ')} />{s.calculatedBy ? ` · calculated by ${s.calculatedBy}` : ''}{s.approvedBy ? ` · approved by ${s.approvedBy}` : ''}</p>
+              <p className="text-xs text-gray-600">{s.settlementNumber} · <Badge value={(s.status ?? '').replace('_', ' ')} />{s.calculatedBy ? ` · calculated by ${s.calculatedBy}` : ''}{s.approvedBy ? ` · approved by ${s.approvedBy}` : ''}</p>
               <table className="w-full text-xs">
                 <tbody className="divide-y">
                   <tr><td>Salary ({s.otherEarningsDetails?.salaryDays ?? '—'} of {s.otherEarningsDetails?.daysInMonth ?? '—'} days)</td><td className="text-right">{money(s.salaryDue)}</td></tr>
@@ -300,7 +300,7 @@ export default function ExitDetail({
       {tab === 'documents' && (
         <div className="space-y-2 text-sm">
           <ul className="space-y-1">
-            {x.exitDocuments.map((d) => (
+            {(x.exitDocuments ?? []).map((d) => (
               <li key={d.id} className="flex items-center gap-2 text-xs">
                 <span className="flex-1">{d.documentName} · {d.documentNumber} · issued {day(d.generatedAt)}{d.deliveredAt ? ` · delivered by ${d.deliveryMode?.replace('_', ' ')}` : ''}</span>
                 <button className="text-blue-600 hover:underline flex items-center gap-1" onClick={() => api.documentData(x.id, d.id).then(printExitDocument).catch((e) => setError(errText(e)))}>

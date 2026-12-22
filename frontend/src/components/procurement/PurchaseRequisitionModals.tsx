@@ -1080,23 +1080,23 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
             <div className="bg-white p-3 rounded-lg border border-gray-200 space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-gray-600">Subtotal</span>
-                <span className="font-medium">${totals.subtotal.toFixed(2)}</span>
+                <span className="font-medium">${Number(totals.subtotal ?? 0).toFixed(2)}</span>
               </div>
               {parseFloat(discountPercent) > 0 && (
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Discount ({discountPercent}%)</span>
-                  <span className="font-medium text-green-600">-${totals.discount.toFixed(2)}</span>
+                  <span className="font-medium text-green-600">-${Number(totals.discount ?? 0).toFixed(2)}</span>
                 </div>
               )}
               {includeTax && (
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Tax ({taxRate}%)</span>
-                  <span className="font-medium">${totals.tax.toFixed(2)}</span>
+                  <span className="font-medium">${Number(totals.tax ?? 0).toFixed(2)}</span>
                 </div>
               )}
               <div className="border-t pt-2 flex items-center justify-between">
                 <span className="font-semibold text-gray-900">Total Amount</span>
-                <span className="text-xl font-bold text-purple-600">${totals.total.toFixed(2)}</span>
+                <span className="text-xl font-bold text-purple-600">${Number(totals.total ?? 0).toFixed(2)}</span>
               </div>
             </div>
           </div>

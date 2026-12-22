@@ -134,7 +134,7 @@ export const ViewInspectionModal: React.FC<ViewInspectionModalProps> = ({ isOpen
                   <p className="text-xs text-gray-600">Inspection Type</p>
                 </div>
                 <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${getTypeColor(inspection.inspectionType)}`}>
-                  {inspection.inspectionType.toUpperCase().replace('-', ' ')}
+                  {(inspection.inspectionType ?? '').toUpperCase().replace('-', ' ')}
                 </span>
               </div>
 
@@ -184,7 +184,7 @@ export const ViewInspectionModal: React.FC<ViewInspectionModalProps> = ({ isOpen
           </div>
 
           {/* Defect Categories Breakdown */}
-          {inspection.defectCategories && inspection.defectCategories.length > 0 && (
+          {inspection.defectCategories && (inspection.defectCategories ?? []).length > 0 && (
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Defect Categories</h3>
               <div className="border border-gray-200 rounded-lg overflow-hidden">
@@ -203,14 +203,14 @@ export const ViewInspectionModal: React.FC<ViewInspectionModalProps> = ({ isOpen
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {inspection.defectCategories.map((defect) => (
+                    {(inspection.defectCategories ?? []).map((defect) => (
                       <tr key={defect.id} className="hover:bg-gray-50">
                         <td className="px-4 py-3 text-sm text-gray-900">{defect.category}</td>
                         <td className="px-4 py-3 text-sm font-semibold text-gray-900">{defect.count}</td>
                         <td className="px-4 py-3">
                           {defect.severity && (
                             <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getSeverityColor(defect.severity)}`}>
-                              {defect.severity.toUpperCase()}
+                              {(defect.severity ?? '').toUpperCase()}
                             </span>
                           )}
                         </td>

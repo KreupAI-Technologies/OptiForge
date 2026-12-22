@@ -174,10 +174,10 @@ export default function TroubleshootingPage() {
       category: g.category,
       difficulty: g.difficulty,
       timeEstimate: g.timeEstimate ? String(g.timeEstimate) : '',
-      symptoms: g.symptoms.join('\n'),
-      causes: g.causes.join('\n'),
-      steps: g.solutions.join('\n'),
-      relatedProducts: g.relatedProducts.join(', '),
+      symptoms: (g.symptoms ?? []).join('\n'),
+      causes: (g.causes ?? []).join('\n'),
+      steps: (g.solutions ?? []).join('\n'),
+      relatedProducts: (g.relatedProducts ?? []).join(', '),
       requiresService: g.requiresService,
     });
     setFormError(null);
@@ -188,19 +188,19 @@ export default function TroubleshootingPage() {
     e.preventDefault();
     const symptoms = lines(form.symptoms);
     const steps = lines(form.steps);
-    if (form.title.trim().length < 3) return setFormError('The title needs at least 3 characters.');
+    if ((form.title ?? '').trim().length < 3) return setFormError('The title needs at least 3 characters.');
     if (!symptoms.length) return setFormError('List at least one symptom.');
     if (!steps.length) return setFormError('List at least one solution step.');
     const minutes = parseInt(form.timeEstimate, 10);
     const body = {
-      title: form.title.trim(),
-      category: form.category.trim() || 'General',
+      title: (form.title ?? '').trim(),
+      category: (form.category ?? '').trim() || 'General',
       difficulty: form.difficulty,
       timeEstimateMinutes: Number.isFinite(minutes) && minutes >= 0 ? minutes : undefined,
       symptoms,
       causes: lines(form.causes),
       steps,
-      relatedProducts: form.relatedProducts.split(',').map((p) => p.trim()).filter(Boolean),
+      relatedProducts: (form.relatedProducts ?? '').split(',').map((p) => p.trim()).filter(Boolean),
       requiresService: form.requiresService,
     };
     setSaving(true);
@@ -228,8 +228,8 @@ export default function TroubleshootingPage() {
 
   const filteredGuides = useMemo(() => {
     const filtered = guides.filter(guide => {
-      const matchesSearch = guide.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        guide.symptoms.some(s => s.toLowerCase().includes(searchTerm.toLowerCase()));
+      const matchesSearch = (guide.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (guide.symptoms ?? []).some(s => s.toLowerCase().includes(searchTerm.toLowerCase()));
       const matchesCategory = selectedCategory === 'all' || guide.category === selectedCategory;
       const matchesDifficulty = selectedDifficulty === 'all' || guide.difficulty === selectedDifficulty;
       return matchesSearch && matchesCategory && matchesDifficulty;
@@ -418,7 +418,7 @@ export default function TroubleshootingPage() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-semibold text-gray-900">{guide.title}</h3>
                   <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${getDifficultyColor(guide.difficulty)}`}>
-                    {guide.difficulty.toUpperCase()}
+                    {(guide.difficulty ?? '').toUpperCase()}
                   </span>
                   {guide.requiresService && (
                     <span className="bg-red-100 text-red-700 text-xs font-medium px-2 py-1 rounded">May Need Service</span>
@@ -456,7 +456,7 @@ export default function TroubleshootingPage() {
                     Common Symptoms
                   </h4>
                   <ul className="space-y-2">
-                    {guide.symptoms.map((symptom, idx) => (
+                    {(guide.symptoms ?? []).map((symptom, idx) => (
                       <li key={idx} className="text-sm text-gray-700 flex items-start gap-2">
                         <span className="text-yellow-600 mt-1">•</span>
                         {symptom}
@@ -471,7 +471,7 @@ export default function TroubleshootingPage() {
                     Possible Causes
                   </h4>
                   <ul className="space-y-2">
-                    {guide.causes.map((cause, idx) => (
+                    {(guide.causes ?? []).map((cause, idx) => (
                       <li key={idx} className="text-sm text-gray-700 flex items-start gap-2">
                         <span className="text-blue-600 mt-1">•</span>
                         {cause}
@@ -486,7 +486,7 @@ export default function TroubleshootingPage() {
                     Step-by-Step Solutions
                   </h4>
                   <ol className="space-y-2">
-                    {guide.solutions.map((solution, idx) => (
+                    {(guide.solutions ?? []).map((solution, idx) => (
                       <li key={idx} className="text-sm text-gray-700 flex items-start gap-3">
                         <span className="bg-emerald-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs flex-shrink-0">{idx + 1}</span>
                         <span>{solution}</span>
@@ -498,7 +498,7 @@ export default function TroubleshootingPage() {
                 <div className="bg-white rounded-lg border border-gray-200 p-3">
                   <p className="text-sm text-gray-600 mb-2"><strong>Related Products:</strong></p>
                   <div className="flex flex-wrap gap-2">
-                    {guide.relatedProducts.map(product => (
+                    {(guide.relatedProducts ?? []).map(product => (
                       <span key={product} className="bg-gray-200 text-gray-800 text-xs font-medium px-3 py-1 rounded">
                         {product}
                       </span>

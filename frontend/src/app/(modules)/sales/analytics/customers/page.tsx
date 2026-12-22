@@ -212,7 +212,7 @@ export default function CustomersAnalyticsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-yellow-100">Avg Satisfaction</p>
-              <p className="text-3xl font-bold mt-1">{stats.avgSatisfaction.toFixed(1)}</p>
+              <p className="text-3xl font-bold mt-1">{Number(stats.avgSatisfaction ?? 0).toFixed(1)}</p>
               <p className="text-xs text-yellow-100 mt-1">Out of 5.0</p>
             </div>
             <Star className="h-10 w-10 text-yellow-200" />
@@ -223,7 +223,7 @@ export default function CustomersAnalyticsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-pink-100">Reorder Rate</p>
-              <p className="text-3xl font-bold mt-1">{stats.avgReorderRate.toFixed(0)}%</p>
+              <p className="text-3xl font-bold mt-1">{Number(stats.avgReorderRate ?? 0).toFixed(0)}%</p>
               <p className="text-xs text-pink-100 mt-1">Avg repeat rate</p>
             </div>
             <ShoppingCart className="h-10 w-10 text-pink-200" />
@@ -298,7 +298,7 @@ export default function CustomersAnalyticsPage() {
                   </div>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(customer.type)}`}>
-                  {customer.type.toUpperCase()}
+                  {(customer.type ?? '').toUpperCase()}
                 </span>
               </div>
 

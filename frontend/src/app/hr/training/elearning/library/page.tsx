@@ -96,8 +96,8 @@ export default function ELearningLibraryPage() {
 
   const filteredCourses = useMemo(() => {
     return mockCourses.filter(course => {
-      const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           course.description.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (course.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (course.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || course.category === selectedCategory;
       const matchesLevel = selectedLevel === 'all' || course.level === selectedLevel;
       return matchesSearch && matchesCategory && matchesLevel;
@@ -297,7 +297,7 @@ export default function ELearningLibraryPage() {
               <div className="space-y-2 mb-2">
                 <div className="flex items-center gap-2">
                   <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getCategoryColor(course.category)}`}>
-                    {course.category.replace('_', ' ').toUpperCase()}
+                    {(course.category ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                   <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getLevelBadge(course.level).color}`}>
                     {getLevelBadge(course.level).label}

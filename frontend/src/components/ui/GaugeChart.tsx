@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { lookup } from '@/lib/lookup';
 
 export interface GaugeChartProps {
   value: number
@@ -72,7 +73,7 @@ export const GaugeChart: React.FC<GaugeChartProps> = ({
     purple: { stroke: 'stroke-purple-600', text: 'text-purple-600' }
   }
 
-  const config = sizeConfig[size]
+  const config = lookup(sizeConfig, size)
   const colors = colorClasses[currentColor]
 
   const radius = (config.size - config.strokeWidth) / 2

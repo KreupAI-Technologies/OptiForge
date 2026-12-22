@@ -143,7 +143,7 @@ export default function SalesAnalyticsPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                {data.monthly.map((row) => {
+                {(data.monthly ?? []).map((row) => {
                   const v = trendValue(row);
                   return (
                     <div key={`${row.year}-${row.month}`} className="flex items-center gap-3">
@@ -168,7 +168,7 @@ export default function SalesAnalyticsPage() {
                 Deal size ({data.metrics.deals.value} deals won)
               </h2>
               <div className="space-y-2">
-                {data.dealSizes.map((band, i) => (
+                {(data.dealSizes ?? []).map((band, i) => (
                   <div key={band.range}>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="font-medium text-gray-900">{band.range}</span>
@@ -190,14 +190,14 @@ export default function SalesAnalyticsPage() {
               <Users className="w-5 h-5" />
               Sales team ({data.period.label})
             </h2>
-            {data.team.length === 0 ? (
+            {(data.team ?? []).length === 0 ? (
               <p className="text-sm text-gray-500">
                 No salespeople yet. Add them under <Link className="text-blue-600 underline" href="/crm/settings/teams">sales teams</Link>; leads count for
                 a person when their Assigned To is that person.
               </p>
             ) : (
               <div className="space-y-2">
-                {data.team.map((rep) => (
+                {(data.team ?? []).map((rep) => (
                   <div key={rep.id} className="p-3 rounded-lg border border-gray-100 bg-gray-50">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
@@ -241,11 +241,11 @@ export default function SalesAnalyticsPage() {
               Revenue by product interest
             </h2>
             <p className="text-xs text-gray-500 mb-3">A deal interested in several products splits its value evenly between them.</p>
-            {data.productMix.length === 0 ? (
+            {(data.productMix ?? []).length === 0 ? (
               <p className="text-sm text-gray-500">No deals won in this period.</p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-                {data.productMix.map((p) => (
+                {(data.productMix ?? []).map((p) => (
                   <div key={p.product} className="p-3 bg-blue-50 rounded-lg border border-blue-100">
                     <h3 className="font-semibold text-gray-900 mb-1">{p.product}</h3>
                     <div className="text-xl font-bold text-blue-900">{inr(p.revenue)}</div>

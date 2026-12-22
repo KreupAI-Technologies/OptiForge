@@ -137,7 +137,7 @@ export default function TaxReportsPage() {
 
   const handleDownloadAll = () => {
     exportToCsv('tax-returns', taxReturns.map((r) => ({
-      kind: r.source.toUpperCase(),
+      kind: (r.source ?? '').toUpperCase(),
       returnType: r.returnType,
       period: r.period,
       dueDate: r.dueDate,
@@ -377,7 +377,7 @@ export default function TaxReportsPage() {
                     <div className="flex items-center gap-3">
                       <span className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium border ${getStatusColor(taxReturn.status)}`}>
                         {getStatusIcon(taxReturn.status)}
-                        {taxReturn.status.replace('_', ' ').toUpperCase()}
+                        {(taxReturn.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
                   </div>

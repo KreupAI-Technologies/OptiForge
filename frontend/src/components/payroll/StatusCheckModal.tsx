@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { X, CheckCircle, Clock, AlertCircle, RefreshCw, FileText } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 interface StatusHistoryItem {
   status: string;
@@ -98,7 +99,7 @@ export default function StatusCheckModal({
     }
   };
 
-  const config = statusConfig[status];
+  const config = lookup(statusConfig, status);
   const Icon = config.icon;
 
   return (
@@ -189,7 +190,7 @@ export default function StatusCheckModal({
                     }`} />
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1">
-                        <p className="font-semibold text-gray-900">{item.status.toUpperCase()}</p>
+                        <p className="font-semibold text-gray-900">{(item.status ?? '').toUpperCase()}</p>
                         <p className="text-sm text-gray-500">
                           {new Date(item.timestamp).toLocaleString('en-IN')}
                         </p>

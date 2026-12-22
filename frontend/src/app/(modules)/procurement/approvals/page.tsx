@@ -186,9 +186,9 @@ export default function ApprovalsPage() {
     const matchesStatus = selectedStatus === 'all' || request.status === selectedStatus
     const matchesType = selectedType === 'all' || request.documentType === selectedType
     const matchesPriority = selectedPriority === 'all' || request.priority === selectedPriority
-    const matchesSearch = request.documentNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.requestedBy.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSearch = (request.documentNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (request.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (request.requestedBy ?? '').toLowerCase().includes(searchTerm.toLowerCase())
 
     return matchesTab && matchesStatus && matchesType && matchesPriority && matchesSearch
   })
@@ -515,7 +515,7 @@ export default function ApprovalsPage() {
                         {request.amount > 0 && (
                           <span className="flex items-center gap-1 font-medium text-gray-700">
                             <DollarSign className="h-3 w-3" />
-                            {request.currency} {request.amount.toLocaleString()}
+                            {request.currency} {(request.amount ?? 0).toLocaleString()}
                           </span>
                         )}
                       </div>
@@ -543,7 +543,7 @@ export default function ApprovalsPage() {
                   {/* Approval Chain */}
                   <div className="ml-14">
                     <div className="flex items-center gap-2">
-                      {request.approvalHistory.map((history, index) => (
+                      {(request.approvalHistory ?? []).map((history, index) => (
                         <div key={index} className="flex items-center">
                           <div className="flex items-center gap-2">
                             <div className={`p-1.5 rounded-full ${history.action === 'approved' ? 'bg-green-100' :
@@ -562,14 +562,14 @@ export default function ApprovalsPage() {
                               <p className="text-gray-500">{history.date}</p>
                             </div>
                           </div>
-                          {index < request.approvalHistory.length - 1 && (
+                          {index < (request.approvalHistory ?? []).length - 1 && (
                             <ChevronRight className="h-4 w-4 text-gray-400 mx-2" />
                           )}
                         </div>
                       ))}
                       {request.status === 'pending' && (
                         <>
-                          {request.approvalHistory.length > 0 && (
+                          {(request.approvalHistory ?? []).length > 0 && (
                             <ChevronRight className="h-4 w-4 text-gray-400 mx-2" />
                           )}
                           <div className="flex items-center gap-2">
@@ -585,16 +585,16 @@ export default function ApprovalsPage() {
                           </div>
                         </>
                       )}
-                      {request.nextApprovers.length > 0 && (
+                      {(request.nextApprovers ?? []).length > 0 && (
                         <>
                           <ChevronRight className="h-4 w-4 text-gray-400 mx-2" />
                           <div className="flex items-center gap-1">
-                            {request.nextApprovers.map((approver, index) => (
+                            {(request.nextApprovers ?? []).map((approver, index) => (
                               <div key={index} className="flex items-center">
                                 <div className="p-1.5 rounded-full bg-gray-100">
                                   <User className="h-4 w-4 text-gray-400" />
                                 </div>
-                                {index < request.nextApprovers.length - 1 && (
+                                {index < (request.nextApprovers ?? []).length - 1 && (
                                   <ChevronRight className="h-3 w-3 text-gray-400 mx-1" />
                                 )}
                               </div>

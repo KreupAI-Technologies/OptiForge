@@ -159,8 +159,8 @@ export default function AllocationMatrixPage() {
   const [selectedResourceForWorkload, setSelectedResourceForWorkload] = useState<Resource | null>(null);
 
   const filteredResources = resources.filter(r =>
-    r.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    r.role.toLowerCase().includes(searchTerm.toLowerCase())
+    (r.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (r.role ?? '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const calculateResourceCost = (resource: Resource, hours: number) => {
@@ -234,7 +234,7 @@ export default function AllocationMatrixPage() {
   // Handler functions for all modals
   const handleAllocate = (data: any) => {
     const match = resources.find(
-      (r) => r.name.toLowerCase() === String(data?.resource ?? '').toLowerCase()
+      (r) => (r.name ?? '').toLowerCase() === String(data?.resource ?? '').toLowerCase()
     );
     runAction(
       () =>
@@ -268,7 +268,7 @@ export default function AllocationMatrixPage() {
   const handleReassign = (data: any) => {
     if (!selectedAllocation) return;
     const match = resources.find(
-      (r) => r.name.toLowerCase() === String(data?.newResource ?? '').toLowerCase()
+      (r) => (r.name ?? '').toLowerCase() === String(data?.newResource ?? '').toLowerCase()
     );
     runAction(
       () =>
@@ -294,7 +294,7 @@ export default function AllocationMatrixPage() {
     runAction(
       async () => {
         for (const name of names) {
-          const match = resources.find((r) => r.name.toLowerCase() === name.toLowerCase());
+          const match = resources.find((r) => (r.name ?? '').toLowerCase() === name.toLowerCase());
           await projectManagementService.createResourceAllocation({
             resourceId: match ? match.id : name,
             resourceName: match ? match.name : name,
@@ -490,7 +490,7 @@ export default function AllocationMatrixPage() {
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold">
-                            {resource.name.split(' ').map(n => n[0]).join('')}
+                            {(resource.name ?? '').split(' ').map(n => n[0]).join('')}
                           </div>
                           <p className="font-medium text-gray-900">{resource.name}</p>
                         </div>
@@ -500,7 +500,7 @@ export default function AllocationMatrixPage() {
                       </td>
                       <td className="px-3 py-2">
                         <div className="flex flex-wrap gap-1">
-                          {resource.skills.map((skill, idx) => (
+                          {(resource.skills ?? []).map((skill, idx) => (
                             <span key={idx} className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
                               {skill}
                             </span>

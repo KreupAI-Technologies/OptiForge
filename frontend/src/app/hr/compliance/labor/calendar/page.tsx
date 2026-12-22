@@ -279,10 +279,10 @@ export default function Page() {
                   <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-lg font-bold text-gray-900">{deadline.title}</h3>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 ${statusColors[deadline.status]}`}>
-                      {deadline.status.replace('_', ' ').toUpperCase()}
+                      {(deadline.status ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[deadline.priority]}`}>
-                      {deadline.priority.toUpperCase()}
+                      {(deadline.priority ?? '').toUpperCase()}
                     </span>
                   </div>
                   <p className="text-sm text-gray-700 font-medium mb-1">{deadline.act}</p>
@@ -299,7 +299,7 @@ export default function Page() {
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 uppercase font-medium mb-1">Frequency</p>
-                  <p className="text-sm font-bold text-gray-900 capitalize">{deadline.frequency.replace('_', ' ')}</p>
+                  <p className="text-sm font-bold text-gray-900 capitalize">{(deadline.frequency ?? '').replace('_', ' ')}</p>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 uppercase font-medium mb-1">Responsibility</p>

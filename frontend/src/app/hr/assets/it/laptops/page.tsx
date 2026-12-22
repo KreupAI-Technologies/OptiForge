@@ -232,16 +232,16 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[laptop.status]}`}>
-                    {laptop.status.charAt(0).toUpperCase() + laptop.status.slice(1)}
+                    {(laptop.status ?? '').charAt(0).toUpperCase() + laptop.status.slice(1)}
                   </span>
                   <span className={`font-semibold ${conditionColors[laptop.condition]}`}>
-                    {laptop.condition.charAt(0).toUpperCase() + laptop.condition.slice(1)} Condition
+                    {(laptop.condition ?? '').charAt(0).toUpperCase() + laptop.condition.slice(1)} Condition
                   </span>
                 </div>
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Cost</p>
-                <p className="text-2xl font-bold text-blue-600">₹{laptop.cost.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-blue-600">₹{(laptop.cost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 

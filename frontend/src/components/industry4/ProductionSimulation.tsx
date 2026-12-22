@@ -585,9 +585,9 @@ export function ProductionSimulation({
                     <AlertTriangle className="w-5 h-5" />
                     Identified Bottlenecks
                   </h4>
-                  {results.bottlenecks.length > 0 ? (
+                  {(results.bottlenecks ?? []).length > 0 ? (
                     <ul className="space-y-2">
-                      {results.bottlenecks.map((item, i) => (
+                      {(results.bottlenecks ?? []).map((item, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-red-700">
                           <ArrowRight className="w-4 h-4 mt-0.5 flex-shrink-0" />
                           {item}
@@ -605,9 +605,9 @@ export function ProductionSimulation({
                     <CheckCircle className="w-5 h-5" />
                     Recommendations
                   </h4>
-                  {results.recommendations.length > 0 ? (
+                  {(results.recommendations ?? []).length > 0 ? (
                     <ul className="space-y-2">
-                      {results.recommendations.map((item, i) => (
+                      {(results.recommendations ?? []).map((item, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-green-700">
                           <ArrowRight className="w-4 h-4 mt-0.5 flex-shrink-0" />
                           {item}

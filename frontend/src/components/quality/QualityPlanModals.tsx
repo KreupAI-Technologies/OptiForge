@@ -487,7 +487,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
   );
 
   const [acceptanceCriteria, setAcceptanceCriteria] = useState<string[]>(
-    plan?.acceptanceCriteria && plan.acceptanceCriteria.length > 0 ? plan.acceptanceCriteria : ['']
+    plan?.acceptanceCriteria && (plan.acceptanceCriteria ?? []).length > 0 ? plan.acceptanceCriteria : ['']
   );
 
   const [changeNote, setChangeNote] = useState('');
@@ -506,7 +506,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
         samplingSize: plan.samplingSize,
       });
       setInspectionPoints(plan.inspectionPoints);
-      setAcceptanceCriteria(plan.acceptanceCriteria && plan.acceptanceCriteria.length > 0 ? plan.acceptanceCriteria : ['']);
+      setAcceptanceCriteria(plan.acceptanceCriteria && (plan.acceptanceCriteria ?? []).length > 0 ? plan.acceptanceCriteria : ['']);
     }
   }, [plan]);
 
@@ -1003,11 +1003,11 @@ export const ApproveQualityPlanModal: React.FC<ApproveQualityPlanModalProps> = (
               <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-300">
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <p className="text-xs font-medium text-blue-600">Inspection Points</p>
-                  <p className="text-2xl font-bold text-blue-900">{plan.inspectionPoints.length}</p>
+                  <p className="text-2xl font-bold text-blue-900">{(plan.inspectionPoints ?? []).length}</p>
                 </div>
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-xs font-medium text-green-600">Acceptance Criteria</p>
-                  <p className="text-2xl font-bold text-green-900">{plan.acceptanceCriteria.length}</p>
+                  <p className="text-2xl font-bold text-green-900">{(plan.acceptanceCriteria ?? []).length}</p>
                 </div>
               </div>
             </div>

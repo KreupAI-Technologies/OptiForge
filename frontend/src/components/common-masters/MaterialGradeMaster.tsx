@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { manufacturingMastersService, MaterialGrade as BackendMaterialGrade } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface MaterialGrade {
   id: string;
@@ -173,7 +174,7 @@ export default function MaterialGradeMaster() {
       'Inactive': { bg: 'bg-gray-100', text: 'text-gray-800', icon: XCircle },
       'Discontinued': { bg: 'bg-red-100', text: 'text-red-800', icon: XCircle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -200,9 +201,9 @@ export default function MaterialGradeMaster() {
 
   const filteredGrades = useMemo(() => {
     return materialGrades.filter(grade => {
-      const matchesSearch = grade.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        grade.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        grade.category.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (grade.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (grade.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (grade.category ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesGrade = filterGrade === 'All' || grade.grade === filterGrade;
       return matchesSearch && matchesGrade;
     });

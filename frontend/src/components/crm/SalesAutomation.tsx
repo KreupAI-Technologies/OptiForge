@@ -61,7 +61,7 @@ export default function SalesAutomation() {
             id: String(r.id ?? ''),
             name: r.name ?? '',
             trigger: `${TRIGGER_LABEL[r.trigger?.type] ?? r.trigger?.type ?? ''}${field ? ` (${field})` : ''}`,
-            actions: Array.isArray(r.actions) ? r.actions.map((a: any) => String(a?.type ?? '').replace('_', ' ')) : [],
+            actions: Array.isArray(r.actions) ? (r.actions ?? []).map((a: any) => String(a?.type ?? '').replace('_', ' ')) : [],
             status: (r.status === 'active' ? 'active' : r.status === 'draft' ? 'draft' : 'paused') as AutomationRule['status'],
             executionCount: runs,
             successRate: runs ? Math.round(((runs - failures) / runs) * 100) : 0,
@@ -228,7 +228,7 @@ export default function SalesAutomation() {
                     {rule.status}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full border capitalize ${categoryColors[rule.category]}`}>
-                    {rule.category.replace('-', ' ')}
+                    {(rule.category ?? '').replace('-', ' ')}
                   </span>
                 </div>
                 <div className="flex items-center space-x-4 text-sm text-gray-600 mb-3">
@@ -277,7 +277,7 @@ export default function SalesAutomation() {
                 <span className="text-sm font-semibold text-gray-700">ACTIONS:</span>
               </div>
               <div className="space-y-2">
-                {rule.actions.map((action, index) => (
+                {(rule.actions ?? []).map((action, index) => (
                   <div key={index} className="flex items-center space-x-3">
                     <div className="h-6 w-6 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
                       <span className="text-xs font-bold text-yellow-700">{index + 1}</span>

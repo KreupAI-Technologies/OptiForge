@@ -240,9 +240,9 @@ export default function ProjectReportsPage() {
 
  const filteredReports = mockReports.filter((report) => {
   const matchesSearch =
-   report.reportName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   report.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-   report.description.toLowerCase().includes(searchTerm.toLowerCase());
+   (report.reportName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (report.category ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+   (report.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
   const matchesType = reportTypeFilter === 'all' || report.reportType === reportTypeFilter;
   const matchesFrequency = frequencyFilter === 'all' || report.frequency === frequencyFilter;
 
@@ -252,7 +252,7 @@ export default function ProjectReportsPage() {
   const matchesAdvFormat = !af?.format?.length || af.format.includes(report.format);
   const matchesAdvStatus = !af?.status?.length || af.status.includes(report.status);
   const matchesAdvBy =
-   !af?.generatedBy || report.generatedBy.toLowerCase().includes(af.generatedBy.toLowerCase());
+   !af?.generatedBy || (report.generatedBy ?? '').toLowerCase().includes((af.generatedBy ?? '').toLowerCase());
   const matchesAdvFrom = !af?.dateFrom || report.lastGenerated >= af.dateFrom;
   const matchesAdvTo = !af?.dateTo || report.lastGenerated <= af.dateTo;
 
@@ -393,7 +393,7 @@ export default function ProjectReportsPage() {
  const handleDownloadReport = (report: Report) => {
   const { icon, ...rest } = report;
   exportToCsv(
-   `${report.reportName.replace(/[^a-z0-9]+/gi, '_') || 'report'}.csv`,
+   `${(report.reportName ?? '').replace(/[^a-z0-9]+/gi, '_') || 'report'}.csv`,
    [rest as unknown as Record<string, unknown>],
   );
  };
@@ -413,7 +413,7 @@ export default function ProjectReportsPage() {
 
  const handleExportMultiple = (data: any) => {
   const chosen: Report[] =
-   Array.isArray(data?.reportIds) && data.reportIds.length
+   Array.isArray(data?.reportIds) && (data.reportIds ?? []).length
     ? mockReports.filter((r) => data.reportIds.includes(r.id))
     : filteredReports;
   const rows = chosen.map(({ icon, ...rest }) => rest as unknown as Record<string, unknown>);
@@ -614,7 +614,7 @@ export default function ProjectReportsPage() {
          <div>
           <p className="text-sm text-gray-600">This Month</p>
           <p className="text-2xl font-bold text-gray-900 mt-1">
-           {mockReports.filter(r => r.lastGenerated.startsWith('2024-05') || r.lastGenerated.startsWith('2024-06')).length}
+           {mockReports.filter(r => (r.lastGenerated ?? '').startsWith('2024-05') || (r.lastGenerated ?? '').startsWith('2024-06')).length}
           </p>
          </div>
          <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -835,7 +835,7 @@ export default function ProjectReportsPage() {
            <div>
             <p className="text-xs font-semibold text-gray-700 mb-2">Data Points:</p>
             <div className="flex flex-wrap gap-1">
-             {template.dataPoints.map((point, idx) => (
+             {(template.dataPoints ?? []).map((point, idx) => (
               <span key={idx} className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-50 text-blue-700">
                {point}
               </span>
@@ -846,7 +846,7 @@ export default function ProjectReportsPage() {
            <div>
             <p className="text-xs font-semibold text-gray-700 mb-2">Available Filters:</p>
             <div className="flex flex-wrap gap-1">
-             {template.filters.map((filter, idx) => (
+             {(template.filters ?? []).map((filter, idx) => (
               <span key={idx} className="inline-flex items-center px-2 py-1 rounded text-xs bg-purple-50 text-purple-700">
                {filter}
               </span>
@@ -857,7 +857,7 @@ export default function ProjectReportsPage() {
            <div>
             <p className="text-xs font-semibold text-gray-700 mb-2">Charts & Visualizations:</p>
             <div className="flex flex-wrap gap-1">
-             {template.charts.map((chart, idx) => (
+             {(template.charts ?? []).map((chart, idx) => (
               <span key={idx} className="inline-flex items-center px-2 py-1 rounded text-xs bg-green-50 text-green-700">
                {chart}
               </span>

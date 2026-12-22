@@ -183,8 +183,8 @@ export default function DashboardPage() {
   }, []);
 
   const filteredModules = modules.filter((module) => {
-    const matchesSearch = module.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      module.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (module.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (module.description ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const group = CATEGORY_MODULES[selectedCategory];
     return matchesSearch && (!group || group.includes(module.id));
   });

@@ -484,7 +484,7 @@ export const PreviewTemplateModal: React.FC<PreviewTemplateModalProps> = ({ isOp
             </div>
             <div className="bg-gray-50 rounded-lg p-3">
               <p className="text-xs text-gray-500">Fields</p>
-              <p className="font-semibold text-gray-900">{template.fields.length}</p>
+              <p className="font-semibold text-gray-900">{(template.fields ?? []).length}</p>
             </div>
             <div className="bg-gray-50 rounded-lg p-3">
               <p className="text-xs text-gray-500">Usage</p>
@@ -498,18 +498,18 @@ export const PreviewTemplateModal: React.FC<PreviewTemplateModalProps> = ({ isOp
               <h3 className="text-2xl font-bold text-gray-900 mb-2">{template.name}</h3>
               <p className="text-gray-600 mb-3">{template.description}</p>
 
-              {template.sections.map(section => (
+              {(template.sections ?? []).map(section => (
                 <div key={section.id} className="mb-3">
                   <h4 className="text-lg font-semibold text-gray-800 mb-2">{section.title}</h4>
                   <p className="text-gray-600">{section.content}</p>
                 </div>
               ))}
 
-              {template.fields.length > 0 && (
+              {(template.fields ?? []).length > 0 && (
                 <div className="mt-6 pt-6 border-t">
                   <h4 className="text-sm font-semibold text-gray-700 mb-3">Template Fields:</h4>
                   <div className="grid grid-cols-2 gap-2">
-                    {template.fields.map(field => (
+                    {(template.fields ?? []).map(field => (
                       <div key={field.id} className="text-sm text-gray-600 flex items-center gap-2">
                         <Package className="h-3 w-3" />
                         {field.label} ({field.type})

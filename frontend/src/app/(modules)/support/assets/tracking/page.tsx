@@ -106,7 +106,7 @@ export default function AssetTracking() {
     const matchesStatus = selectedStatus === 'All' || m.status === selectedStatus
     const matchesSearch = (m.assetName ?? '').toLowerCase().includes(q) ||
       (m.assetTag ?? '').toLowerCase().includes(q) ||
-      m.movementNumber.toLowerCase().includes(q)
+      (m.movementNumber ?? '').toLowerCase().includes(q)
     return matchesType && matchesStatus && matchesSearch
   })
 
@@ -300,7 +300,7 @@ export default function AssetTracking() {
               <button onClick={() => setHistory(null)} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
             <ul className="divide-y text-sm">
-              {history.rows.map(h => (
+              {(history.rows ?? []).map(h => (
                 <li key={h.id} className="p-3 flex justify-between gap-3">
                   <div>
                     <p className="font-medium">{h.movementNumber} · {h.movementType}</p>

@@ -1,3 +1,4 @@
+import { PeopleOptions, ProjectOptions } from '@/components/ui/MasterOptions';
 import { useRef, useState } from 'react';
 import { X, Plus, Trash2 } from 'lucide-react';
 import { AttachmentsService } from '@/services/attachments.service';
@@ -19,8 +20,8 @@ export function CreateTaskModal({ isOpen, onClose, onCreate }: any) {
         <div className="p-6">
           <div className="grid grid-cols-2 gap-2">
             <div className="col-span-2"><label className="block text-sm font-medium mb-1">Task Name *</label><input type="text" value={formData.taskName} onChange={(e) => setFormData({...formData, taskName: e.target.value})} className="w-full px-3 py-2 border rounded-lg" /></div>
-            <div><label className="block text-sm font-medium mb-1">Project *</label><input type="text" value={formData.projectId} onChange={(e) => setFormData({...formData, projectId: e.target.value})} className="w-full px-3 py-2 border rounded-lg" /></div>
-            <div><label className="block text-sm font-medium mb-1">Assigned To *</label><input type="text" value={formData.assignedTo} onChange={(e) => setFormData({...formData, assignedTo: e.target.value})} className="w-full px-3 py-2 border rounded-lg" /></div>
+            <div><label className="block text-sm font-medium mb-1">Project *</label><select value={formData.projectId} onChange={(e) => setFormData({...formData, projectId: e.target.value})} className="w-full px-3 py-2 border rounded-lg"><option value="">Select a project</option><ProjectOptions /></select></div>
+            <div><label className="block text-sm font-medium mb-1">Assigned To *</label><select value={formData.assignedTo} onChange={(e) => setFormData({...formData, assignedTo: e.target.value})} className="w-full px-3 py-2 border rounded-lg"><option value="">Select a person</option><PeopleOptions /></select></div>
             <div><label className="block text-sm font-medium mb-1">Start Date</label><input type="date" value={formData.startDate} onChange={(e) => setFormData({...formData, startDate: e.target.value})} className="w-full px-3 py-2 border rounded-lg" /></div>
             <div><label className="block text-sm font-medium mb-1">Due Date</label><input type="date" value={formData.dueDate} onChange={(e) => setFormData({...formData, dueDate: e.target.value})} className="w-full px-3 py-2 border rounded-lg" /></div>
             <div><label className="block text-sm font-medium mb-1">Priority</label><select value={formData.priority} onChange={(e) => setFormData({...formData, priority: e.target.value})} className="w-full px-3 py-2 border rounded-lg"><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
@@ -51,7 +52,7 @@ export function EditTaskModal({ isOpen, onClose, onEdit, task }: any) {
         <div className="p-6">
           <div className="grid grid-cols-2 gap-2">
             <div className="col-span-2"><label className="block text-sm font-medium mb-1">Task Name</label><input type="text" value={formData.taskName} onChange={(e) => setFormData({...formData, taskName: e.target.value})} className="w-full px-3 py-2 border rounded-lg" /></div>
-            <div><label className="block text-sm font-medium mb-1">Assigned To</label><input type="text" value={formData.assignedTo} onChange={(e) => setFormData({...formData, assignedTo: e.target.value})} className="w-full px-3 py-2 border rounded-lg" /></div>
+            <div><label className="block text-sm font-medium mb-1">Assigned To</label><select value={formData.assignedTo} onChange={(e) => setFormData({...formData, assignedTo: e.target.value})} className="w-full px-3 py-2 border rounded-lg"><option value="">Select a person</option><PeopleOptions /></select></div>
             <div><label className="block text-sm font-medium mb-1">Priority</label><select value={formData.priority} onChange={(e) => setFormData({...formData, priority: e.target.value})} className="w-full px-3 py-2 border rounded-lg"><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
             <div><label className="block text-sm font-medium mb-1">Start Date</label><input type="date" value={formData.startDate} onChange={(e) => setFormData({...formData, startDate: e.target.value})} className="w-full px-3 py-2 border rounded-lg" /></div>
             <div><label className="block text-sm font-medium mb-1">Due Date</label><input type="date" value={formData.dueDate} onChange={(e) => setFormData({...formData, dueDate: e.target.value})} className="w-full px-3 py-2 border rounded-lg" /></div>

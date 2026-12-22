@@ -97,9 +97,9 @@ export default function Page() {
 
   const filteredCertificates = useMemo(() => {
     return sourceCertificates.filter(cert => {
-      const matchesSearch = cert.certificateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           cert.certificateNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           cert.issuingAuthority.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (cert.certificateName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (cert.certificateNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (cert.issuingAuthority ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || cert.category === selectedCategory;
       const matchesStatus = selectedStatus === 'all' || cert.status === selectedStatus;
       return matchesSearch && matchesCategory && matchesStatus;
@@ -250,10 +250,10 @@ export default function Page() {
                     <h3 className="text-lg font-bold text-gray-900">{certificate.certificateName}</h3>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[certificate.status]}`}>
                       <CheckCircle className="h-3 w-3" />
-                      {certificate.status.replace('_', ' ').toUpperCase()}
+                      {(certificate.status ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                     <span className={`px-2 py-1 text-xs font-medium rounded ${categoryColors[certificate.category]}`}>
-                      {certificate.category.toUpperCase()}
+                      {(certificate.category ?? '').toUpperCase()}
                     </span>
                   </div>
                   <p className="text-sm text-gray-700 font-medium">Certificate No: {certificate.certificateNumber}</p>

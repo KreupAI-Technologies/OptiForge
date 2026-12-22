@@ -382,8 +382,8 @@ export function ApprovalModal({ isOpen, onClose, order, onSubmit, onDecide }: Ap
             <p className="font-semibold text-gray-900">{order.changeOrderNumber} — {order.title}</p>
             <p className="text-gray-600">{order.projectName} · status {order.status}</p>
             <p className="text-gray-600 mt-1">
-              Cost impact ₹{order.impactOnCost.toLocaleString('en-IN')} · schedule impact {order.impactOnSchedule} days.
-              Approving adds these to the project budget (₹{order.originalBudget.toLocaleString('en-IN')} → ₹
+              Cost impact ₹{(order.impactOnCost ?? 0).toLocaleString('en-IN')} · schedule impact {order.impactOnSchedule} days.
+              Approving adds these to the project budget (₹{(order.originalBudget ?? 0).toLocaleString('en-IN')} → ₹
               {(order.originalBudget + order.impactOnCost).toLocaleString('en-IN')}) and end date.
             </p>
             {order.rejectionReason && <p className="text-red-700 mt-1">Last rejection: {order.rejectionReason}</p>}
@@ -391,7 +391,7 @@ export function ApprovalModal({ isOpen, onClose, order, onSubmit, onDecide }: Ap
 
           {draft && (
             <p className="text-sm text-gray-700">
-              This change order is {order.status.toLowerCase()}. Submit it so another user can approve or reject it.
+              This change order is {(order.status ?? '').toLowerCase()}. Submit it so another user can approve or reject it.
             </p>
           )}
           {!awaiting && !draft && <p className="text-sm text-gray-700">This change order has already been decided ({order.status}).</p>}
@@ -877,7 +877,7 @@ export function BulkChangeOrderModal({ isOpen, onClose, orders, onBulkAction }: 
                   <input type="checkbox" checked={selected.includes(o.id)} onChange={() => toggle(o.id)} />
                   <div className="text-sm">
                     <p className="font-medium text-gray-900">{o.changeOrderNumber} — {o.title}</p>
-                    <p className="text-xs text-gray-500">{o.projectName} · ₹{o.impactOnCost.toLocaleString('en-IN')}</p>
+                    <p className="text-xs text-gray-500">{o.projectName} · ₹{(o.impactOnCost ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 </label>
               ))}

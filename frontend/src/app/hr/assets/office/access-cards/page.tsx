@@ -51,7 +51,7 @@ export default function Page() {
   // Secondary deactivate/replace/renew actions persist via updateAccessCard (PUT /hr/access-cards/:id).
   const handleAdd = async () => {
     const today = new Date().toISOString().split('T')[0];
-    const accessZones = addForm.accessZones ? addForm.accessZones.split(',').map(s => s.trim()).filter(Boolean) : [];
+    const accessZones = addForm.accessZones ? (addForm.accessZones ?? '').split(',').map(s => s.trim()).filter(Boolean) : [];
     try {
       const r = await HrAssetsService.createAccessCard({
         cardNumber: addForm.cardNumber,
@@ -62,7 +62,7 @@ export default function Page() {
         designation: addForm.designation,
         issueDate: today,
         accessLevel: addForm.accessLevel,
-        accessZones,
+        accessZones: JSON.stringify(accessZones),
         location: addForm.location,
         issuedBy: addForm.issuedBy,
       });
@@ -327,13 +327,13 @@ export default function Page() {
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${cardTypeColors[card.cardType]}`}>
-                      {card.cardType.charAt(0).toUpperCase() + card.cardType.slice(1)}
+                      {(card.cardType ?? '').charAt(0).toUpperCase() + card.cardType.slice(1)}
                     </span>
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${accessLevelColors[card.accessLevel]}`}>
-                      {card.accessLevel.charAt(0).toUpperCase() + card.accessLevel.slice(1)} Access
+                      {(card.accessLevel ?? '').charAt(0).toUpperCase() + card.accessLevel.slice(1)} Access
                     </span>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[card.status]}`}>
-                      {card.status.charAt(0).toUpperCase() + card.status.slice(1)}
+                      {(card.status ?? '').charAt(0).toUpperCase() + card.status.slice(1)}
                     </span>
                     {expiringSoon && (
                       <span className="px-2 py-1 text-xs font-semibold rounded bg-yellow-50 text-yellow-700 flex items-center gap-1">
@@ -376,7 +376,7 @@ export default function Page() {
               <div className="mb-2">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-2">Access Zones</p>
                 <div className="flex flex-wrap gap-2">
-                  {card.accessZones.map((zone, idx) => (
+                  {(card.accessZones ?? []).map((zone, idx) => (
                     <span key={idx} className="flex items-center gap-1 px-3 py-1 bg-green-50 text-green-700 text-xs rounded-full border border-green-200">
                       <CheckCircle className="h-3 w-3" />
                       {zone}
@@ -482,7 +482,7 @@ export default function Page() {
               </div>
               <div className="md:col-span-2">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Access Zones</p>
-                <p className="text-sm font-semibold text-gray-900">{selected.accessZones.join(', ') || '—'}</p>
+                <p className="text-sm font-semibold text-gray-900">{(selected.accessZones ?? []).join(', ') || '—'}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Used</p>

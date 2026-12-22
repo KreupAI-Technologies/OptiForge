@@ -70,14 +70,14 @@ function RecordCostDialog({ onClose, onSaved }: { onClose: () => void; onSaved: 
     try {
       await HrTrainingService.recordCost({
         costType: f.costType,
-        description: f.description.trim(),
+        description: (f.description ?? '').trim(),
         amount: Number(f.amount),
         taxAmount: f.taxAmount ? Number(f.taxAmount) : undefined,
         costDate: f.costDate,
         budgetId: f.budgetId || undefined,
         programId: f.programId || undefined,
-        vendorName: f.vendorName.trim() || undefined,
-        invoiceNumber: f.invoiceNumber.trim() || undefined,
+        vendorName: (f.vendorName ?? '').trim() || undefined,
+        invoiceNumber: (f.invoiceNumber ?? '').trim() || undefined,
       });
       onSaved();
     } catch (e) {
@@ -87,7 +87,7 @@ function RecordCostDialog({ onClose, onSaved }: { onClose: () => void; onSaved: 
     }
   };
 
-  const valid = f.description.trim() && Number(f.amount) > 0 && f.costDate;
+  const valid = (f.description ?? '').trim() && Number(f.amount) > 0 && f.costDate;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
@@ -250,7 +250,7 @@ export default function CostsPage() {
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie data={d.byVendor} innerRadius={60} outerRadius={80} paddingAngle={4} dataKey="value" nameKey="name">
-                        {d.byVendor.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                        {(d.byVendor ?? []).map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                       </Pie>
                       <Tooltip formatter={(v: number) => money(v)} />
                     </PieChart>
@@ -258,8 +258,8 @@ export default function CostsPage() {
                 </div>
                 <div className="w-full space-y-2 sm:w-1/2">
                   <h3 className="font-bold text-gray-900">Spend by vendor</h3>
-                  {d.byVendor.length === 0 && <p className="text-sm text-gray-500">No costs recorded.</p>}
-                  {d.byVendor.map((v, i) => (
+                  {(d.byVendor ?? []).length === 0 && <p className="text-sm text-gray-500">No costs recorded.</p>}
+                  {(d.byVendor ?? []).map((v, i) => (
                     <div key={v.name} className="flex items-center justify-between text-sm">
                       <span className="flex items-center gap-2 text-gray-600">
                         <span className="h-3 w-3 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
@@ -296,8 +296,8 @@ export default function CostsPage() {
                     <tr><th className="py-1">Program</th><th className="text-right">Spend</th><th className="text-right">Trained</th><th className="text-right">Per participant</th></tr>
                   </thead>
                   <tbody>
-                    {d.byProgram.length === 0 && <tr><td colSpan={4} className="py-3 text-gray-500">No costs linked to a program.</td></tr>}
-                    {d.byProgram.map((p) => (
+                    {(d.byProgram ?? []).length === 0 && <tr><td colSpan={4} className="py-3 text-gray-500">No costs linked to a program.</td></tr>}
+                    {(d.byProgram ?? []).map((p) => (
                       <tr key={p.program} className="border-t">
                         <td className="py-1.5">{p.program}</td>
                         <td className="text-right">{money(p.spend)}</td>
@@ -310,11 +310,11 @@ export default function CostsPage() {
               </div>
             </div>
 
-            {d.budgetWatch.length > 0 && (
+            {(d.budgetWatch ?? []).length > 0 && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
                 <h3 className="mb-2 flex items-center gap-2 font-bold text-amber-900"><AlertTriangle className="h-4 w-4" /> Budgets at 80% or more</h3>
                 <ul className="space-y-1 text-sm text-amber-900">
-                  {d.budgetWatch.map((b) => (
+                  {(d.budgetWatch ?? []).map((b) => (
                     <li key={b.id}>{b.name}: {money(b.utilized)} of {money(b.allocated)} used ({b.utilization}%)</li>
                   ))}
                 </ul>

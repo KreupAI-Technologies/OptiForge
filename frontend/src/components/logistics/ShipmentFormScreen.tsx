@@ -237,7 +237,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
         const back = shipmentToForm(r);
         setRecord(r);
         setFormData((prev) => ({ ...prev, ...back.form }));
-        setItems(back.items.map((it, idx) => ({ ...it, id: String(idx + 1) })));
+        setItems((back.items ?? []).map((it, idx) => ({ ...it, id: String(idx + 1) })));
         setSelectedOrderId(back.refs.salesOrderId);
         if (back.form.carrier && back.refs.transportCompanyId) {
           const name = back.form.carrier;
@@ -271,7 +271,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
     });
 
     setCarriersLoading(true);
-    LogisticsService.getTransportCompanies({ status: 'active' })
+    LogisticsService.getTransportCompanies({ status: 'Active' })
       .then((live) => {
         const rows = (Array.isArray(live) ? live : []).filter((c: any) => c?.companyName || c?.companyCode);
         const names: string[] = rows.map((c: any) => c.companyName || c.companyCode);
@@ -305,7 +305,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
           customer: o.customerName || '',
           date: (o.orderDate || '').toString().slice(0, 10),
           amount: Number(o.totalAmount ?? 0),
-          items: Array.isArray(o.items) ? o.items.length : 0,
+          items: Array.isArray(o.items) ? (o.items ?? []).length : 0,
         })));
       })
       .catch(() => setOrders([]))
@@ -413,7 +413,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
         return;
       }
       handleInputChange('freightCharges', est.amount);
-      addToast({ title: 'Freight Estimated', message: `Rate ${est.rateCode}: ${est.amount.toLocaleString()}`, variant: 'success' });
+      addToast({ title: 'Freight Estimated', message: `Rate ${est.rateCode}: ${(est.amount ?? 0).toLocaleString()}`, variant: 'success' });
     } catch (err) {
       addToast({ title: 'Rates Unavailable', message: err instanceof Error ? err.message : 'Could not read the rate card.', variant: 'error' });
     } finally {
@@ -502,13 +502,13 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
   };
 
   const filteredOrders = orders.filter(order =>
-    order.id.toLowerCase().includes(orderSearchQuery.toLowerCase()) ||
-    order.customer.toLowerCase().includes(orderSearchQuery.toLowerCase())
+    (order.id ?? '').toLowerCase().includes(orderSearchQuery.toLowerCase()) ||
+    (order.customer ?? '').toLowerCase().includes(orderSearchQuery.toLowerCase())
   );
 
   const filteredStockItems = stockItems.filter(item =>
-    item.code.toLowerCase().includes(itemSearchQuery.toLowerCase()) ||
-    item.name.toLowerCase().includes(itemSearchQuery.toLowerCase())
+    (item.code ?? '').toLowerCase().includes(itemSearchQuery.toLowerCase()) ||
+    (item.name ?? '').toLowerCase().includes(itemSearchQuery.toLowerCase())
   );
 
   return (
@@ -574,17 +574,17 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
           </div>
           <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-3 rounded-xl text-white">
             <Weight className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{totals.totalWeight.toLocaleString()}</div>
+            <div className="text-3xl font-bold mb-1">{(totals.totalWeight ?? 0).toLocaleString()}</div>
             <div className="text-purple-100 text-sm">Total Weight (kg)</div>
           </div>
           <div className="bg-gradient-to-br from-green-500 to-green-600 p-3 rounded-xl text-white">
             <Box className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{totals.totalVolume.toFixed(2)}</div>
+            <div className="text-3xl font-bold mb-1">{Number(totals.totalVolume ?? 0).toFixed(2)}</div>
             <div className="text-green-100 text-sm">Total Volume (m³)</div>
           </div>
           <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-3 rounded-xl text-white">
             <DollarSign className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">₹{totals.totalCharges.toLocaleString()}</div>
+            <div className="text-3xl font-bold mb-1">₹{(totals.totalCharges ?? 0).toLocaleString()}</div>
             <div className="text-orange-100 text-sm">Estimated Charges</div>
           </div>
         </div>
@@ -1528,7 +1528,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <div>
                   <div className="text-sm text-green-700 font-medium mb-1">Total Estimated Charges</div>
                   <div className="text-3xl font-bold text-green-900">
-                    ₹{totals.totalCharges.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    ₹{(totals.totalCharges ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                 </div>
                 <CheckCircle2 className="w-12 h-12 text-green-600" />
@@ -1649,7 +1649,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                         <div className="font-bold text-gray-900 mb-1">{order.id}</div>
                         <div className="text-sm text-gray-600">{order.customer}</div>
                         <div className="text-xs text-gray-500 mt-1">
-                          {order.date} • {order.items} items • ₹{order.amount.toLocaleString()}
+                          {order.date} • {order.items} items • ₹{(order.amount ?? 0).toLocaleString()}
                         </div>
                       </div>
                       <ShoppingCart className="w-5 h-5 text-gray-400" />

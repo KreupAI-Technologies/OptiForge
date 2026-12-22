@@ -309,7 +309,7 @@ function toDocuments(value: unknown): Document[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((d: Record<string, any>, i: number): Document[] => {
     if (d?.type === 'document_request') {
-      const names: string[] = Array.isArray(d.documents) && d.documents.length ? d.documents : ['Documents'];
+      const names: string[] = Array.isArray(d.documents) && (d.documents ?? []).length ? d.documents : ['Documents'];
       return names.map((name, j) => ({
         id: `req-${i}-${j}`,
         name: String(name),
@@ -402,7 +402,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             date: String(po.poDate ?? po.orderDate ?? '').slice(0, 10),
             amount: Number(po.totalAmount ?? po.grandTotal ?? 0),
             status: String(po.status ?? '').toLowerCase().replace(/\s+/g, '_'),
-            items: po.itemCount ?? (Array.isArray(po.items) ? po.items.length : 0),
+            items: po.itemCount ?? (Array.isArray(po.items) ? (po.items ?? []).length : 0),
             deliveryDate: String(po.deliveryDate ?? po.expectedDeliveryDate ?? '').slice(0, 10),
           })),
           payments: invoices.map((inv) => {
@@ -570,8 +570,8 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
     return <Activity className="h-4 w-4 text-gray-600" />;
   };
 
-  const primaryContact = vendor.contactPersons.find((c) => c.isPrimary) || vendor.contactPersons[0];
-  const registeredAddress = vendor.addresses.find((a) => a.type === 'registered') || vendor.addresses[0];
+  const primaryContact = (vendor.contactPersons ?? []).find((c) => c.isPrimary) || vendor.contactPersons[0];
+  const registeredAddress = (vendor.addresses ?? []).find((a) => a.type === 'registered') || vendor.addresses[0];
 
   return (
     <div className="w-full h-full px-3 py-2 overflow-auto">
@@ -616,7 +616,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                   className={`px-3 py-1 text-sm font-semibold rounded-full border flex items-center space-x-1 ${statusColors[vendor.status] ?? statusColors.inactive}`}
                 >
                   <StatusIcon className="h-4 w-4" />
-                  <span className="capitalize">{vendor.status.replace(/_/g, ' ')}</span>
+                  <span className="capitalize">{(vendor.status ?? '').replace(/_/g, ' ')}</span>
                 </span>
               </div>
               <p className="text-gray-600 mb-2">{vendor.legalName}</p>
@@ -628,7 +628,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                 <span>|</span>
                 <div className="flex items-center space-x-2">
                   {renderStars(vendor.rating)}
-                  <span className="font-semibold text-gray-900">{vendor.rating.toFixed(1)}</span>
+                  <span className="font-semibold text-gray-900">{Number(vendor.rating ?? 0).toFixed(1)}</span>
                 </div>
               </div>
             </div>
@@ -880,7 +880,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                 <span
                   className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${statusColors[vendor.status]}`}
                 >
-                  {vendor.status.replace('_', ' ').toUpperCase()}
+                  {(vendor.status ?? '').replace('_', ' ').toUpperCase()}
                 </span>
               </div>
             </div>
@@ -893,7 +893,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               <span>Contact Information</span>
             </h3>
             <div className="space-y-2">
-              {vendor.addresses.map((address, index) => (
+              {(vendor.addresses ?? []).map((address, index) => (
                 <div key={index} className="border-b border-gray-100 pb-4 last:border-b-0 last:pb-0">
                   <div className="flex items-center space-x-2 mb-2">
                     {address.type === 'registered' && <Building className="h-4 w-4 text-blue-600" />}
@@ -939,7 +939,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               <span>Contact Persons</span>
             </h3>
             <div className="space-y-3">
-              {vendor.contactPersons.map((contact) => (
+              {(vendor.contactPersons ?? []).map((contact) => (
                 <div
                   key={contact.id}
                   className={`p-4 rounded-lg border ${
@@ -1047,7 +1047,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               <div>
                 <p className="text-sm text-gray-500 mb-2">Categories</p>
                 <div className="flex flex-wrap gap-2">
-                  {vendor.categories.map((category, index) => (
+                  {(vendor.categories ?? []).map((category, index) => (
                     <span
                       key={index}
                       className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium"
@@ -1060,7 +1060,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               <div>
                 <p className="text-sm text-gray-500 mb-2">Specific Materials</p>
                 <div className="flex flex-wrap gap-2">
-                  {vendor.specificMaterials.map((material, index) => (
+                  {(vendor.specificMaterials ?? []).map((material, index) => (
                     <span
                       key={index}
                       className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium"
@@ -1134,7 +1134,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                   </span>
                 </div>
               </div>
-              {vendor.certifications.other.map((cert, index) => (
+              {(vendor.certifications.other ?? []).map((cert, index) => (
                 <div key={index} className="p-3 rounded-lg border bg-blue-50 border-blue-200">
                   <div className="flex items-center space-x-2">
                     <Award className="h-5 w-5 text-blue-600" />
@@ -1152,7 +1152,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               <span>Documents</span>
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {vendor.documents.map((doc) => (
+              {(vendor.documents ?? []).map((doc) => (
                 <div key={doc.id} className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center space-x-2">
@@ -1342,7 +1342,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             </h3>
             <div className="h-64">
               <div className="flex items-end justify-between h-full space-x-2">
-                {vendor.performanceMetrics.onTimeDelivery.monthlyData.map((data, index) => (
+                {(vendor.performanceMetrics.onTimeDelivery.monthlyData ?? []).map((data, index) => (
                   <div key={index} className="flex-1 flex flex-col items-center">
                     <div className="flex-1 flex items-end w-full">
                       <div
@@ -1368,7 +1368,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               <span>Rejection Analysis by Reason</span>
             </h3>
             <div className="space-y-3">
-              {vendor.performanceMetrics.rejectionAnalysis.map((item, index) => (
+              {(vendor.performanceMetrics.rejectionAnalysis ?? []).map((item, index) => (
                 <div key={index}>
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-sm font-medium text-gray-700">{item.reason}</span>
@@ -1412,7 +1412,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {vendor.purchaseOrders.map((po) => (
+                  {(vendor.purchaseOrders ?? []).map((po) => (
                     <tr key={po.id} className="hover:bg-gray-50">
                       <td className="px-4 py-3 font-medium text-gray-900">{po.poNumber}</td>
                       <td className="px-4 py-3 text-sm text-gray-600">{po.date}</td>
@@ -1421,7 +1421,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                       <td className="px-4 py-3 text-sm text-gray-600">{po.deliveryDate}</td>
                       <td className="px-4 py-3">
                         <span className={`px-2 py-1 text-xs font-semibold rounded-full ${poStatusColors[po.status] ?? 'bg-gray-100 text-gray-700'}`}>
-                          {po.status.replace(/_/g, ' ').toUpperCase()}
+                          {(po.status ?? '').replace(/_/g, ' ').toUpperCase()}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -1462,7 +1462,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {vendor.payments.map((payment) => (
+                  {(vendor.payments ?? []).map((payment) => (
                     <tr key={payment.id} className="hover:bg-gray-50">
                       <td className="px-4 py-3 font-medium text-gray-900">{payment.invoiceNumber}</td>
                       <td className="px-4 py-3 text-sm text-gray-600">{payment.date}</td>
@@ -1477,7 +1477,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                             paymentStatusColors[payment.status]
                           }`}
                         >
-                          {payment.status.toUpperCase()}
+                          {(payment.status ?? '').toUpperCase()}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -1516,16 +1516,16 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               <span>Quality Issues & Returns</span>
             </h3>
             <div className="space-y-2">
-              {vendor.qualityIssues.map((issue) => (
+              {(vendor.qualityIssues ?? []).map((issue) => (
                 <div key={issue.id} className="border border-gray-200 rounded-lg p-3">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
                       <div className="flex items-center space-x-2 mb-2">
                         <span className={`px-2 py-1 text-xs font-semibold rounded-full ${severityColors[issue.severity]}`}>
-                          {issue.severity.toUpperCase()}
+                          {(issue.severity ?? '').toUpperCase()}
                         </span>
                         <span className={`px-2 py-1 text-xs font-semibold rounded-full ${issueStatusColors[issue.status]}`}>
-                          {issue.status.replace('_', ' ').toUpperCase()}
+                          {(issue.status ?? '').replace('_', ' ').toUpperCase()}
                         </span>
                       </div>
                       <h4 className="font-semibold text-gray-900 mb-1">{issue.issueType}</h4>
@@ -1540,7 +1540,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-gray-500 mb-1">Rejected Qty</p>
-                      <p className="font-semibold text-gray-900">{issue.rejectedQty.toLocaleString()} units</p>
+                      <p className="font-semibold text-gray-900">{(issue.rejectedQty ?? 0).toLocaleString()} units</p>
                       <p className="text-sm font-semibold text-red-600 mt-1">{formatCurrency(issue.rejectedValue)}</p>
                     </div>
                   </div>

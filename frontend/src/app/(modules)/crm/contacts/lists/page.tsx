@@ -60,7 +60,7 @@ const toList = (r: any): ContactList => ({
 const criteriaToText = (c: any): string => {
   if (!c || typeof c !== 'object' || Array.isArray(c)) return '';
   if (Array.isArray(c.conditions)) {
-    return c.conditions.map((x: any) => `${x.field} ${x.operator} ${x.value ?? ''}`.trim()).join('\n');
+    return (c.conditions ?? []).map((x: any) => `${x.field} ${x.operator} ${x.value ?? ''}`.trim()).join('\n');
   }
   return Object.entries(c)
     .map(([k, v]) => `${k} = ${Array.isArray(v) ? v.join(', ') : v}`)
@@ -135,7 +135,7 @@ export default function ContactListsPage() {
         setNotice(`"${list.name}" has no contacts to export.`);
         return;
       }
-      exportToCsv(`${list.name.replace(/[^a-z0-9-_]+/gi, '-')}-contacts`, rows, [
+      exportToCsv(`${(list.name ?? '').replace(/[^a-z0-9-_]+/gi, '-')}-contacts`, rows, [
         { key: 'name', label: 'Name' },
         { key: 'email', label: 'Email' },
         { key: 'phone', label: 'Phone' },
@@ -230,9 +230,9 @@ export default function ContactListsPage() {
 
   const filteredLists = lists
     .filter(list => {
-      const matchesSearch = list.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          list.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          list.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+      const matchesSearch = (list.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (list.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (list.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
       const matchesType = filterType === 'all' || list.type === filterType;
       const matchesCategory = filterCategory === 'all' || list.category === filterCategory;
       const matchesStatus = filterStatus === 'all' || list.status === filterStatus;
@@ -241,7 +241,7 @@ export default function ContactListsPage() {
     .sort((a, b) => {
       switch (sortBy) {
         case 'name':
-          return a.name.localeCompare(b.name);
+          return (a.name ?? '').localeCompare(b.name ?? '');
         case 'contacts':
           return b.contactCount - a.contactCount;
         case 'openRate':
@@ -346,7 +346,7 @@ export default function ContactListsPage() {
             <div className="flex items-center justify-between mb-2">
               <Target className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.avgOpenRate.toFixed(1)}%</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.avgOpenRate ?? 0).toFixed(1)}%</div>
             <div className="text-orange-100">Avg Open Rate</div>
           </div>
 
@@ -354,7 +354,7 @@ export default function ContactListsPage() {
             <div className="flex items-center justify-between mb-2">
               <TrendingUp className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.avgClickRate.toFixed(1)}%</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.avgClickRate ?? 0).toFixed(1)}%</div>
             <div className="text-teal-100">Avg Click Rate</div>
           </div>
 
@@ -362,7 +362,7 @@ export default function ContactListsPage() {
             <div className="flex items-center justify-between mb-2">
               <XCircle className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.avgUnsubscribeRate.toFixed(1)}%</div>
+            <div className="text-3xl font-bold mb-1">{Number(stats.avgUnsubscribeRate ?? 0).toFixed(1)}%</div>
             <div className="text-red-100">Avg Unsub Rate</div>
           </div>
         </div>
@@ -435,7 +435,7 @@ export default function ContactListsPage() {
                 onClick={() =>
                   exportToCsv(
                     `contact-lists-${new Date().toISOString().slice(0, 10)}`,
-                    filteredLists.map((l) => ({ ...l, tags: l.tags.join('; '), filters: l.filters.join('; ') })),
+                    filteredLists.map((l) => ({ ...l, tags: (l.tags ?? []).join('; '), filters: (l.filters ?? []).join('; ') })),
                     [
                       { key: 'name', label: 'List' },
                       { key: 'type', label: 'Type' },
@@ -488,7 +488,7 @@ export default function ContactListsPage() {
 
                   {/* Tags */}
                   <div className="flex flex-wrap gap-2 mb-2">
-                    {list.tags.map((tag, index) => (
+                    {(list.tags ?? []).map((tag, index) => (
                       <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                         #{tag}
                       </span>
@@ -499,7 +499,7 @@ export default function ContactListsPage() {
                   <div className="mb-2">
                     <div className="text-xs text-gray-600 mb-2">Applied Filters:</div>
                     <div className="flex flex-wrap gap-2">
-                      {list.filters.map((filter, index) => (
+                      {(list.filters ?? []).map((filter, index) => (
                         <span key={index} className="px-2 py-1 bg-gray-100 text-gray-700 rounded-full text-xs">
                           {filter}
                         </span>
@@ -551,7 +551,7 @@ export default function ContactListsPage() {
                     Contacts
                   </div>
                   <div className="text-2xl font-bold text-blue-900">
-                    {list.contactCount.toLocaleString()}
+                    {(list.contactCount ?? 0).toLocaleString()}
                   </div>
                 </div>
 
@@ -561,7 +561,7 @@ export default function ContactListsPage() {
                     Emails Sent
                   </div>
                   <div className="text-2xl font-bold text-green-900">
-                    {list.emailsSent.toLocaleString()}
+                    {(list.emailsSent ?? 0).toLocaleString()}
                   </div>
                 </div>
 
@@ -571,7 +571,7 @@ export default function ContactListsPage() {
                     Open Rate
                   </div>
                   <div className={`text-2xl font-bold ${getPerformanceColor(list.openRate, 'open')}`}>
-                    {list.openRate.toFixed(1)}%
+                    {Number(list.openRate ?? 0).toFixed(1)}%
                   </div>
                 </div>
 
@@ -581,7 +581,7 @@ export default function ContactListsPage() {
                     Click Rate
                   </div>
                   <div className={`text-2xl font-bold ${getPerformanceColor(list.clickRate, 'click')}`}>
-                    {list.clickRate.toFixed(1)}%
+                    {Number(list.clickRate ?? 0).toFixed(1)}%
                   </div>
                 </div>
 
@@ -591,7 +591,7 @@ export default function ContactListsPage() {
                     Unsub Rate
                   </div>
                   <div className={`text-2xl font-bold ${getPerformanceColor(list.unsubscribeRate, 'unsub')}`}>
-                    {list.unsubscribeRate.toFixed(1)}%
+                    {Number(list.unsubscribeRate ?? 0).toFixed(1)}%
                   </div>
                 </div>
 
@@ -662,7 +662,7 @@ export default function ContactListsPage() {
               <div className="flex justify-between items-start">
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">{selectedList.name}</h2>
-                  <p className="text-gray-600">{selectedList.contactCount.toLocaleString()} contacts in this list</p>
+                  <p className="text-gray-600">{(selectedList.contactCount ?? 0).toLocaleString()} contacts in this list</p>
                 </div>
                 <button
                   onClick={() => setSelectedList(null)}

@@ -61,7 +61,7 @@ export default function WorkflowsListPage() {
                 const transformedWorkflows: WorkflowChain[] = templates.map((template: WorkflowTemplate) => ({
                     id: template.id,
                     name: template.name,
-                    entityType: template.entityType || template.category.toLowerCase().replace(' ', '_'),
+                    entityType: template.entityType || (template.category ?? '').toLowerCase().replace(' ', '_'),
                     isActive: template.status === WorkflowStatus.ACTIVE,
                     levelCount: template.steps?.length ?? 0,
                     avgSlaHours: template.slaSettings?.warningDays ? template.slaSettings.warningDays * 24 : 48,
@@ -91,8 +91,8 @@ export default function WorkflowsListPage() {
         if (searchTerm) {
             filtered = filtered.filter(
                 (wf) =>
-                    wf.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                    wf.entityType.toLowerCase().includes(searchTerm.toLowerCase())
+                    (wf.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    (wf.entityType ?? '').toLowerCase().includes(searchTerm.toLowerCase())
             )
         }
 

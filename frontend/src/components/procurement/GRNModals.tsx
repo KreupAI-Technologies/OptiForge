@@ -186,8 +186,8 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
       if (!formData.receiptDate) newErrors.receiptDate = 'Receipt date is required'
       if (!formData.deliveryNote) newErrors.deliveryNote = 'Delivery note is required'
     } else if (step === 2) {
-      if (formData.items.length === 0) newErrors.items = 'Load PO items first'
-      const hasReceivedItems = formData.items.some(item => item.receivedQty > 0)
+      if ((formData.items ?? []).length === 0) newErrors.items = 'Load PO items first'
+      const hasReceivedItems = (formData.items ?? []).some(item => item.receivedQty > 0)
       if (!hasReceivedItems) newErrors.items = 'Record received quantities for at least one item'
     }
 
@@ -351,7 +351,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                     </div>
                     <div>
                       <p className="text-blue-700">Items in PO:</p>
-                      <p className="font-semibold text-blue-900">{formData.items.length} items</p>
+                      <p className="font-semibold text-blue-900">{(formData.items ?? []).length} items</p>
                     </div>
                   </div>
                 </div>
@@ -380,7 +380,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                       </tr>
                     </thead>
                     <tbody>
-                      {formData.items.map((item, index) => (
+                      {(formData.items ?? []).map((item, index) => (
                         <tr key={index} className="hover:bg-gray-50">
                           <td className="border border-gray-300 px-3 py-2 text-sm">
                             <p className="font-semibold">{item.itemName}</p>
@@ -455,7 +455,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                         <td className="border border-gray-300 px-3 py-2 text-center text-blue-600">{formData.totalReceivedQty}</td>
                         <td className="border border-gray-300 px-3 py-2 text-center text-red-600">{formData.totalRejectedQty}</td>
                         <td className="border border-gray-300 px-3 py-2 text-center text-yellow-600">
-                          {formData.items.reduce((sum, item) => sum + item.damagedQty, 0)}
+                          {(formData.items ?? []).reduce((sum, item) => sum + item.damagedQty, 0)}
                         </td>
                         <td className="border border-gray-300 px-3 py-2 text-center text-green-600">{formData.totalAcceptedQty}</td>
                         <td colSpan={2} className="border border-gray-300"></td>
@@ -483,7 +483,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                   </div>
                   <div>
                     <p className="text-green-700">Invoice Value:</p>
-                    <p className="text-2xl font-bold text-green-900">₹{formData.invoiceValue.toLocaleString()}</p>
+                    <p className="text-2xl font-bold text-green-900">₹{(formData.invoiceValue ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
               </div>
@@ -578,7 +578,7 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
       setFormData(prev => ({
         ...prev,
         grnNumber: grn.grnNumber,
-        items: grn.items.map(item => ({
+        items: (grn.items ?? []).map(item => ({
           itemId: item.itemId,
           qcStatus: 'passed' as const,
           defects: [],
@@ -683,7 +683,7 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
           <div>
             <h3 className="font-semibold text-gray-700 mb-3">Item-wise Quality Assessment</h3>
             <div className="space-y-2">
-              {grn.items.map((grnItem, index) => {
+              {(grn.items ?? []).map((grnItem, index) => {
                 const qcItem = formData.items[index]
                 if (!qcItem) return null
 
@@ -907,7 +907,7 @@ export const AcceptRejectGRNModal: React.FC<AcceptRejectGRNModalProps> = ({
               </div>
               <div>
                 <p className="text-gray-600">Invoice Value:</p>
-                <p className="font-semibold">₹{grn.invoiceValue.toLocaleString()}</p>
+                <p className="font-semibold">₹{(grn.invoiceValue ?? 0).toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -1026,13 +1026,13 @@ export const PostToInventoryModal: React.FC<PostToInventoryModalProps> = ({
       setFormData(prev => ({
         ...prev,
         grnNumber: grn.grnNumber,
-        storageLocations: grn.items.filter(item => item.acceptedQty > 0).map(item => ({
+        storageLocations: (grn.items ?? []).filter(item => item.acceptedQty > 0).map(item => ({
           itemId: item.itemId,
           zone: '',
           bin: '',
           quantity: item.acceptedQty
         })),
-        batchNumbers: grn.items.filter(item => item.acceptedQty > 0).map(item => ({
+        batchNumbers: (grn.items ?? []).filter(item => item.acceptedQty > 0).map(item => ({
           itemId: item.itemId,
           batchNumber: '',
           quantity: item.acceptedQty,
@@ -1134,7 +1134,7 @@ export const PostToInventoryModal: React.FC<PostToInventoryModalProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {grn.items.filter(item => item.acceptedQty > 0).map((item, index) => (
+                  {(grn.items ?? []).filter(item => item.acceptedQty > 0).map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="border border-gray-300 px-3 py-2 text-sm">
                         <p className="font-semibold">{item.itemName}</p>
@@ -1318,10 +1318,10 @@ export const ViewGRNDetailsModal: React.FC<ViewGRNDetailsModalProps> = ({
           {/* Status Badges */}
           <div className="flex gap-3 mb-3">
             <span className={`px-4 py-2 rounded-full text-sm font-semibold ${getStatusColor(grn.status)}`}>
-              {grn.status.toUpperCase().replace('_', ' ')}
+              {(grn.status ?? '').toUpperCase().replace('_', ' ')}
             </span>
             <span className={`px-4 py-2 rounded-full text-sm font-semibold ${getQualityColor(grn.qualityStatus)}`}>
-              QC: {grn.qualityStatus.toUpperCase()}
+              QC: {(grn.qualityStatus ?? '').toUpperCase()}
             </span>
           </div>
 
@@ -1383,7 +1383,7 @@ export const ViewGRNDetailsModal: React.FC<ViewGRNDetailsModalProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {grn.items.map((item, index) => (
+                  {(grn.items ?? []).map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="border border-gray-300 px-3 py-2 text-sm">
                         <p className="font-semibold">{item.itemName}</p>
@@ -1604,7 +1604,7 @@ export const EditGRNModal: React.FC<EditGRNModalProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {formData.items.map((item, index) => (
+                  {(formData.items ?? []).map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="border border-gray-300 px-3 py-2 text-sm">
                         <p className="font-semibold">{item.itemName}</p>
@@ -1801,7 +1801,7 @@ export const PrintGRNModal: React.FC<PrintGRNModalProps> = ({
               </div>
               <div>
                 <p className="text-gray-600">Total Items:</p>
-                <p className="font-semibold">{grn.items.length}</p>
+                <p className="font-semibold">{(grn.items ?? []).length}</p>
               </div>
             </div>
           </div>
@@ -2086,7 +2086,7 @@ export const GRNHistoryModal: React.FC<GRNHistoryModalProps> = ({
               </div>
               <div>
                 <p className="text-gray-600">Current Status:</p>
-                <p className="font-semibold text-green-600">{grn.status.toUpperCase().replace('_', ' ')}</p>
+                <p className="font-semibold text-green-600">{(grn.status ?? '').toUpperCase().replace('_', ' ')}</p>
               </div>
             </div>
           </div>

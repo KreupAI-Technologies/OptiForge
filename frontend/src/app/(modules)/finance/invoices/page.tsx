@@ -140,7 +140,7 @@ export default function InvoicesPage() {
         const response = await InvoiceService.getAllInvoices({
           type: InvoiceType.SALES,
         });
-        const transformedInvoices = response.data.map(transformInvoice);
+        const transformedInvoices = (response.data ?? []).map(transformInvoice);
         setInvoices(transformedInvoices);
         setTotalRecords(response.total);
       } catch (err) {
@@ -161,7 +161,7 @@ export default function InvoicesPage() {
       const response = await InvoiceService.getAllInvoices({
         type: InvoiceType.SALES,
       });
-      const transformedInvoices = response.data.map(transformInvoice);
+      const transformedInvoices = (response.data ?? []).map(transformInvoice);
       setInvoices(transformedInvoices);
       setTotalRecords(response.total);
     } catch (err) {
@@ -223,9 +223,9 @@ export default function InvoicesPage() {
 
   const filteredInvoices = invoices.filter((inv) => {
     const matchesSearch =
-      inv.invoiceNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      inv.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      inv.salesOrder.toLowerCase().includes(searchQuery.toLowerCase());
+      (inv.invoiceNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (inv.customerName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (inv.salesOrder ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || inv.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -422,12 +422,12 @@ export default function InvoicesPage() {
                       </div>
                     </td>
                     <td className="px-3 py-2">
-                      <div className="font-bold text-gray-900">${inv.totalAmount.toLocaleString()}</div>
-                      <div className="text-xs text-gray-500">Base: ${inv.amount.toLocaleString()}</div>
-                      <div className="text-xs text-gray-500">Tax: ${inv.taxAmount.toLocaleString()}</div>
+                      <div className="font-bold text-gray-900">${(inv.totalAmount ?? 0).toLocaleString()}</div>
+                      <div className="text-xs text-gray-500">Base: ${(inv.amount ?? 0).toLocaleString()}</div>
+                      <div className="text-xs text-gray-500">Tax: ${(inv.taxAmount ?? 0).toLocaleString()}</div>
                     </td>
                     <td className="px-3 py-2">
-                      <div className="font-semibold text-green-700">${inv.paidAmount.toLocaleString()}</div>
+                      <div className="font-semibold text-green-700">${(inv.paidAmount ?? 0).toLocaleString()}</div>
                       {inv.paymentMethod && (
                         <div className="text-xs text-gray-500">{inv.paymentMethod}</div>
                       )}

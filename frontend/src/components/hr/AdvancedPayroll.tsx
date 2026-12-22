@@ -998,7 +998,7 @@ function ComplianceTab() {
               <div className="flex flex-col items-end gap-2">
                 <p className="text-lg font-bold text-gray-900">{inr(r.amount)}</p>
                 <div className="flex gap-2">
-                  {d.lines && d.lines.length > 0 && (
+                  {d.lines && (d.lines ?? []).length > 0 && (
                     <ActionButton
                       icon={<Download className="h-4 w-4" />}
                       label="Lines (CSV)"

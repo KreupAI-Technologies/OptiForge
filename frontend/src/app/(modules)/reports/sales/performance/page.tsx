@@ -109,7 +109,7 @@ export default function SalesPerformanceReport() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y">
-                                {data.topProducts.map((prod) => (
+                                {(data.topProducts ?? []).map((prod) => (
                                     <ClickableTableRow
                                         key={prod.id}
                                         onClick={() => router.push(`/reports/sales/performance/product?id=${prod.id}`)}
@@ -136,7 +136,7 @@ export default function SalesPerformanceReport() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y">
-                                {data.topSalespeople.map((person) => (
+                                {(data.topSalespeople ?? []).map((person) => (
                                     <ClickableTableRow
                                         key={person.id}
                                         onClick={() => router.push(`/reports/sales/performance/salesperson`)}

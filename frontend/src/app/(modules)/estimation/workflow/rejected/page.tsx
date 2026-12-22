@@ -131,9 +131,9 @@ export default function EstimateWorkflowRejectedPage() {
     const q = searchTerm.trim().toLowerCase()
     if (!q) return true
     return (
-      e.estimateNumber.toLowerCase().includes(q) ||
-      e.projectName.toLowerCase().includes(q) ||
-      e.customerName.toLowerCase().includes(q)
+      (e.estimateNumber ?? '').toLowerCase().includes(q) ||
+      (e.projectName ?? '').toLowerCase().includes(q) ||
+      (e.customerName ?? '').toLowerCase().includes(q)
     )
   })
 
@@ -283,7 +283,7 @@ export default function EstimateWorkflowRejectedPage() {
             {rejectionStats.map((stat) => (
               <div key={stat.category} className="p-4 rounded-lg border border-gray-200 text-center">
                 <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getCategoryColor(stat.category)}`}>
-                  {stat.category.toUpperCase()}
+                  {(stat.category ?? '').toUpperCase()}
                 </span>
                 <p className="text-3xl font-bold text-gray-900 mt-3">{stat.count}</p>
                 <p className="text-xs text-gray-600 mt-1">estimates</p>
@@ -361,7 +361,7 @@ export default function EstimateWorkflowRejectedPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getCategoryColor(estimate.rejectionCategory)}`}>
-                      {estimate.rejectionCategory.toUpperCase()}
+                      {(estimate.rejectionCategory ?? '').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 max-w-xs">

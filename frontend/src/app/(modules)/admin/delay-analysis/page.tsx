@@ -312,16 +312,16 @@ export default function DelayAnalysisPage() {
                                         </div>
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap">
-                                        <span className="text-sm text-gray-900">{delay.avgDelay.toFixed(1)}</span>
+                                        <span className="text-sm text-gray-900">{Number(delay.avgDelay ?? 0).toFixed(1)}</span>
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap">
                                         <span className="text-sm font-medium text-red-600">
-                                            {delay.maxDelay.toFixed(1)}
+                                            {Number(delay.maxDelay ?? 0).toFixed(1)}
                                         </span>
                                     </td>
                                     <td className="px-3 py-2">
                                         <div className="text-sm text-gray-600 space-y-1">
-                                            {delay.commonReasons.map((reason, idx) => (
+                                            {(delay.commonReasons ?? []).map((reason, idx) => (
                                                 <div key={idx} className="flex items-start gap-1">
                                                     <span className="text-gray-400">•</span>
                                                     <span>{reason}</span>

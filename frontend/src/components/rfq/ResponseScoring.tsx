@@ -31,7 +31,7 @@ export default function ResponseScoring({ rfqs, reload }: RfqTabProps) {
     setBusy(quoteId)
     setError(null)
     try {
-      await procurementRFQService.evaluateQuote(rfqId, quoteId, score, d.notes.trim() || undefined)
+      await procurementRFQService.evaluateQuote(rfqId, quoteId, score, (d.notes ?? '').trim() || undefined)
       setDrafts(({ [quoteId]: _, ...rest }) => rest)
       reload()
     } catch (e) {

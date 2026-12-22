@@ -86,7 +86,7 @@ export default function Page() {
           <div key={f.id} className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center gap-3 mb-2">
               <h3 className="font-bold text-gray-900">{f.audit}</h3>
-              <span className={`px-2 py-1 text-xs rounded ${f.severity === 'critical' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}>{f.severity.toUpperCase()}</span>
+              <span className={`px-2 py-1 text-xs rounded ${f.severity === 'critical' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}>{(f.severity ?? '').toUpperCase()}</span>
             </div>
             <p className="text-sm text-gray-700 mb-3">{f.finding}</p>
             <button onClick={() => setDetailFinding(f)} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm">View Details</button>
@@ -113,7 +113,7 @@ export default function Page() {
               <div className="grid grid-cols-2 gap-3">
                 <div className={`rounded-lg p-3 border ${detailFinding.severity === 'critical' ? 'bg-red-50 border-red-200' : 'bg-yellow-50 border-yellow-200'}`}>
                   <p className={`text-xs uppercase font-medium mb-1 ${detailFinding.severity === 'critical' ? 'text-red-600' : 'text-yellow-600'}`}>Severity</p>
-                  <p className={`font-bold ${detailFinding.severity === 'critical' ? 'text-red-900' : 'text-yellow-900'}`}>{detailFinding.severity.toUpperCase()}</p>
+                  <p className={`font-bold ${detailFinding.severity === 'critical' ? 'text-red-900' : 'text-yellow-900'}`}>{(detailFinding.severity ?? '').toUpperCase()}</p>
                 </div>
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <p className="text-xs text-blue-600 uppercase font-medium mb-1">Status</p>

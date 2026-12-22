@@ -88,7 +88,7 @@ export default function GeoMap({ path = [], markers = [], geofence, height = 380
             <a key={`p${i}`} href={osmUrl(p.latitude, p.longitude)} target="_blank" rel="noopener noreferrer">
               <circle cx={x(p.longitude)} cy={y(p.latitude)} r={3.5} fill="#1d4ed8">
                 <title>
-                  {`${p.recordedAt ? new Date(p.recordedAt).toLocaleString() : ''} ${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}${p.speed != null ? ` · ${Math.round(p.speed)} km/h` : ''}`}
+                  {`${p.recordedAt ? new Date(p.recordedAt).toLocaleString() : ''} ${Number(p.latitude ?? 0).toFixed(5)}, ${Number(p.longitude ?? 0).toFixed(5)}${p.speed != null ? ` · ${Math.round(p.speed)} km/h` : ''}`}
                 </title>
               </circle>
             </a>
@@ -104,7 +104,7 @@ export default function GeoMap({ path = [], markers = [], geofence, height = 380
               <text x={cx + 11} y={cy + 4} fontSize={12} fill="#111827" style={{ paintOrder: 'stroke', stroke: '#fff', strokeWidth: 3 }}>
                 {m.label}
               </text>
-              <title>{m.title ?? `${m.label} (${m.latitude.toFixed(5)}, ${m.longitude.toFixed(5)})`}</title>
+              <title>{m.title ?? `${m.label} (${Number(m.latitude ?? 0).toFixed(5)}, ${Number(m.longitude ?? 0).toFixed(5)})`}</title>
             </g>
           );
           return m.onSelect ? (

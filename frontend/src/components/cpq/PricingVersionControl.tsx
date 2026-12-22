@@ -337,7 +337,7 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
                               }`}
                             >
                               {version.avgPriceChange > 0 ? '+' : ''}
-                              {version.avgPriceChange.toFixed(1)}%
+                              {Number(version.avgPriceChange ?? 0).toFixed(1)}%
                             </p>
                           </div>
                           <div>
@@ -353,7 +353,7 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
                                   }`}
                                 >
                                   {change.changePercent > 0 ? '+' : ''}
-                                  {change.changePercent.toFixed(0)}%
+                                  {Number(change.changePercent ?? 0).toFixed(0)}%
                                 </span>
                               ))}
                             </div>

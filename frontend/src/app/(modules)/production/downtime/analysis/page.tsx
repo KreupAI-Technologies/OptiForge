@@ -535,7 +535,7 @@ export default function DowntimeAnalysisPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500">Avg per Event</p>
-                  <p className="text-sm font-semibold text-gray-900">{eq.avgDowntimePerEvent.toFixed(1)}h</p>
+                  <p className="text-sm font-semibold text-gray-900">{Number(eq.avgDowntimePerEvent ?? 0).toFixed(1)}h</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500">MTBF</p>

@@ -1726,7 +1726,7 @@ class ProjectManagementService {
             title: d.title,
             description: d.description,
             type: 'SPEC_MISMATCH',
-            severity: d.priority.toUpperCase(),
+            severity: (d.priority ?? '').toUpperCase(),
         });
         return mapDiscrepancy(res.data);
     }

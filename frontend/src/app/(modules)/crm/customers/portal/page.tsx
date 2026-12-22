@@ -137,9 +137,9 @@ export default function CustomerPortalPage() {
 
   const filteredUsers = users
     .filter(user => {
-      const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          user.company.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (user.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (user.email ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (user.company ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === 'all' || user.status === filterStatus;
       const matchesRole = filterRole === 'all' || user.role === filterRole;
       return matchesSearch && matchesStatus && matchesRole;
@@ -414,7 +414,7 @@ export default function CustomerPortalPage() {
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-2 flex-1">
                     <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
-                      {user.name.split(' ').map(n => n[0]).join('')}
+                      {(user.name ?? '').split(' ').map(n => n[0]).join('')}
                     </div>
 
                     <div className="flex-1">
@@ -451,14 +451,14 @@ export default function CustomerPortalPage() {
                         <div className="bg-green-50 rounded-lg p-3">
                           <div className="text-xs text-green-600 mb-1">Total Logins</div>
                           <div className="text-sm font-semibold text-green-900">
-                            {user.loginCount.toLocaleString()}
+                            {(user.loginCount ?? 0).toLocaleString()}
                           </div>
                         </div>
 
                         <div className="bg-purple-50 rounded-lg p-3">
                           <div className="text-xs text-purple-600 mb-1">Permissions</div>
                           <div className="text-sm font-semibold text-purple-900">
-                            {user.permissions.length}
+                            {(user.permissions ?? []).length}
                           </div>
                         </div>
 
@@ -473,7 +473,7 @@ export default function CustomerPortalPage() {
                       <div className="mb-3">
                         <div className="text-xs text-gray-600 mb-2">Portal Access:</div>
                         <div className="flex flex-wrap gap-2">
-                          {user.permissions.map((permission) => (
+                          {(user.permissions ?? []).map((permission) => (
                             <span key={permission} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">
                               {permission}
                             </span>
@@ -564,7 +564,7 @@ export default function CustomerPortalPage() {
             {users.filter(u => u.lastLogin).slice(0, 10).map((user) => (
               <div key={user.id} className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
-                  {user.name.split(' ').map(n => n[0]).join('')}
+                  {(user.name ?? '').split(' ').map(n => n[0]).join('')}
                 </div>
                 <div className="flex-1">
                   <div className="font-medium text-gray-900">{user.name}</div>
@@ -637,7 +637,7 @@ export default function CustomerPortalPage() {
               <div>
                 <h4 className="text-sm font-semibold text-gray-700 mb-3">Portal Permissions</h4>
                 <div className="flex flex-wrap gap-2">
-                  {selectedUser.permissions.map((permission) => (
+                  {(selectedUser.permissions ?? []).map((permission) => (
                     <span key={permission} className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
                       {permission}
                     </span>

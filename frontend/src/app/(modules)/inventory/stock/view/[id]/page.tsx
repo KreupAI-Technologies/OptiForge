@@ -226,7 +226,7 @@ export default function StockViewPage({ params: paramsPromise }: { params: Promi
                   {a!.recentReceipts.map((r) => (
                     <tr key={`${r.entryId}-${r.at}`} className="border-b border-gray-100">
                       <td className="py-2">{day(r.at)}</td><td className="font-mono">{r.entryNumber}</td><td>{r.entryType}</td><td>{r.reference ?? '—'}</td><td>{r.party ?? '—'}</td>
-                      <td className="text-right">{qty(r.quantity)}</td><td className="text-right">{r.rate.toFixed(2)}</td>
+                      <td className="text-right">{qty(r.quantity)}</td><td className="text-right">{Number(r.rate ?? 0).toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -309,9 +309,9 @@ export default function StockViewPage({ params: paramsPromise }: { params: Promi
             </div>
             <div className="bg-white p-3 rounded-lg border border-gray-200">
               <div className="text-sm text-gray-600 mb-1">Receipt rate (90 days)</div>
-              <div className="text-3xl font-bold text-gray-900">{a.receiptRates ? a.receiptRates.latest.toFixed(2) : '—'}</div>
+              <div className="text-3xl font-bold text-gray-900">{a.receiptRates ? Number(a.receiptRates.latest ?? 0).toFixed(2) : '—'}</div>
               <div className="text-xs text-gray-500 mt-1">
-                {a.receiptRates ? `min ${a.receiptRates.min.toFixed(2)} · max ${a.receiptRates.max.toFixed(2)} · weighted avg ${a.receiptRates.average ?? '—'} (${a.receiptRates.receipts} receipts)` : 'No priced receipts'}
+                {a.receiptRates ? `min ${Number(a.receiptRates.min ?? 0).toFixed(2)} · max ${Number(a.receiptRates.max ?? 0).toFixed(2)} · weighted avg ${a.receiptRates.average ?? '—'} (${a.receiptRates.receipts} receipts)` : 'No priced receipts'}
               </div>
             </div>
           </div>

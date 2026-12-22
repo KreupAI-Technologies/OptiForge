@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import {
   Search,
   Download,
@@ -196,13 +197,13 @@ const InventoryTransfersPage = () => {
 
   const filteredTransfers = transfers.filter(transfer => {
     const matchesSearch =
-      transfer.transferId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      transfer.fromWarehouse.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      transfer.toWarehouse.toLowerCase().includes(searchQuery.toLowerCase())
+      (transfer.transferId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (transfer.fromWarehouse ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (transfer.toWarehouse ?? '').toLowerCase().includes(searchQuery.toLowerCase())
 
     const matchesStatus = statusFilter === 'all' || transfer.status === statusFilter
     const matchesLocation = locationFilter === 'all' ||
-      transfer.fromWarehouse.toLowerCase().includes(locationFilter.toLowerCase())
+      (transfer.fromWarehouse ?? '').toLowerCase().includes(locationFilter.toLowerCase())
 
     return matchesSearch && matchesStatus && matchesLocation
   })
@@ -649,10 +650,7 @@ const InventoryTransfersPage = () => {
                 className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">All From Locations</option>
-                <option value="main warehouse">Main Warehouse</option>
-                <option value="factory store">Factory Store</option>
-                <option value="distribution center">Distribution Center</option>
-                <option value="regional hub">Regional Hub</option>
+                <WarehouseOptions valueKey="name" />
               </select>
             </div>
           </div>
@@ -716,7 +714,7 @@ const InventoryTransfersPage = () => {
                       <div className="text-sm text-gray-900 font-medium">{transfer.itemsCount} items</div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900 font-medium">{transfer.totalQuantity.toLocaleString()}</div>
+                      <div className="text-sm text-gray-900 font-medium">{(transfer.totalQuantity ?? 0).toLocaleString()}</div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm text-gray-600">{transfer.transferDate}</div>
@@ -726,7 +724,7 @@ const InventoryTransfersPage = () => {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(transfer.status)}`}>
-                        {transfer.status.replace('_', ' ').charAt(0).toUpperCase() + transfer.status.replace('_', ' ').slice(1)}
+                        {(transfer.status ?? '').replace('_', ' ').charAt(0).toUpperCase() + (transfer.status ?? '').replace('_', ' ').slice(1)}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">

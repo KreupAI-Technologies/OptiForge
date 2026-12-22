@@ -91,8 +91,8 @@ export const DragDropUpload: React.FC<DragDropUploadProps> = ({
   // Validate file
   const validateFile = (file: File): string | null => {
     if (accept.length > 0) {
-      const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase()
-      const mimeType = file.type.toLowerCase()
+      const fileExtension = '.' + (file.name ?? '').split('.').pop()?.toLowerCase()
+      const mimeType = (file.type ?? '').toLowerCase()
 
       const isAccepted = accept.some(acceptedType => {
         if (acceptedType.startsWith('.')) {

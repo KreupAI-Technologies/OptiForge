@@ -155,11 +155,11 @@ function MetricComparison({ metric }: { metric: MLPrediction['metrics'][0] }) {
         <p className="text-xs text-gray-500">{metric.label}</p>
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium text-gray-900 dark:text-white">
-            {metric.current.toLocaleString()}{metric.unit}
+            {(metric.current ?? 0).toLocaleString()}{metric.unit}
           </span>
           <ArrowUpRight className="w-3 h-3 text-gray-400" />
           <span className={`text-sm font-medium ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
-            {metric.predicted.toLocaleString()}{metric.unit}
+            {(metric.predicted ?? 0).toLocaleString()}{metric.unit}
           </span>
         </div>
       </div>
@@ -253,13 +253,13 @@ function InsightCard({
           </div>
 
           {/* Metrics */}
-          {insight.metrics.length > 0 && (
+          {(insight.metrics ?? []).length > 0 && (
             <div className="mb-2">
               <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
                 Predicted Changes
               </h4>
               <div className="space-y-2">
-                {insight.metrics.map((metric, index) => (
+                {(insight.metrics ?? []).map((metric, index) => (
                   <MetricComparison key={index} metric={metric} />
                 ))}
               </div>
@@ -281,7 +281,7 @@ function InsightCard({
               Recommended Actions
             </h4>
             <div className="space-y-2">
-              {insight.actions.map((action, index) => (
+              {(insight.actions ?? []).map((action, index) => (
                 <button
                   key={index}
                   onClick={() => onActionClick?.(action)}

@@ -43,7 +43,7 @@ export default function FileUploadModal({
     }
 
     // Validate file type
-    const fileExtension = file.name.split('.').pop()?.toLowerCase();
+    const fileExtension = (file.name ?? '').split('.').pop()?.toLowerCase();
     const acceptedExtensions = acceptedFormats.split(',').map(f => f.replace('.', '').trim());
 
     if (!fileExtension || !acceptedExtensions.includes(fileExtension)) {
@@ -230,9 +230,9 @@ export default function FileUploadModal({
                       {uploadResult.message}
                     </p>
                   )}
-                  {uploadResult.errors && uploadResult.errors.length > 0 && (
+                  {uploadResult.errors && (uploadResult.errors ?? []).length > 0 && (
                     <ul className="mt-2 space-y-1">
-                      {uploadResult.errors.map((error, index) => (
+                      {(uploadResult.errors ?? []).map((error, index) => (
                         <li key={index} className="text-sm text-red-800">
                           • {error}
                         </li>

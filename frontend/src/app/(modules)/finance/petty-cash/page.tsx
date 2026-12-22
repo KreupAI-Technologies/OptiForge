@@ -22,12 +22,16 @@ interface PettyCashTransaction {
     receiptNumber?: string;
 }
 
+const REPLENISHMENT = 'Replenishment';
+const EMPTY_FORM = { amount: '', date: '', category: '', purpose: '', receiptNumber: '' };
+const today = () => new Date().toISOString().slice(0, 10);
+
 export default function PettyCashPage() {
     const [transactions, setTransactions] = useState<PettyCashTransaction[]>([]);
     const [balance, setBalance] = useState(0);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
-    const [form, setForm] = useState({ amount: '', date: '', category: '', purpose: '', receiptNumber: '' });
+    const [form, setForm] = useState(EMPTY_FORM);
     const [submitting, setSubmitting] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
     const [actionId, setActionId] = useState<string | null>(null);
@@ -70,15 +74,19 @@ export default function PettyCashPage() {
         setSubmitting(true);
         setFormError(null);
         try {
-            await FinanceService.createPettyCashTransaction({
-                amount: Number(form.amount),
-                date: form.date || undefined,
-                category: form.category,
-                purpose: form.purpose,
-                receiptNumber: form.receiptNumber || undefined,
-            });
+            if (form.category === REPLENISHMENT) {
+                await FinanceService.replenishPettyCash({ amount: Number(form.amount), remarks: form.purpose });
+            } else {
+                await FinanceService.createPettyCashTransaction({
+                    amount: Number(form.amount),
+                    date: form.date || today(),
+                    category: form.category,
+                    purpose: form.purpose || form.category,
+                    receiptNumber: form.receiptNumber || undefined,
+                });
+            }
             setShowForm(false);
-            setForm({ amount: '', date: '', category: '', purpose: '', receiptNumber: '' });
+            setForm(EMPTY_FORM);
             await Promise.all([fetchTransactions(), fetchBalance()]);
         } catch (error) {
             setFormError(error instanceof Error ? error.message : 'Failed to save transaction');
@@ -111,13 +119,9 @@ export default function PettyCashPage() {
         }
     };
 
-    const handleReplenish = async () => {
-        try {
-            await FinanceService.replenishPettyCash({});
-            await Promise.all([fetchTransactions(), fetchBalance()]);
-        } catch (error) {
-            console.error('Failed to request replenishment:', error);
-        }
+    const handleReplenish = () => {
+        setForm({ ...EMPTY_FORM, category: REPLENISHMENT, purpose: 'Replenish the float' });
+        setShowForm(true);
     };
 
     const getStatusBadge = (status: string) => {
@@ -183,7 +187,7 @@ export default function PettyCashPage() {
                         <TrendingDown className="h-4 w-4 text-red-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-red-600">${stats.spent.toLocaleString()}</div>
+                        <div className="text-2xl font-bold text-red-600">${(stats.spent ?? 0).toLocaleString()}</div>
                         <p className="text-xs text-gray-500 mt-1">This month</p>
                     </CardContent>
                 </Card>
@@ -315,6 +319,7 @@ export default function PettyCashPage() {
                                             <SelectValue placeholder="Select category" />
                                         </SelectTrigger>
                                         <SelectContent>
+                                            <SelectItem value={REPLENISHMENT}>Replenishment</SelectItem>
                                             <SelectItem value="office-supplies">Office Supplies</SelectItem>
                                             <SelectItem value="refreshments">Refreshments</SelectItem>
                                             <SelectItem value="transport">Transport</SelectItem>

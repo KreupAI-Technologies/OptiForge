@@ -112,7 +112,7 @@ export default function ShippingPerformanceReport() {
                     <CardHeader><CardTitle>Shipments by Status</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {data.byStatus.map((item, idx) => (
+                            {(data.byStatus ?? []).map((item, idx) => (
                                 <div key={idx} className="flex items-center justify-between">
                                     <span className="font-medium">{item.status}</span>
                                     <div className="flex items-center gap-3">
@@ -139,7 +139,7 @@ export default function ShippingPerformanceReport() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y">
-                                {data.byCarrier.map((carrier) => (
+                                {(data.byCarrier ?? []).map((carrier) => (
                                     <ClickableTableRow
                                         key={carrier.id}
                                         onClick={() => router.push(`/reports/logistics/shipping/carrier?id=${carrier.id}`)}

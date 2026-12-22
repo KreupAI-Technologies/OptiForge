@@ -225,10 +225,10 @@ export default function MachineMasterPage() {
   const filteredData = useMemo(() => {
     return machines.filter(machine => {
       const matchesSearch =
-        machine.machineName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        machine.machineCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        machine.manufacturer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        machine.model.toLowerCase().includes(searchTerm.toLowerCase());
+        (machine.machineName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (machine.machineCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (machine.manufacturer ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (machine.model ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesType = filterType === 'all' || machine.machineType === filterType;
       const matchesStatus = filterStatus === 'all' || machine.operationalStatus === filterStatus;

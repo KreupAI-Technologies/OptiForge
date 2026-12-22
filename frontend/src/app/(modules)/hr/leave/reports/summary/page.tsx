@@ -277,8 +277,8 @@ export default function LeaveSummaryPage() {
                                 {leaveSummary.map((leave) => (
                                     <tr key={leave.leaveType} className="border-b border-gray-700/50 hover:bg-gray-700/30">
                                         <td className="p-4 text-white font-medium">{leave.leaveType}</td>
-                                        <td className="p-4 text-center text-gray-300">{leave.totalDays.toLocaleString()}</td>
-                                        <td className="p-4 text-center text-green-400">{leave.usedDays.toLocaleString()}</td>
+                                        <td className="p-4 text-center text-gray-300">{(leave.totalDays ?? 0).toLocaleString()}</td>
+                                        <td className="p-4 text-center text-green-400">{(leave.usedDays ?? 0).toLocaleString()}</td>
                                         <td className="p-4 text-center text-yellow-400">{leave.pendingDays}</td>
                                         <td className="p-4 text-center text-blue-400">{(leave.totalDays - leave.usedDays - leave.pendingDays).toLocaleString()}</td>
                                         <td className="p-4 text-center">

@@ -175,7 +175,7 @@ export default function Page() {
         </div>
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
           <p className="text-sm font-medium text-purple-600">Total Cost</p>
-          <p className="text-2xl font-bold text-purple-900 mt-1">₹{stats.totalCost.toLocaleString('en-IN')}</p>
+          <p className="text-2xl font-bold text-purple-900 mt-1">₹{(stats.totalCost ?? 0).toLocaleString('en-IN')}</p>
         </div>
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
           <p className="text-sm font-medium text-orange-600">Avg Resolution</p>
@@ -236,19 +236,19 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[record.assetCategory]}`}>
-                    {record.assetCategory.charAt(0).toUpperCase() + record.assetCategory.slice(1)}
+                    {(record.assetCategory ?? '').charAt(0).toUpperCase() + record.assetCategory.slice(1)}
                   </span>
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[record.priority]}`}>
-                    {record.priority.charAt(0).toUpperCase() + record.priority.slice(1)}
+                    {(record.priority ?? '').charAt(0).toUpperCase() + record.priority.slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[record.status]}`}>
-                    {record.status.charAt(0).toUpperCase() + record.status.slice(1)}
+                    {(record.status ?? '').charAt(0).toUpperCase() + record.status.slice(1)}
                   </span>
                 </div>
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Maintenance Cost</p>
-                <p className="text-2xl font-bold text-blue-600">₹{record.cost.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-blue-600">₹{(record.cost ?? 0).toLocaleString('en-IN')}</p>
                 {record.cost === 0 && <p className="text-xs text-green-600 mt-1">Under AMC</p>}
               </div>
             </div>
@@ -285,11 +285,11 @@ export default function Page() {
             <div className="mb-2">
               <p className="text-xs text-gray-500 uppercase font-medium mb-2">Work Done</p>
               <p className="text-sm text-gray-700 mb-3">{record.workDone}</p>
-              {record.partsReplaced && record.partsReplaced.length > 0 && (
+              {record.partsReplaced && (record.partsReplaced ?? []).length > 0 && (
                 <>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-2">Parts Replaced</p>
                   <div className="flex flex-wrap gap-2">
-                    {record.partsReplaced.map((part, idx) => (
+                    {(record.partsReplaced ?? []).map((part, idx) => (
                       <span key={idx} className="px-3 py-1 bg-blue-50 text-blue-700 text-xs rounded-full border border-blue-200">
                         {part}
                       </span>

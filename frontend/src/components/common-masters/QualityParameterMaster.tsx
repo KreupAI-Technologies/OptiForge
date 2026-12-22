@@ -7,6 +7,7 @@ import {
   FileText, Beaker, Settings, AlertTriangle, XCircle
 } from 'lucide-react';
 import { manufacturingMastersService, QualityParameter as BackendQualityParameter } from '../../services/manufacturing-masters.service';
+import { lookup } from '@/lib/lookup';
 
 interface QualityParameter {
   id: string;
@@ -170,7 +171,7 @@ export default function QualityParameterMaster() {
       'Inactive': { bg: 'bg-gray-100', text: 'text-gray-800', icon: XCircle },
       'Under Review': { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: AlertCircle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -186,7 +187,7 @@ export default function QualityParameterMaster() {
       'Major': { bg: 'bg-orange-100', text: 'text-orange-800', icon: AlertCircle },
       'Minor': { bg: 'bg-blue-100', text: 'text-blue-800', icon: AlertCircle }
     };
-    const config = criticalityConfig[criticality as keyof typeof criticalityConfig];
+    const config = lookup(criticalityConfig, criticality);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -210,8 +211,8 @@ export default function QualityParameterMaster() {
 
   const filteredParameters = useMemo(() => {
     return parameters.filter(param => {
-      const matchesSearch = param.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        param.code.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (param.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (param.code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = filterCategory === 'All' || param.category === filterCategory;
       const matchesCriticality = filterCriticality === 'All' || param.criticality === filterCriticality;
       return matchesSearch && matchesCategory && matchesCriticality;

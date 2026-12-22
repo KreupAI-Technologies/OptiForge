@@ -132,7 +132,7 @@ export default function PhaseProgressPage() {
         <span
          className={`mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[selectedPhase.status] ?? STATUS_BADGE.pending}`}
         >
-         {selectedPhase.status.replace('-', ' ')}
+         {(selectedPhase.status ?? '').replace('-', ' ')}
         </span>
        </div>
        <button
@@ -162,7 +162,7 @@ export default function PhaseProgressPage() {
        )}
        <div className="flex justify-between">
         <span className="text-gray-500 dark:text-gray-400">Tasks</span>
-        <span className="font-medium text-gray-900 dark:text-white">{selectedPhase.tasks.length}</span>
+        <span className="font-medium text-gray-900 dark:text-white">{(selectedPhase.tasks ?? []).length}</span>
        </div>
        {selectedPhase.description && (
         <div>
@@ -191,7 +191,7 @@ export default function PhaseProgressPage() {
         <span
          className={`mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[selectedTask.status] ?? STATUS_BADGE.pending}`}
         >
-         {selectedTask.status.replace('-', ' ')}
+         {(selectedTask.status ?? '').replace('-', ' ')}
         </span>
        </div>
        <button

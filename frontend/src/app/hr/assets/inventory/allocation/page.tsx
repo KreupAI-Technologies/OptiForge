@@ -315,17 +315,17 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[allocation.category]}`}>
-                    {allocation.category.charAt(0).toUpperCase() + allocation.category.slice(1)}
+                    {(allocation.category ?? '').charAt(0).toUpperCase() + allocation.category.slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[allocation.status]}`}>
-                    {allocation.status === 'in_use' ? 'In Use' : allocation.status.charAt(0).toUpperCase() + allocation.status.slice(1)}
+                    {allocation.status === 'in_use' ? 'In Use' : (allocation.status ?? '').charAt(0).toUpperCase() + allocation.status.slice(1)}
                   </span>
                 </div>
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Condition</p>
                 <p className={`text-lg font-bold ${conditionColors[allocation.condition]}`}>
-                  {allocation.condition.charAt(0).toUpperCase() + allocation.condition.slice(1)}
+                  {(allocation.condition ?? '').charAt(0).toUpperCase() + allocation.condition.slice(1)}
                 </p>
               </div>
             </div>

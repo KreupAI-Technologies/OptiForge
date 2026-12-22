@@ -140,7 +140,7 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
                 {statusConfig.label}
               </span>
               <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getPriorityColor(shipment.priority)}`}>
-                {shipment.priority.toUpperCase()}
+                {(shipment.priority ?? '').toUpperCase()}
               </span>
             </div>
             <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -214,7 +214,7 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
           <div className="flex items-center justify-between mb-2">
             <Truck className="w-8 h-8 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{shipment.items.length}</div>
+          <div className="text-3xl font-bold mb-1">{(shipment.items ?? []).length}</div>
           <div className="text-indigo-100 text-sm">Line Items</div>
         </div>
       </div>
@@ -240,7 +240,7 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
-            Items ({shipment.items.length})
+            Items ({(shipment.items ?? []).length})
           </button>
           <button
             onClick={() => setActiveTab('tracking')}
@@ -391,19 +391,19 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
             <div className="space-y-3">
               <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="text-gray-600">Freight Charges</span>
-                <span className="font-semibold text-gray-900">₹{shipment.freightCharges.toLocaleString('en-IN')}</span>
+                <span className="font-semibold text-gray-900">₹{(shipment.freightCharges ?? 0).toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="text-gray-600">Insurance Charges</span>
-                <span className="font-semibold text-gray-900">₹{shipment.insuranceCharges.toLocaleString('en-IN')}</span>
+                <span className="font-semibold text-gray-900">₹{(shipment.insuranceCharges ?? 0).toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="text-gray-600">Other Charges</span>
-                <span className="font-semibold text-gray-900">₹{shipment.otherCharges.toLocaleString('en-IN')}</span>
+                <span className="font-semibold text-gray-900">₹{(shipment.otherCharges ?? 0).toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between py-3 border-t-2 border-gray-200">
                 <span className="text-lg font-bold text-gray-900">Total Charges</span>
-                <span className="text-lg font-bold text-green-700">₹{shipment.totalCharges.toLocaleString('en-IN')}</span>
+                <span className="text-lg font-bold text-green-700">₹{(shipment.totalCharges ?? 0).toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
@@ -434,7 +434,7 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
                 </tr>
               </thead>
               <tbody>
-                {shipment.items.map((item, index) => (
+                {(shipment.items ?? []).map((item, index) => (
                   <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="py-3 px-4">
                       <span className="font-mono text-sm font-medium text-blue-600">{item.itemCode}</span>

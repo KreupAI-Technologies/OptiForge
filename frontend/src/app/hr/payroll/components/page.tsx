@@ -107,8 +107,8 @@ export default function ComponentsPage() {
 
   const filteredData = useMemo(() => {
     return components.filter(component => {
-      const matchesSearch = component.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           component.code.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (component.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (component.code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = selectedType === 'all' || component.type === selectedType;
       const matchesCategory = selectedCategory === 'all' || component.category === selectedCategory;
       return matchesSearch && matchesType && matchesCategory;

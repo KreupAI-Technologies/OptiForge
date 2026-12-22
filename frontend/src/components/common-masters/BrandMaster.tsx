@@ -98,9 +98,9 @@ export default function BrandMaster() {
   const [activeTab, setActiveTab] = useState('basic');
 
   const filteredBrands = brands.filter(brand => {
-    const matchesSearch = brand.brandName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      brand.brandCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      brand.manufacturer.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (brand.brandName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (brand.brandCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (brand.manufacturer ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = filterCategory === 'all' || brand.category === filterCategory;
     const matchesQuality = filterQuality === 'all' || brand.qualityRating === filterQuality;
     const matchesStatus = filterStatus === 'all' || brand.status === filterStatus;
@@ -136,12 +136,12 @@ export default function BrandMaster() {
       const isActive = brandData.status ? brandData.status === 'active' : true;
       if (editingBrand) {
         await commonMastersService.updateBrand(editingBrand.id, {
-          name: brandData.name,
+          name: brandData.brandName,
           isActive,
         });
       } else {
         await commonMastersService.createBrand({
-          name: brandData.name,
+          name: brandData.brandName,
           companyId,
         });
       }
@@ -149,7 +149,7 @@ export default function BrandMaster() {
       await loadBrands();
     } catch (error) {
       console.error('Failed to save brand:', error);
-      alert('Failed to save brand.');
+      alert(error instanceof Error ? error.message : 'Failed to save brand.');
     }
   };
 
@@ -320,7 +320,7 @@ export default function BrandMaster() {
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">${brand.salesInfo.totalSales.toLocaleString()}</div>
+                      <div className="text-sm text-gray-900">${(brand.salesInfo.totalSales ?? 0).toLocaleString()}</div>
                       <div className="text-sm text-gray-500">{brand.salesInfo.itemCount} items</div>
                       <div className="text-sm text-gray-500">Avg: ${brand.salesInfo.averagePrice}</div>
                     </td>
@@ -397,7 +397,7 @@ export default function BrandMaster() {
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Sales:</span>
-                  <span className="font-medium">${brand.salesInfo.totalSales.toLocaleString()}</span>
+                  <span className="font-medium">${(brand.salesInfo.totalSales ?? 0).toLocaleString()}</span>
                 </div>
               </div>
               <div className="flex justify-between items-center">

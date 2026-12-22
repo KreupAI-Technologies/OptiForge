@@ -128,8 +128,8 @@ export default function LoadingDispatchPage() {
     };
 
     const filteredProjects = projects.filter(p =>
-        p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-        p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
+        (p.name ?? '').toLowerCase().includes(projectSearch.toLowerCase()) ||
+        (p.clientName ?? '').toLowerCase().includes(projectSearch.toLowerCase())
     );
 
     const filteredJobs = jobs.filter((job) => filterStatus === 'all' || job.status === filterStatus);
@@ -288,8 +288,8 @@ export default function LoadingDispatchPage() {
                 {/* Jobs List */}
                 <div className="grid gap-2">
                     {filteredJobs.map((job) => {
-                        const checkedCount = job.checklist.filter((c) => c.checked).length;
-                        const totalChecks = job.checklist.length;
+                        const checkedCount = (job.checklist ?? []).filter((c) => c.checked).length;
+                        const totalChecks = (job.checklist ?? []).length;
                         const progress = (checkedCount / totalChecks) * 100;
 
                         return (
@@ -352,7 +352,7 @@ export default function LoadingDispatchPage() {
                                         <div className="bg-gray-50 border border-gray-200 rounded p-3">
                                             <p className="text-xs font-semibold text-gray-700 mb-2">Loading Checklist:</p>
                                             <div className="grid grid-cols-2 gap-2">
-                                                {job.checklist.map((check) => (
+                                                {(job.checklist ?? []).map((check) => (
                                                     <div key={check.id} className="flex items-center gap-2 text-xs">
                                                         {check.checked ? (
                                                             <CheckCircle className="w-4 h-4 text-green-600" />

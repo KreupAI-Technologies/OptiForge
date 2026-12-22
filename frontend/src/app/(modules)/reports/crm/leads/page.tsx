@@ -126,7 +126,7 @@ export default function LeadAnalysisReport() {
                             <div className="flex justify-between items-start">
                                 <div>
                                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Leads</p>
-                                    <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">{data.totalLeads.toLocaleString()}</p>
+                                    <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">{(data.totalLeads ?? 0).toLocaleString()}</p>
                                 </div>
                                 <div className="p-2 bg-blue-50 rounded-lg">
                                     <Users className="w-5 h-5 text-blue-600" />
@@ -211,7 +211,7 @@ export default function LeadAnalysisReport() {
                                 </div>
                             </div>
                             <div className="mt-6 space-y-2">
-                                {data.bySource.length === 0 && <p className="text-xs text-gray-500">No leads yet.</p>}
+                                {(data.bySource ?? []).length === 0 && <p className="text-xs text-gray-500">No leads yet.</p>}
                                 {data.bySource.slice(0, 5).map((src, i) => (
                                     <div key={src.source} className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
@@ -242,8 +242,8 @@ export default function LeadAnalysisReport() {
                                 </div>
                             </div>
                             <div className="mt-6 grid grid-cols-3 gap-2">
-                                {data.byStatus.length === 0 && <p className="col-span-3 text-xs text-gray-500">No leads yet.</p>}
-                                {data.byStatus.map((st) => (
+                                {(data.byStatus ?? []).length === 0 && <p className="col-span-3 text-xs text-gray-500">No leads yet.</p>}
+                                {(data.byStatus ?? []).map((st) => (
                                     <div key={st.status} className="bg-gray-50 p-2 rounded text-center">
                                         <p className="text-[9px] font-black text-gray-400 uppercase">{label(st.status)}</p>
                                         <p className="text-sm font-black text-gray-900">{st.share}%</p>

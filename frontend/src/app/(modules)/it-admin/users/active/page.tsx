@@ -42,7 +42,7 @@ export default function ActiveUsersPage() {
       setLoadError(null);
       try {
         // Backend supports a status filter (UserFilters.status); request only active users.
-        const raw = (await UserManagementService.getAllUsers({ status: 'active' as any })) as any[];
+        const raw = (await UserManagementService.getAllUsers({ status: 'Active' as any })) as any[];
         const list = (Array.isArray(raw) ? raw : []).filter(
           (u: any) =>
             (u.status ?? '').toString().toLowerCase() === 'active' ||
@@ -84,8 +84,8 @@ export default function ActiveUsersPage() {
   const roles = ['all', 'Manager', 'Executive', 'Administrator', 'Specialist', 'Analyst'];
 
   const filteredUsers = activeUsers.filter(user => {
-    const matchSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                       user.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchSearch = (user.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                       (user.email ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchDept = selectedDepartment === 'all' || user.department === selectedDepartment;
     const matchRole = selectedRole === 'all' || user.role === selectedRole;
     return matchSearch && matchDept && matchRole;

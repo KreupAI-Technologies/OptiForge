@@ -244,7 +244,7 @@ export default function QuoteViewPage() {
               <h1 className="text-3xl font-bold text-gray-900">{quote.quoteNumber}</h1>
               <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm border ${getStatusColor(quote.status)}`}>
                 {getStatusIcon(quote.status)}
-                {quote.status.charAt(0).toUpperCase() + quote.status.slice(1)}
+                {(quote.status ?? '').charAt(0).toUpperCase() + quote.status.slice(1)}
               </span>
               {isExpiringSoon(quote.validUntil) && quote.status === 'sent' && (
                 <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm font-medium">
@@ -350,7 +350,7 @@ export default function QuoteViewPage() {
                       <p className="text-sm text-gray-600 mt-1">{item.description}</p>
                     </div>
                     <div className="text-right ml-4">
-                      <p className="text-lg font-bold text-gray-900">${item.total.toLocaleString()}</p>
+                      <p className="text-lg font-bold text-gray-900">${(item.total ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 text-sm text-gray-600 mt-3 pt-3 border-t border-gray-100">
@@ -360,12 +360,12 @@ export default function QuoteViewPage() {
                     </div>
                     <div>
                       <span className="text-gray-500">Unit Price: </span>
-                      <span className="font-medium text-gray-900">${item.unitPrice.toLocaleString()}</span>
+                      <span className="font-medium text-gray-900">${(item.unitPrice ?? 0).toLocaleString()}</span>
                     </div>
                     {item.discount > 0 && (
                       <div>
                         <span className="text-gray-500">Discount: </span>
-                        <span className="font-medium text-orange-600">-${item.discount.toLocaleString()}</span>
+                        <span className="font-medium text-orange-600">-${(item.discount ?? 0).toLocaleString()}</span>
                       </div>
                     )}
                   </div>
@@ -378,17 +378,17 @@ export default function QuoteViewPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-gray-700">
                   <span>Subtotal</span>
-                  <span className="font-semibold">${quote.amount.toLocaleString()}</span>
+                  <span className="font-semibold">${(quote.amount ?? 0).toLocaleString()}</span>
                 </div>
                 {quote.discount > 0 && (
                   <div className="flex items-center justify-between text-orange-600">
                     <span>Total Discount ({discountPercentage}%)</span>
-                    <span className="font-semibold">-${quote.discount.toLocaleString()}</span>
+                    <span className="font-semibold">-${(quote.discount ?? 0).toLocaleString()}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between text-xl font-bold text-gray-900 pt-3 border-t border-gray-300">
                   <span>Total Amount</span>
-                  <span>${quote.finalAmount.toLocaleString()}</span>
+                  <span>${(quote.finalAmount ?? 0).toLocaleString()}</span>
                 </div>
               </div>
             </div>
@@ -438,7 +438,7 @@ export default function QuoteViewPage() {
                 <p className="text-sm text-gray-500 mb-1">Status</p>
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm border ${getStatusColor(quote.status)}`}>
                   {getStatusIcon(quote.status)}
-                  {quote.status.charAt(0).toUpperCase() + quote.status.slice(1)}
+                  {(quote.status ?? '').charAt(0).toUpperCase() + quote.status.slice(1)}
                 </span>
               </div>
 

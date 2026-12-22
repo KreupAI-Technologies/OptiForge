@@ -101,10 +101,10 @@ export default function OverheadCostingPage() {
     const q = searchTerm.trim().toLowerCase()
     if (!q) return true
     return (
-      c.costName.toLowerCase().includes(q) ||
-      c.category.toLowerCase().includes(q) ||
-      c.subcategory.toLowerCase().includes(q) ||
-      c.allocationBasis.toLowerCase().includes(q)
+      (c.costName ?? '').toLowerCase().includes(q) ||
+      (c.category ?? '').toLowerCase().includes(q) ||
+      (c.subcategory ?? '').toLowerCase().includes(q) ||
+      (c.allocationBasis ?? '').toLowerCase().includes(q)
     )
   })
 
@@ -318,7 +318,7 @@ export default function OverheadCostingPage() {
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Variance:</span>
                     <span className={`font-semibold ${getVarianceColor(cat.variance)}`}>
-                      {cat.variance > 0 ? '+' : ''}₹{(Math.abs(cat.variance) / 1000).toFixed(0)}K ({cat.variancePercent > 0 ? '+' : ''}{cat.variancePercent.toFixed(1)}%)
+                      {cat.variance > 0 ? '+' : ''}₹{(Math.abs(cat.variance) / 1000).toFixed(0)}K ({cat.variancePercent > 0 ? '+' : ''}{Number(cat.variancePercent ?? 0).toFixed(1)}%)
                     </span>
                   </div>
                 </div>
@@ -387,7 +387,7 @@ export default function OverheadCostingPage() {
                         {cost.variance > 0 ? '+' : ''}₹{(Math.abs(cost.variance) / 1000).toFixed(0)}K
                       </p>
                       <p className={`text-xs ${getVarianceColor(cost.variance)}`}>
-                        {cost.variancePercent > 0 ? '+' : ''}{cost.variancePercent.toFixed(1)}%
+                        {cost.variancePercent > 0 ? '+' : ''}{Number(cost.variancePercent ?? 0).toFixed(1)}%
                       </p>
                     </div>
                   </td>
@@ -397,7 +397,7 @@ export default function OverheadCostingPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(cost.status)}`}>
-                      {cost.status.toUpperCase().replace('-', ' ')}
+                      {(cost.status ?? '').toUpperCase().replace('-', ' ')}
                     </span>
                   </td>
                 </tr>

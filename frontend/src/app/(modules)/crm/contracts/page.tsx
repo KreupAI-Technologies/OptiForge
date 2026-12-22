@@ -65,7 +65,7 @@ export default function ContractsPage() {
           paymentTerms: c.paymentTerms ?? '',
           assignedTo: c.ownerName ?? c.assignedTo ?? '',
           tags: Array.isArray(c.tags) ? c.tags : [],
-          attachments: Array.isArray(c.attachments) ? c.attachments.length : Number(c.attachments ?? 0),
+          attachments: Array.isArray(c.attachments) ? (c.attachments ?? []).length : Number(c.attachments ?? 0),
           lastInvoiceDate: c.lastInvoiceDate ?? undefined,
           nextInvoiceDate: c.nextInvoiceDate ?? c.renewalDate ?? undefined,
           totalInvoiced: Number(c.totalInvoiced ?? 0),
@@ -92,10 +92,10 @@ export default function ContractsPage() {
   const [filterType, setFilterType] = useState<'all' | 'service' | 'subscription' | 'license' | 'support' | 'maintenance' | 'custom'>('all');
 
   const filteredContracts = contracts.filter(contract => {
-    const matchesSearch = contract.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         contract.contractNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         contract.customerCompany.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         contract.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesSearch = (contract.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (contract.contractNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (contract.customerCompany ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (contract.tags ?? []).some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesStatus = filterStatus === 'all' || contract.status === filterStatus;
     const matchesType = filterType === 'all' || contract.type === filterType;
     return matchesSearch && matchesStatus && matchesType;
@@ -294,7 +294,7 @@ export default function ContractsPage() {
                   <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-xl font-semibold text-gray-900">{contract.title}</h3>
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(contract.status)}`}>
-                      {contract.status.replace('_', ' ')}
+                      {(contract.status ?? '').replace('_', ' ')}
                     </span>
                     <span className={`px-2 py-1 rounded text-xs font-medium ${getTypeColor(contract.type)}`}>
                       {contract.type}
@@ -468,7 +468,7 @@ export default function ContractsPage() {
 
               {/* Tags */}
               <div className="flex flex-wrap gap-2 mb-3">
-                {contract.tags.map((tag, index) => (
+                {(contract.tags ?? []).map((tag, index) => (
                   <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                     {tag}
                   </span>

@@ -141,11 +141,11 @@ function ComplianceDashboardView({ dashboard }: { dashboard: ComplianceDashboard
       </div>
 
       {/* Upcoming Deadlines */}
-      {dashboard.upcomingDeadlines.length > 0 && (
+      {(dashboard.upcomingDeadlines ?? []).length > 0 && (
         <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
           <h3 className="text-lg font-semibold text-white mb-4">Upcoming Deadlines</h3>
           <div className="space-y-3">
-            {dashboard.upcomingDeadlines.map((event) => (
+            {(dashboard.upcomingDeadlines ?? []).map((event) => (
               <div key={event.id} className="flex items-center justify-between py-2 border-b border-gray-700 last:border-0">
                 <div className="flex items-center gap-3">
                   <Calendar className="h-4 w-4 text-gray-400" />
@@ -347,7 +347,7 @@ function ActionModal({ spec, onClose, onDone }: { spec: ActionSpec; onClose: () 
   };
   return (
     <CreateModal title={spec.title} saving={saving} error={error} onClose={onClose} onSave={save}>
-      {spec.fields.map((f) =>
+      {(spec.fields ?? []).map((f) =>
         f.options ? (
           <ModalSelect key={f.key} label={f.label} value={values[f.key]} onChange={(v) => setValues({ ...values, [f.key]: v })} options={f.options} />
         ) : (
@@ -551,7 +551,7 @@ function LaborLawsSection({
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-blue-400 font-mono text-sm">{tracker.trackerCode}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${getStatusColor(tracker.complianceStatus)}`}>
-                      {tracker.complianceStatus.replace('_', ' ')}
+                      {(tracker.complianceStatus ?? '').replace('_', ' ')}
                     </span>
                     <span className={`px-2 py-0.5 rounded text-xs ${getRiskColor(tracker.riskLevel)}`}>
                       {tracker.riskLevel} risk
@@ -569,7 +569,7 @@ function LaborLawsSection({
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
                 <div>
                   <p className="text-xs text-gray-400">Type</p>
-                  <p className="text-sm text-gray-300">{tracker.complianceType.replace('_', ' ')}</p>
+                  <p className="text-sm text-gray-300">{(tracker.complianceType ?? '').replace('_', ' ')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-400">Act</p>
@@ -577,7 +577,7 @@ function LaborLawsSection({
                 </div>
                 <div>
                   <p className="text-xs text-gray-400">Frequency</p>
-                  <p className="text-sm text-gray-300 capitalize">{tracker.frequency.replace('_', ' ')}</p>
+                  <p className="text-sm text-gray-300 capitalize">{(tracker.frequency ?? '').replace('_', ' ')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-400">Responsible</p>
@@ -595,7 +595,7 @@ function LaborLawsSection({
               {tracker.penaltyAmount && (
                 <div className="flex items-center gap-2 text-sm text-red-400">
                   <AlertTriangle className="h-4 w-4" />
-                  Penalty: ₹{tracker.penaltyAmount.toLocaleString()}
+                  Penalty: ₹{(tracker.penaltyAmount ?? 0).toLocaleString()}
                 </div>
               )}
             </div>
@@ -666,7 +666,7 @@ function LaborLawsSection({
                   <td className="px-4 py-3 text-gray-300">{reg.actReference || '-'}</td>
                   <td className="px-4 py-3 text-gray-300">{reg.formNumber || '-'}</td>
                   <td className="px-4 py-3 text-gray-300 capitalize">{reg.maintenanceMode}</td>
-                  <td className="px-4 py-3 text-gray-300">{reg.totalEntries.toLocaleString()}</td>
+                  <td className="px-4 py-3 text-gray-300">{(reg.totalEntries ?? 0).toLocaleString()}</td>
                   <td className="px-4 py-3 text-gray-300">{reg.lastEntryDate || '-'}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 rounded text-xs ${
@@ -917,18 +917,18 @@ function StatutoryReturnsSection({
                 {ret.employeeContribution !== undefined && (
                   <div>
                     <p className="text-xs text-gray-400">Employee Contribution</p>
-                    <p className="text-lg text-white font-semibold">₹{ret.employeeContribution.toLocaleString()}</p>
+                    <p className="text-lg text-white font-semibold">₹{(ret.employeeContribution ?? 0).toLocaleString()}</p>
                   </div>
                 )}
                 {ret.employerContribution !== undefined && (
                   <div>
                     <p className="text-xs text-gray-400">Employer Contribution</p>
-                    <p className="text-lg text-white font-semibold">₹{ret.employerContribution.toLocaleString()}</p>
+                    <p className="text-lg text-white font-semibold">₹{(ret.employerContribution ?? 0).toLocaleString()}</p>
                   </div>
                 )}
                 <div>
                   <p className="text-xs text-gray-400">Total Amount</p>
-                  <p className="text-lg text-white font-semibold">₹{ret.totalAmount.toLocaleString()}</p>
+                  <p className="text-lg text-white font-semibold">₹{(ret.totalAmount ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-400">Covered Employees</p>
@@ -1134,7 +1134,7 @@ function LicensesSection({
                       {lic.description && <p className="text-xs text-gray-500">{lic.description}</p>}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-gray-300 capitalize">{lic.licenseType.replace('_', ' ')}</td>
+                  <td className="px-4 py-3 text-gray-300 capitalize">{(lic.licenseType ?? '').replace('_', ' ')}</td>
                   <td className="px-4 py-3 text-gray-300">{lic.issuingAuthority}</td>
                   <td className="px-4 py-3 text-gray-300">{lic.licenseNumber || lic.registrationNumber || '-'}</td>
                   <td className="px-4 py-3 text-gray-300">{lic.validTo}</td>
@@ -1197,7 +1197,7 @@ function LicensesSection({
                 </div>
                 <div>
                   <p className="text-xs text-gray-400">Renewal Fee</p>
-                  <p className="text-sm text-gray-300">{lic.renewalFee ? `₹${lic.renewalFee.toLocaleString()}` : 'N/A'}</p>
+                  <p className="text-sm text-gray-300">{lic.renewalFee ? `₹${(lic.renewalFee ?? 0).toLocaleString()}` : 'N/A'}</p>
                 </div>
               </div>
 
@@ -1518,7 +1518,7 @@ function PolicyComplianceSection({
                       violation.status === 'investigating' ? 'bg-yellow-900 text-yellow-300' :
                       'bg-gray-700 text-gray-300'
                     }`}>
-                      {violation.status.replace('_', ' ')}
+                      {(violation.status ?? '').replace('_', ' ')}
                     </span>
                   </div>
                   <h4 className="text-white font-medium">{violation.policyName}</h4>
@@ -1548,7 +1548,7 @@ function PolicyComplianceSection({
               {violation.actionTaken && (
                 <div className="flex items-center gap-2 text-sm text-green-400 pt-3 border-t border-gray-700">
                   <CheckCircle className="h-4 w-4" />
-                  Action: {violation.actionTaken.replace(/_/g, ' ')}
+                  Action: {(violation.actionTaken ?? '').replace(/_/g, ' ')}
                 </div>
               )}
               {['open', 'under_investigation', 'investigating'].includes(violation.status) && (
@@ -1607,7 +1607,7 @@ function PolicyComplianceSection({
             <div className="grid grid-cols-4 gap-4 mb-3">
               <div>
                 <p className="text-xs text-gray-400">Action Type</p>
-                <p className="text-sm text-gray-300 capitalize">{action.actionType.replace('_', ' ')}</p>
+                <p className="text-sm text-gray-300 capitalize">{(action.actionType ?? '').replace('_', ' ')}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-400">Department</p>
@@ -1723,11 +1723,11 @@ function EqualOpportunitySection({
           </div>
           <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
             <p className="text-sm text-gray-400 mb-1">PWD Inclusion</p>
-            <p className="text-2xl font-bold text-blue-400">{metrics.pwdPercent != null ? `${metrics.pwdPercent.toFixed(1)}%` : "Not recorded"}</p>
+            <p className="text-2xl font-bold text-blue-400">{metrics.pwdPercent != null ? `${Number(metrics.pwdPercent ?? 0).toFixed(1)}%` : "Not recorded"}</p>
           </div>
           <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
             <p className="text-sm text-gray-400 mb-1">Pay Gap</p>
-            <p className="text-2xl font-bold text-yellow-400">{metrics.payGapPercent != null ? `${metrics.payGapPercent.toFixed(1)}%` : "Not recorded"}</p>
+            <p className="text-2xl font-bold text-yellow-400">{metrics.payGapPercent != null ? `${Number(metrics.payGapPercent ?? 0).toFixed(1)}%` : "Not recorded"}</p>
           </div>
         </div>
 
@@ -1828,7 +1828,7 @@ function EqualOpportunitySection({
                       grievance.status === 'under_review' ? 'bg-blue-900 text-blue-300' :
                       'bg-gray-700 text-gray-300'
                     }`}>
-                      {grievance.status.replace('_', ' ')}
+                      {(grievance.status ?? '').replace('_', ' ')}
                     </span>
                   </div>
                   <h4 className="text-white font-medium">{grievance.subject}</h4>
@@ -1932,7 +1932,7 @@ function EqualOpportunitySection({
                         {c.severity || 'normal'}
                       </span>
                       <span className={`px-2 py-0.5 rounded text-xs ${poshStatusColor(c.status)}`}>
-                        {c.status.replace('_', ' ')}
+                        {(c.status ?? '').replace('_', ' ')}
                       </span>
                     </div>
                     <h4 className="text-white font-medium">{c.subject || 'POSH Complaint'}</h4>
@@ -2109,7 +2109,7 @@ function AuditSection({
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-blue-400 font-mono text-sm">{audit.auditCode}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${getStatusColor(audit.status)}`}>
-                      {audit.status.replace('_', ' ')}
+                      {(audit.status ?? '').replace('_', ' ')}
                     </span>
                     {audit.auditRating && (
                       <span className={`px-2 py-0.5 rounded text-xs ${
@@ -2193,7 +2193,7 @@ function AuditSection({
                       finding.status === 'in_progress' ? 'bg-blue-900 text-blue-300' :
                       'bg-yellow-900 text-yellow-300'
                     }`}>
-                      {finding.status.replace('_', ' ')}
+                      {(finding.status ?? '').replace('_', ' ')}
                     </span>
                   </div>
                   <h4 className="text-white font-medium">{finding.findingTitle}</h4>
@@ -2281,7 +2281,7 @@ function AuditSection({
                       {plan.priority || 'medium'}
                     </span>
                     <span className={`px-2 py-0.5 rounded text-xs ${remediationStatusColor(plan.status)}`}>
-                      {plan.status.replace('_', ' ')}
+                      {(plan.status ?? '').replace('_', ' ')}
                     </span>
                   </div>
                   <h4 className="text-white font-medium">{plan.planTitle || 'Remediation Plan'}</h4>
@@ -2480,11 +2480,11 @@ function ReportsSection({
             </div>
             <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
               <p className="text-sm text-gray-400 mb-1">Total Amount</p>
-              <p className="text-2xl font-bold text-white">₹{statutorySummary.totalAmount.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-white">₹{(statutorySummary.totalAmount ?? 0).toLocaleString()}</p>
             </div>
             <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
               <p className="text-sm text-gray-400 mb-1">Categories</p>
-              <p className="text-2xl font-bold text-white">{statutorySummary.byCategory.length}</p>
+              <p className="text-2xl font-bold text-white">{(statutorySummary.byCategory ?? []).length}</p>
             </div>
           </div>
 
@@ -2501,11 +2501,11 @@ function ReportsSection({
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-700">
-                {statutorySummary.byCategory.map((row) => (
+                {(statutorySummary.byCategory ?? []).map((row) => (
                   <tr key={row.category} className="hover:bg-gray-750">
                     <td className="px-4 py-3 text-white">{categoryLabel(row.category)}</td>
                     <td className="px-4 py-3 text-gray-300">{row.count}</td>
-                    <td className="px-4 py-3 text-gray-300">₹{row.totalAmount.toLocaleString()}</td>
+                    <td className="px-4 py-3 text-gray-300">₹{(row.totalAmount ?? 0).toLocaleString()}</td>
                     <td className="px-4 py-3 text-yellow-400">{row.pending}</td>
                     <td className="px-4 py-3 text-blue-400">{row.filed}</td>
                     <td className="px-4 py-3 text-green-400">{row.paid}</td>

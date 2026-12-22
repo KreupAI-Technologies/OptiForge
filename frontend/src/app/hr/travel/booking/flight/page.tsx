@@ -112,14 +112,14 @@ export default function FlightBookingPage() {
 
     if (searchQuery) {
       filtered = filtered.filter(b =>
-        b.employeeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        b.bookingReference.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        b.pnr.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        b.flightNumber.toLowerCase().includes(searchQuery.toLowerCase())
+        (b.employeeName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (b.bookingReference ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (b.pnr ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (b.flightNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
 
-    return filtered.sort((a, b) => b.bookingDate.localeCompare(a.bookingDate));
+    return filtered.sort((a, b) => (b.bookingDate ?? '').localeCompare(a.bookingDate ?? ''));
   }, [bookings, filterStatus, searchQuery]);
 
   const stats = useMemo(() => ({
@@ -279,15 +279,15 @@ export default function FlightBookingPage() {
                   <p className="text-sm text-gray-600">{booking.airline} {booking.flightNumber} • PNR: {booking.pnr}</p>
                 </div>
                 <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(booking.ticketStatus)}`}>
-                  {booking.ticketStatus.charAt(0).toUpperCase() + booking.ticketStatus.slice(1)}
+                  {(booking.ticketStatus ?? '').charAt(0).toUpperCase() + booking.ticketStatus.slice(1)}
                 </span>
                 <span className={`px-3 py-1 text-xs font-medium rounded ${getClassColor(booking.bookingClass)}`}>
-                  {booking.bookingClass.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                  {(booking.bookingClass ?? '').split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                 </span>
               </div>
               <div className="text-right">
-                <div className="text-2xl font-bold text-blue-900">₹{booking.totalAmount.toLocaleString('en-IN')}</div>
-                <div className="text-xs text-gray-600">Fare: ₹{booking.fare.toLocaleString('en-IN')} + Tax: ₹{booking.taxes.toLocaleString('en-IN')}</div>
+                <div className="text-2xl font-bold text-blue-900">₹{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
+                <div className="text-xs text-gray-600">Fare: ₹{(booking.fare ?? 0).toLocaleString('en-IN')} + Tax: ₹{(booking.taxes ?? 0).toLocaleString('en-IN')}</div>
               </div>
             </div>
 
@@ -337,7 +337,7 @@ export default function FlightBookingPage() {
                     <span className="text-xs text-gray-500 uppercase font-medium">Booking Details</span>
                   </div>
                   <p className="text-sm text-gray-900">Booked: {booking.bookingDate}</p>
-                  <p className="text-xs text-gray-600 capitalize">{booking.bookingSource.replace('-', ' ')}</p>
+                  <p className="text-xs text-gray-600 capitalize">{(booking.bookingSource ?? '').replace('-', ' ')}</p>
                   {booking.agencyName && <p className="text-xs text-gray-500">{booking.agencyName}</p>}
                   {booking.seatNumber && <p className="text-xs text-blue-600 font-medium mt-1">Seat: {booking.seatNumber}</p>}
                 </div>

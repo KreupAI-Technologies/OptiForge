@@ -101,7 +101,7 @@ function InvoicesPageContent() {
             customerCode: r.partyId,
             gstin: '',
             billToAddress: r.billingAddress ?? '',
-            items: r.lineItems.map((li) => ({
+            items: (r.lineItems ?? []).map((li) => ({
               description: li.description || li.productName,
               quantity: li.quantity,
               rate: li.unitPrice,
@@ -140,9 +140,9 @@ function InvoicesPageContent() {
 
   const filteredInvoices = invoices.filter(invoice => {
     const matchesSearch =
-      invoice.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      invoice.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      invoice.customerCode.toLowerCase().includes(searchTerm.toLowerCase());
+      (invoice.invoiceNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (invoice.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (invoice.customerCode ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || invoice.status === statusFilter;
 
@@ -219,7 +219,7 @@ function InvoicesPageContent() {
   const handleExport = () => {
     exportToCsv(
       `sales-invoices-${new Date().toISOString().slice(0, 10)}`,
-      filteredInvoices.map((i) => ({ ...i, items: i.items.length })),
+      filteredInvoices.map((i) => ({ ...i, items: (i.items ?? []).length })),
       [
         { key: 'invoiceNumber', label: 'Invoice' },
         { key: 'customerName', label: 'Customer' },
@@ -413,7 +413,7 @@ function InvoicesPageContent() {
                       <td className="px-3 py-2">
                         <div className="font-medium text-white font-mono">{invoice.invoiceNumber}</div>
                         <div className="text-xs text-gray-400 mt-1">
-                          {invoice.items.length} item{invoice.items.length > 1 ? 's' : ''}
+                          {(invoice.items ?? []).length} item{(invoice.items ?? []).length > 1 ? 's' : ''}
                         </div>
                       </td>
                       <td className="px-3 py-2">

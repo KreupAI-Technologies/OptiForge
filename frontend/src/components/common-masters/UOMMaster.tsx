@@ -164,9 +164,9 @@ export default function UOMMaster() {
   };
 
   const filteredUOMs = uoms.filter(uom => {
-    const matchesSearch = uom.uomName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         uom.uomCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         uom.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (uom.uomName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (uom.uomCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (uom.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = filterType === 'all' || uom.uomType === filterType;
     const matchesStatus = filterStatus === 'all' || uom.status === filterStatus;
     const matchesUsage = filterUsage === 'all' ||

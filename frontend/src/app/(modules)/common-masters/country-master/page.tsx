@@ -79,9 +79,9 @@ export default function CountryMasterPage() {
   const filteredData = useMemo(() => {
     return countries.filter(country => {
       const matchesSearch =
-        country.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        country.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        country.currency.toLowerCase().includes(searchTerm.toLowerCase());
+        (country.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (country.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (country.currency ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesContinent = filterContinent === 'all' || country.continent === filterContinent;
       const matchesStatus = filterStatus === 'all' ||

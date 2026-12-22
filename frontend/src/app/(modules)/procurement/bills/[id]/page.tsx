@@ -55,7 +55,7 @@ export default function PurchaseBillDetailPage() {
                     return;
                 }
                 const items: BillItem[] = Array.isArray(raw.items)
-                    ? raw.items.map((it: any) => ({
+                    ? (raw.items ?? []).map((it: any) => ({
                         description: it.itemName ?? it.description ?? '',
                         quantity: Number(it.invoicedQuantity ?? it.quantity ?? 0),
                         rate: Number(it.netUnitPrice ?? it.unitPrice ?? it.rate ?? 0),
@@ -193,12 +193,12 @@ export default function PurchaseBillDetailPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
-                                    {bill.items.map((item, idx) => (
+                                    {(bill.items ?? []).map((item, idx) => (
                                         <tr key={idx}>
                                             <td className="px-4 py-3 text-sm">{item.description}</td>
                                             <td className="px-4 py-3 text-center text-sm">{item.quantity}</td>
-                                            <td className="px-4 py-3 text-right text-sm">₹{item.rate.toLocaleString()}</td>
-                                            <td className="px-4 py-3 text-right text-sm font-semibold">₹{item.amount.toLocaleString()}</td>
+                                            <td className="px-4 py-3 text-right text-sm">₹{(item.rate ?? 0).toLocaleString()}</td>
+                                            <td className="px-4 py-3 text-right text-sm font-semibold">₹{(item.amount ?? 0).toLocaleString()}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -208,15 +208,15 @@ export default function PurchaseBillDetailPage() {
                                 <div className="w-64">
                                     <div className="flex justify-between py-2">
                                         <span className="text-gray-600">Subtotal:</span>
-                                        <span className="font-semibold">₹{bill.subtotal.toLocaleString()}</span>
+                                        <span className="font-semibold">₹{(bill.subtotal ?? 0).toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between py-2">
                                         <span className="text-gray-600">Tax:</span>
-                                        <span className="font-semibold">₹{bill.tax.toLocaleString()}</span>
+                                        <span className="font-semibold">₹{(bill.tax ?? 0).toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between py-3 border-t-2 border-gray-300">
                                         <span className="text-lg font-bold">Total:</span>
-                                        <span className="text-lg font-bold text-blue-600">₹{bill.total.toLocaleString()}</span>
+                                        <span className="text-lg font-bold text-blue-600">₹{(bill.total ?? 0).toLocaleString()}</span>
                                     </div>
                                 </div>
                             </div>
@@ -232,7 +232,7 @@ export default function PurchaseBillDetailPage() {
                         <CardContent>
                             <div className="text-center py-4">
                                 <p className="text-sm text-gray-600 mb-1">Balance Due</p>
-                                <p className="text-3xl font-bold text-red-600">₹{bill.balanceDue.toLocaleString()}</p>
+                                <p className="text-3xl font-bold text-red-600">₹{(bill.balanceDue ?? 0).toLocaleString()}</p>
                                 <div className="flex items-center justify-center gap-2 mt-4 text-sm text-orange-600">
                                     <Calendar className="w-4 h-4" />
                                     Due by {bill.dueDate}

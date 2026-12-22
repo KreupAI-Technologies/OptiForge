@@ -320,7 +320,7 @@ export default function LogisticsDashboard() {
                         <p className="text-sm text-gray-600 mt-1">{shipment.vehicle} - {shipment.driver}</p>
                       </div>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(shipment.status)}`}>
-                        {shipment.status.replace('_', ' ').toUpperCase()}
+                        {(shipment.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-3 mb-3 text-sm">
@@ -386,7 +386,7 @@ export default function LogisticsDashboard() {
 
                   <div className="space-y-4">
                     <h3 className="text-sm font-semibold text-gray-700">Cost Breakdown</h3>
-                    {freightAnalysis.topVariances.map((item: any) => (
+                    {(freightAnalysis.topVariances ?? []).map((item: any) => (
                       <div key={item.category} className="space-y-1">
                         <div className="flex justify-between text-sm">
                           <span className="text-gray-600">{item.category}</span>
@@ -407,7 +407,9 @@ export default function LogisticsDashboard() {
                   <div className="pt-4 border-t border-gray-100">
                     <div className="flex items-center gap-2 text-amber-700 bg-amber-50 p-3 rounded-lg text-xs leading-relaxed">
                       <AlertCircle className="h-4 w-4 shrink-0" />
-                      <span>Fuel costs are trending 9% higher than estimated due to market fluctuations.</span>
+                      <span>{freightAnalysis.topVariances?.length
+                        ? `Largest variance: ${freightAnalysis.topVariances[0].category}.`
+                        : 'No freight charges with an actual cost yet.'}</span>
                     </div>
                   </div>
                 </div>

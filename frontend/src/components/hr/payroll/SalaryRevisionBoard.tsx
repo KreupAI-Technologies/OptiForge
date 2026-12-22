@@ -405,7 +405,7 @@ export default function SalaryRevisionBoard({ view, title, subtitle }: { view: R
             const ok = await act.run(
               async () => {
                 const res = await SalaryRevisionService.proposeBulk(body);
-                msg = `${res.created.length} proposed${res.skipped.length ? `; ${res.skipped.length} skipped (${res.skipped.map((s) => s.reason).slice(0, 3).join('; ')})` : ''}`;
+                msg = `${(res.created ?? []).length} proposed${(res.skipped ?? []).length ? `; ${(res.skipped ?? []).length} skipped (${(res.skipped ?? []).map((s) => s.reason).slice(0, 3).join('; ')})` : ''}`;
               },
               'Increments proposed',
               () => {

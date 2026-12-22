@@ -29,8 +29,8 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
   if (!isOpen) return null;
 
   const isFormValid =
-    formData.grade.trim() !== '' &&
-    formData.designation.trim() !== '' &&
+    (formData.grade ?? '').trim() !== '' &&
+    (formData.designation ?? '').trim() !== '' &&
     formData.hourlyRate !== '' &&
     parseFloat(formData.hourlyRate) > 0 &&
     formData.multiplier !== '' &&

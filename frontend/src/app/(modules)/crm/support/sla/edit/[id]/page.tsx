@@ -52,7 +52,7 @@ export default function EditSLAPolicyPage() {
           name: s.name ?? '',
           description: s.description ?? '',
           priority: (s.priority ?? 'medium') as 'critical' | 'high' | 'medium' | 'low',
-          category: (s.category ?? (Array.isArray(s.ticketCategories) && s.ticketCategories.length === 1 ? s.ticketCategories[0] : 'all')) as 'technical' | 'billing' | 'general' | 'all',
+          category: (s.category ?? (Array.isArray(s.ticketCategories) && (s.ticketCategories ?? []).length === 1 ? s.ticketCategories[0] : 'all')) as 'technical' | 'billing' | 'general' | 'all',
           firstResponseTime: s.responseTimeHours != null ? String(Number(s.responseTimeHours) * 60) : '',
           resolutionTime: s.resolutionTimeHours != null ? String(Number(s.resolutionTimeHours)) : '',
           businessHoursOnly: Boolean(s.businessHoursOnly),

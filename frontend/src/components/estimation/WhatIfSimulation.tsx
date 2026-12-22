@@ -89,7 +89,7 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
         <div className="grid grid-cols-3 gap-2 mt-4">
           <div>
             <p className="text-sm opacity-90">Total Cost</p>
-            <p className="text-xl font-bold">${baseEstimate.totalCost.toLocaleString()}</p>
+            <p className="text-xl font-bold">${(baseEstimate.totalCost ?? 0).toLocaleString()}</p>
           </div>
           <div>
             <p className="text-sm opacity-90">Margin</p>
@@ -97,7 +97,7 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
           </div>
           <div>
             <p className="text-sm opacity-90">Suggested Price</p>
-            <p className="text-xl font-bold">${baseEstimate.suggestedPrice.toLocaleString()}</p>
+            <p className="text-xl font-bold">${(baseEstimate.suggestedPrice ?? 0).toLocaleString()}</p>
           </div>
         </div>
       </div>
@@ -229,7 +229,7 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
                   <div className="grid grid-cols-4 gap-2">
                     <div>
                       <p className="text-xs text-gray-500">Total Cost</p>
-                      <p className="text-sm font-bold">${scenario.totalCost.toLocaleString()}</p>
+                      <p className="text-sm font-bold">${(scenario.totalCost ?? 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Margin</p>
@@ -237,12 +237,12 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Price</p>
-                      <p className="text-sm font-bold">${scenario.suggestedPrice.toLocaleString()}</p>
+                      <p className="text-sm font-bold">${(scenario.suggestedPrice ?? 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">vs Base</p>
                       <p className={`text-sm font-bold ${scenario.variancePercent > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                        {scenario.variancePercent > 0 ? '+' : ''}{scenario.variancePercent.toFixed(1)}%
+                        {scenario.variancePercent > 0 ? '+' : ''}{Number(scenario.variancePercent ?? 0).toFixed(1)}%
                       </p>
                     </div>
                   </div>

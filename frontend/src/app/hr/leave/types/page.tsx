@@ -96,9 +96,9 @@ export default function LeaveTypesPage() {
   const filteredData = useMemo(() => {
     return leaveTypes.filter(leave => {
       const matchesSearch =
-        leave.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        leave.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        leave.description.toLowerCase().includes(searchTerm.toLowerCase());
+        (leave.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (leave.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (leave.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesPaid = filterPaidLeave === 'all' ||
         (filterPaidLeave === 'paid' && leave.paidLeave) ||

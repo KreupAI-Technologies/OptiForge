@@ -117,11 +117,11 @@ const ProductionQualityPage = () => {
 
   const filteredInspections = inspections.filter(inspection => {
     const matchesSearch =
-      inspection.inspection_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      inspection.work_order_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      inspection.product_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      inspection.product_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      inspection.inspector_name.toLowerCase().includes(searchTerm.toLowerCase())
+      (inspection.inspection_id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (inspection.work_order_id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (inspection.product_name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (inspection.product_code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (inspection.inspector_name ?? '').toLowerCase().includes(searchTerm.toLowerCase())
 
     const matchesStatus = statusFilter === 'all' || inspection.pass_fail_status === statusFilter
     const matchesType = inspectionTypeFilter === 'all' || inspection.inspection_type === inspectionTypeFilter
@@ -164,9 +164,9 @@ const ProductionQualityPage = () => {
       inspectionType: inspectionTypeMap[inspection.inspection_type] || 'in-process',
       inspectionDate: inspection.inspection_date,
       inspector: inspection.inspector_name,
-      inspectorId: `INS-${inspection.inspector_name.replace(/\s/g, '')}`,
+      inspectorId: `INS-${(inspection.inspector_name ?? '').replace(/\s/g, '')}`,
       workCenter: inspection.work_center,
-      workCenterId: `WC-${inspection.work_center.replace(/\s/g, '')}`,
+      workCenterId: `WC-${(inspection.work_center ?? '').replace(/\s/g, '')}`,
       sampleSize: inspection.sample_size,
       defectsFound: inspection.defects_found,
       status: statusMap[inspection.pass_fail_status] || 'pending',
@@ -399,7 +399,7 @@ const ProductionQualityPage = () => {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className={`text-sm font-medium ${getInspectionTypeColor(inspection.inspection_type)}`}>
-                      {inspection.inspection_type.replace('_', ' ')}
+                      {(inspection.inspection_type ?? '').replace('_', ' ')}
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">

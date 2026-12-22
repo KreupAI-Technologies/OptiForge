@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { logisticsService } from '@/services/logistics.service';
 import { RecordFormDialog, type FieldDef, type FormValues } from './RecordDialogs';
+import { lookup } from '@/lib/lookup';
 
 /** Fields of the transport company DTO (POST/PUT /logistics/transport-companies). */
 const TRANSPORTER_FIELDS: FieldDef[] = [
@@ -156,7 +157,7 @@ export default function TransporterMaster() {
       'Inactive': { bg: 'bg-gray-100', text: 'text-gray-800', icon: XCircle },
       'Blacklisted': { bg: 'bg-red-100', text: 'text-red-800', icon: XCircle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -168,8 +169,8 @@ export default function TransporterMaster() {
 
   const filteredTransporters = useMemo(() => {
     return transporters.filter(transporter => {
-      const matchesSearch = transporter.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        transporter.code.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (transporter.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (transporter.code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = filterType === 'All' || transporter.type === filterType;
       const matchesStatus = filterStatus === 'All' || transporter.status === filterStatus;
       return matchesSearch && matchesType && matchesStatus;
@@ -299,8 +300,8 @@ export default function TransporterMaster() {
                         {transporter.coverage.slice(0, 2).map((area, i) => (
                           <div key={i} className="text-gray-600">{area}</div>
                         ))}
-                        {transporter.coverage.length > 2 && (
-                          <div className="text-blue-600">+{transporter.coverage.length - 2} more</div>
+                        {(transporter.coverage ?? []).length > 2 && (
+                          <div className="text-blue-600">+{(transporter.coverage ?? []).length - 2} more</div>
                         )}
                       </div>
                     </td>
@@ -310,7 +311,7 @@ export default function TransporterMaster() {
                           {transporter.performance.onTimeDelivery}% On-time
                         </div>
                         <div className="text-gray-600">
-                          {transporter.performance.totalShipments.toLocaleString()} shipments
+                          {(transporter.performance.totalShipments ?? 0).toLocaleString()} shipments
                         </div>
                         <div className="text-gray-500">
                           {transporter.performance.damageRate}% damage

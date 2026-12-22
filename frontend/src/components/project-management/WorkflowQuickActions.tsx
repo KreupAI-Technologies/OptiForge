@@ -233,7 +233,7 @@ export function WorkflowQuickActions({
         </div>
         <div className="flex flex-wrap gap-1.5">
           {phases.flatMap(phase =>
-            phase.actions.map(action => (
+            (phase.actions ?? []).map(action => (
               <Link
                 key={action.id}
                 href={action.href}
@@ -284,7 +284,7 @@ export function WorkflowQuickActions({
                   </div>
                   <div className="flex-1 text-left">
                     <p className="font-medium text-gray-900 dark:text-white">{phase.name}</p>
-                    <p className="text-sm text-gray-500">{phase.actions.length} enhanced form(s)</p>
+                    <p className="text-sm text-gray-500">{(phase.actions ?? []).length} enhanced form(s)</p>
                   </div>
                   {isExpanded ? (
                     <ChevronUp className="w-5 h-5 text-gray-400" />
@@ -295,7 +295,7 @@ export function WorkflowQuickActions({
                 {isExpanded && (
                   <div className={`p-4 pt-0 ${colors.light}`}>
                     <div className="space-y-2">
-                      {phase.actions.map(action => (
+                      {(phase.actions ?? []).map(action => (
                         <Link
                           key={action.id}
                           href={action.href}
@@ -358,7 +358,7 @@ export function WorkflowQuickActions({
                 </div>
               </div>
               <div className="space-y-2">
-                {phase.actions.map(action => (
+                {(phase.actions ?? []).map(action => (
                   <Link
                     key={action.id}
                     href={action.href}

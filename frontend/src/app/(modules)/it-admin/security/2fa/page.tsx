@@ -152,8 +152,8 @@ export default function TwoFactorPage() {
             </h2>
             <div className="text-sm text-gray-700">
               Always required for these roles (set on the server):{' '}
-              {data.policy.requiredRoles.length ? (
-                data.policy.requiredRoles.map((r) => (
+              {(data.policy.requiredRoles ?? []).length ? (
+                (data.policy.requiredRoles ?? []).map((r) => (
                   <span key={r} className="inline-block mr-1 px-2 py-0.5 rounded bg-gray-100 text-gray-800 text-xs">
                     {r}
                   </span>

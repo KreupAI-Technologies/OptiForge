@@ -96,7 +96,7 @@ export default function KittingOrders({ type }: { type: KittingOrderType }) {
       orders.filter((o) => {
         const q = searchQuery.toLowerCase();
         return (
-          (!q || o.orderNumber.toLowerCase().includes(q) || (o.kitName ?? '').toLowerCase().includes(q)) &&
+          (!q || (o.orderNumber ?? '').toLowerCase().includes(q) || (o.kitName ?? '').toLowerCase().includes(q)) &&
           (selectedStatus === 'all' || o.status === selectedStatus) &&
           (selectedPriority === 'all' || o.priority === selectedPriority)
         );
@@ -316,11 +316,11 @@ export default function KittingOrders({ type }: { type: KittingOrderType }) {
                 <td className="px-3 py-2 text-sm">{o.handledBy ?? '-'}</td>
                 <td className="px-3 py-2 text-sm">{day(o.expectedDate)}</td>
                 <td className="px-3 py-2">
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium border ${priorityColor[o.priority] ?? priorityColor.normal}`}>{o.priority.toUpperCase()}</span>
+                  <span className={`px-3 py-1 rounded-full text-xs font-medium border ${priorityColor[o.priority] ?? priorityColor.normal}`}>{(o.priority ?? '').toUpperCase()}</span>
                 </td>
                 <td className="px-3 py-2">
                   <span className={`px-3 py-1 rounded-full text-xs font-medium border ${statusColor[o.status] ?? statusColor.cancelled}`}>
-                    {o.status.replace('-', ' ').toUpperCase()}
+                    {(o.status ?? '').replace('-', ' ').toUpperCase()}
                   </span>
                 </td>
                 <td className="px-3 py-2 text-sm">
@@ -379,7 +379,7 @@ export default function KittingOrders({ type }: { type: KittingOrderType }) {
                   <h3 className="text-sm font-semibold mb-1">Components for this order</h3>
                   <table className="w-full text-sm">
                     <tbody>
-                      {kit.components.map((c, i) => (
+                      {(kit.components ?? []).map((c, i) => (
                         <tr key={i} className="border-t">
                           <td className="py-1">{c.itemCode}</td>
                           <td className="py-1">{c.itemName}</td>

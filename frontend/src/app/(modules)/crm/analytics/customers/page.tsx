@@ -211,7 +211,7 @@ export default function CustomerAnalyticsPage() {
                     <span className="font-medium text-gray-900">{item.label}</span>
                     <div className="text-right">
                       <span className="text-gray-900">{item.count} customers</span>
-                      <span className="text-gray-600 ml-2">({item.percentage.toFixed(1)}%)</span>
+                      <span className="text-gray-600 ml-2">({Number(item.percentage ?? 0).toFixed(1)}%)</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -241,7 +241,7 @@ export default function CustomerAnalyticsPage() {
                     <span className="font-medium text-gray-900">{item.label}</span>
                     <div className="text-right">
                       <span className="text-gray-900">{item.count} customers</span>
-                      <span className="text-gray-600 ml-2">({item.percentage.toFixed(1)}%)</span>
+                      <span className="text-gray-600 ml-2">({Number(item.percentage ?? 0).toFixed(1)}%)</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -272,7 +272,7 @@ export default function CustomerAnalyticsPage() {
                 <div className="space-y-3">
                   <div>
                     <div className="text-sm opacity-90">Customers</div>
-                    <div className="text-2xl font-bold">{segment.count} ({segment.percentage.toFixed(1)}%)</div>
+                    <div className="text-2xl font-bold">{segment.count} ({Number(segment.percentage ?? 0).toFixed(1)}%)</div>
                   </div>
                   <div>
                     <div className="text-sm opacity-90">Revenue</div>

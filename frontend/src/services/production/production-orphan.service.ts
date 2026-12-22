@@ -181,6 +181,7 @@ export const ProductionOrphanService = {
 
   // GET production/work-center (backs settings — work-center counts)
   getWorkCenters: () => request<any[]>('/production/work-center'),
+  updateWorkCenter: (id: string, body: any) => put<any>(`/production/work-center/${id}`, body),
 
   // GET production/routing (backs settings — routing/template counts)
   getRoutings: () => request<any[]>('/production/routing'),
@@ -330,6 +331,7 @@ export const ProductionOrphanService = {
   // Aggregate plans (backs /production/planning/aggregate)
   getAggregatePlans: () => request<any[]>('/production/aggregate-plans'),
   createAggregatePlan: (body: any) => post<any>('/production/aggregate-plans', body),
+  updateAggregatePlan: (id: string, body: any) => put<any>(`/production/aggregate-plans/${id}`, body),
 
   // Capacity plans (backs /production/capacity-planning)
   getCapacityPlans: () => request<any[]>('/production/capacity-plans'),

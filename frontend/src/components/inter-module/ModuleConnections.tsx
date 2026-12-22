@@ -234,10 +234,10 @@ export function ModuleConnectionPanel({ title, icon, connections, onCreateNew }:
             {/* Section Content */}
             {expandedSection === connection.label && (
               <div className="p-3 space-y-2 bg-white">
-                {connection.items.length === 0 ? (
+                {(connection.items ?? []).length === 0 ? (
                   <div className="text-center py-2 text-gray-500">
                     <AlertCircle className="w-8 h-8 mb-2 text-gray-400" />
-                    <p className="text-sm">No {connection.label.toLowerCase()} found</p>
+                    <p className="text-sm">No {(connection.label ?? '').toLowerCase()} found</p>
                     {onCreateNew && (
                       <button
                         onClick={() => onCreateNew(connection.label)}
@@ -248,7 +248,7 @@ export function ModuleConnectionPanel({ title, icon, connections, onCreateNew }:
                     )}
                   </div>
                 ) : (
-                  connection.items.map((item) => (
+                  (connection.items ?? []).map((item) => (
                     <div
                       key={item.id}
                       className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer"
@@ -263,7 +263,7 @@ export function ModuleConnectionPanel({ title, icon, connections, onCreateNew }:
                         </div>
                         {item.metadata && (
                           <div className="flex items-center gap-3 text-xs text-gray-600">
-                            {item.metadata.map((meta, i) => (
+                            {(item.metadata ?? []).map((meta, i) => (
                               <span key={i}>
                                 <span className="font-medium">{meta.label}:</span> {meta.value}
                               </span>
@@ -304,11 +304,11 @@ export function CRMToSalesConnections({ connection }: { connection: CRMToSalesCo
   const connections = [
     {
       label: 'Quotes',
-      count: connection.quotes.length,
-      items: connection.quotes.map(q => ({
+      count: (connection.quotes ?? []).length,
+      items: (connection.quotes ?? []).map(q => ({
         id: q.id,
         name: q.name,
-        status: q.status.charAt(0).toUpperCase() + q.status.slice(1),
+        status: (q.status ?? '').charAt(0).toUpperCase() + q.status.slice(1),
         statusColor:
           q.status === 'accepted' ? 'bg-green-100 text-green-700' :
           q.status === 'sent' ? 'bg-blue-100 text-blue-700' :
@@ -323,11 +323,11 @@ export function CRMToSalesConnections({ connection }: { connection: CRMToSalesCo
     },
     {
       label: 'Orders',
-      count: connection.orders.length,
-      items: connection.orders.map(o => ({
+      count: (connection.orders ?? []).length,
+      items: (connection.orders ?? []).map(o => ({
         id: o.id,
         name: o.orderNumber,
-        status: o.status.charAt(0).toUpperCase() + o.status.slice(1),
+        status: (o.status ?? '').charAt(0).toUpperCase() + o.status.slice(1),
         statusColor:
           o.status === 'completed' ? 'bg-green-100 text-green-700' :
           o.status === 'processing' ? 'bg-blue-100 text-blue-700' :
@@ -355,11 +355,11 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
   const connections = [
     {
       label: 'Invoices',
-      count: connection.invoices.length,
-      items: connection.invoices.map(inv => ({
+      count: (connection.invoices ?? []).length,
+      items: (connection.invoices ?? []).map(inv => ({
         id: inv.id,
         name: inv.invoiceNumber,
-        status: inv.status.charAt(0).toUpperCase() + inv.status.slice(1),
+        status: (inv.status ?? '').charAt(0).toUpperCase() + inv.status.slice(1),
         statusColor:
           inv.status === 'paid' ? 'bg-green-100 text-green-700' :
           inv.status === 'overdue' ? 'bg-red-100 text-red-700' :
@@ -374,11 +374,11 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
     },
     {
       label: 'Payments',
-      count: connection.payments.length,
-      items: connection.payments.map(pay => ({
+      count: (connection.payments ?? []).length,
+      items: (connection.payments ?? []).map(pay => ({
         id: pay.id,
         name: pay.paymentNumber,
-        status: pay.status.charAt(0).toUpperCase() + pay.status.slice(1),
+        status: (pay.status ?? '').charAt(0).toUpperCase() + pay.status.slice(1),
         statusColor:
           pay.status === 'completed' ? 'bg-green-100 text-green-700' :
           pay.status === 'failed' ? 'bg-red-100 text-red-700' :
@@ -432,11 +432,11 @@ export function SalesToProductionConnections({ connection }: { connection: Sales
   const connections = [
     {
       label: 'Work Orders',
-      count: connection.workOrders.length,
-      items: connection.workOrders.map(wo => ({
+      count: (connection.workOrders ?? []).length,
+      items: (connection.workOrders ?? []).map(wo => ({
         id: wo.id,
         name: wo.workOrderNumber,
-        status: wo.status.replace('_', ' ').charAt(0).toUpperCase() + wo.status.slice(1),
+        status: (wo.status ?? '').replace('_', ' ').charAt(0).toUpperCase() + wo.status.slice(1),
         statusColor:
           wo.status === 'completed' ? 'bg-green-100 text-green-700' :
           wo.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
@@ -465,11 +465,11 @@ export function ProductionToInventoryConnections({ connection }: { connection: P
   const connections = [
     {
       label: 'Material Consumption',
-      count: connection.materialConsumption.length,
-      items: connection.materialConsumption.map(mat => ({
+      count: (connection.materialConsumption ?? []).length,
+      items: (connection.materialConsumption ?? []).map(mat => ({
         id: mat.id,
         name: `${mat.materialCode} - ${mat.materialName}`,
-        status: mat.status.charAt(0).toUpperCase() + mat.status.slice(1),
+        status: (mat.status ?? '').charAt(0).toUpperCase() + mat.status.slice(1),
         statusColor:
           mat.status === 'available' ? 'bg-green-100 text-green-700' :
           mat.status === 'insufficient' ? 'bg-red-100 text-red-700' :
@@ -484,8 +484,8 @@ export function ProductionToInventoryConnections({ connection }: { connection: P
     },
     {
       label: 'Finished Goods',
-      count: connection.finishedGoods.length,
-      items: connection.finishedGoods.map(fg => ({
+      count: (connection.finishedGoods ?? []).length,
+      items: (connection.finishedGoods ?? []).map(fg => ({
         id: fg.id,
         name: `${fg.productCode} - ${fg.productName}`,
         status: 'Received',
@@ -513,26 +513,26 @@ export function ProcurementToInventoryConnections({ connection }: { connection: 
   const connections = [
     {
       label: 'Goods Receipts',
-      count: connection.goodsReceipts.length,
-      items: connection.goodsReceipts.map(gr => ({
+      count: (connection.goodsReceipts ?? []).length,
+      items: (connection.goodsReceipts ?? []).map(gr => ({
         id: gr.id,
         name: gr.receiptNumber,
-        status: `${gr.items.length} items`,
+        status: `${(gr.items ?? []).length} items`,
         statusColor: 'bg-blue-100 text-blue-700',
         url: gr.url,
         metadata: [
           { label: 'Date', value: gr.receivedDate },
-          { label: 'Items', value: gr.items.length.toString() }
+          { label: 'Items', value: (gr.items ?? []).length.toString() }
         ]
       }))
     },
     {
       label: 'Quality Inspections',
-      count: connection.qualityInspections.length,
-      items: connection.qualityInspections.map(qi => ({
+      count: (connection.qualityInspections ?? []).length,
+      items: (connection.qualityInspections ?? []).map(qi => ({
         id: qi.id,
         name: qi.inspectionNumber,
-        status: qi.status.charAt(0).toUpperCase() + qi.status.slice(1),
+        status: (qi.status ?? '').charAt(0).toUpperCase() + qi.status.slice(1),
         statusColor:
           qi.status === 'passed' ? 'bg-green-100 text-green-700' :
           qi.status === 'failed' ? 'bg-red-100 text-red-700' :

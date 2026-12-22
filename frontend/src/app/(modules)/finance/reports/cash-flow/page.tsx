@@ -70,7 +70,7 @@ export default function CashFlowStatementPage() {
               in Finance, Bank Accounts.
             </div>
           )}
-          {!cf.reconciles && cf.cashAccounts.length > 0 && (
+          {!cf.reconciles && (cf.cashAccounts ?? []).length > 0 && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
               Opening cash plus the net change does not equal closing cash: some cash postings have
               no journal behind them.
@@ -79,7 +79,7 @@ export default function CashFlowStatementPage() {
           <ActivityTable activity={cf.activities.operating} currency={cur} />
           <ActivityTable activity={cf.activities.investing} currency={cur} />
           <ActivityTable activity={cf.activities.financing} currency={cur} />
-          {cf.cashAccounts.some((a) => a.opening || a.closing) && (
+          {(cf.cashAccounts ?? []).some((a) => a.opening || a.closing) && (
             <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
               <table className="w-full text-sm">
                 <thead className="bg-gray-100 text-xs uppercase text-gray-600">

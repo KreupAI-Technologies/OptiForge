@@ -158,7 +158,7 @@ export default function DigitalTwinPage() {
 
   // Event handlers
   const handleMachineClick = (machine: FloorMachine) => {
-    const wc = workCenters.items.find((w: any) => w.id === machine.id);
+    const wc = (workCenters.items ?? []).find((w: any) => w.id === machine.id);
     setSelected({
       title: machine.name,
       fields: [
@@ -173,7 +173,7 @@ export default function DigitalTwinPage() {
   };
 
   const handleZoneClick = (zone: FloorZone) => {
-    const inZone = floor.machines.filter((m) => m.x >= zone.x && m.x <= zone.x + zone.width && m.y >= zone.y && m.y <= zone.y + zone.height);
+    const inZone = (floor.machines ?? []).filter((m) => m.x >= zone.x && m.x <= zone.x + zone.width && m.y >= zone.y && m.y <= zone.y + zone.height);
     setSelected({
       title: zone.name,
       fields: [
@@ -242,11 +242,11 @@ export default function DigitalTwinPage() {
     setSelected({
       title: asset.name,
       fields: [
-        ['Tracking', `${asset.trackingMethod.toUpperCase()} ${asset.trackingId}`],
+        ['Tracking', `${(asset.trackingMethod ?? '').toUpperCase()} ${asset.trackingId}`],
         ['Status', <StatusBadge key="s" status={asset.status} />],
         ['Zone', asset.location.zone],
         ['Work order', asset.workOrder ?? '—'],
-        ['Last update', asset.lastUpdate.toLocaleString()],
+        ['Last update', (asset.lastUpdate ?? 0).toLocaleString()],
       ],
     });
   };
@@ -315,7 +315,7 @@ export default function DigitalTwinPage() {
                 </h3>
 
                 <LoadState loading={twins.loading} error={twins.error} empty={!twins.items.length} emptyText="No digital twins" />
-                {!twins.loading && twins.items.length > 0 && (
+                {!twins.loading && (twins.items ?? []).length > 0 && (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
@@ -328,7 +328,7 @@ export default function DigitalTwinPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {twins.items.map((t: any, index: number) => (
+                        {(twins.items ?? []).map((t: any, index: number) => (
                           <tr key={t.id ?? index} className="border-b border-gray-100 dark:border-gray-800">
                             <td className="px-3 py-2 font-medium text-gray-900 dark:text-white">{t.name ?? t.twinName ?? t.id}</td>
                             <td className="px-3 py-2 text-gray-700 dark:text-gray-300">{t.twinType ?? t.type ?? '—'}</td>
@@ -444,7 +444,7 @@ export default function DigitalTwinPage() {
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{selected.title}</h3>
                 <dl className="mt-2 grid grid-cols-2 md:grid-cols-5 gap-2 text-sm">
-                  {selected.fields.map(([k, v]) => (
+                  {(selected.fields ?? []).map(([k, v]) => (
                     <div key={k}>
                       <dt className="text-xs text-gray-500">{k}</dt>
                       <dd className="text-gray-900 dark:text-gray-100">{v}</dd>

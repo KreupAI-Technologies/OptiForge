@@ -170,10 +170,10 @@ export default function DriverAssignmentsPage() {
   const availableDrivers = assignments.filter(a => a.tripStatus === 'available').length;
 
   const filteredAssignments = assignments.filter(assignment => {
-    const matchesSearch = assignment.assignmentId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         assignment.driverName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         assignment.vehicleNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         assignment.driverId.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (assignment.assignmentId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (assignment.driverName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (assignment.vehicleNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (assignment.driverId ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === 'all' || assignment.status === selectedStatus;
     const matchesTripStatus = selectedTripStatus === 'all' || assignment.tripStatus === selectedTripStatus;
     const matchesAssignmentType = selectedAssignmentType === 'all' || assignment.assignmentType === selectedAssignmentType;
@@ -353,7 +353,7 @@ export default function DriverAssignmentsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getAssignmentTypeColor(assignment.assignmentType)}`}>
-                      {assignment.assignmentType.toUpperCase()}
+                      {(assignment.assignmentType ?? '').toUpperCase()}
                     </span>
                     <div className="text-xs text-gray-500 mt-1">{assignment.shiftType} shift</div>
                   </td>
@@ -385,19 +385,19 @@ export default function DriverAssignmentsPage() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="text-sm text-gray-900">{assignment.totalTripsAssigned} trips</div>
                     <div className="text-xs text-green-600">✓ {assignment.completedTrips} completed</div>
-                    <div className="text-xs text-gray-600">{assignment.totalDistance.toLocaleString()} km</div>
+                    <div className="text-xs text-gray-600">{(assignment.totalDistance ?? 0).toLocaleString()} km</div>
                     <div className="text-xs text-blue-600">₹{(assignment.totalRevenue / 1000).toFixed(0)}K revenue</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="text-sm text-gray-900">{assignment.workingHours}h/week</div>
                     <div className="text-xs text-gray-600">Rest: {assignment.restHours}h</div>
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getTripStatusColor(assignment.tripStatus)}`}>
-                      {assignment.tripStatus.replace('-', ' ').toUpperCase()}
+                      {(assignment.tripStatus ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(assignment.status)}`}>
-                      {assignment.status.replace('-', ' ').toUpperCase()}
+                      {(assignment.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">

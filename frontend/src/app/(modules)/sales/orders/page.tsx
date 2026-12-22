@@ -83,10 +83,10 @@ export default function SalesOrdersPage() {
         const response = await salesOrderService.getAllOrders();
 
         // Map service orders to page format
-        const mappedOrders: SalesOrder[] = response.data.map((order: ServiceSalesOrder) => {
+        const mappedOrders: SalesOrder[] = (response.data ?? []).map((order: ServiceSalesOrder) => {
           // Map status
           let pageStatus: SalesOrder['status'] = 'draft';
-          const statusLower = order.status.toLowerCase();
+          const statusLower = (order.status ?? '').toLowerCase();
           if (statusLower === 'draft') pageStatus = 'draft';
           else if (statusLower === 'confirmed' || statusLower === 'approved' || statusLower === 'pending') pageStatus = 'confirmed';
           else if (statusLower === 'in production') pageStatus = 'processing';
@@ -96,7 +96,7 @@ export default function SalesOrdersPage() {
 
           // Map payment status
           let paymentStatus: SalesOrder['paymentStatus'] = 'pending';
-          const paymentLower = order.paymentStatus.toLowerCase();
+          const paymentLower = (order.paymentStatus ?? '').toLowerCase();
           if (paymentLower === 'paid') paymentStatus = 'paid';
           else if (paymentLower === 'partial') paymentStatus = 'partial';
           else paymentStatus = 'pending';
@@ -112,7 +112,7 @@ export default function SalesOrdersPage() {
             totalAmount: order.totalAmount,
             paidAmount: order.paidAmount,
             paymentStatus: paymentStatus,
-            items: order.items.length,
+            items: (order.items ?? []).length,
             assignedTo: order.salesPersonName || 'Unassigned',
             priority: 'medium' as const,
             shippingAddress: order.shippingAddress,
@@ -133,9 +133,9 @@ export default function SalesOrdersPage() {
 
   const filteredOrders = orders.filter((order) => {
     const matchesSearch =
-      order.orderNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.customerId.toLowerCase().includes(searchQuery.toLowerCase());
+      (order.orderNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (order.customerName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (order.customerId ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -232,7 +232,7 @@ export default function SalesOrdersPage() {
         </div>
 
         <button
-          onClick={() => router.push('/sales/orders/add')}
+          onClick={() => router.push('/sales/orders/create')}
           className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
         >
           <Plus className="h-5 w-5" />
@@ -322,8 +322,8 @@ export default function SalesOrdersPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2">
-                    <div className="font-bold text-gray-900">${order.totalAmount.toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">Paid: ${order.paidAmount.toLocaleString()}</div>
+                    <div className="font-bold text-gray-900">${(order.totalAmount ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-gray-500">Paid: ${(order.paidAmount ?? 0).toLocaleString()}</div>
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${paymentStatusColors[order.paymentStatus]}`}>
@@ -332,7 +332,7 @@ export default function SalesOrdersPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${priorityColors[order.priority]}`}>
-                      {order.priority.charAt(0).toUpperCase() + order.priority.slice(1)}
+                      {(order.priority ?? '').charAt(0).toUpperCase() + order.priority.slice(1)}
                     </span>
                   </td>
                   <td className="px-3 py-2">

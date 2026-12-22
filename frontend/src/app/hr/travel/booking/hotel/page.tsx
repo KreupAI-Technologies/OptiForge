@@ -111,14 +111,14 @@ export default function HotelBookingPage() {
 
     if (searchQuery) {
       filtered = filtered.filter(b =>
-        b.employeeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        b.bookingReference.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        b.confirmationNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        b.hotelName.toLowerCase().includes(searchQuery.toLowerCase())
+        (b.employeeName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (b.bookingReference ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (b.confirmationNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (b.hotelName ?? '').toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
 
-    return filtered.sort((a, b) => b.bookingDate.localeCompare(a.bookingDate));
+    return filtered.sort((a, b) => (b.bookingDate ?? '').localeCompare(a.bookingDate ?? ''));
   }, [bookings, filterStatus, searchQuery]);
 
   const stats = useMemo(() => ({
@@ -285,15 +285,15 @@ export default function HotelBookingPage() {
                   <p className="text-sm text-gray-600">{booking.hotelName} • Confirmation: {booking.confirmationNumber}</p>
                 </div>
                 <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(booking.bookingStatus)}`}>
-                  {booking.bookingStatus.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                  {(booking.bookingStatus ?? '').split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                 </span>
                 <span className={`px-3 py-1 text-xs font-medium rounded ${getRoomTypeColor(booking.roomType)}`}>
-                  {booking.roomType.charAt(0).toUpperCase() + booking.roomType.slice(1)}
+                  {(booking.roomType ?? '').charAt(0).toUpperCase() + booking.roomType.slice(1)}
                 </span>
               </div>
               <div className="text-right">
-                <div className="text-2xl font-bold text-blue-900">₹{booking.totalAmount.toLocaleString('en-IN')}</div>
-                <div className="text-xs text-gray-600">₹{booking.ratePerNight.toLocaleString('en-IN')}/night × {booking.nights} nights</div>
+                <div className="text-2xl font-bold text-blue-900">₹{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
+                <div className="text-xs text-gray-600">₹{(booking.ratePerNight ?? 0).toLocaleString('en-IN')}/night × {booking.nights} nights</div>
               </div>
             </div>
 
@@ -332,7 +332,7 @@ export default function HotelBookingPage() {
                   <p className="text-sm text-gray-900">Check-in: {booking.checkInDate}</p>
                   <p className="text-sm text-gray-900">Check-out: {booking.checkOutDate}</p>
                   <p className="text-xs text-gray-500 mt-1">{booking.nights} night{booking.nights !== 1 ? 's' : ''}</p>
-                  <p className="text-xs text-blue-600 font-medium capitalize">{booking.mealPlan.replace('-', ' ')}</p>
+                  <p className="text-xs text-blue-600 font-medium capitalize">{(booking.mealPlan ?? '').replace('-', ' ')}</p>
                 </div>
               </div>
 
@@ -341,7 +341,7 @@ export default function HotelBookingPage() {
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-500 mb-1">Booked On</p>
                   <p className="text-sm font-semibold text-gray-900">{booking.bookingDate}</p>
-                  <p className="text-xs text-gray-600 capitalize">{booking.bookingSource.replace('-', ' ')}</p>
+                  <p className="text-xs text-gray-600 capitalize">{(booking.bookingSource ?? '').replace('-', ' ')}</p>
                   {booking.agencyName && <p className="text-xs text-gray-500">{booking.agencyName}</p>}
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">

@@ -301,7 +301,7 @@ export default function Page() {
                       </h3>
                       <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[ptReturn.status]}`}>
                         <StatusIcon className="h-3 w-3" />
-                        {ptReturn.status.replace('_', ' ').toUpperCase()}
+                        {(ptReturn.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
                     <p className="text-sm text-gray-700 font-medium">State: {ptReturn.state}</p>
@@ -405,8 +405,8 @@ export default function Page() {
               {detailReturn.filingDate && <div><span className="text-gray-500">Filing Date:</span> <span className="font-medium text-gray-900">{detailReturn.filingDate}</span></div>}
               <div><span className="text-gray-500">Total Employees:</span> <span className="font-medium text-gray-900">{detailReturn.totalEmployees}</span></div>
               <div><span className="text-gray-500">Covered Employees:</span> <span className="font-medium text-gray-900">{detailReturn.coveredEmployees}</span></div>
-              <div><span className="text-gray-500">PT Deducted:</span> <span className="font-medium text-gray-900">₹{detailReturn.totalPTDeducted.toLocaleString()}</span></div>
-              <div><span className="text-gray-500">PT Paid:</span> <span className="font-medium text-gray-900">₹{detailReturn.totalPTPaid.toLocaleString()}</span></div>
+              <div><span className="text-gray-500">PT Deducted:</span> <span className="font-medium text-gray-900">₹{(detailReturn.totalPTDeducted ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-gray-500">PT Paid:</span> <span className="font-medium text-gray-900">₹{(detailReturn.totalPTPaid ?? 0).toLocaleString()}</span></div>
               {detailReturn.challanNumber && <div><span className="text-gray-500">Challan Number:</span> <span className="font-medium text-gray-900">{detailReturn.challanNumber}</span></div>}
             </div>
             {detailReturn.remarks && (

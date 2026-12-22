@@ -435,7 +435,7 @@ export function ViewTemplateModal({ isOpen, onClose, template, onEdit, onUse, on
                     )}
                   </div>
                   <p className="text-xs text-gray-600">
-                    <span className="font-medium">Fields:</span> {section.fields.join(', ')}
+                    <span className="font-medium">Fields:</span> {(section.fields ?? []).join(', ')}
                   </p>
                 </div>
               ))}

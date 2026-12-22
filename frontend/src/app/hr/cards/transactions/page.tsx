@@ -164,7 +164,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-blue-600">Total Spent</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">₹{stats.total.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-blue-900 mt-1">₹{(stats.total ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <TrendingUp className="h-8 w-8 text-blue-600" />
           </div>
@@ -294,7 +294,7 @@ export default function Page() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-2xl font-bold text-gray-900">₹{transaction.amount.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-gray-900">₹{(transaction.amount ?? 0).toLocaleString('en-IN')}</p>
                 <p className="text-xs text-gray-500 mt-1">{transaction.currency}</p>
               </div>
             </div>
@@ -304,13 +304,13 @@ export default function Page() {
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Card</p>
                 <p className="text-sm font-semibold text-gray-900">{transaction.cardNumber}</p>
                 <span className={`inline-block mt-1 px-2 py-1 text-xs font-semibold rounded ${cardTypeColors[transaction.cardType]}`}>
-                  {transaction.cardType.charAt(0).toUpperCase() + transaction.cardType.slice(1)}
+                  {(transaction.cardType ?? '').charAt(0).toUpperCase() + transaction.cardType.slice(1)}
                 </span>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Category</p>
                 <span className={`inline-block px-2 py-1 text-xs font-semibold rounded ${categoryColors[transaction.category]}`}>
-                  {transaction.category.charAt(0).toUpperCase() + transaction.category.slice(1)}
+                  {(transaction.category ?? '').charAt(0).toUpperCase() + transaction.category.slice(1)}
                 </span>
               </div>
               <div>
@@ -324,7 +324,7 @@ export default function Page() {
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p>
                 <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${statusColors[transaction.status]}`}>
-                  {transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1)}
+                  {(transaction.status ?? '').charAt(0).toUpperCase() + transaction.status.slice(1)}
                 </span>
                 <div className="mt-1">
                   {transaction.receiptUploaded ? (

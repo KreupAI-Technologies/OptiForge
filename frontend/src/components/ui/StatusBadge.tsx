@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckCircle, Clock, AlertCircle, XCircle, Hammer } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 export type BadgeStatus = 'implemented' | 'in-progress' | 'in_progress' | 'planned' | 'deprecated' | 'coming-soon' | 'active' | 'inactive' | 'pending' | 'approved' | 'rejected' | 'draft' | 'error' | 'success' | 'warning' | 'cancelled' | 'withdrawn' | 'on_hold' | 'on_leave' | 'upcoming' | 'completed' | 'excellent' | 'good' | 'average' | 'needs_improvement' | 'ongoing' | 'review_due' | 'confirmed' | 'extended' | 'terminated' | 'expiring_soon' | 'expired' | 'renewed' | 'present' | 'absent' | 'late' | 'half_day' | 'week_off';
 
@@ -251,7 +252,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   showIcon = true,
   className = ''
 }) => {
-  const config = statusConfig[status];
+  const config = lookup(statusConfig, status);
   const Icon = config.icon;
 
   const sizeClasses = size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm';

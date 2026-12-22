@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
+import { lookup } from '@/lib/lookup';
 
 interface Branch {
   id: string;
@@ -187,7 +188,7 @@ export default function BranchMaster() {
       'Under Setup': { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: AlertCircle },
       'Closed': { bg: 'bg-red-100', text: 'text-red-800', icon: XCircle }
     };
-    const config = statusConfig[status as keyof typeof statusConfig];
+    const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
@@ -205,7 +206,7 @@ export default function BranchMaster() {
       'Sales Office': { bg: 'bg-green-100', text: 'text-green-800' },
       'Service Center': { bg: 'bg-orange-100', text: 'text-orange-800' }
     };
-    const config = typeConfig[type as keyof typeof typeConfig];
+    const config = lookup(typeConfig, type);
     return (
       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
         {type}
@@ -215,9 +216,9 @@ export default function BranchMaster() {
 
   const filteredBranches = useMemo(() => {
     return branches.filter(branch => {
-      const matchesSearch = branch.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           branch.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           branch.address.city.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = (branch.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (branch.code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (branch.address.city ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = filterType === 'All' || branch.type === filterType;
       const matchesStatus = filterStatus === 'All' || branch.status === filterStatus;
       return matchesSearch && matchesType && matchesStatus;
