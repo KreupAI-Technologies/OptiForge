@@ -1,6 +1,7 @@
 'use client';
 
 import CompanySwitcher from '@/components/layout/CompanySwitcher';
+import SignOutButton from '@/components/layout/SignOutButton';
 import { useCompanyBranding } from '@/components/layout/useCompanyBranding';
 import { AttachmentsService } from '@/services/attachments.service';
 import { useState } from 'react';
@@ -131,13 +132,15 @@ export default function DashboardLayout({ children, pageTitle }: DashboardLayout
                   <div className="h-9 w-9 bg-brand-darkBlue rounded-lg flex items-center justify-center shadow-lg shadow-brand-darkBlue/10 group-hover:scale-105 transition-transform">
                     <User className="h-5 w-5 text-white" />
                   </div>
-                  <div className="hidden xl:flex flex-col items-start pr-2">
+                  <div className="hidden 2xl:flex flex-col items-start pr-2">
                     <span className="font-bold text-[13px] leading-tight">{user?.fullName || user?.username || 'My profile'}</span>
                     <span className="text-[10px] text-gray-400 font-medium leading-tight">
                       {user ? (user.isSystemAdmin ? 'System admin' : user.userType || 'User') : ''}
                     </span>
                   </div>
                 </button>
+
+                <SignOutButton />
               </div>
             </div>
           </div>

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import SignOutButton from '@/components/layout/SignOutButton';
 import { useAuth } from '@/context/AuthContext';
 import {
   Users,
@@ -298,7 +299,7 @@ export default function DashboardPage() {
                   <div className="h-7 w-7 bg-gradient-to-br from-indigo-500 via-blue-600 to-blue-700 rounded-md flex items-center justify-center shadow-md transform active:scale-95 transition-transform">
                     <User className="h-3.5 w-3.5 text-white" />
                   </div>
-                  <div className="hidden lg:block text-left">
+                  <div className="hidden 2xl:block text-left">
                     <p className="text-[9px] font-black text-blue-600 uppercase tracking-tight leading-none mb-0.5 whitespace-nowrap">
                       {user?.fullName || user?.username || 'My profile'}
                     </p>
@@ -307,6 +308,7 @@ export default function DashboardPage() {
                     </p>
                   </div>
                 </button>
+                <SignOutButton />
               </div>
             </div>
           </div>

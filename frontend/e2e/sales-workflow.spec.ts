@@ -1,54 +1,39 @@
 import { test, expect } from '@playwright/test';
-import { testUsers, login, generateTestData, waitForPageLoad } from './utils/test-helpers';
+import { api, generateTestData, login, testUsers, useCompany } from './utils/test-helpers';
 
 test.describe('Sales Workflow E2E', () => {
-    const customerName = generateTestData('Customer');
-    const productName = 'Industrial Component';
+  test('customer -> quotation -> sales order', async ({ page }) => {
+    test.setTimeout(90_000);
+    const customer = generateTestData('Customer');
+    await login(page, testUsers.admin);
+    await useCompany(page);
 
-    test.beforeEach(async ({ page }) => {
-        await login(page, testUsers.admin);
-    });
+    // 1. Customer
+    await page.goto('/crm/customers/add');
+    await page.getByPlaceholder('Premier Kitchen Solutions Inc.').fill(customer);
+    await page.selectOption('select:has(option:text-is("Select Group"))', 'wholesale');
+    await page.selectOption('select:has(option:text-is("Select Industry"))', { index: 1 });
+    await page.getByRole('button', { name: 'Save Customer' }).click();
+    await expect(page).toHaveURL(/crm\/customers$/);
 
-    test('full sales cycle: customer -> quotation -> sales order', async ({ page }) => {
-        // 1. Create a new customer
-        await page.goto('/crm/customers/add');
-        await page.fill('input[placeholder*="Premier Kitchen Solutions Inc."]', customerName);
-        await page.selectOption('select:has-text("Select Group")', 'wholesale');
-        await page.selectOption('select:has-text("Select Industry")', 'Modular Kitchen Systems');
+    // 2. Quotation for that customer, sent
+    await page.goto('/sales/quotations/create');
+    await page.getByPlaceholder('Search customers…').fill(customer);
+    await page.getByRole('button', { name: customer }).click();
+    const line = page.locator('tbody tr').first();
+    await line.getByPlaceholder('Product name').fill('Industrial Component');
+    await line.locator('input[type="number"]').nth(0).fill('5');
+    await line.locator('input[type="number"]').nth(1).fill('1500');
+    await page.getByRole('button', { name: /send/i }).click();
+    await expect(page).toHaveURL(/sales\/quotations\/[0-9a-f-]{36}$/);
+    await expect(page.locator('main')).toContainText('SENT');
 
-        // Click Save Customer in the footer
-        await page.click('button:has-text("Save Customer")');
-        await expect(page).toHaveURL(/.*crm\/customers/);
-
-        // 2. Create a quotation for this customer
-        await page.goto('/sales/quotations/create');
-
-        // Search and select the customer
-        await page.fill('input[placeholder="Search customer..."]', customerName);
-        await page.click(`div:has-text("${customerName}")`);
-
-        // Add an item
-        await page.fill('input[placeholder="Product name"]', productName);
-        await page.fill('input[min="1"]', '5'); // Quantity
-        await page.fill('div:has(span:has-text("₹")) >> input[type="number"]', '1500'); // Unit Price
-
-        // Save as Sent
-        await page.click('button:has-text("Send Quotation")');
-        await expect(page).toHaveURL(/.*sales\/quotations/);
-
-        // 3. Convert Quotation to Sales Order
-        // Find the quotation in the list and click View
-        await page.fill('input[placeholder*="Search by quote number"]', customerName);
-        await page.click('button[title="View Details"]');
-
-        // Verify details and convert
-        await expect(page.locator('h1')).toContainText(/QTN-/);
-        await expect(page.locator('body')).toContainText(customerName);
-
-        await page.click('button:has-text("Convert to Order")');
-
-        // Should redirect to sales orders or show success
-        // Based on common patterns, it likely redirects to the new order or back to orders list
-        await expect(page.locator('body')).toContainText(/Sales Order|Order Created/i);
-    });
+    // 3. The customer accepts; the quotation becomes an order.
+    const id = page.url().split('/').pop();
+    await api(page, 'POST', `/sales/quotations/${id}/accept`, {});
+    await page.reload();
+    await page.getByRole('button', { name: 'Convert to Order' }).click();
+    await expect(page).toHaveURL(/sales\/orders\/[0-9a-f-]{36}$/);
+    await expect(page.locator('main')).toContainText(customer);
+  });
 });

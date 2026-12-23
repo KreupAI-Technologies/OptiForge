@@ -193,6 +193,11 @@ function CreatePurchaseOrderForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vendorIdParam])
 
+  const [vendorTerm, setVendorTerm] = useState('')
+  const [itemTerm, setItemTerm] = useState('')
+  const hit = (term: string, ...fields: Array<string | undefined>) =>
+    fields.some((f) => (f ?? '').toLowerCase().includes(term.trim().toLowerCase()))
+
   // Item catalog — loaded from item master
   const [mockCatalog, setMockCatalog] = useState<Array<{
     itemCode: string
@@ -227,6 +232,9 @@ function CreatePurchaseOrderForm() {
     loadItems()
     return () => { cancelled = true }
   }, [])
+
+  const shownVendors = mockVendors.filter((v) => hit(vendorTerm, v.name, v.code, v.contactPerson, v.city))
+  const shownItems = mockCatalog.filter((i) => hit(itemTerm, i.itemName, i.itemCode, i.category, i.description))
 
   const handleVendorSelect = (selectedVendor: Vendor) => {
     setVendor(selectedVendor)
@@ -843,7 +851,7 @@ function CreatePurchaseOrderForm() {
                       </td>
                       <td className="px-4 py-3">
                         <p className="text-sm font-semibold text-gray-900">
-                          ${Number(item.totalPrice ?? 0).toFixed(2)}
+                          ₹{Number(item.totalPrice ?? 0).toFixed(2)}
                         </p>
                       </td>
                       <td className="px-4 py-3">
@@ -876,15 +884,15 @@ function CreatePurchaseOrderForm() {
                   <div className="w-64 space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Subtotal:</span>
-                      <span className="font-medium">${Number(totals.subtotal ?? 0).toFixed(2)}</span>
+                      <span className="font-medium">₹{Number(totals.subtotal ?? 0).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Total Tax:</span>
-                      <span className="font-medium">${Number(totals.totalTax ?? 0).toFixed(2)}</span>
+                      <span className="font-medium">₹{Number(totals.totalTax ?? 0).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-lg font-semibold pt-2 border-t">
                       <span>Grand Total:</span>
-                      <span className="text-blue-600">${Number(totals.total ?? 0).toFixed(2)}</span>
+                      <span className="text-blue-600">₹{Number(totals.total ?? 0).toFixed(2)}</span>
                     </div>
                   </div>
                 </div>
@@ -1216,15 +1224,17 @@ function CreatePurchaseOrderForm() {
               <input
                 type="text"
                 placeholder="Search vendor..."
+                value={vendorTerm}
+                onChange={(e) => setVendorTerm(e.target.value)}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             <div className="space-y-2">
-              {mockVendors.length === 0 && (
+              {shownVendors.length === 0 && (
                 <p className="text-sm text-gray-400 text-center py-6">No vendors found.</p>
               )}
-              {mockVendors.map((v) => (
+              {shownVendors.map((v) => (
                 <button
                   key={v.id}
                   onClick={() => handleVendorSelect(v)}
@@ -1266,12 +1276,17 @@ function CreatePurchaseOrderForm() {
               <input
                 type="text"
                 placeholder="Search items..."
+                value={itemTerm}
+                onChange={(e) => setItemTerm(e.target.value)}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             <div className="grid grid-cols-1 gap-3">
-              {mockCatalog.map((item) => (
+              {shownItems.length === 0 && (
+                <p className="text-sm text-gray-400 text-center py-6">No items found.</p>
+              )}
+              {shownItems.map((item) => (
                 <div
                   key={item.itemCode}
                   className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50"
@@ -1280,7 +1295,7 @@ function CreatePurchaseOrderForm() {
                     <div className="flex-1">
                       <p className="font-medium text-gray-900">{item.itemName}</p>
                       <p className="text-sm text-gray-500">
-                        {item.itemCode} • {item.category} • ${item.unitPrice}/{item.unit}
+                        {item.itemCode} • {item.category} • ₹{item.unitPrice}/{item.unit}
                       </p>
                       <p className="text-sm text-gray-600 mt-1">{item.description}</p>
                     </div>
