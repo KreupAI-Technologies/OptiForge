@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { MapPin, DollarSign, Calendar, Globe, Plus, Edit, Trash2, Copy, XCircle, CheckCircle, AlertCircle } from 'lucide-react';
+import { MapPin, DollarSign, Globe, Plus, Edit, Trash2, Copy, XCircle, CheckCircle, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import DataTable from '@/components/DataTable';
 import { toast } from '@/hooks/use-toast';

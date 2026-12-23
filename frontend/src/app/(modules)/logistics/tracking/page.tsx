@@ -2,7 +2,6 @@
 
 export const dynamic = 'force-dynamic';
 
-import { DataGrid } from '@/components/data-grid';
 import { dateTimeText, percentOf } from '@/lib/date-text';
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -10,14 +9,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import {
   AlertCircle,
   CheckCircle,
-  ChevronLeft,
-  ChevronRight,
   Download,
-  Edit2,
-  Eye,
   FolderKanban,
   Loader2,
-  Map,
   Navigation,
   Package,
   Plus,

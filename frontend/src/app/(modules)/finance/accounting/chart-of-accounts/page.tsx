@@ -4,10 +4,26 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  Plus, Search, Edit, Trash2, ChevronDown, ChevronRight, DollarSign,
-  Building, CreditCard, TrendingUp, ShoppingBag, Briefcase, AlertCircle,
-  CheckCircle, Eye, Filter, Download, XCircle, Power, PowerOff, FileText,
-  Copy, Archive, BarChart3, ArrowUpCircle, ArrowDownCircle
+  Plus,
+  Search,
+  Edit,
+  Trash2,
+  ChevronDown,
+  ChevronRight,
+  DollarSign,
+  Building,
+  CreditCard,
+  TrendingUp,
+  ShoppingBag,
+  AlertCircle,
+  CheckCircle,
+  Eye,
+  Filter,
+  Download,
+  XCircle,
+  Power,
+  PowerOff,
+  BarChart3,
 } from 'lucide-react';
 import {
   AddAccountModal,

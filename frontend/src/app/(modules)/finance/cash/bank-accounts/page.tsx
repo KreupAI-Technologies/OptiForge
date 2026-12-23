@@ -5,22 +5,8 @@ import { cn } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-  AlertCircle,
-  Building2,
-  CheckCircle,
-  Download,
-  Edit,
-  Eye,
-  Plus,
-  RefreshCw,
-  Scale,
-  Search,
-  Star,
-  Trash2,
-} from 'lucide-react';
+import { AlertCircle, Building2, CheckCircle, Edit, Eye, Plus, RefreshCw, Scale, Search, Star, Trash2 } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
-import { exportToCsv } from '@/lib/export';
 import {
   BANK_ACCOUNT_STATUSES,
   BANK_ACCOUNT_TYPES,
@@ -209,24 +195,6 @@ export default function BankAccountsPage() {
     }
   };
 
-  const exportCsv = () =>
-    exportToCsv(
-      `bank-accounts-${new Date().toISOString().slice(0, 10)}.csv`,
-      filtered.map((a) => ({
-        code: a.accountCode,
-        name: a.accountName,
-        bank: a.bankName,
-        branch: a.branchName,
-        accountNumber: a.accountNumber,
-        type: a.accountType,
-        currency: a.currency,
-        ledgerAccount: a.glAccountCode ? `${a.glAccountCode} ${a.glAccountName}` : '',
-        bookBalance: a.bookBalance ?? '',
-        statementBalance: a.currentBalance,
-        lastReconciled: isoDay(a.lastReconciledDate),
-        status: a.status,
-      })),
-    );
 
   const set = (patch: Partial<BankAccountInput>) =>
     setEditing((e) => (e ? { ...e, form: { ...e.form, ...patch } } : e));
@@ -241,9 +209,6 @@ export default function BankAccountsPage() {
         <div className="flex gap-2">
           <Button variant="outline" onClick={load}>
             <RefreshCw /> Refresh
-          </Button>
-          <Button variant="outline" onClick={exportCsv}>
-            <Download /> Export
           </Button>
           <Button onClick={openCreate}>
             <Plus /> Add Account

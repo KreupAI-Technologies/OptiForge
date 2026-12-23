@@ -479,23 +479,23 @@ export default function Page() {
       <div className="mt-3 bg-white border border-gray-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-gray-900 mb-2">Transaction Status Guide</h3>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-          <div className="p-3 bg-blue-50 border-l-4 border-blue-600 rounded-lg">
+          <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
             <h4 className="font-semibold text-blue-900 mb-1">Captured</h4>
             <p className="text-xs text-blue-800">Transaction synced from bank, pending action</p>
           </div>
-          <div className="p-3 bg-green-50 border-l-4 border-green-600 rounded-lg">
+          <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
             <h4 className="font-semibold text-green-900 mb-1">Linked</h4>
             <p className="text-xs text-green-800">Matched with expense report & travel request</p>
           </div>
-          <div className="p-3 bg-yellow-50 border-l-4 border-yellow-600 rounded-lg">
+          <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
             <h4 className="font-semibold text-yellow-900 mb-1">Unmatched</h4>
             <p className="text-xs text-yellow-800">No matching expense found, requires attention</p>
           </div>
-          <div className="p-3 bg-red-50 border-l-4 border-red-600 rounded-lg">
+          <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
             <h4 className="font-semibold text-red-900 mb-1">Disputed</h4>
             <p className="text-xs text-red-800">Transaction disputed by cardholder</p>
           </div>
-          <div className="p-3 bg-purple-50 border-l-4 border-purple-600 rounded-lg">
+          <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
             <h4 className="font-semibold text-purple-900 mb-1">Personal</h4>
             <p className="text-xs text-purple-800">Personal expense, pending reimbursement</p>
           </div>

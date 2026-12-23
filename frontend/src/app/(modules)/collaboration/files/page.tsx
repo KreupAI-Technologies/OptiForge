@@ -2,7 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
-import { Folder, FileText, Image, MoreVertical, Search, Plus, Upload, Download, Share2, Trash2, Grid, List, Clock, Star } from 'lucide-react';
+import { Folder, FileText, Image, Search, Share2, Grid, List, Clock, Star } from 'lucide-react';
 import { collaborationOrphanService, type CollabFileItem, type CollabFolderItem } from '@/services/collaboration.service';
 
 interface FolderView { id: string; name: string; items: number; size: string; modified: string; }

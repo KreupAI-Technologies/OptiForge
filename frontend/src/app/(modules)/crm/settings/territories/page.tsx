@@ -12,23 +12,19 @@ import {
   TrendingUp,
   Plus,
   Edit,
-  Trash2,
   Search,
   Filter,
   Globe,
   Building2,
-  User,
   Target,
   BarChart3,
-  Calendar,
   CheckCircle,
   AlertCircle,
   ArrowUpRight,
-  ArrowDownRight,
   Eye,
   Settings,
   Copy,
-  UserPlus
+  UserPlus,
 } from 'lucide-react';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 import { useEmployeeOptions } from '@/lib/use-employee-options';

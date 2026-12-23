@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { ArrowLeft, CheckCircle, XCircle, AlertTriangle, Package, ClipboardCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, AlertTriangle, ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';

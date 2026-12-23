@@ -15,12 +15,9 @@ import {
   Target,
   Award,
   BarChart3,
-  PieChart,
-  LineChart,
   Package,
   Users,
   Calendar,
-  Filter,
   Download,
   Eye,
   Settings,
@@ -29,7 +26,6 @@ import {
   Bell,
   ChevronDown,
   ChevronUp,
-  Info,
   Lightbulb,
 } from 'lucide-react';
 

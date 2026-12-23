@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, DollarSign, Star, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { Plus, Search, Download, Filter, X, Star, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Currency } from '@/data/common-masters/currencies';

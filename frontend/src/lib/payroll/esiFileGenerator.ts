@@ -2,7 +2,6 @@ import * as XLSX from '@/lib/xlsx-export';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import QRCode from 'qrcode';
-import JsBarcode from 'jsbarcode';
 
 // Types
 export interface ESIReturn {

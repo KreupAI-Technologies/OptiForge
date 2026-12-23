@@ -5,8 +5,7 @@ import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Download, Plus, RefreshCw, Search, X } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { Plus, RefreshCw, Search, X } from 'lucide-react';
 import {
   Candidate,
   CandidateDetail,
@@ -114,18 +113,6 @@ export default function CandidatesBoard() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => reload()}><RefreshCw /> Refresh</Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              exportToCsv('candidates', shown.map((c) => ({
-                Number: c.candidateNumber, Name: `${c.firstName} ${c.lastName}`, Email: c.email, Phone: c.phone ?? '',
-                Requisition: c.requisitionNumber ?? '', Stage: c.stage, Source: c.source, Experience: c.experienceYears ?? '',
-                'Expected CTC': c.expectedSalary ?? '', Applied: day(c.createdAt),
-              })))
-            }
-          >
-            <Download /> Export
-          </Button>
           <Button onClick={() => setDialog({ kind: 'add' })} disabled={!openReqs.length} title={openReqs.length ? '' : 'No open requisition'}>
             <Plus /> Add candidate
           </Button>

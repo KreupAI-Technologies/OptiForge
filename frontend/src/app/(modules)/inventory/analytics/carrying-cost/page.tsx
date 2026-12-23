@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
-import { DollarSign, TrendingUp, Package, Warehouse, Download, Calendar, Percent } from 'lucide-react';
+import { DollarSign, TrendingUp, Package, Warehouse, Download, Percent } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 
 interface CarryingCostItem {

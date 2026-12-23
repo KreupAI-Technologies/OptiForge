@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Network, Users, Calendar, MessageCircle, Heart, Eye, TrendingUp, Award, Briefcase, MapPin, X, UserPlus, AlertCircle, Send } from 'lucide-react';
+import { Network, Users, Calendar, MessageCircle, Heart, Eye, TrendingUp, Briefcase, MapPin, X, UserPlus, AlertCircle, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { HrSelfServiceService, type Alumni, type AlumniComment } from '@/services/hr-self-service.service';
 import { currentActorId } from '@/lib/current-actor';

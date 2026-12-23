@@ -4,12 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import {
-  DollarSign, TrendingUp, Target, Zap, BarChart3, Plus, Edit, Trash2, Download, RefreshCw, CheckCircle, AlertCircle, FileText, Star, Activity
-} from 'lucide-react';
+import { DollarSign, TrendingUp, Target, Zap, BarChart3, Plus, Edit, Trash2, RefreshCw, CheckCircle, AlertCircle, FileText, Star, Activity } from 'lucide-react';
 import { procurementSavingsService } from '@/services/procurement-savings.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
-import { exportToCsv } from '@/lib/export';
 import { money } from '@/components/ui/LiveTabShell';
 import { ComparePeriodsModal, SavingsBaselinesModal } from './ProcurementSavingsModals';
 import {
@@ -179,29 +176,6 @@ const ProcurementSavings: React.FC = () => {
     setActiveTab('tracking');
   };
 
-  const handleExportReports = () => {
-    if (!savingsInitiatives.length) {
-      alert('No savings initiatives to export.');
-      return;
-    }
-    exportToCsv(
-      `savings-initiatives-${new Date().toISOString().slice(0, 10)}.csv`,
-      savingsInitiatives.map((i) => ({
-        id: i.id,
-        name: i.name,
-        category: i.category,
-        type: i.type,
-        targetSavings: i.targetSavings,
-        actualSavings: i.actualSavings,
-        achievementPct: i.targetSavings ? percentText(i.actualSavings, i.targetSavings, 1) : '0',
-        progress: i.progress,
-        owner: i.owner,
-        startDate: i.startDate,
-        endDate: i.endDate,
-        status: i.status,
-      })),
-    );
-  };
 
   const handleComparePeriods = () => {
     setCompareOpen(true);
@@ -297,14 +271,6 @@ const ProcurementSavings: React.FC = () => {
             </Button>
             <Button
               variant="outline"
-              onClick={handleExportReports}
-              title="Export Reports"
-            >
-              <Download />
-              <span>Export</span>
-            </Button>
-            <Button
-              variant="outline"
               onClick={handleRefresh}
               title="Refresh Data"
             >
@@ -357,17 +323,17 @@ const ProcurementSavings: React.FC = () => {
           Initiative Status
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="rounded-lg p-3 border-l-4 border-blue-500 bg-gray-50">
+          <div className="rounded-lg p-3 border border-gray-200 bg-gray-50">
             <div className="text-sm font-medium text-gray-600">Active</div>
             <div className="text-xl font-semibold text-gray-900">{active.length}</div>
             <div className="text-xs text-gray-600 mt-1">{money(remaining(active))} still to save</div>
           </div>
-          <div className="rounded-lg p-3 border-l-4 border-green-500 bg-gray-50">
+          <div className="rounded-lg p-3 border border-gray-200 bg-gray-50">
             <div className="text-sm font-medium text-gray-600">Completed</div>
             <div className="text-xl font-semibold text-gray-900">{completed.length}</div>
             <div className="text-xs text-gray-600 mt-1">{money(completed.reduce((n, i) => n + (Number(i.actualSavings) || 0), 0))} saved</div>
           </div>
-          <div className="rounded-lg p-3 border-l-4 border-amber-500 bg-gray-50">
+          <div className="rounded-lg p-3 border border-gray-200 bg-gray-50">
             <div className="text-sm font-medium text-gray-600">Past end date, still active</div>
             <div className="text-xl font-semibold text-gray-900">{overdue.length}</div>
             <div className="text-xs text-gray-600 mt-1">
@@ -379,7 +345,7 @@ const ProcurementSavings: React.FC = () => {
               </button>
             )}
           </div>
-          <div className="rounded-lg p-3 border-l-4 border-purple-500 bg-gray-50">
+          <div className="rounded-lg p-3 border border-gray-200 bg-gray-50">
             <div className="text-sm font-medium text-gray-600">Projected by cost tracking</div>
             <div className="text-xl font-semibold text-gray-900">{money(projected)}</div>
             <div className="text-xs text-gray-600 mt-1">Active initiatives, from the last Calculate run</div>
@@ -559,8 +525,8 @@ const ProcurementSavings: React.FC = () => {
                 <Tooltip />
                 <Legend />
                 <Bar dataKey="target" fill="#E5E7EB" name="Target" />
-                <Line type="monotone" dataKey="actual" stroke="#10B981" strokeWidth={2} name="Actual" />
-                <Line type="monotone" dataKey="cumulative" stroke="#3B82F6" strokeWidth={2} strokeDasharray="5 5" name="Cumulative" />
+                <Line type="monotone" dataKey="actual" stroke="var(--chart-4)" strokeWidth={2} name="Actual" />
+                <Line type="monotone" dataKey="cumulative" stroke="var(--chart-1)" strokeWidth={2} strokeDasharray="5 5" name="Cumulative" />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
@@ -579,11 +545,11 @@ const ProcurementSavings: React.FC = () => {
                   labelLine={false}
                   label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                   outerRadius={100}
-                  fill="#8884d8"
+                  fill="var(--chart-3)"
                   dataKey="value"
                 >
                   {savingsByType.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={['#10B981', '#3B82F6', '#8B5CF6', '#F59E0B', '#EF4444'][index % 5]} />
+                    <Cell key={`cell-${index}`} fill={['var(--chart-4)', 'var(--chart-1)', 'var(--chart-3)', 'var(--chart-2)', 'var(--chart-6)'][index % 5]} />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -601,7 +567,7 @@ const ProcurementSavings: React.FC = () => {
                 <Tooltip />
                 <Legend />
                 <Bar dataKey="target" fill="#E5E7EB" name="Target" />
-                <Bar dataKey="savings" fill="#10B981" name="Actual" />
+                <Bar dataKey="savings" fill="var(--chart-4)" name="Actual" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -615,7 +581,7 @@ const ProcurementSavings: React.FC = () => {
                 <YAxis dataKey="category" type="category" width={120} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="achievement" fill="#3B82F6" name="Achievement %" />
+                <Bar dataKey="achievement" fill="var(--chart-1)" name="Achievement %" />
               </BarChart>
             </ResponsiveContainer>
           </div>

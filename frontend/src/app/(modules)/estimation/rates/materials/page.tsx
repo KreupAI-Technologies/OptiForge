@@ -14,10 +14,9 @@ import {
   History,
   ArrowLeft,
   Search,
-  Filter,
   Download,
   Plus,
-  Calendar
+  Calendar,
 } from 'lucide-react'
 import { rowMatches } from '@/lib/row-search'
 

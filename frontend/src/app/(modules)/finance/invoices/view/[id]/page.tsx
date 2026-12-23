@@ -13,7 +13,6 @@ import {
   Receipt,
   Send,
   Download,
-  DollarSign,
   Calendar,
   Building2,
   Mail,
@@ -23,12 +22,8 @@ import {
   Clock,
   AlertCircle,
   FileText,
-  Printer,
-  Share2,
   XCircle,
-  IndianRupee,
   Package,
-  User,
 } from 'lucide-react';
 
 interface Invoice {

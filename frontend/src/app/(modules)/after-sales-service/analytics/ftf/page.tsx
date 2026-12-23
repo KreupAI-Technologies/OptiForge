@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText, percentText, timeText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
-import { Search, Filter, BarChart3, TrendingUp, CheckCircle, AlertCircle, Calendar, MapPin, Download, X, Eye, Clock, User, Wrench } from 'lucide-react';
+import { Search, BarChart3, TrendingUp, CheckCircle, AlertCircle, MapPin, Download, X, Eye, Clock, User, Wrench } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { exportToCsv } from '@/lib/export';
 

@@ -12,7 +12,7 @@ import { toPortalInvoices, toPortalReceipts, toPortalStatement } from './_lib/po
 import Link from 'next/link';
 import { Shell } from '@/components/sales/DialogShell';
 import { exportToCsv, printCurrentView } from '@/lib/export';
-import { Package, FileText, DollarSign, MessageSquare, Download, Calendar, TrendingUp, User, LogOut, Search, Filter, Eye, ChevronRight, Clock, CheckCircle, AlertCircle, XCircle, Receipt, FileSpreadsheet, Printer } from 'lucide-react';
+import { Package, FileText, DollarSign, MessageSquare, Download, TrendingUp, LogOut, Search, Eye, ChevronRight, Clock, CheckCircle, AlertCircle, XCircle, Receipt, FileSpreadsheet, Printer } from 'lucide-react';
 
 interface Order {
   id: string;

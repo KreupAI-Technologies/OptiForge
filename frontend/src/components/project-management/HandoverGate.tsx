@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ShieldCheck, AlertCircle, CheckCircle2, ArrowRight, ClipboardList } from 'lucide-react';
+import { ShieldCheck, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export function HandoverGate({
     projectName,

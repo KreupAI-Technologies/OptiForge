@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { X, Briefcase, Building2, AlertCircle, Plus, Trash2 } from 'lucide-react';
+import { X, Briefcase, AlertCircle, Plus, Trash2 } from 'lucide-react';
 
 interface AddDesignationModalProps {
   isOpen: boolean;

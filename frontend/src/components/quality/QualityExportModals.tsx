@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Download, FileSpreadsheet, FileText, File, Calendar, Filter, CheckSquare, Camera, AlertTriangle, FileCheck, TrendingUp, BarChart3, PieChart } from 'lucide-react';
+import { X, Download, FileSpreadsheet, FileText, File, Calendar, CheckSquare, Camera, AlertTriangle, FileCheck, TrendingUp, BarChart3, PieChart } from 'lucide-react';
 
 // Export Inspection Report Modal
 interface ExportInspectionReportModalProps {

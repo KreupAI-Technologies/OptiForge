@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Search, TrendingUp, Calculator, Save, RefreshCw, Download, AlertTriangle, CheckCircle, FileText } from 'lucide-react';
+import { ArrowLeft, Search, TrendingUp, Calculator, Save, RefreshCw, AlertTriangle, CheckCircle, FileText } from 'lucide-react';
 import {
   ReorderAnalysisModal,
   ReorderAnalysisData
@@ -239,10 +238,6 @@ export default function ReorderOptimizationPage() {
           >
             <RefreshCw className={`w-4 h-4 ${isRecalculating ? 'animate-spin' : ''}`} />
             <span>{isRecalculating ? 'Recalculating…' : 'Recalculate'}</span>
-          </Button>
-          <Button variant="outline" onClick={() => exportToCsv('reorder-points', filteredData)}>
-            <Download />
-            <span>Export</span>
           </Button>
           <Button
             onClick={handleApplyAll}

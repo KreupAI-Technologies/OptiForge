@@ -3,26 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { exportToCsv } from '@/lib/export';
-import {
-  Building2,
-  Star,
-  DollarSign,
-  Clock,
-  Shield,
-  Award,
-  TrendingUp,
-  TrendingDown,
-  Minus,
-  Check,
-  X,
-  ChevronDown,
-  ChevronUp,
-  Plus,
-  Filter,
-  Download,
-  ArrowUpDown,
-} from 'lucide-react';
+import { Building2, Star, DollarSign, Clock, Shield, Award, TrendingUp, TrendingDown, Minus, Check, X, ChevronDown, ChevronUp, Plus, Filter, ArrowUpDown } from 'lucide-react';
 
 // Types
 export interface VendorMetrics {
@@ -104,29 +85,6 @@ export function VendorComparisonMatrix({
     v => selectedVendors.includes(v.id) && (!preferredOnly || v.isPreferred),
   );
 
-  const exportComparison = () => {
-    exportToCsv(
-      `vendor-comparison-${new Date().toISOString().slice(0, 10)}`,
-      sortedVendors.map(v => ({
-        vendor: v.name,
-        location: v.location,
-        category: v.category,
-        overallScore: v.overallScore,
-        preferred: v.isPreferred ? 'Yes' : 'No',
-        price: v.metrics.price,
-        priceUnit: v.metrics.priceUnit,
-        leadTimeDays: v.metrics.leadTime,
-        qualityScore: v.metrics.qualityScore,
-        deliveryReliability: v.metrics.deliveryReliability,
-        financialStability: v.metrics.financialStability,
-        paymentTerms: v.metrics.paymentTerms,
-        minimumOrder: v.metrics.minimumOrder,
-        certifications: (v.metrics.certifications ?? []).join('; '),
-        totalSpend: v.totalSpend ?? '',
-        lastOrderDate: v.lastOrderDate ?? '',
-      })),
-    );
-  };
 
   const sortedVendors = [...filteredVendors].sort((a, b) => {
     let aVal: number | string = 0;
@@ -249,14 +207,6 @@ export function VendorComparisonMatrix({
               <Filter className="h-4 w-4" />
               {preferredOnly ? 'Preferred only' : 'Filter'}
             </button>
-            <Button
-              variant="outline"
-              onClick={exportComparison}
-              disabled={sortedVendors.length === 0}
-            >
-              <Download />
-              Export
-            </Button>
           </div>
         </div>
 

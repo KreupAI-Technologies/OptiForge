@@ -1,26 +1,10 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService } from '@/services/InventoryService';
-import {
-  DollarSign,
-  TrendingUp,
-  TrendingDown,
-  Package,
-  Warehouse,
-  Calendar,
-  User,
-  FileText,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  BarChart3
-} from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { DollarSign, TrendingUp, TrendingDown, Package, Warehouse, Calendar, FileText, Search, Eye, BarChart3 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface ValueAdjustment {
@@ -139,12 +123,6 @@ export default function ValueAdjustmentsPage() {
             <span>Value Adjustments</span>
           </h1>
           <p className="text-gray-600 mt-1">Manage inventory value and price adjustments</p>
-        </div>
-        <div className="flex items-center space-x-3">
-          <Button variant="outline" onClick={() => exportToCsv('value-adjustments', filteredAdjustments)}>
-            <Download />
-            <span>Export</span>
-          </Button>
         </div>
       </div>
 

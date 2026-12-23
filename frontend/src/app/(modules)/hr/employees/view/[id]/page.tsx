@@ -23,11 +23,9 @@ import {
   TrendingUp,
   Clock,
   DollarSign,
-  Users,
   CheckCircle2,
   XCircle,
   AlertTriangle,
-  Building2,
   Target,
 } from 'lucide-react';
 

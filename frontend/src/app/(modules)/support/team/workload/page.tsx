@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Users, TrendingUp, TrendingDown, AlertCircle, CheckCircle, Clock, Calendar, Filter, BarChart3 } from 'lucide-react'
+import { Users, TrendingUp, AlertCircle, CheckCircle, Clock, BarChart3 } from 'lucide-react'
 import { supportPagesService } from '@/services/support-pages.service'
 
 interface AgentWorkload {

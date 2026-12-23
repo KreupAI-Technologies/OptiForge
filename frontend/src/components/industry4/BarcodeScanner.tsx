@@ -14,13 +14,10 @@ import {
   Clock,
   User,
   ArrowRight,
-  RotateCcw,
   History,
-  ChevronRight,
   Keyboard,
   Search,
   Loader2,
-  Vibrate,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -162,9 +159,9 @@ function CameraPreview({
         <>
           <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover" muted playsInline />
           <div className="absolute inset-8 pointer-events-none">
-            <div className="absolute top-0 left-0 w-12 h-12 border-t-4 border-l-4 border-green-500 rounded-tl-lg" />
+            <div className="absolute top-0 left-0 w-12 h-12 border-t-4 border border-gray-200 rounded-tl-lg" />
             <div className="absolute top-0 right-0 w-12 h-12 border-t-4 border-r-4 border-green-500 rounded-tr-lg" />
-            <div className="absolute bottom-0 left-0 w-12 h-12 border-b-4 border-l-4 border-green-500 rounded-bl-lg" />
+            <div className="absolute bottom-0 left-0 w-12 h-12 border-b-4 border border-gray-200 rounded-bl-lg" />
             <div className="absolute bottom-0 right-0 w-12 h-12 border-b-4 border-r-4 border-green-500 rounded-br-lg" />
           </div>
           <div className="absolute bottom-4 left-0 right-0 text-center">

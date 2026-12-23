@@ -1,26 +1,10 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
-import {
-  PackageCheck,
-  Truck,
-  Calendar,
-  User,
-  Package,
-  MapPin,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  CheckCircle,
-  Clock,
-  AlertCircle
-} from 'lucide-react';
+import { PackageCheck, Truck, Calendar, Package, MapPin, Search, Eye, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import { stockEntryService, StockEntryType } from '@/services/stock-entry.service';
-import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
 import { isToday } from '@/lib/local-day';
 
@@ -183,12 +167,6 @@ export default function InventoryReceiptPage() {
             <span>Inventory Receipts</span>
           </h1>
           <p className="text-gray-600 mt-1">Track and manage incoming stock receipts</p>
-        </div>
-        <div className="flex items-center space-x-3">
-          <Button variant="outline" onClick={() => exportToCsv('material-receipts', filteredReceipts)}>
-            <Download />
-            <span>Export</span>
-          </Button>
         </div>
       </div>
 

@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Edit, Trash2, Mail, Users, TrendingUp, Target, Calendar, DollarSign, BarChart3, Play, Pause, CheckCircle, ExternalLink, Clock, Activity } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Mail, Users, Target, Calendar, DollarSign, BarChart3, Play, Pause, CheckCircle, ExternalLink, Clock, Activity } from 'lucide-react';
 import Link from 'next/link';
 import { ConfirmDialog } from '@/components/ui';
 import { toast } from '@/hooks/use-toast';

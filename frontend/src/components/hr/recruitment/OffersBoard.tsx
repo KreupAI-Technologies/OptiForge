@@ -3,8 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, RefreshCw } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { RefreshCw } from 'lucide-react';
 import { Offer, OfferStatus, recruitmentService as api } from '@/services/hr-recruitment.service';
 import { Badge, ReasonDialog, RecruitmentTabs, day, errText, input, money, useAction } from './ui';
 
@@ -40,15 +39,6 @@ export default function OffersBoard() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => load()}><RefreshCw /> Refresh</Button>
-          <Button
-            variant="outline"
-            onClick={() => exportToCsv('offers', shown.map((o) => ({
-              Number: o.offerNumber, Candidate: o.candidateName ?? '', Position: o.positionTitle, CTC: o.annualCtc ?? '',
-              Joining: day(o.joiningDate), 'Valid until': day(o.expiryDate), Status: o.status,
-            })))}
-          >
-            <Download /> Export
-          </Button>
         </div>
       </div>
       <RecruitmentTabs />

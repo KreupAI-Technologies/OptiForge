@@ -4,7 +4,6 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
-  ArrowLeft,
   Search,
   IndianRupee,
   TrendingUp,
@@ -12,9 +11,7 @@ import {
   Edit,
   Eye,
   Package,
-  Calendar,
-  Tag,
-  Plus
+  Plus,
 } from 'lucide-react';
 import { salesConfigService } from '@/services/sales-config.service';
 import apiClient from '@/lib/api-client';

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React from 'react'
-import { Clock, User, AlertCircle, TrendingUp, TrendingDown } from 'lucide-react'
+import { Clock, User, AlertCircle } from 'lucide-react'
 import type { Channel } from './ChannelSelector'
 
 export interface QueueItem {

@@ -10,14 +10,11 @@ import {
   ArrowLeft,
   Edit,
   FileText,
-  Calendar,
   TrendingUp,
   DollarSign,
   CheckCircle,
   Activity,
-  User,
   Package,
-  MoreVertical,
   Download,
   Send,
   Copy,
@@ -285,10 +282,6 @@ export default function ViewBOQPage() {
               >
                 <Edit />
                 <span>Edit</span>
-              </Button>
-              <Button onClick={() => boq && exportReport(`BOQ ${boq.boqNumber}`, { ...boq, items: boqItems })}>
-                <Download />
-                <span>Export</span>
               </Button>
               <Button onClick={handleSend}>
                 <Send />

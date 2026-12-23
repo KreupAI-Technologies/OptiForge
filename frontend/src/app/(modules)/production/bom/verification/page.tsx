@@ -6,17 +6,15 @@ import Link from 'next/link';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import {
-    ArrowLeft,
-    CheckCircle,
-    XCircle,
-    AlertCircle,
-    FileText,
-    Package,
-    DollarSign,
-    Users,
-    Calendar,
-    ClipboardCheck,
-    Send,
+  ArrowLeft,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  FileText,
+  Users,
+  Calendar,
+  ClipboardCheck,
+  Send,
 } from 'lucide-react';
 
 interface VerificationCheck {

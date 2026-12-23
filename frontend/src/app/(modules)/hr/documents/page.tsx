@@ -5,9 +5,25 @@ import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  FileText, FolderOpen, Shield, BookOpen, Award, AlertTriangle,
-  Plus, Search, Filter, Upload, Download, Eye, CheckCircle,
-  XCircle, Clock, AlertCircle, Users, Calendar, Bell, Loader2, Trash2
+  FileText,
+  FolderOpen,
+  Shield,
+  BookOpen,
+  Award,
+  AlertTriangle,
+  Plus,
+  Search,
+  Upload,
+  Download,
+  Eye,
+  CheckCircle,
+  XCircle,
+  Clock,
+  AlertCircle,
+  Users,
+  Bell,
+  Loader2,
+  Trash2,
 } from 'lucide-react';
 import { AttachmentsService, type Attachment } from '@/services/attachments.service';
 import {

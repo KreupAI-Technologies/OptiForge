@@ -18,14 +18,9 @@ import {
   User,
   Calendar,
   Edit,
-  Save,
   Tag,
   TrendingUp,
-  DollarSign,
-  Percent,
-  ArrowRight,
   Download,
-  Upload,
 } from 'lucide-react';
 
 export type VersionStatus = 'draft' | 'active' | 'scheduled' | 'archived' | 'superseded';

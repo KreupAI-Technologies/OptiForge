@@ -82,7 +82,7 @@ export default function KPIDashboardPage() {
                       <XAxis dataKey="period" axisLine={false} tickLine={false} />
                       <YAxis domain={[0, 100]} axisLine={false} tickLine={false} />
                       <Tooltip />
-                      <Bar dataKey="score" name="Achievement %" fill="#9333ea" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="score" name="Achievement %" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

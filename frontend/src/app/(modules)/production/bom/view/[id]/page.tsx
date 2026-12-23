@@ -23,23 +23,16 @@ import {
   Calendar,
   User,
   CheckCircle,
-  Clock,
   FileText,
   ChevronDown,
   ChevronRight,
-  ShoppingCart,
   AlertTriangle,
-  TrendingUp,
-  PieChart,
   BarChart3,
   ListTree,
   Network,
   Factory,
   CircleDot,
-  Minus,
-  Plus,
   Link2,
-  Activity,
 } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
 

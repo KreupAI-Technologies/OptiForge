@@ -5,10 +5,21 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import apiClient from '@/lib/api-client';
 import {
-  Building2, Plus, Search, Filter, Edit3, Eye, Trash2, Upload,
-  Download, Copy, MoreVertical, MapPin, Phone, Mail, Globe,
-  Calendar, Users, Package, DollarSign, FileText, CheckCircle,
-  XCircle, AlertCircle, Settings, Save, X, Check
+  Building2,
+  Plus,
+  Search,
+  Edit3,
+  Eye,
+  Trash2,
+  Download,
+  MapPin,
+  Mail,
+  DollarSign,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  Save,
+  X,
 } from 'lucide-react';
 import { exportReport } from '@/lib/report-export';
 

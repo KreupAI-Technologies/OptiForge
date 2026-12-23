@@ -7,7 +7,7 @@ import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
 import { AttachmentsService } from '@/services/attachments.service';
 import { listProjectRefs } from '@/services/pm-execution.service';
-import { FileText, Folder, Upload, Download, Eye, Trash2, Search, Filter, Calendar, User, Edit, Share2, FolderInput, Lock, Clock, Archive, Tag, FileSearch } from 'lucide-react';
+import { FileText, Folder, Upload, Download, Eye, Trash2, Search, Filter, Edit, Share2, FolderInput, Lock, Clock, Archive, Tag, FileSearch } from 'lucide-react';
 import {
   UploadDocumentModal,
   EditDocumentModal,
@@ -253,21 +253,6 @@ export default function DocumentsPage() {
     link.click();
   };
 
-  const handleExport = () =>
-    exportToCsv('documents', filteredDocuments.map((d) => ({
-      number: d.documentNumber,
-      name: d.documentName,
-      project: d.projectName,
-      type: d.documentType,
-      category: d.category,
-      version: d.version,
-      status: d.status,
-      access: d.accessLevel,
-      uploaded: d.uploadDate,
-      uploadedBy: d.uploadedBy,
-      approvedBy: d.approvedBy,
-      tags: (d.tags || []).join('; '),
-    })));
 
   const handleEdit = (data: any) => runSave(
     () => updateSelectedDoc({ documentName: data.name, tags: splitTags(data.tags) } as any),
@@ -496,13 +481,6 @@ export default function DocumentsPage() {
             >
               <Tag />
               <span>Tag Selected</span>
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleExport}
-            >
-              <Download />
-              <span>Export</span>
             </Button>
           </div>
         </div>

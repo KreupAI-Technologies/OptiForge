@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { FileSignature, Plus, Eye, Edit, CheckCircle, Clock, AlertCircle } from 'lucide-react';
+import { FileSignature, Plus, Edit, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import { AttachmentsService } from '@/services/attachments.service';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';

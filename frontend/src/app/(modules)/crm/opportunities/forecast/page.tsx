@@ -7,23 +7,11 @@ import { crmService } from '@/services/crm.service';
 import {
   TrendingUp,
   DollarSign,
-  Calendar,
   Target,
-  BarChart3,
-  PieChart,
-  LineChart,
-  Download,
-  RefreshCw,
-  Users,
   Award,
   AlertCircle,
   CheckCircle,
-  Clock,
-  Percent,
-  TrendingDown,
   ArrowUpRight,
-  ArrowDownRight,
-  Filter,
 } from 'lucide-react';
 
 interface ForecastPeriod {

@@ -7,7 +7,6 @@ import {
   Users,
   UserPlus,
   Shield,
-  TrendingUp,
   DollarSign,
   Target,
   Plus,
@@ -16,20 +15,13 @@ import {
   Search,
   Filter,
   Star,
-  Award,
-  BarChart3,
-  Settings,
   Mail,
   Phone,
-  Calendar,
   CheckCircle,
-  Clock,
   AlertCircle,
   Eye,
   Crown,
-  Zap,
-  Activity,
-  MapPin
+  MapPin,
 } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';

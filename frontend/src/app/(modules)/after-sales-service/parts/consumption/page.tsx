@@ -7,7 +7,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { AfterSalesPartsService } from '@/services/after-sales-parts.service';
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
 import { useRouter } from 'next/navigation';
-import { Search, Eye, Edit, Plus, Package, TrendingUp, TrendingDown, BarChart3, PieChart, Calendar, User, MapPin, Wrench, FileText, Download, Filter, Clock, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Search, Eye, Edit, Plus, Package, TrendingUp, User, MapPin, FileText, Download, Filter, AlertTriangle, CheckCircle } from 'lucide-react';
 
 interface PartsConsumption {
   id: string;

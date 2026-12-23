@@ -4,7 +4,7 @@ import { printCurrentView } from '@/lib/export';
 import Link from 'next/link';
 
 import React, { useState, useEffect } from 'react';
-import { Award, Search, Filter, Download, Share2, ExternalLink, CheckCircle, AlertCircle } from 'lucide-react';
+import { Award, Search, Download, CheckCircle, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 
 interface Certification {

@@ -5,23 +5,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useEffect, useMemo, useState } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
-import {
-  AlertTriangle,
-  BarChart3,
-  CheckCircle2,
-  Clock,
-  Download,
-  Eye,
-  FileText,
-  IndianRupee,
-  Receipt,
-  RefreshCw,
-  Search,
-  TrendingDown,
-  TrendingUp,
-  Truck,
-} from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { AlertTriangle, BarChart3, CheckCircle2, Clock, Eye, FileText, IndianRupee, Receipt, RefreshCw, Search, TrendingDown, TrendingUp, Truck } from 'lucide-react';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { AuditRecord, TOLERANCE, auditSummary, toAuditRecord } from '@/components/logistics/freight-audit';
 
@@ -179,12 +163,6 @@ export default function FreightAuditPage() {
             onClick={() => setReloadKey((k) => k + 1)}
           >
             <RefreshCw /> Refresh
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => exportToCsv('freight-audit', filtered)}
-          >
-            <Download /> Export
           </Button>
         </div>
       </div>

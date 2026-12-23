@@ -13,8 +13,6 @@ import {
   Users,
   Package,
   Download,
-  ChevronDown,
-  Calendar,
   Filter,
   RefreshCw,
   Target,
@@ -818,12 +816,12 @@ export default function ProductionAnalyticsPage() {
                 {(() => {
                   let currentAngle = -90;
                   const colorMap: { [key: string]: string } = {
-                    'bg-red-500': '#ef4444',
-                    'bg-orange-500': '#f97316',
-                    'bg-yellow-500': '#eab308',
-                    'bg-blue-500': '#3b82f6',
-                    'bg-purple-500': '#a855f7',
-                    'bg-gray-500': '#6b7280'
+                    'bg-red-500': 'var(--chart-6)',
+                    'bg-orange-500': 'var(--chart-2)',
+                    'bg-yellow-500': 'var(--chart-2)',
+                    'bg-blue-500': 'var(--chart-1)',
+                    'bg-purple-500': 'var(--chart-3)',
+                    'bg-gray-500': 'var(--chart-5)'
                   };
 
                   return downtimeData.map((item, index) => {

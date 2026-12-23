@@ -4,10 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Download, RefreshCw, Search } from 'lucide-react'
+import { RefreshCw, Search } from 'lucide-react';
 import { estimationPricingService, type PricingStatus } from '@/services/estimation-pricing.service'
 import { byCustomer, marginRow, totals, type MarginRow, type MarginStatus } from '@/components/estimation/margin-insights'
-import { exportToCsv } from '@/lib/export'
 
 const STATUSES: Array<PricingStatus | 'all'> = ['all', 'Draft', 'Pending Approval', 'Approved', 'Sent to Customer', 'Accepted', 'Declined', 'Rejected']
 
@@ -81,28 +80,6 @@ export default function PricingMarginsPage() {
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => void load()}>
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              exportToCsv(
-                'pricing-margins',
-                shown.map((r) => ({
-                  Quote: r.pricingNumber,
-                  Title: r.title,
-                  Customer: r.customer,
-                  Status: r.status,
-                  Cost: r.cost,
-                  'Price before tax': r.price,
-                  Margin: r.margin,
-                  'Margin %': Number(r.marginPercent ?? 0).toFixed(2),
-                  'Target %': r.targetPercent ?? '',
-                })),
-              )
-            }
-            disabled={!shown.length}
-          >
-            <Download /> Export
           </Button>
         </div>
       </div>

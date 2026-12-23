@@ -3,11 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Filter, Edit, Trash2, Eye, Calculator, TrendingUp, DollarSign, BookOpen, ChevronRight, ChevronDown, Building, Download, Upload, Grid, List } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, Calculator, TrendingUp, DollarSign, BookOpen, ChevronRight, ChevronDown, Building, List } from 'lucide-react';
 import type { Account } from '@/services/common-masters.service';
 import { FinanceService, AccountStatus, toAccountType } from '@/services/finance.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
-import { exportReport } from '@/lib/report-export';
 
 const accountTypes = ['asset', 'liability', 'equity', 'revenue', 'expense'];
 /** Sub-types the ledger accepts (chart_of_accounts.accountSubType). */
@@ -330,10 +329,6 @@ export default function ChartOfAccountsMaster() {
             <p className="text-gray-600">Manage financial accounts and hierarchical structure</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => exportReport('Chart of Accounts', filteredAccounts)}>
-              <Download />
-              Export
-            </Button>
             <Button
               onClick={() => handleAddAccount()}
             >

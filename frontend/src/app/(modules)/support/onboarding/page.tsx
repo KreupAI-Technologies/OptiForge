@@ -3,7 +3,7 @@
 import { buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, CheckCircle, Circle, ArrowRight, Play, FileText, Users, Settings, Database, Shield, Loader2, AlertCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle, ArrowRight, Play, FileText, Users, Loader2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { supportPagesService, OnboardingTask } from '@/services/support-pages.service';
 

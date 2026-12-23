@@ -3,11 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Award, Download, Pencil, Plus, Target, Trash2, Users, Wallet, X } from 'lucide-react';
+import { Award, Pencil, Plus, Target, Trash2, Users, Wallet, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Legend, Line, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import { supplierDiversityProgramService, type SupplierDiversityProgram } from '@/services/supplier-diversity-program.service';
-import { exportToCsv } from '@/lib/export';
 
 /** Categories offered when classifying a vendor; any other text is accepted too. */
 const CATEGORIES = ['MSME', 'Women-owned', 'SC/ST-owned', 'Start-up (DPIIT)', 'Minority-owned', 'Veteran-owned', 'Disability-owned'];
@@ -136,24 +135,6 @@ const SupplierDiversity: React.FC = () => {
             from purchase orders that are not draft, rejected or cancelled.
           </p>
         </div>
-        <Button
-          variant="outline"
-          onClick={() =>
-            exportToCsv(
-              'supplier-diversity.csv',
-              (data?.vendors ?? []).map((v) => ({
-                vendor: v.vendorName,
-                classification: v.classification,
-                certification: v.certificationType ?? '',
-                certified: v.certified ? 'yes' : 'no',
-                spend: v.spend,
-              })),
-            )
-          }
-          disabled={!data?.vendors?.length}
-        >
-          <Download /> Export
-        </Button>
       </div>
 
       {error && (
@@ -204,8 +185,8 @@ const SupplierDiversity: React.FC = () => {
                       <Tooltip formatter={(v: number) => money(v)} />
                       <Legend />
                       <Bar dataKey="totalSpend" fill="#CBD5E1" name="All spend" />
-                      <Bar dataKey="diverseSpend" fill="#8B5CF6" name="Diverse spend" />
-                      {s?.target != null && <Line type="monotone" dataKey="target" stroke="#F59E0B" strokeDasharray="5 5" name="Goal" />}
+                      <Bar dataKey="diverseSpend" fill="var(--chart-3)" name="Diverse spend" />
+                      {s?.target != null && <Line type="monotone" dataKey="target" stroke="var(--chart-2)" strokeDasharray="5 5" name="Goal" />}
                     </ComposedChart>
                   </ResponsiveContainer>
                 ) : (
@@ -221,7 +202,7 @@ const SupplierDiversity: React.FC = () => {
                         <XAxis type="number" hide />
                         <YAxis type="category" dataKey="type" width={120} />
                         <Tooltip formatter={(v: number) => money(v)} />
-                        <Bar dataKey="spend" fill="#8B5CF6" name="Spend" />
+                        <Bar dataKey="spend" fill="var(--chart-3)" name="Spend" />
                       </BarChart>
                     </ResponsiveContainer>
                     <table className="of-table mt-2">

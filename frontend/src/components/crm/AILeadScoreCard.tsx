@@ -5,7 +5,6 @@ import React from 'react';
 import {
   TrendingUp,
   TrendingDown,
-  Star,
   Award,
   AlertCircle,
   Brain,

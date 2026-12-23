@@ -13,13 +13,11 @@ import {
   Package,
   Clock,
   CheckCircle2,
-  TrendingUp,
   AlertCircle,
-  Calendar,
   User,
   Activity,
   Eye,
-  RefreshCw
+  RefreshCw,
 } from 'lucide-react';
 
 interface WorkOrderTracking {

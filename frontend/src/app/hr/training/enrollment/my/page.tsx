@@ -267,7 +267,7 @@ h2{font-size:26px;margin:24px 0}
 
       {/* Alert for ongoing trainings */}
       {stats.ongoing > 0 && (
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 rounded-lg p-3 mb-2">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
           <div className="flex items-center gap-3">
             <AlertCircle className="w-4 h-4 text-yellow-600" />
             <div>

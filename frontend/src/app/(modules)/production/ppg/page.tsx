@@ -17,8 +17,6 @@ import {
   Activity,
   CheckCircle,
   AlertTriangle,
-  ChevronLeft,
-  ChevronRight,
   Download,
 } from 'lucide-react';
 import { PlanModal, ViewPlanModal, ExportModal } from '@/components/production/PPGModals';

@@ -3,11 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Filter, Edit, Trash2, Eye, Folder, FolderTree, Package, DollarSign, TrendingUp, Download, Upload, Grid, List, ChevronRight, ChevronDown } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, Folder, FolderTree, DollarSign, Upload, List, ChevronRight, ChevronDown } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
-import { exportReport } from '@/lib/report-export';
 
 interface Category {
   id: string;
@@ -370,10 +369,6 @@ export default function CategoryMaster() {
             <Button variant="outline" onClick={handleBulkImport}>
               <Upload />
               Import
-            </Button>
-            <Button variant="outline" onClick={() => exportReport('Item Categories', filteredCategories)}>
-              <Download />
-              Export
             </Button>
             <Button
               onClick={() => handleAddCategory()}

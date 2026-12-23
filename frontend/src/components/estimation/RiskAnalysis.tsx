@@ -17,7 +17,6 @@ import {
   Plus,
   Edit,
   Trash2,
-  BarChart3,
 } from 'lucide-react';
 
 export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';

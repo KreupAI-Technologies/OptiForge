@@ -9,20 +9,16 @@ import {
   Plus,
   History,
   AlertCircle,
-  CheckCircle2,
   Clock,
-  Trash2,
   Search,
   Filter,
   ArrowUpRight,
-  ClipboardCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { toolDeploymentService, ToolDeployment, InstallationTool, TOOL_CONDITIONS, toolErrorMessage } from '@/services/ToolDeploymentService';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';

@@ -7,7 +7,6 @@ import {
   X,
   Shield,
   Target,
-  CheckCircle,
   Clock,
   AlertCircle,
   Download,

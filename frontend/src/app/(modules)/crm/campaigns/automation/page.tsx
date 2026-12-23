@@ -5,7 +5,7 @@ import { dateText } from '@/lib/date-text';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Workflow, Plus, Search, Play, Pause, CheckCircle, Clock, Users, Mail, Filter as FilterIcon, TrendingUp, Target, Edit, Copy, Trash2, Eye, GitBranch } from 'lucide-react';
+import { Workflow, Plus, Search, Play, Pause, CheckCircle, Users, Target, Edit, Copy, Trash2, Eye, GitBranch } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
 import crmService from '@/services/crm.service';
 

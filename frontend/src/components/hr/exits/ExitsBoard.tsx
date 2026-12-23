@@ -3,8 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Plus, RefreshCw, Search } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { Plus, RefreshCw, Search } from 'lucide-react';
 import {
   Exit,
   ExitDepartment,
@@ -118,18 +117,6 @@ export default function ExitsBoard({
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => load()}><RefreshCw /> Refresh</Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              exportToCsv('exits', shown.map((r) => ({
-                Number: r.resignationNumber, Employee: r.employeeName, Code: r.employeeCode, Resigned: day(r.resignationDate),
-                'Last day': day(r.lastWorkingDay), Reason: RESIGNATION_REASONS[r.resignationReason] ?? r.resignationReason,
-                Stage: STAGE_LABEL[r.stage], 'Net settlement': r.settlement?.netPayable ?? '',
-              })))
-            }
-          >
-            <Download /> Export
-          </Button>
           {allowNew && (
             <Button onClick={() => setAdding(true)}>
               <Plus /> Record resignation

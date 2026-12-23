@@ -2,7 +2,7 @@
 
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { BarChart3, TrendingDown, Target, Mail, Users, DollarSign, Eye, MousePointer, Activity, Calendar } from 'lucide-react';
+import { Mail, DollarSign, Eye, MousePointer, Calendar } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 
 interface CampaignPerformance {

@@ -1,26 +1,10 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService } from '@/services/InventoryService';
-import {
-  AlertTriangle,
-  Trash2,
-  Package,
-  Warehouse,
-  Calendar,
-  User,
-  FileText,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  TrendingDown,
-  BarChart3
-} from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { AlertTriangle, Trash2, Package, Warehouse, Calendar, User, FileText, Search, Eye, TrendingDown, BarChart3 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface WriteOff {
@@ -171,12 +155,6 @@ export default function WriteOffsPage() {
             <span>Inventory Write-Offs</span>
           </h1>
           <p className="text-gray-600 mt-1">Manage inventory write-offs and disposals</p>
-        </div>
-        <div className="flex items-center space-x-3">
-          <Button variant="outline" onClick={() => exportToCsv('write-offs', filteredWriteOffs)}>
-            <Download />
-            <span>Export</span>
-          </Button>
         </div>
       </div>
 

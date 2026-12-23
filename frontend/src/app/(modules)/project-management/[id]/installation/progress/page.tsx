@@ -4,20 +4,17 @@ import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import {
-    ClipboardCheck,
-    Calendar,
-    Camera,
-    CheckCircle2,
-    Clock,
-    AlertCircle,
-    Plus,
-    Send,
-    History,
-    Users,
-    Trash2,
-    ChevronRight,
-    Sparkles,
-    Shield
+  Calendar,
+  Camera,
+  CheckCircle2,
+  Clock,
+  Plus,
+  Send,
+  History,
+  Users,
+  Trash2,
+  ChevronRight,
+  Sparkles,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

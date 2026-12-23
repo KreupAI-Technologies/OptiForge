@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, ShoppingCart, User, Calendar, DollarSign, TrendingUp, Package, Truck, CheckCircle, Clock, Download, ChevronLeft, ChevronRight, AlertCircle, Loader2 } from 'lucide-react';
+import { Plus, Search, Eye, Edit, ShoppingCart, Calendar, DollarSign, Package, Truck, AlertCircle, Loader2 } from 'lucide-react';
 import { salesOrderService, SalesOrder as ServiceSalesOrder } from '@/services/sales-order.service';
-import { exportToCsv } from '@/lib/export';
 
 interface SalesOrder {
   id: string;
@@ -148,9 +147,6 @@ export default function SalesOrdersPage() {
     totalValue: orders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0),
   };
 
-  const handleExport = () => {
-    exportToCsv('sales-orders', filteredOrders as unknown as Record<string, unknown>[]);
-  };
 
   if (loading) {
     return (
@@ -261,13 +257,6 @@ export default function SalesOrdersPage() {
           <option value="delivered">Delivered</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <Button
-          variant="outline"
-          onClick={handleExport}
-        >
-          <Download />
-          <span>Export</span>
-        </Button>
       </div>
 
       {/* Table */}

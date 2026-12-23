@@ -57,7 +57,7 @@ const RANGES: { value: Range; label: string }[] = [
   { value: 'month', label: 'This month' },
 ];
 const TABS = ['overview', 'spend-analysis', 'performance', 'savings'] as const;
-const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#6B7280', '#EC4899', '#14B8A6'];
+const COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-5)', 'var(--chart-6)', 'var(--chart-7)'];
 
 /** Parts of GET /procurement/spend-analysis/dashboard used here. */
 interface SpendPeriod {
@@ -241,8 +241,8 @@ const ProcurementAnalytics: React.FC = () => {
               <YAxis yAxisId="right" orientation="right" allowDecimals={false} />
               <Tooltip formatter={(v: number, name: string) => (name === 'Spend' ? money(v) : v)} />
               <Legend />
-              <Bar yAxisId="left" dataKey="spend" fill="#3B82F6" name="Spend" />
-              <Line yAxisId="right" type="monotone" dataKey="orders" stroke="#10B981" name="Purchase orders" strokeWidth={2} />
+              <Bar yAxisId="left" dataKey="spend" fill="var(--chart-1)" name="Spend" />
+              <Line yAxisId="right" type="monotone" dataKey="orders" stroke="var(--chart-4)" name="Purchase orders" strokeWidth={2} />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
@@ -342,7 +342,7 @@ const ProcurementAnalytics: React.FC = () => {
               <XAxis type="number" tickFormatter={(v) => money(v)} />
               <YAxis type="category" dataKey="department" width={110} />
               <Tooltip formatter={(v: number) => money(v)} />
-              <Bar dataKey="spend" fill="#3B82F6" name="Spend" />
+              <Bar dataKey="spend" fill="var(--chart-1)" name="Spend" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -447,7 +447,7 @@ const ProcurementAnalytics: React.FC = () => {
                   <Tooltip />
                   <Bar dataKey="score" name="Average score">
                     {insights!.complianceMetrics.map((m) => (
-                      <Cell key={m.metric} fill={m.status === 'good' ? '#10B981' : m.status === 'warning' ? '#F59E0B' : '#EF4444'} />
+                      <Cell key={m.metric} fill={m.status === 'good' ? 'var(--chart-4)' : m.status === 'warning' ? 'var(--chart-2)' : 'var(--chart-6)'} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -492,8 +492,8 @@ const ProcurementAnalytics: React.FC = () => {
               <Tooltip formatter={(v: number) => money(v)} />
               <Legend />
               <Bar dataKey="target" fill="#E5E7EB" name="Target" />
-              <Bar dataKey="actual" fill="#10B981" name="Achieved" />
-              <Line type="monotone" dataKey="cumulative" stroke="#3B82F6" name="Cumulative" />
+              <Bar dataKey="actual" fill="var(--chart-4)" name="Achieved" />
+              <Line type="monotone" dataKey="cumulative" stroke="var(--chart-1)" name="Cumulative" />
             </ComposedChart>
           </ResponsiveContainer>
         </div>

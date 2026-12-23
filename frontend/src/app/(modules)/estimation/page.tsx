@@ -11,10 +11,8 @@ import {
   CheckCircle,
   Clock,
   DollarSign,
-  AlertCircle,
-  Users,
   ArrowUpRight,
-  BarChart3
+  BarChart3,
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 

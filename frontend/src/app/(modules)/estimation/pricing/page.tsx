@@ -4,24 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Plus,
-  Search,
-  Eye,
-  Edit,
-  Trash2,
-  TrendingUp,
-  Package,
-  Calendar,
-  Percent,
-  Download,
-  ChevronLeft,
-  ChevronRight,
-  Tag,
-  Activity,
-} from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, TrendingUp, Package, Calendar, Percent, Tag, Activity } from 'lucide-react';
 import { estimationPriceListService } from '@/services/estimation-price-list.service';
-import { exportReport } from '@/lib/report-export';
 
 const COMPANY_ID = 'company-001';
 
@@ -244,10 +228,6 @@ export default function PricingPage() {
           <option value="inactive">Inactive</option>
           <option value="expired">Expired</option>
         </select>
-        <Button variant="outline" onClick={() => exportReport('Price Lists', filteredPriceLists)}>
-          <Download />
-          <span>Export</span>
-        </Button>
       </div>
 
       {/* Table */}

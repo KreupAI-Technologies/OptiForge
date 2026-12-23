@@ -4,24 +4,11 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  TrendingUp,
-  TrendingDown,
-  ArrowRight,
-  Target,
-  AlertCircle,
-  ArrowLeft,
-  Search,
-  Filter,
-  Download,
-  ExternalLink,
-  Award
-} from 'lucide-react'
+import { TrendingUp, TrendingDown, Target, AlertCircle, Search, Filter, Award } from 'lucide-react';
 import {
   estimationPricingLiveService,
   PricingRecord,
 } from '@/services/estimation-pricing-live.service'
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface CompetitivePrice {
   id: string
@@ -127,40 +114,6 @@ export default function CompetitivePricingPage() {
     )
   }, [competitivePrices, searchTerm])
 
-  const handleExport = () => {
-    const headers = [
-      'Product Code',
-      'Product Name',
-      'Category',
-      'Our Price',
-      'Our Margin %',
-      'Market Avg',
-      'Price Index',
-      'Recommendation',
-      'Status',
-    ]
-    const rows = filteredPrices.map((p) => [
-      p.productCode,
-      p.productName,
-      p.category,
-      p.ourPrice,
-      Number(p.ourMargin ?? 0).toFixed(1),
-      p.marketAvg,
-      Number(p.priceIndex ?? 0).toFixed(1),
-      p.recommendation,
-      p.status,
-    ])
-    const csv = [headers, ...rows]
-      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
-      .join('\n')
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `competitive-pricing-${new Date().toISOString().split('T')[0]}.csv`
-    link.click()
-    URL.revokeObjectURL(url)
-  }
 
   // Competitor profiles are derived from named competitors present in the rows.
   const competitorProfiles: CompetitorProfile[] = useMemo(() => {
@@ -247,12 +200,6 @@ export default function CompetitivePricingPage() {
         >
           <Filter />
           Filter
-        </Button>
-        <Button
-          onClick={handleExport}
-        >
-          <Download />
-          Export
         </Button>
       </div>
 

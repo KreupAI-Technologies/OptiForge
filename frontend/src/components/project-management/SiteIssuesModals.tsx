@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
-import { X, Clock, FileText, Upload, Calendar } from 'lucide-react';
+import { X, FileText, Upload } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 // ============================================================================

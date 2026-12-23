@@ -130,8 +130,8 @@ export default function ManufacturingWorkflowReportPage() {
                       <YAxis />
                       <Tooltip />
                       <Legend />
-                      <Bar dataKey="planned" name="Planned days" fill="#94a3b8" />
-                      <Bar dataKey="actual" name="Actual days" fill="#3b82f6" />
+                      <Bar dataKey="planned" name="Planned days" fill="var(--chart-5)" />
+                      <Bar dataKey="actual" name="Actual days" fill="var(--chart-1)" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -147,7 +147,7 @@ export default function ManufacturingWorkflowReportPage() {
                       <Tooltip />
                       <Legend />
                       <Bar dataKey="due" name="Due (planned end)" fill="#cbd5e1" />
-                      <Bar dataKey="completed" name="Completed" fill="#10b981" />
+                      <Bar dataKey="completed" name="Completed" fill="var(--chart-4)" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

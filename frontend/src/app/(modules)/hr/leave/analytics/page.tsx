@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import React, { useState, useEffect } from 'react';
-import { Download, TrendingUp, TrendingDown, Users, AlertCircle } from 'lucide-react';
+import { Download, TrendingUp, TrendingDown, AlertCircle } from 'lucide-react';
 import { LeaveService } from '@/services/leave.service';
 
 interface Metric {

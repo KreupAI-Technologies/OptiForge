@@ -3,31 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import {
-  Plus,
-  Search,
-  Filter,
-  Edit,
-  Trash2,
-  Eye,
-  Phone,
-  Mail,
-  MapPin,
-  Building,
-  Star,
-  DollarSign,
-  CreditCard,
-  FileText,
-  Download,
-  Upload,
-  MoreHorizontal,
-  Grid,
-  List,
-} from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, Phone, Mail, MapPin, Building, Star, DollarSign, CreditCard, FileText, Upload, Grid, List } from 'lucide-react';
 import { commonMastersService, Customer } from '@/services/common-masters.service';
 import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
-import { exportReport } from '@/lib/report-export';
 import { HrPagesService } from '@/services/hr-pages.service';
 
 /** Names for the pick lists, with the record's current value kept as an option. */
@@ -211,10 +190,6 @@ const CustomerMaster: React.FC = () => {
             <Button variant="outline" onClick={handleBulkImport}>
               <Upload />
               Import
-            </Button>
-            <Button variant="outline" onClick={() => exportReport('Customers', filteredCustomers)}>
-              <Download />
-              Export
             </Button>
             <Button
               onClick={handleAddCustomer}

@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, X, FileText, AlertCircle, DollarSign, Calendar, Users, Building2, Scale } from 'lucide-react';
+import { ArrowLeft, Plus, X, FileText, AlertCircle, DollarSign, Calendar, Users, Scale } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
 export default function CreateContractAmendmentPage() {

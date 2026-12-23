@@ -2,13 +2,11 @@
 
 import { useState, useEffect } from 'react'
 import {
-    Truck,
-    Shield,
-    Package,
-    ArrowUp,
-    ArrowDown,
-    Target,
-    AlertCircle
+  Truck,
+  Shield,
+  Package,
+  Target,
+  AlertCircle,
 } from 'lucide-react'
 import { vendorService, VendorScorecard as IScorecard } from '@/services/VendorService'
 

@@ -59,7 +59,6 @@ import {
   DollarSign,
   Mail,
   Phone,
-  MapPin,
   Star,
   Plus,
   Edit,
@@ -71,15 +70,13 @@ import {
   Settings,
   Copy,
   Lock,
-  Unlock,
   AlertCircle,
-  CheckCircle,
   Users,
   Building2,
   Briefcase,
   User,
   Target,
-  Database
+  Database,
 } from 'lucide-react';
 
 interface CustomField {

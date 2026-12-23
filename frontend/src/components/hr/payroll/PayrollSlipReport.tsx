@@ -3,8 +3,8 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Printer, RefreshCw } from 'lucide-react';
-import { exportToCsv, printCurrentView } from '@/lib/export';
+import { Printer, RefreshCw } from 'lucide-react';
+import { printCurrentView } from '@/lib/export';
 import { apiError, PayrollRunsService, SalarySlip } from '@/services/payroll-runs.service';
 import { inr, monthName, printPayslips } from './payslip-print';
 
@@ -232,7 +232,6 @@ export default function PayrollSlipReport({ kind, title, subtitle }: { kind: Sli
     return t;
   }, [report]);
 
-  const handleExport = () => exportToCsv(`payroll-${kind}-${year}-${String(month).padStart(2, '0')}`, report.rows);
 
   return (
     <div className="w-full h-full px-3 py-2 space-y-3">
@@ -252,9 +251,6 @@ export default function PayrollSlipReport({ kind, title, subtitle }: { kind: Sli
           <input aria-label="Year" type="number" className="h-8 w-24 rounded border border-gray-300 px-2 text-sm" value={year} onChange={(e) => setYear(Number(e.target.value))} />
           <Button variant="outline" onClick={load}>
             <RefreshCw /> Refresh
-          </Button>
-          <Button variant="outline" onClick={handleExport} disabled={!report.rows.length}>
-            <Download /> Export CSV
           </Button>
           {kind === 'payslips' ? (
             <Button onClick={() => printPayslips(visible)} disabled={!visible.length}>

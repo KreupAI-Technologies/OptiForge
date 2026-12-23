@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
-import { BarChart3, TrendingUp, TrendingDown, Activity, Phone, Mail, Users, MessageSquare, Calendar, Clock, Target, Award, AlertCircle, PieChart } from 'lucide-react';
+import { TrendingUp, TrendingDown, Activity, Phone, Mail, Users, MessageSquare, Clock, Target, Award } from 'lucide-react';
 
 interface AnalyticsData {
   period: string;

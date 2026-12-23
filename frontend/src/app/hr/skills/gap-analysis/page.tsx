@@ -19,7 +19,7 @@ import {
   AlertCircle,
   Info,
 } from 'lucide-react';
-import { SkillGap, SkillGapPriority, SkillGapStatus, SkillGapCategory, SkillType } from '@/types/skill';
+import { SkillGap, SkillGapPriority, SkillGapStatus, SkillGapCategory } from '@/types/skill';
 import apiClient from '@/lib/api-client';
 
 const errText = (e: any, fallback: string) => {
@@ -282,7 +282,7 @@ export default function SkillGapAnalysisPage() {
           return (
             <div
               key={gap.id}
-              className={`bg-white rounded-lg border-l-4 ${priorityConfig.border} overflow-hidden`}
+              className={`bg-white rounded-lg border ${priorityConfig.border} overflow-hidden`}
             >
               {/* Header */}
               <div

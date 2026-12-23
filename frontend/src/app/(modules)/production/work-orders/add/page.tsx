@@ -11,26 +11,13 @@ import {
   X,
   Plus,
   Trash2,
-  Copy,
   Calendar,
-  Users,
   AlertCircle,
   IndianRupee,
   Clock,
-  ShoppingCart,
-  User,
-  Layers,
-  Target,
   CheckCircle,
-  Info,
   Upload,
-  Search,
   AlertTriangle,
-  TrendingUp,
-  Gauge,
-  Hash,
-  PlayCircle,
-  FileCheck,
 } from 'lucide-react';
 import { PurchaseRequisitionModal } from '@/components/production/PurchaseRequisitionModal';
 import { ProductionPlanningWiring, asList } from '@/services/production/production-planning-wiring.service';
@@ -1027,7 +1014,7 @@ export default function AddWorkOrderPage() {
 
                 {/* Material Shortage Alert */}
                 {checkMaterialShortages() > 0 && (
-                  <div className="mb-2 bg-orange-50 border-l-4 border-orange-500 p-3">
+                  <div className="mb-2 bg-orange-50 border border-orange-200 p-3">
                     <div className="flex items-start justify-between">
                       <div className="flex">
                         <AlertTriangle className="h-4 w-4 text-orange-600" />
@@ -1182,7 +1169,7 @@ export default function AddWorkOrderPage() {
 
                 {/* Resource Bottleneck Alert */}
                 {checkResourceBottlenecks() > 0 && (
-                  <div className="mb-2 bg-orange-50 border-l-4 border-orange-500 p-3">
+                  <div className="mb-2 bg-orange-50 border border-orange-200 p-3">
                     <div className="flex">
                       <AlertTriangle className="h-4 w-4 text-orange-600" />
                       <div className="ml-3">

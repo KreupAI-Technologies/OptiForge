@@ -10,11 +10,7 @@ import {
   ArrowLeft,
   Edit,
   Building2,
-  DollarSign,
-  Calendar,
   Clock,
-  FileText,
-  TrendingUp,
   AlertCircle,
   CheckCircle,
   Receipt,
@@ -24,13 +20,10 @@ import {
   MapPin,
   Download,
   Send,
-  IndianRupee,
   User,
   XCircle,
   PhoneCall,
-  MessageSquare,
   Activity,
-  TrendingDown,
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 

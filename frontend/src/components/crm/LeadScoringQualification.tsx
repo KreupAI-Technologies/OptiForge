@@ -4,7 +4,6 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
-  TrendingUp,
   Star,
   Award,
   Target,

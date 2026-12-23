@@ -2,8 +2,8 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Plus, Shield, Target, DollarSign, Percent, AlertCircle, CheckCircle, TrendingUp, TrendingDown, Award, Zap, Lightbulb, Save } from 'lucide-react';
-import { QuoteMarginAnalysis, MarginGuardrail, GuardrailType, ProductMargin } from './MarginAnalysis';
+import { X, Plus, AlertCircle, CheckCircle, TrendingUp, TrendingDown, Award, Lightbulb, Save } from 'lucide-react';
+import { QuoteMarginAnalysis, MarginGuardrail, GuardrailType } from './MarginAnalysis';
 
 // Create/Edit Guardrail Modal
 interface GuardrailModalProps {
@@ -282,7 +282,7 @@ export const ViewQuoteDetailModal: React.FC<ViewQuoteDetailModalProps> = ({ isOp
               <p className="text-sm text-gray-600 mb-1">Total Margin</p>
               <p className="text-xl font-semibold text-gray-900">${(quote.totalMargin ?? 0).toLocaleString()}</p>
             </div>
-            <div className={`rounded-lg p-3 border-l-4 ${getStatusColor(quote.status)} border-l-${quote.status === 'excellent' ? 'purple' : quote.status === 'healthy' ? 'green' : quote.status === 'warning' ? 'yellow' : 'red'}-500`}>
+            <div className={`rounded-lg p-3 border ${getStatusColor(quote.status)} border-l-${quote.status === 'excellent' ? 'purple' : quote.status === 'healthy' ? 'green' : quote.status === 'warning' ? 'yellow' : 'red'}-500`}>
               <p className="text-sm mb-1">Margin %</p>
               <p className="text-xl font-semibold">{Number(quote.marginPercent ?? 0).toFixed(1)}%</p>
               <div className="flex items-center mt-1 text-xs">

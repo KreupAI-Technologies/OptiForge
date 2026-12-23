@@ -4,11 +4,22 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle, CheckCircle, Clock, DollarSign, Download, Edit, Eye, FileText, Plus, Trash2, TrendingUp, Upload,
-  Users, X, XCircle,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  DollarSign,
+  Edit,
+  Eye,
+  FileText,
+  Plus,
+  Trash2,
+  TrendingUp,
+  Upload,
+  Users,
+  X,
+  XCircle,
 } from 'lucide-react';
 import { projectManagementService, type Project } from '@/services/ProjectManagementService';
-import { exportToCsv } from '@/lib/export';
 import { parseCsv } from '@/lib/import';
 import { toCsv } from '@/lib/csv';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
@@ -209,16 +220,6 @@ export default function LaborTrackingPage() {
     URL.revokeObjectURL(url);
   };
 
-  const exportRows = () => exportToCsv(`labour-entries-${today()}`, filtered, [
-    { key: 'date', label: 'Date' }, { key: 'projectName', label: 'Project' }, { key: 'workPackage', label: 'Work Package' },
-    { key: 'laborCategory', label: 'Category' }, { key: 'shift', label: 'Shift' }, { key: 'workersDeployed', label: 'Workers' },
-    { key: 'hoursWorked', label: 'Hours' }, { key: 'overtimeHours', label: 'Overtime' },
-    { key: 'totalManhours', label: 'Manhours' }, { key: 'plannedManhours', label: 'Planned Manhours' },
-    { key: 'variance', label: 'Variance' }, { key: 'hourlyRate', label: 'Hourly Rate' }, { key: 'overtimeRate', label: 'Overtime Rate' },
-    { key: 'totalCost', label: 'Cost' }, { key: 'efficiency', label: 'Efficiency %' }, { key: 'supervisor', label: 'Supervisor' },
-    { key: 'status', label: 'Status' }, { key: 'createdBy', label: 'Entered By' }, { key: 'approvedBy', label: 'Approved By' },
-    { key: 'decisionNotes', label: 'Decision Notes' },
-  ]);
 
   return (
     <div className="p-3 space-y-2">
@@ -230,9 +231,6 @@ export default function LaborTrackingPage() {
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => { setImportOpen(true); setImportError(null); }}>
             <Upload /> Bulk Upload
-          </Button>
-          <Button onClick={exportRows} disabled={!filtered.length}>
-            <Download /> Export
           </Button>
           <Button onClick={openAdd}>
             <Plus /> Add Entry

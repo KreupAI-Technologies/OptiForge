@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MessageSquare, Folder, Activity, Bell, Plus, FileText, Loader2, AlertCircle } from 'lucide-react';
+import { MessageSquare, Folder, Activity, Bell, Plus, Loader2, AlertCircle } from 'lucide-react';
 import {
     collaborationOrphanService,
     CollabMessageItem,

@@ -3,7 +3,7 @@
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { PerformanceManagementService } from '@/services/performance-management.service';
-import { CheckCircle, AlertTriangle, ChevronRight, Calculator, Calendar } from 'lucide-react';
+import { CheckCircle, AlertTriangle, ChevronRight, Calendar } from 'lucide-react';
 
 interface PIP {
   id: string;

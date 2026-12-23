@@ -5,21 +5,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Search,
-  Filter,
-  Download,
-  Eye,
-  Edit2,
-  Send,
-  TrendingUp,
-  FileText,
-  CheckCircle,
-  Award,
-  Loader2,
-  AlertCircle,
-} from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { Search, Filter, Eye, Edit2, Send, FileText, CheckCircle, Award, Loader2, AlertCircle } from 'lucide-react';
 import { RFPService } from '@/services/rfp.service';
 import { RFP as ServiceRFP, RFPStatus } from '@/types/rfp';
 import { currentActorName } from '@/lib/current-actor';
@@ -165,9 +151,6 @@ export default function RFPPage() {
       : 0,
   };
 
-  const handleExport = () => {
-    exportToCsv('rfp', filteredRFPs as unknown as Record<string, unknown>[]);
-  };
 
   const handleView = (id: string) => {
     router.push(`/sales/rfp/view/${id}`);
@@ -269,13 +252,6 @@ export default function RFPPage() {
           </div>
         </div>
 
-        <Button
-          onClick={handleExport}
-          className="flex-shrink-0"
-        >
-          <Download />
-          <span>Export</span>
-        </Button>
         <Button
           variant="outline"
           onClick={() => router.push('/sales/rfp/create')}

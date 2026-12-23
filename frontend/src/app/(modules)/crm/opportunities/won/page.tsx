@@ -8,22 +8,17 @@ import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
 import {
   Award,
-  TrendingUp,
   DollarSign,
   Calendar,
   Users,
   Building2,
   Eye,
   FileText,
-  Download,
   Search,
-  Filter,
   Trophy,
   Star,
   CheckCircle,
   Clock,
-  BarChart3,
-  PieChart,
   Target,
   Sparkles,
 } from 'lucide-react';
@@ -392,7 +387,7 @@ export default function WonOpportunitiesPage() {
                 </div>
 
                 {opp.testimonial && (
-                  <div className="mt-3 p-3 bg-green-50 border-l-4 border-green-500 rounded">
+                  <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded">
                     <div className="flex items-start">
                       <Sparkles className="h-4 w-4 text-green-600 mr-2 mt-0.5 flex-shrink-0" />
                       <p className="text-sm italic text-gray-700">"{opp.testimonial}"</p>

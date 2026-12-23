@@ -5,8 +5,6 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   TrendingUp,
-  Plus,
-  Edit2,
   Eye,
   Search,
   Award,
@@ -14,12 +12,7 @@ import {
   AlertTriangle,
   AlertCircle,
   CheckCircle,
-  XCircle,
-  Clock,
-  Fuel,
-  DollarSign,
   Target,
-  TrendingDown
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 

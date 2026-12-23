@@ -27,7 +27,7 @@ import {
   num,
 } from '@/services/hr-training.service';
 
-const COLORS = ['#8b5cf6', '#ec4899', '#06b6d4', '#f59e0b', '#10b981', '#94a3b8'];
+const COLORS = ['var(--chart-3)', 'var(--chart-6)', 'var(--chart-7)', 'var(--chart-2)', 'var(--chart-4)', 'var(--chart-5)'];
 const RANGES: Array<{ value: CostRangeKind; label: string }> = [
   { value: 'ytd', label: 'Year to date' },
   { value: 'last-quarter', label: 'Last quarter' },
@@ -236,11 +236,11 @@ export default function CostsPage() {
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={d.trend}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                      <XAxis dataKey="month" tick={{ fill: '#6b7280' }} />
-                      <YAxis tick={{ fill: '#6b7280' }} tickFormatter={(v) => money(v)} />
+                      <XAxis dataKey="month" tick={{ fill: 'var(--chart-5)' }} />
+                      <YAxis tick={{ fill: 'var(--chart-5)' }} tickFormatter={(v) => money(v)} />
                       <Tooltip formatter={(v: number, k: string) => [money(v), k === 'spend' ? 'Spend' : 'Per employee']} />
-                      <Area type="monotone" dataKey="spend" stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.1} strokeWidth={2} />
-                      <Area type="monotone" dataKey="costPerEmployee" stroke="#06b6d4" fill="#06b6d4" fillOpacity={0.05} strokeWidth={2} connectNulls />
+                      <Area type="monotone" dataKey="spend" stroke="var(--chart-3)" fill="var(--chart-3)" fillOpacity={0.1} strokeWidth={2} />
+                      <Area type="monotone" dataKey="costPerEmployee" stroke="var(--chart-7)" fill="var(--chart-7)" fillOpacity={0.05} strokeWidth={2} connectNulls />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -285,7 +285,7 @@ export default function CostsPage() {
                       <XAxis type="number" tickFormatter={(v) => money(v)} />
                       <YAxis type="category" dataKey="name" width={90} />
                       <Tooltip formatter={(v: number) => money(v)} />
-                      <Bar dataKey="value" fill="#8b5cf6" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="value" fill="var(--chart-3)" radius={[0, 4, 4, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

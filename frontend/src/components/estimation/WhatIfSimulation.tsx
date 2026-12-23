@@ -2,17 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import {
-  Lightbulb,
-  TrendingUp,
-  TrendingDown,
-  BarChart3,
-  DollarSign,
-  Percent,
-  Sliders,
-  Play,
-  RefreshCw,
-} from 'lucide-react';
+import { TrendingUp, TrendingDown, Play, RefreshCw } from 'lucide-react';
 
 export interface SimulationVariable {
   id: string;

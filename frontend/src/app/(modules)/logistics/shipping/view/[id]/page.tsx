@@ -9,25 +9,8 @@ import { useRouter } from 'next/navigation';
 import apiClient from '@/lib/api-client';
 import { shipmentService } from '@/services/shipment.service';
 import { toShipmentView, type ApiShipmentDetail, type ShipmentView } from '@/components/logistics/shipment-view';
-import {
-  ArrowLeft,
-  Edit,
-  Package,
-  Truck,
-  Calendar,
-  User,
-  Phone,
-  Mail,
-  FileText,
-  Download,
-  CheckCircle,
-  XCircle,
-  AlertTriangle,
-  TrendingUp,
-  DollarSign,
-} from 'lucide-react';
+import { ArrowLeft, Edit, Package, Truck, Calendar, FileText, CheckCircle, XCircle, AlertTriangle, TrendingUp, DollarSign } from 'lucide-react';
 
-import { exportReport } from '@/lib/report-export';
 interface TrackingEvent {
   id: string;
   timestamp: string;
@@ -178,10 +161,6 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
           </div>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline" onClick={() => exportReport(`Shipment ${shipment.id}`, { ...shipment, items: shipment.items, trackingEvents })}>
-            <Download />
-            Export
-          </Button>
           <Button
             onClick={() => router.push(`/logistics/shipping/edit/${params.id}`)}
           >

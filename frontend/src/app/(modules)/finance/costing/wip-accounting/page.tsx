@@ -7,14 +7,9 @@ import { exportToCsv } from '@/lib/export'
 import {
   Factory,
   Package,
-  TrendingUp,
-  Clock,
   DollarSign,
   Activity,
-  ArrowUpRight,
-  Settings,
   BarChart3,
-  CheckCircle
 } from 'lucide-react'
 
 interface WIPItem {

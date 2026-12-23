@@ -4,8 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Download, Plus, RefreshCw, Search, Send } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { ArrowLeft, Plus, RefreshCw, Search, Send } from 'lucide-react';
 import {
   Invoice,
   InvoiceService,
@@ -189,22 +188,6 @@ export default function SalesInvoicesBoard({
     setNotice(`Queued ${sent} reminder email${sent === 1 ? '' : 's'}${skipped ? `; ${skipped} customer${skipped === 1 ? ' has' : 's have'} no email on file` : ''}.`);
   };
 
-  const exportRows = () =>
-    exportToCsv(
-      `sales-invoices-${bucket}-${new Date().toISOString().slice(0, 10)}`,
-      visible.map((i) => ({
-        invoice: i.invoiceNumber,
-        customer: i.partyName,
-        invoiceDate: dayOf(i.invoiceDate),
-        dueDate: dayOf(i.dueDate),
-        status: i.statusLabel || i.status,
-        total: i.totalAmount,
-        paid: i.amountPaid,
-        due: i.amountDue,
-        daysToDue: bucket === 'paid' ? '' : daysToDue(i),
-        currency: i.currency,
-      })),
-    );
 
   const btn = 'px-2.5 py-1 text-xs rounded-lg disabled:opacity-50 whitespace-nowrap';
   const dueBadge = (inv: Invoice) => {
@@ -229,9 +212,6 @@ export default function SalesInvoicesBoard({
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={load}>
             <RefreshCw /> Refresh
-          </Button>
-          <Button variant="outline" onClick={exportRows} disabled={!visible.length}>
-            <Download /> Export
           </Button>
           {bucket !== 'paid' && (
             <Button

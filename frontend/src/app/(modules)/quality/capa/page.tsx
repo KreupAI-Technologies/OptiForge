@@ -6,7 +6,7 @@ import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -22,21 +22,20 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { capaService as CAPAService, CAPA, CAPAStatus } from '@/services/capa.service';
 import {
-    Shield,
-    CheckCircle2,
-    Clock,
-    XCircle,
-    ArrowLeft,
-    FileText,
-    User,
-    Calendar,
-    Target,
-    FolderKanban,
-    Search,
-    Building2,
-    Loader2,
-    ArrowRight,
-    Plus,
+  Shield,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  ArrowLeft,
+  User,
+  Calendar,
+  Target,
+  FolderKanban,
+  Search,
+  Building2,
+  Loader2,
+  ArrowRight,
+  Plus,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 

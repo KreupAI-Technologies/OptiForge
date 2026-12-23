@@ -15,12 +15,11 @@ import {
   Eye,
   Plus,
   Search,
-  Filter,
   Download,
   AlertCircle,
   CheckCircle,
   Clock,
-  Upload
+  Upload,
 } from 'lucide-react';
 import {
   CreateAdjustmentModal,
@@ -29,8 +28,6 @@ import {
   ReconciliationModal,
   ExportAdjustmentReportModal,
   StockAdjustmentData,
-  BulkAdjustmentData,
-  ReconciliationData
 } from '@/components/inventory/InventoryAdjustmentModals';
 import { exportToCsv } from '@/lib/export';
 import { findItemByCode } from '@/components/inventory/StockPickers';

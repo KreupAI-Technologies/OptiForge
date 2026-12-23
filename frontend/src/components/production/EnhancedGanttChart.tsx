@@ -8,17 +8,8 @@ import {
   ChevronRight,
   ZoomIn,
   ZoomOut,
-  Calendar,
-  Filter,
-  Download,
-  Maximize2,
   GripVertical,
   Link,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Pause,
-  MoreHorizontal
 } from 'lucide-react';
 
 export interface GanttTask {
@@ -218,11 +209,11 @@ export function EnhancedGanttChart({
 
   const getStatusBgColor = (status: GanttTask['status']) => {
     const colors = {
-      'not-started': '#9ca3af',
-      'in-progress': '#3b82f6',
-      'completed': '#22c55e',
-      'delayed': '#ef4444',
-      'paused': '#eab308'
+      'not-started': 'var(--chart-5)',
+      'in-progress': 'var(--chart-1)',
+      'completed': 'var(--chart-4)',
+      'delayed': 'var(--chart-6)',
+      'paused': 'var(--chart-2)'
     };
     return colors[status];
   };
@@ -230,10 +221,10 @@ export function EnhancedGanttChart({
   // Priority border
   const getPriorityBorder = (priority: GanttTask['priority']) => {
     const colors = {
-      urgent: 'border-l-4 border-l-red-500',
-      high: 'border-l-4 border-l-orange-500',
-      medium: 'border-l-4 border-l-blue-400',
-      low: 'border-l-4 border-l-gray-400'
+      urgent: 'border border-gray-200',
+      high: 'border border-gray-200',
+      medium: 'border border-gray-200',
+      low: 'border border-gray-200'
     };
     return colors[priority];
   };
@@ -349,7 +340,7 @@ export function EnhancedGanttChart({
             <path
               d={pathD}
               fill="none"
-              stroke={hoveredTask === task.id || hoveredTask === depId ? '#3b82f6' : '#9ca3af'}
+              stroke={hoveredTask === task.id || hoveredTask === depId ? 'var(--chart-1)' : 'var(--chart-5)'}
               strokeWidth={hoveredTask === task.id || hoveredTask === depId ? 2 : 1.5}
               strokeDasharray={hoveredTask === task.id || hoveredTask === depId ? '' : '4 2'}
               markerEnd="url(#arrowhead)"
@@ -374,7 +365,7 @@ export function EnhancedGanttChart({
             refY="3.5"
             orient="auto"
           >
-            <polygon points="0 0, 10 3.5, 0 7" fill="#9ca3af" />
+            <polygon points="0 0, 10 3.5, 0 7" fill="var(--chart-5)" />
           </marker>
         </defs>
         {arrows}

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { bomService, type BomItemOption } from '@/services/bom.service'
-import { X, Plus, CheckCircle, AlertCircle, Clock } from 'lucide-react';
+import { X, Plus, CheckCircle, AlertCircle } from 'lucide-react';
 
 // Interfaces
 export interface PlannedOrder {

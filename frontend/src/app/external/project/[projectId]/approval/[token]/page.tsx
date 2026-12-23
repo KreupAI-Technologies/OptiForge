@@ -4,16 +4,15 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import {
-    CheckCircle,
-    XCircle,
-    FileText,
-    Shield,
-    Download,
-    Eye,
-    PenTool,
-    MessageCircle,
-    Lock,
-    Loader2
+  CheckCircle,
+  XCircle,
+  FileText,
+  Shield,
+  Download,
+  Eye,
+  PenTool,
+  Lock,
+  Loader2,
 } from 'lucide-react';
 import { designVerificationService } from '@/services/DesignVerificationService';
 import { changeOrdersService } from '@/services/project-change-orders.service';
@@ -139,7 +138,7 @@ export default function ClientApprovalPortal() {
 
                             <div className="p-3 bg-blue-50/30">
                                 <h3 className="text-xs font-semibold text-blue-600 mb-2">Project Team Note</h3>
-                                <p className="text-sm text-slate-700 italic border-l-4 border-blue-400 pl-4 py-1 leading-relaxed">
+                                <p className="text-sm text-slate-700 italic border border-gray-200 pl-4 py-1 leading-relaxed">
                                     "Dear Client, please review the final placement of the electrical conduits and the drainage slope. Once approved, we will begin the stainless steel fabrication process."
                                 </p>
                             </div>

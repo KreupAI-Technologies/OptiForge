@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Download, RefreshCw, Filter, Calendar, Package, AlertTriangle, CheckCircle } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Filter, Calendar, Package, AlertTriangle, CheckCircle } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
-import { exportToCsv } from '@/lib/export';
 import { describeRun, runMrp } from '../_lib/run-mrp';
 
 interface MaterialRequirement {
@@ -180,18 +179,6 @@ export default function MRPRequirementsPage() {
           <Button variant="outline" onClick={handleRunMrp} disabled={busy}>
             <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} />
             <span>{busy ? 'Running...' : 'Run MRP'}</span>
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              exportToCsv(
-                'material-requirements',
-                filteredRequirements.map((r) => ({ ...r, relatedWorkOrders: (r.relatedWorkOrders ?? []).join(' ') })),
-              )
-            }
-          >
-            <Download />
-            <span>Export</span>
           </Button>
         </div>
       </div>

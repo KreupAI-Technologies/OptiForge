@@ -2,14 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
-import {
-    Clock,
-    AlertTriangle,
-    TrendingUp,
-    Download,
-    RefreshCw,
-    ChevronRight,
-} from 'lucide-react'
+import { Clock, AlertTriangle, TrendingUp, RefreshCw, ChevronRight } from 'lucide-react';
 import { useState } from 'react'
 import {
     BarChart,
@@ -23,7 +16,6 @@ import {
 } from 'recharts'
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs'
 import { useLoader } from '@/components/ui/LiveTabShell'
-import { exportReport } from '@/lib/report-export'
 import { approvalLabel, getApprovalReport, hoursText } from '@/services/approval-report.service'
 
 const RANGE_DAYS = { '7d': 7, '30d': 30, '90d': 90 } as const
@@ -112,10 +104,6 @@ export default function DelayAnalysisPage() {
                         <option value="30d">Last 30 days</option>
                         <option value="90d">Last 90 days</option>
                     </select>
-                    <Button variant="outline" onClick={() => exportReport('Delay Analysis', delays.map(detailsOf))}>
-                        <Download />
-                        Export
-                    </Button>
                     <Button
                         onClick={retry}
                     >
@@ -202,8 +190,8 @@ export default function DelayAnalysisPage() {
                         <YAxis label={{ value: 'Hours', angle: -90, position: 'insideLeft' }} />
                         <Tooltip />
                         <Legend verticalAlign="top" />
-                        <Bar dataKey="averageDelay" fill="#f59e0b" name="Avg Delay (h)" />
-                        <Bar dataKey="maxDelay" fill="#ef4444" name="Max Delay (h)" />
+                        <Bar dataKey="averageDelay" fill="var(--chart-2)" name="Avg Delay (h)" />
+                        <Bar dataKey="maxDelay" fill="var(--chart-6)" name="Max Delay (h)" />
                     </BarChart>
                 </ResponsiveContainer>
             </div>

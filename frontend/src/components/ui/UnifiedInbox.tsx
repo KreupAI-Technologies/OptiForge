@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { Search, Filter, RefreshCw, MoreVertical, Star, Archive, Tag, Clock, User, Mail, MessageCircle, Phone, Paperclip } from 'lucide-react'
+import { Search, Filter, RefreshCw, Star, Tag, Clock, User, Mail, MessageCircle, Phone, Paperclip } from 'lucide-react'
 import type { Channel } from './ChannelSelector'
 
 export interface ConversationMessage {
@@ -177,7 +177,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 <div
                   key={conversation.id}
                   onClick={() => onConversationSelect?.(conversation.id)}
-                  className={`p-3 cursor-pointer transition-colors relative ${isSelected ? 'bg-blue-50 border-l-4 border-l-blue-600' : 'hover:bg-gray-50 border-l-4 border-l-transparent'}
+                  className={`p-3 cursor-pointer transition-colors relative ${isSelected ? 'bg-blue-50 border border-blue-200' : 'hover:bg-gray-50 border border-l-transparent'}
                   `}
                 >
                   {/* Priority Indicator */}

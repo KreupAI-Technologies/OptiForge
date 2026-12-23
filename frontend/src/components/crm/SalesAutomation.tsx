@@ -8,7 +8,6 @@ import {
   GitBranch,
   Mail,
   Users,
-  DollarSign,
   CheckCircle2,
   Clock,
   TrendingUp,

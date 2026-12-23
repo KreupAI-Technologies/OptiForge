@@ -4,12 +4,11 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Filter, Edit, Trash2, Eye, Building2, Users, Phone, Mail, ChevronRight, ChevronDown, Download, Upload, Grid, List, UserCheck } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, Building2, Users, Phone, Mail, ChevronRight, ChevronDown, Upload, List, UserCheck } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { DepartmentService, DepartmentStatus } from '@/services/department.service';
 import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
-import { exportReport } from '@/lib/report-export';
 
 interface Department {
   id: string;
@@ -387,10 +386,6 @@ export default function DepartmentMaster() {
             <Button variant="outline" onClick={handleImport}>
               <Upload />
               Import
-            </Button>
-            <Button variant="outline" onClick={() => exportReport('Departments', filteredDepartments)}>
-              <Download />
-              Export
             </Button>
             <Button
               onClick={() => handleAddDepartment()}

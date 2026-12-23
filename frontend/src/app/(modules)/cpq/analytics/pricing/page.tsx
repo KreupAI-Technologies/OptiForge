@@ -7,14 +7,11 @@ import { exportDashboardCsv, KpiRow } from '@/components/cpq/CpqUi'
 import {
   DollarSign,
   TrendingUp,
-  TrendingDown,
   Percent,
   Target,
   AlertTriangle,
   CheckCircle,
   Download,
-  ArrowUpRight,
-  ArrowDownRight
 } from 'lucide-react'
 import { cpqAnalyticsLiveService, type PricingDashboardLive } from '@/services/cpq/cpq-analytics-live.service'
 import {
@@ -193,8 +190,8 @@ export default function CPQAnalyticsPricingPage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Area type="monotone" dataKey="maxDiscount" stackId="1" stroke="#ef4444" fill="#fecaca" name="Max Discount %" />
-              <Area type="monotone" dataKey="avgDiscount" stackId="2" stroke="#8b5cf6" fill="#c4b5fd" name="Avg Discount %" />
+              <Area type="monotone" dataKey="maxDiscount" stackId="1" stroke="var(--chart-6)" fill="#fecaca" name="Max Discount %" />
+              <Area type="monotone" dataKey="avgDiscount" stackId="2" stroke="var(--chart-3)" fill="var(--chart-3)" name="Avg Discount %" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -215,8 +212,8 @@ export default function CPQAnalyticsPricingPage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Line type="monotone" dataKey="targetMargin" stroke="#10b981" strokeWidth={2} strokeDasharray="5 5" name="Target Margin %" />
-              <Line type="monotone" dataKey="actualMargin" stroke="#3b82f6" strokeWidth={2} name="Actual Margin %" />
+              <Line type="monotone" dataKey="targetMargin" stroke="var(--chart-4)" strokeWidth={2} strokeDasharray="5 5" name="Target Margin %" />
+              <Line type="monotone" dataKey="actualMargin" stroke="var(--chart-1)" strokeWidth={2} name="Actual Margin %" />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -239,8 +236,8 @@ export default function CPQAnalyticsPricingPage() {
             <YAxis yAxisId="right" orientation="right" />
             <Tooltip />
             <Legend />
-            <Bar yAxisId="left" dataKey="count" fill="#3b82f6" name="Deal Count" />
-            <Line yAxisId="right" type="monotone" dataKey="avgMargin" stroke="#10b981" strokeWidth={2} name="Avg Margin %" />
+            <Bar yAxisId="left" dataKey="count" fill="var(--chart-1)" name="Deal Count" />
+            <Line yAxisId="right" type="monotone" dataKey="avgMargin" stroke="var(--chart-4)" strokeWidth={2} name="Avg Margin %" />
           </BarChart>
         </ResponsiveContainer>
         <div className="mt-3 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -334,9 +331,9 @@ export default function CPQAnalyticsPricingPage() {
               <YAxis dataKey="product" type="category" width={140} />
               <Tooltip />
               <Legend />
-              <Bar dataKey="us" fill="#10b981" name="Us" />
-              <Bar dataKey="competitor1" fill="#f59e0b" name="Competitor 1" />
-              <Bar dataKey="competitor2" fill="#ef4444" name="Competitor 2" />
+              <Bar dataKey="us" fill="var(--chart-4)" name="Us" />
+              <Bar dataKey="competitor1" fill="var(--chart-2)" name="Competitor 1" />
+              <Bar dataKey="competitor2" fill="var(--chart-6)" name="Competitor 2" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -358,8 +355,8 @@ export default function CPQAnalyticsPricingPage() {
               <ZAxis dataKey="won" range={[100, 100]} />
               <Tooltip cursor={{ strokeDasharray: '3 3' }} />
               <Legend />
-              <Scatter name="Won Deals" data={discountVsDealSize.filter(d => d.won === 1)} fill="#10b981" />
-              <Scatter name="Lost Deals" data={discountVsDealSize.filter(d => d.won === 0)} fill="#ef4444" />
+              <Scatter name="Won Deals" data={discountVsDealSize.filter(d => d.won === 1)} fill="var(--chart-4)" />
+              <Scatter name="Lost Deals" data={discountVsDealSize.filter(d => d.won === 0)} fill="var(--chart-6)" />
             </ScatterChart>
           </ResponsiveContainer>
         </div>

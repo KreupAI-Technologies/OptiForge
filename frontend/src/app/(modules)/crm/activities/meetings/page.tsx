@@ -5,7 +5,7 @@ import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
-import { Users, Plus, Search, Calendar, Clock, MapPin, Video, User, CheckCircle, XCircle, AlertCircle, BarChart3, TrendingUp, Edit, Trash2, Eye, FileText } from 'lucide-react';
+import { Users, Plus, Search, Calendar, Clock, MapPin, Video, User, CheckCircle, XCircle, AlertCircle, TrendingUp, Edit, Trash2, Eye } from 'lucide-react';
 
 interface Meeting {
   id: string;

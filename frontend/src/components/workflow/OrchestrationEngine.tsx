@@ -2,7 +2,7 @@
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { GitBranch, Play, Plus, Settings, Zap, ArrowRight, Circle, Square, Diamond, Loader2 } from 'lucide-react'
+import { GitBranch, Plus, Settings, Zap, ArrowRight, Circle, Square, Diamond, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { workflowRepositoryService, WorkflowDefinitionDTO } from '@/services/workflow-repository.service'

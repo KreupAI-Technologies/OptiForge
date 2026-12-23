@@ -15,12 +15,8 @@ import {
   CheckCircle,
   XCircle,
   MessageSquare,
-  Calendar,
-  DollarSign,
   Package,
-  Building2,
   User,
-  Tag,
   AlertCircle,
   Send,
   ShoppingCart,
@@ -29,7 +25,6 @@ import {
   TrendingUp,
   FileCheck,
   Upload,
-  Eye,
   Download,
 } from 'lucide-react';
 

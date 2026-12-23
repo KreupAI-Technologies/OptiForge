@@ -13,12 +13,9 @@ import {
   ShieldCheck,
   TrendingUp,
   TrendingDown,
-  DollarSign,
-  AlertTriangle,
   RefreshCw,
   Info,
   Download,
-  Save,
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';

@@ -4,53 +4,16 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
-import Link from 'next/link';
 import {
   Search,
   Plus,
-  CheckSquare,
-  Clock,
   Calendar,
-  User,
   AlertCircle,
-  CheckCircle,
-  Filter,
-  Eye,
-  Edit,
-  Users,
-  RefreshCw,
-  FolderTree,
-  Link2,
-  MessageSquare,
-  Paperclip,
-  Bell,
-  Copy,
-  FolderInput,
-  Trash2,
   MoreHorizontal,
   LayoutGrid,
   List as ListIcon,
-  ArrowUpRight,
-  ChevronDown,
-  GripVertical
 } from 'lucide-react';
-import {
-  CreateTaskModal,
-  EditTaskModal,
-  AssignTaskModal,
-  UpdateStatusModal,
-  AddSubtasksModal,
-  AddDependenciesModal,
-  AddCommentsModal,
-  UploadAttachmentsModal,
-  SetReminderModal,
-  CloneTaskModal,
-  MoveTaskModal,
-  DeleteTaskModal,
-  FilterTasksModal,
-  BulkUpdateModal,
-  ViewDetailsModal,
-} from '@/components/project-management/TasksModals';
+import { CreateTaskModal } from '@/components/project-management/TasksModals';
 import { projectManagementService, Project, ProjectTask } from '@/services/ProjectManagementService';
 import { apiError, taskService } from '@/services/pm-planning.service';
 import { Shell } from '@/components/sales/DialogShell';

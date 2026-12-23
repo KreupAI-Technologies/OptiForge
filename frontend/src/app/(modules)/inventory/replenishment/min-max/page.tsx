@@ -7,19 +7,13 @@ import { inventoryService } from '@/services/InventoryService';
 import { useToast } from '@/hooks/use-toast';
 import { apiErrorMessage } from '@/services/warehouse-task.service';
 import {
-    ArrowLeft,
-    Search,
-    TrendingUp,
-    TrendingDown,
-    Edit,
-    Save,
-    X,
-    AlertCircle,
-    Calculator,
-    Download,
-    Upload,
-    RefreshCcw,
-    Check
+  ArrowLeft,
+  Search,
+  Edit,
+  X,
+  Upload,
+  RefreshCcw,
+  Check,
 } from 'lucide-react';
 
 interface MinMaxSetting {

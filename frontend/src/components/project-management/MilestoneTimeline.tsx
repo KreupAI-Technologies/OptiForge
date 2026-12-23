@@ -4,24 +4,15 @@ import React, { useState, useMemo } from 'react';
 import {
   Flag,
   CheckCircle2,
-  Clock,
   AlertTriangle,
-  Calendar,
-  ChevronLeft,
-  ChevronRight,
   Target,
-  TrendingUp,
   Circle,
-  Diamond,
   Star,
   Zap,
   Package,
   Truck,
   FileCheck,
   Users,
-  PartyPopper,
-  Filter,
-  Download
 } from 'lucide-react';
 
 // Types
@@ -334,7 +325,7 @@ export function MilestoneTimeline({
               return (
                 <div
                   key={milestone.id}
-                  className={`p-3 rounded-lg border-l-4 ${styles.border} ${styles.light}`}
+                  className={`p-3 rounded-lg border ${styles.border} ${styles.light}`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">

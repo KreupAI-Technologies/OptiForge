@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, PlayCircle, Clock, CheckCircle, MoreVertical, ArrowRight, AlertCircle } from 'lucide-react';
+import { Search, PlayCircle, Clock, CheckCircle, ArrowRight, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { TrainingDevelopmentService } from '@/services/training-development.service';
 import { useAuth } from '@/context/AuthContext';

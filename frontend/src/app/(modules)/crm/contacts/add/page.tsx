@@ -10,14 +10,10 @@ import {
   Building2,
   Mail,
   Phone,
-  MapPin,
   Globe,
   Calendar,
   Tag,
   FileText,
-  Users,
-  Briefcase,
-  UserCheck,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';

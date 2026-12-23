@@ -21,7 +21,6 @@ import {
   VolumeX,
   Maximize2,
   RefreshCw,
-  Settings,
 } from 'lucide-react';
 
 export interface ProductionLine {

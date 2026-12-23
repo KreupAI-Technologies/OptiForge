@@ -3,7 +3,7 @@
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Workflow, GitBranch, CheckCircle, Clock, Users, Settings, Plus, Play, Pause, Search, Filter } from 'lucide-react';
+import { Workflow, GitBranch, CheckCircle, Clock, Users, Settings, Plus, Play, Search } from 'lucide-react';
 import { workflowConfigTemplateService } from '@/services/workflow-config-template.service';
 import { RecordDetailsDialog, RecordFormDialog, type FieldDef } from '@/components/logistics/RecordDialogs';
 

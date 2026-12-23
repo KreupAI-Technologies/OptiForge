@@ -8,38 +8,19 @@ import { exportToCsv } from '@/lib/export';
 import { InspectionRecord, SafetyInspectionsService } from '@/services/safety-incidents.service';
 import {
   FileCheck,
-  Shield,
   AlertTriangle,
   CheckCircle2,
   XCircle,
-  Clock,
   Calendar,
   Download,
   ChevronRight,
-  ArrowUpRight,
-  Filter,
-  Search,
-  Building2,
   ClipboardCheck,
   AlertCircle,
   RefreshCcw,
   ExternalLink,
   Info,
 } from 'lucide-react';
-import {
-  RadialBarChart,
-  RadialBar,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip
-} from 'recharts';
+import { RadialBarChart, RadialBar, ResponsiveContainer } from 'recharts';
 import {
   HrSafetyService,
   SafetyReport,
@@ -90,7 +71,7 @@ export default function ComplianceReportsPage() {
 
   // derived from complianceStats.overallScore
   const complianceGaugeData = [
-    { name: 'Score', value: complianceStats.overallScore, fill: '#22c55e' },
+    { name: 'Score', value: complianceStats.overallScore, fill: 'var(--chart-4)' },
   ];
 
   const load = useCallback(async (isCancelled: () => boolean = () => false) => {
@@ -226,7 +207,7 @@ export default function ComplianceReportsPage() {
             <div className="w-24 h-24">
               <ResponsiveContainer width="100%" height="100%">
                 <RadialBarChart cx="50%" cy="50%" innerRadius="70%" outerRadius="100%" data={complianceGaugeData} startAngle={90} endAngle={-270}>
-                  <RadialBar dataKey="value" fill="#22c55e" />
+                  <RadialBar dataKey="value" fill="var(--chart-4)" />
                 </RadialBarChart>
               </ResponsiveContainer>
             </div>

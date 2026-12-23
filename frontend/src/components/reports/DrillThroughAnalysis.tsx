@@ -1,5 +1,5 @@
 'use client'
-import { MousePointer, ZoomIn } from 'lucide-react';
+import { ZoomIn } from 'lucide-react';
 export default function DrillThroughAnalysis() {
   return (
     <div className="space-y-2">

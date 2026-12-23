@@ -195,12 +195,6 @@ export function ReportRowsView(props: ReportRowsViewProps) {
     <ReportDetailPage
       title={title}
       description={props.description}
-      breadcrumbs={[
-        { label: 'Reports', href: '/reports' },
-        { label: props.module, href: '/reports' },
-        { label: props.parent.label, href: props.parent.href },
-        { label: filterLabel || props.listTitle },
-      ]}
       onExport={shown.length > 0 ? exportCsv : undefined}
     >
       <Card>

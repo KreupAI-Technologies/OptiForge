@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { FileText, Search, Filter, Download, Plus, Eye, Edit, Copy, Send, CheckCircle, AlertCircle } from 'lucide-react'
+import { FileText, Search, Filter, Plus, Eye, Edit, Copy, Send, CheckCircle, AlertCircle } from 'lucide-react';
 import {
   cpqQuoteService,
   Quote,
@@ -13,7 +13,6 @@ import {
   QUOTE_STATUS_STYLE,
   quoteActions,
 } from '@/services/cpq/cpq-quote.service'
-import { exportToCsv } from '@/lib/export'
 import { Notice, NoticeState, useAction, money, day, inputCls } from '@/components/cpq/CpqUi'
 import { errorText } from '@/services/cpq/http'
 
@@ -80,23 +79,6 @@ export default function CPQQuotesPage() {
   const wonValue = won.reduce((sum, q) => sum + Number(q.totalAmount || 0), 0)
   const winRate = decided.length > 0 ? percentOf(won.length, decided.length) : 0
 
-  const exportCsv = () =>
-    exportToCsv(
-      'cpq-quotes',
-      filtered.map((q) => ({
-        quoteNumber: q.quoteNumber,
-        version: q.version,
-        customer: q.customerName ?? '',
-        name: q.name ?? '',
-        status: q.status,
-        quoteDate: q.quoteDate,
-        expires: q.expirationDate ?? '',
-        currency: q.currency,
-        total: Number(q.totalAmount),
-        discountPct: Number(q.discountPercentage),
-        marginPct: Number(q.marginPercentage ?? 0),
-      })),
-    )
 
   const copy = async (q: Quote) => {
     try {
@@ -132,14 +114,6 @@ export default function CPQQuotesPage() {
             <Filter className="h-4 w-4" />
             Filter
           </button>
-          <Button
-            variant="outline"
-            onClick={exportCsv}
-            disabled={!filtered.length}
-          >
-            <Download />
-            Export
-          </Button>
           <Button
             onClick={() => router.push('/cpq/quotes/create')}
           >

@@ -99,14 +99,14 @@ export default function PerformanceDistributionPage() {
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={curve}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-              <XAxis dataKey="rating" axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 12 }} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
+              <XAxis dataKey="rating" axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)', fontSize: 12 }} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
               <Tooltip
                 cursor={{ fill: 'transparent' }}
                 contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
               />
               <Bar dataKey="count" radius={[4, 4, 0, 0]} barSize={60} />
-              <Line type="monotone" dataKey="count" stroke="#6366f1" strokeWidth={3} dot={{ r: 6 }} />
+              <Line type="monotone" dataKey="count" stroke="var(--chart-3)" strokeWidth={3} dot={{ r: 6 }} />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
@@ -122,8 +122,8 @@ export default function PerformanceDistributionPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={departments} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f3f4f6" />
-                <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
-                <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} width={100} />
+                <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
+                <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} width={100} />
                 <Tooltip />
                 <Legend iconType="circle" />
                 <Bar dataKey="low" name="Low (1-2)" stackId="a" fill="#fca5a5" />

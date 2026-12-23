@@ -12,17 +12,13 @@ import {
   Send,
   Plus,
   Trash2,
-  Building2,
   Search,
   Upload,
-  Calendar,
   AlertCircle,
   CheckCircle,
-  X,
   Mail,
   Phone,
   Star,
-  Filter,
 } from 'lucide-react';
 
 // TypeScript Interfaces

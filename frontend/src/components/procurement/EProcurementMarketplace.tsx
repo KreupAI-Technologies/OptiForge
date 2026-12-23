@@ -4,21 +4,48 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
-  ShoppingCart, Package, Search, Filter, Star, Heart,
-  TrendingUp, DollarSign, Clock, Truck, Shield, Award,
-  ChevronRight, ChevronLeft, Grid, List, Plus, Minus,
-  Eye, ShoppingBag, Store, Tag, Zap, Globe, BarChart3,
-  CheckCircle, XCircle, AlertCircle, Calendar, Download,
-  RefreshCw, Settings, Send, FileText, Share2, MapPin
+  ShoppingCart,
+  Package,
+  Search,
+  Filter,
+  Star,
+  Heart,
+  DollarSign,
+  Clock,
+  Truck,
+  Grid,
+  List,
+  Eye,
+  ShoppingBag,
+  Store,
+  BarChart3,
+  CheckCircle,
+  XCircle,
+  RefreshCw,
+  Settings,
 } from 'lucide-react';
 import {
-  LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie,
-  Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  AreaChart, Area, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
+  BarChart,
+  Bar,
+  PieChart as RePieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar,
 } from 'recharts';
 import { useRouter } from 'next/navigation';
 import { procurementPagesService } from '@/services/procurement-pages.service';
-import { exportToCsv } from '@/lib/export';
 import { MarketplaceCartModal, type CartLine } from './MarketplaceCart';
 import { money } from '@/components/ui/LiveTabShell';
 
@@ -487,7 +514,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
       (supplierCategory === 'all' || s.categories.includes(supplierCategory)) &&
       (!supplierSearch.trim() || (s.name ?? '').toLowerCase().includes(supplierSearch.trim().toLowerCase())),
   );
-  const PIE = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#9CA3AF'];
+  const PIE = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-5)'];
   const noData = (text: string) => <p className="text-sm text-gray-500 py-6 text-center">{text}</p>;
 
   const renderSuppliers = () => (
@@ -598,7 +625,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 <XAxis dataKey="category" />
                 <YAxis allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="suppliers" name="Suppliers" fill="#3B82F6" />
+                <Bar dataKey="suppliers" name="Suppliers" fill="var(--chart-1)" />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -629,7 +656,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                   <PolarGrid />
                   <PolarAngleAxis dataKey="metric" />
                   <PolarRadiusAxis angle={90} domain={[0, 100]} />
-                  <Radar name="Average score" dataKey="value" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.5} />
+                  <Radar name="Average score" dataKey="value" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.5} />
                 </RadarChart>
               </ResponsiveContainer>
               <p className="text-xs text-gray-500">Latest evaluation of {insights.supplierPerformance.evaluatedSuppliers} catalogue suppliers</p>
@@ -726,8 +753,8 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 <YAxis yAxisId="right" orientation="right" tickFormatter={(v) => money(Number(v))} width={80} />
                 <Tooltip />
                 <Legend />
-                <Area yAxisId="left" type="monotone" dataKey="orders" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.3} name="Orders" />
-                <Area yAxisId="right" type="monotone" dataKey="value" stroke="#10B981" fill="#10B981" fillOpacity={0.1} name="Value" />
+                <Area yAxisId="left" type="monotone" dataKey="orders" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.3} name="Orders" />
+                <Area yAxisId="right" type="monotone" dataKey="value" stroke="var(--chart-4)" fill="var(--chart-4)" fillOpacity={0.1} name="Value" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

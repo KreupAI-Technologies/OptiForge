@@ -6,7 +6,6 @@ import { useState, useEffect } from 'react';
 import {
   Award,
   Search,
-  Filter,
   Plus,
   Edit,
   Eye,
@@ -21,7 +20,6 @@ import {
   GitBranch,
   Layers,
   Megaphone,
-  ToggleLeft,
   ToggleRight,
   ChevronDown,
   ChevronUp,

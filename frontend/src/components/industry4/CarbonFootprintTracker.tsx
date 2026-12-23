@@ -61,9 +61,9 @@ export function CarbonFootprintTracker({ className = '' }: CarbonFootprintTracke
           <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
             <Panel title="Monthly emissions by scope">
               <Trend data={v.trend} bars={[
-                { key: 'scope1', name: 'Scope 1', color: '#f97316', stack: 's' },
-                { key: 'scope2', name: 'Scope 2', color: '#eab308', stack: 's' },
-                { key: 'scope3', name: 'Scope 3', color: '#a855f7', stack: 's' },
+                { key: 'scope1', name: 'Scope 1', color: 'var(--chart-2)', stack: 's' },
+                { key: 'scope2', name: 'Scope 2', color: 'var(--chart-2)', stack: 's' },
+                { key: 'scope3', name: 'Scope 3', color: 'var(--chart-3)', stack: 's' },
               ]} />
             </Panel>
             <Panel title="Against targets (records with a target)">

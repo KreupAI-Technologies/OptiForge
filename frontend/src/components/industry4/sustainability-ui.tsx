@@ -64,8 +64,8 @@ export function Trend({ data, bars }: { data: Array<Record<string, string | numb
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data}>
           <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" vertical={false} />
-          <XAxis dataKey="month" tick={{ fill: '#9ca3af', fontSize: 11 }} />
-          <YAxis tick={{ fill: '#9ca3af', fontSize: 11 }} />
+          <XAxis dataKey="month" tick={{ fill: 'var(--chart-5)', fontSize: 11 }} />
+          <YAxis tick={{ fill: 'var(--chart-5)', fontSize: 11 }} />
           <Tooltip contentStyle={{ background: '#111827', border: '1px solid #374151', color: '#fff' }} />
           <Legend />
           {bars.map((b) => <Bar key={b.key} dataKey={b.key} name={b.name} fill={b.color} stackId={b.stack} />)}

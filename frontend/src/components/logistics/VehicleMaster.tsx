@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
-import { Truck, Plus, Search, Edit2, Trash2, CheckCircle2, XCircle, Calendar, Wrench, Gauge, Eye, Download, Filter, AlertTriangle, X } from 'lucide-react';
+import { Truck, Plus, Search, Edit2, CheckCircle2, XCircle, Calendar, Wrench, Gauge, Eye, Download, Filter, AlertTriangle, X } from 'lucide-react';
 import { fleetService, Vehicle as ServiceVehicle } from '@/services/fleet.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';

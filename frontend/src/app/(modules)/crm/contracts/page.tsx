@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Plus, Search, Eye, Edit, Download, FileText, DollarSign, Calendar, AlertCircle, CheckCircle, Clock, TrendingUp, User, Building2, RefreshCw } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Download, FileText, DollarSign, Calendar, AlertCircle, CheckCircle, TrendingUp, User, Building2, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
 

@@ -11,11 +11,10 @@ import {
   Trash2,
   Eye,
   ArrowLeft,
-  Search,
   Filter,
   Download,
   Plus,
-  Star
+  Star,
 } from 'lucide-react'
 import { neutralizeCsvFormulas } from '@/lib/csv';
 

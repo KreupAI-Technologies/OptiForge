@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { X, Edit, Upload } from 'lucide-react';
+import { X, Upload } from 'lucide-react';
 
 // ==================== 1. Add Material Modal ====================
 interface AddMaterialModalProps {

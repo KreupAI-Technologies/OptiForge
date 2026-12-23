@@ -202,9 +202,6 @@ export default function ProgressTrackingPage() {
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => {setStatusFilter('all'); setManagerFilter('all'); setSearchTerm('');}}>Reset</Button>
-            <Button onClick={() => exportToCsv('progress-tracking', filtered)}>
-              <Download /> Export
-            </Button>
           </div>
         </div>
       </div>

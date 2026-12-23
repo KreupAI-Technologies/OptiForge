@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Search, Package, MapPin, Calendar, AlertTriangle, CheckCircle, Layers } from 'lucide-react';
+import { ArrowLeft, Search, MapPin, Calendar, AlertTriangle, CheckCircle, Layers } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
 
 interface BatchItem {

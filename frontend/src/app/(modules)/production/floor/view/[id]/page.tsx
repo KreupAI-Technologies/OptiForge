@@ -19,27 +19,19 @@ import {
   Pause,
   AlertTriangle,
   Clock,
-  TrendingUp,
   CheckCircle2,
-  XCircle,
-  Timer,
   Target,
-  Zap,
   CircleDot,
   User,
   BookOpen,
-  BarChart3,
   Box,
   AlertCircle,
   PackageCheck,
-  Boxes,
   TrendingDown,
   DollarSign,
   Settings,
   RefreshCw,
   Calendar,
-  FileText,
-  Bell,
   Radio,
   Gauge,
   Factory,
@@ -1010,7 +1002,7 @@ export default function ProductionFloorViewPage() {
                   </h3>
                   <div className="space-y-2">
                     {(floorData.qualityAlerts ?? []).map((alert) => (
-                      <div key={alert.id} className="bg-white border-l-4 border-purple-500 rounded-lg p-3">
+                      <div key={alert.id} className="bg-white border border-gray-200 rounded-lg p-3">
                         <div className="flex items-start justify-between mb-2">
                           <div>
                             <p className="font-semibold text-gray-900">{alert.workCenter}</p>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { FileText, AlertTriangle, RefreshCw, Clock, ExternalLink, CheckCircle, XCircle } from 'lucide-react';
+import { FileText, AlertTriangle, RefreshCw, Clock, ExternalLink, CheckCircle } from 'lucide-react';
 import { vendorService, VendorContract } from '@/services/VendorService'
 
 export function ContractHealth() {

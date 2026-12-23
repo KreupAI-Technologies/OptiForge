@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState, useMemo } from 'react';
-import { FileText, Search, Download, Save, Users, Target, Calendar, AlertCircle, CheckCircle, Clock, DollarSign } from 'lucide-react';
+import { FileText, Download, Users, Target, Calendar, AlertCircle, CheckCircle, Clock, DollarSign } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 
 function downloadCharter(charter: object & { charterNumber?: string }) {

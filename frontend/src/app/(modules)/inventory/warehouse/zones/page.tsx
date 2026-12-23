@@ -7,9 +7,8 @@ import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, ArrowLeft, Download, Grid, Layers, Package, Plus, Search, TrendingUp, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Grid, Layers, Package, Plus, Search, TrendingUp, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { exportToCsv } from '@/lib/export';
 import {
   groupBy,
   num,
@@ -139,20 +138,6 @@ export default function WarehouseZonesPage() {
     }
   };
 
-  const handleExport = () =>
-    exportToCsv(
-      'warehouse-zones',
-      filtered.map((z) => ({
-        warehouse: warehouseName(z.warehouseId),
-        zone: z.zone,
-        locations: (z.locations ?? []).length,
-        emptyLocations: z.freeLocations,
-        capacity: z.capacity,
-        used: z.used,
-        available: z.available,
-        utilization: z.utilization,
-      })),
-    );
 
   const totalCap = filtered.reduce((s, z) => s + (Number(z.capacity) || 0), 0);
   const totalUsed = filtered.reduce((s, z) => s + (Number(z.used) || 0), 0);
@@ -170,9 +155,6 @@ export default function WarehouseZonesPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={handleExport}>
-            <Download /> Export
-          </Button>
           <Button
             onClick={() =>
               setBinForm({

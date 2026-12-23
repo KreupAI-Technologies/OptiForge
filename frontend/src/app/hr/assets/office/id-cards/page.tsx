@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { CreditCard, User, Calendar, AlertCircle } from 'lucide-react';
+import { CreditCard, Calendar, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 interface IDCard {

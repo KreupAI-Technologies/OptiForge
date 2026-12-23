@@ -14,8 +14,6 @@ import {
   Save,
   X,
   Package,
-  Phone,
-  User,
   DollarSign,
   AlertTriangle,
   Search,
@@ -25,7 +23,6 @@ import {
   Weight,
   Box,
   ShoppingCart,
-  Building2,
   Calculator,
 } from 'lucide-react';
 

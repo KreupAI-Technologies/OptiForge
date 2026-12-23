@@ -2,7 +2,7 @@
 
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { History, Wrench, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { Wrench, Clock, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 interface MaintenanceRecord {

@@ -4,26 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
-import {
-  FileText,
-  Search,
-  Plus,
-  Filter,
-  Calendar,
-  DollarSign,
-  Clock,
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
-  ChevronRight,
-  MoreVertical,
-  Download,
-  Eye,
-  Edit,
-  Building2,
-  AlertCircle,
-} from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { FileText, Search, Plus, DollarSign, Clock, CheckCircle2, AlertTriangle, XCircle, ChevronRight, MoreVertical, Eye, Edit, AlertCircle } from 'lucide-react';
 import {
     RecordDetailsDialog,
     RecordFormDialog,
@@ -220,9 +201,6 @@ export default function CarrierContractsPage() {
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <Button variant="outline" onClick={() => exportToCsv('carrier-contracts', filteredContracts)}>
-                        <Download /> Export
-                    </Button>
                     <Button onClick={() => setForm({})}>
                         <Plus /> New Contract
                     </Button>

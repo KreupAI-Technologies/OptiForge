@@ -6,7 +6,6 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   Target,
-  TrendingUp,
   TrendingDown,
   Download,
   Filter,
@@ -14,8 +13,7 @@ import {
   CheckCircle,
   XCircle,
   Calendar,
-  DollarSign,
-  Percent
+  Percent,
 } from 'lucide-react'
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow'
 import { estimationAnalyticsService, AccuracyAnalysis } from '@/services/estimation-analytics.service'

@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import {
@@ -15,9 +15,8 @@ import {
   AlertCircle,
   ChevronDown,
   ArrowRight,
-  Maximize2,
 } from 'lucide-react';
-import { WORKFLOW_PHASES, MASTER_CHECKLIST_STEPS, SIDEBAR_PHASE_MAPPING } from '@/lib/projectChecklistData';
+import { WORKFLOW_PHASES, MASTER_CHECKLIST_STEPS } from '@/lib/projectChecklistData';
 
 interface ProjectRoadmapModalProps {
     isOpen: boolean;

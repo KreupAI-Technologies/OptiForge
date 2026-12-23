@@ -4,15 +4,11 @@ import { Button } from '@/components/ui/button';
 import { dateTimeText, percentOf } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
-    X,
-    ChevronDown,
-    ChevronRight,
-    CheckCircle2,
-    Circle,
-    XCircle,
-    AlertCircle,
-    ClipboardList,
-    Settings,
+  X,
+  ChevronDown,
+  ChevronRight,
+  ClipboardList,
+  Settings,
 } from 'lucide-react';
 import {
     ProjectChecklist,

@@ -265,10 +265,10 @@ export default function ProcurementRiskManagement() {
                       <YAxis allowDecimals={false} />
                       <Tooltip />
                       <Legend />
-                      <Bar dataKey="critical" stackId="a" fill="#DC2626" name="Critical" />
-                      <Bar dataKey="high" stackId="a" fill="#F97316" name="High" />
-                      <Bar dataKey="medium" stackId="a" fill="#EAB308" name="Medium" />
-                      <Bar dataKey="low" stackId="a" fill="#22C55E" name="Low" />
+                      <Bar dataKey="critical" stackId="a" fill="var(--chart-6)" name="Critical" />
+                      <Bar dataKey="high" stackId="a" fill="var(--chart-2)" name="High" />
+                      <Bar dataKey="medium" stackId="a" fill="var(--chart-2)" name="Medium" />
+                      <Bar dataKey="low" stackId="a" fill="var(--chart-4)" name="Low" />
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (

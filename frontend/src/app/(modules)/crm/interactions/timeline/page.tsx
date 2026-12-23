@@ -2,7 +2,7 @@
 
 import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Clock, Phone, Mail, Users, MessageSquare, FileText, Calendar, DollarSign, CheckCircle, AlertCircle, User, Building2, Search, Filter, Download } from 'lucide-react';
+import { Clock, Phone, Mail, Users, MessageSquare, FileText, Calendar, DollarSign, CheckCircle, AlertCircle, User, Building2, Search } from 'lucide-react';
 import { asArray, crmService } from '@/services/crm.service';
 
 interface TimelineEvent {

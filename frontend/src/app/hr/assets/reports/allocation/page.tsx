@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import { useState, useMemo, useEffect } from 'react';
-import { BarChart3, TrendingUp, Package } from 'lucide-react';
+import { TrendingUp, Package } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 interface AllocationSummary {

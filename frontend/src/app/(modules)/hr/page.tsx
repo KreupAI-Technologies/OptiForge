@@ -3,7 +3,6 @@
 import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
 import {
   Users,
   Calendar,
@@ -12,12 +11,9 @@ import {
   TrendingDown,
   Clock,
   CheckCircle,
-  XCircle,
   AlertTriangle,
-  Briefcase,
   UserPlus,
   FileText,
-  BarChart3,
   Award,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';

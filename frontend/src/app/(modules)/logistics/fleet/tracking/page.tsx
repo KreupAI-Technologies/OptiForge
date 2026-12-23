@@ -16,11 +16,11 @@ import { VEHICLE_FIELDS } from '@/components/logistics/record-fields';
 const fmt = (v?: string | null) => (v ? dateTimeText(v) : '-');
 
 function stateOf(v: FleetVehicle): { label: string; color: string; cls: string } {
-  if (v.silent) return { label: 'GPS silent', color: '#dc2626', cls: 'bg-red-100 text-red-700' };
-  if (v.latitude == null) return { label: 'No GPS', color: '#9ca3af', cls: 'bg-gray-100 text-gray-600' };
-  if (v.moving) return { label: 'Moving', color: '#16a34a', cls: 'bg-green-100 text-green-700' };
-  if (v.trip) return { label: 'Stopped on trip', color: '#f59e0b', cls: 'bg-yellow-100 text-yellow-700' };
-  return { label: 'Idle', color: '#2563eb', cls: 'bg-blue-100 text-blue-700' };
+  if (v.silent) return { label: 'GPS silent', color: 'var(--chart-6)', cls: 'bg-red-100 text-red-700' };
+  if (v.latitude == null) return { label: 'No GPS', color: 'var(--chart-5)', cls: 'bg-gray-100 text-gray-600' };
+  if (v.moving) return { label: 'Moving', color: 'var(--chart-4)', cls: 'bg-green-100 text-green-700' };
+  if (v.trip) return { label: 'Stopped on trip', color: 'var(--chart-2)', cls: 'bg-yellow-100 text-yellow-700' };
+  return { label: 'Idle', color: 'var(--chart-1)', cls: 'bg-blue-100 text-blue-700' };
 }
 
 export default function FleetTrackingPage() {
@@ -86,7 +86,7 @@ export default function FleetTrackingPage() {
       latitude: v.latitude!,
       longitude: v.longitude!,
       label: v.registrationNumber,
-      color: v.vehicleId === selected ? '#7c3aed' : stateOf(v).color,
+      color: v.vehicleId === selected ? 'var(--chart-3)' : stateOf(v).color,
       title: `${v.registrationNumber} · ${stateOf(v).label} · last fix ${fmt(v.recordedAt)}`,
       onSelect: () => setSelected(v.vehicleId),
     }));

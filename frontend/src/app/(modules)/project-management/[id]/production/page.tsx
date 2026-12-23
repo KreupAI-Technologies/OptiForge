@@ -15,7 +15,7 @@ const OPERATIONS = [
     { value: 'powder_coating', label: 'Powder Coating' },
     { value: 'assembly', label: 'Assembly' },
 ];
-import { Cpu, Zap, Clock, AlertCircle, CheckCircle2, Gauge, Layers, Play, Pause, BarChart3 } from 'lucide-react';
+import { Zap, BarChart3 } from 'lucide-react';
 
 interface MachineStatus {
     id: string;

@@ -5,17 +5,15 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { EmployeeService } from '@/services/employee.service';
 import {
-  EMPLOYEE_STATUSES,
   EMPLOYMENT_TYPES,
   NEW_EMPLOYEE_STATUSES,
   emptyEmployeeForm,
   employeeFormErrors,
   employeeFormToApi,
-  employeeToForm,
   useEmployeeMasters,
   type EmployeeFormValues,
 } from '@/components/hr/employee-form';
-import { ArrowLeft, Save, X, Mail, Phone, MapPin, Calendar } from 'lucide-react';
+import { ArrowLeft, Save, X } from 'lucide-react';
 
 type EmployeeForm = EmployeeFormValues;
 

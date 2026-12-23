@@ -5,19 +5,16 @@ export const dynamic = 'force-dynamic';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-    DollarSign,
-    CheckCircle,
-    XCircle,
-    Clock,
-    User,
-    Calendar,
-    ArrowLeft,
-    FileText,
-    AlertTriangle,
-    Search,
-    FolderKanban,
-    Building2,
-    Loader2,
+  DollarSign,
+  CheckCircle,
+  XCircle,
+  Clock,
+  FileText,
+  AlertTriangle,
+  Search,
+  FolderKanban,
+  Building2,
+  Loader2,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';

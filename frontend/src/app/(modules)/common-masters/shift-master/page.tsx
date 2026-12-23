@@ -78,7 +78,7 @@ export default function ShiftMasterPage() {
             minimumHours: 0,
             halfDayThreshold: 0,
           },
-          color: '#6b7280',
+          color: 'var(--chart-5)',
           isActive: s.isActive ?? true,
           effectiveFrom: '',
           notes: undefined,

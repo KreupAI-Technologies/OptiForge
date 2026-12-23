@@ -69,12 +69,6 @@ function ARAgingBucketDetailContent() {
         <ReportDetailPage
             title={`AR Aging: ${bucket} Days`}
             description="Invoices in this aging bucket"
-            breadcrumbs={[
-                { label: 'Reports', href: '/reports' },
-                { label: 'Finance', href: '/reports' },
-                { label: 'AR Aging', href: '/reports/finance/ar-aging' },
-                { label: `${bucket} Days` },
-            ]}
             onBack={() => router.back()}
             onExport={() => exportToCsv('ar-aging-bucket', invoicesData as unknown as Record<string, unknown>[])}
         >

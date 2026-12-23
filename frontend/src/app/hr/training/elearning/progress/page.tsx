@@ -137,12 +137,12 @@ export default function ProgressPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={summary.weekly} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} dy={10} />
-                <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
+                <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} dy={10} />
+                <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
                 <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }} />
                 <Legend />
-                <Bar dataKey="enrolments" name="Enrolments" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="completions" name="Completions" fill="#10b981" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="enrolments" name="Enrolments" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="completions" name="Completions" fill="var(--chart-4)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

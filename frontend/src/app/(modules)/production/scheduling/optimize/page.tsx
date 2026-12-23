@@ -12,8 +12,6 @@ import {
   TrendingDown,
   Clock,
   IndianRupee,
-  Calendar,
-  Target,
   Play,
   BarChart3,
   CheckCircle2,

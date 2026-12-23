@@ -4,22 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
-import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  Package,
-  Search,
-  Filter,
-  Plus,
-  AlertTriangle,
-  CheckCircle,
-  TrendingUp,
-  Download,
-  Edit,
-  ShoppingCart,
-  Eye
-} from 'lucide-react';
+import { ArrowLeft, Package, Search, Filter, Plus, AlertTriangle, CheckCircle, TrendingUp, Edit, ShoppingCart, Eye } from 'lucide-react';
 
 interface SparePart {
   id: string;
@@ -182,26 +168,6 @@ export default function SparePartsPage() {
     }
   };
 
-  const handleExport = () => {
-    exportToCsv(
-      `spare-parts-${new Date().toISOString().slice(0, 10)}`,
-      filteredParts,
-      [
-        { key: 'partNumber', label: 'Part Number' },
-        { key: 'partName', label: 'Part Name' },
-        { key: 'category', label: 'Category' },
-        { key: 'quantityInStock', label: 'Stock' },
-        { key: 'minimumStock', label: 'Min Stock' },
-        { key: 'reorderPoint', label: 'Reorder Point' },
-        { key: 'unit', label: 'Unit' },
-        { key: 'unitCost', label: 'Unit Cost' },
-        { key: 'location', label: 'Location' },
-        { key: 'supplier', label: 'Supplier' },
-        { key: 'leadTime', label: 'Lead Time (days)' },
-        { key: 'status', label: 'Status' },
-      ],
-    );
-  };
 
   const handleAddNew = () => {
     setEditingPart(null);
@@ -283,13 +249,6 @@ export default function SparePartsPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            onClick={handleExport}
-          >
-            <Download />
-            Export
-          </Button>
           <Button
             onClick={handleAddNew}
           >

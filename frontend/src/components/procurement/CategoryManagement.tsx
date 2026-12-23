@@ -3,9 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import {
-  Package, TrendingUp, DollarSign, Users, BarChart3, Plus, Edit, Trash2, Download, RefreshCw, AlertCircle, CheckCircle, Target, PieChart
-} from 'lucide-react';
+import { Package, TrendingUp, DollarSign, Users, BarChart3, Plus, Edit, Trash2, RefreshCw, AlertCircle, CheckCircle, Target } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { procurementCategoryService, type CategoryOverview } from '@/services/procurement-category.service';
 import { money } from '@/components/ui/LiveTabShell';
@@ -15,7 +13,6 @@ import {
   CategoryAnalyticsModal,
   SetBudgetModal,
 } from './CategoryManagementModals';
-import { exportToCsv } from '@/lib/export';
 import {
   LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie,
   Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -43,7 +40,7 @@ export interface Category {
 
 const pctOf = (a: number, b: number) => (b ? (a / b) * 100 : null);
 const fmtPct = (n: number | null) => (n === null ? '—' : `${n.toFixed(0)}%`);
-const SERIES_COLORS = ['#3B82F6', '#10B981', '#F59E0B'];
+const SERIES_COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)'];
 
 const CategoryManagement: React.FC = () => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -196,29 +193,6 @@ const CategoryManagement: React.FC = () => {
     }
   };
 
-  const handleExportReport = () => {
-    if (!categories.length) {
-      setActionError('No categories to export.');
-      return;
-    }
-    exportToCsv(
-      `procurement-categories-${new Date().toISOString().slice(0, 10)}.csv`,
-      categories.map((c) => ({
-        name: c.name,
-        description: c.description,
-        manager: c.manager,
-        status: c.status,
-        priority: c.priority,
-        budget: c.budget,
-        spentThisYear: c.spent,
-        utilizationPct: c.utilization ?? '',
-        suppliers: c.suppliers,
-        items: c.items,
-        savingsTarget: c.savingsTarget,
-        actualSavings: c.actualSavings,
-      })),
-    );
-  };
 
   // Category strategies are sourcing strategies filed under the category.
   const handleManageStrategies = () => {
@@ -275,14 +249,6 @@ const CategoryManagement: React.FC = () => {
             >
               <TrendingUp />
               <span>Forecast</span>
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleExportReport}
-              title="Export Report"
-            >
-              <Download />
-              <span>Export</span>
             </Button>
             <Button
               variant="outline"
@@ -542,7 +508,7 @@ const CategoryManagement: React.FC = () => {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="utilization" fill="#3B82F6" name="Budget used %" />
+                <Bar dataKey="utilization" fill="var(--chart-1)" name="Budget used %" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -561,7 +527,7 @@ const CategoryManagement: React.FC = () => {
                 <Tooltip />
                 <Legend />
                 <Bar dataKey="target" fill="#E5E7EB" name="Target" />
-                <Bar dataKey="actual" fill="#10B981" name="Achieved" />
+                <Bar dataKey="actual" fill="var(--chart-4)" name="Achieved" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -574,18 +540,18 @@ const CategoryManagement: React.FC = () => {
                   data={categories.map(cat => ({
                     name: cat.name,
                     value: cat.budget,
-                    color: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'][categories.indexOf(cat) % 6]
+                    color: ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)'][categories.indexOf(cat) % 6]
                   }))}
                   cx="50%"
                   cy="50%"
                   labelLine={false}
                   label={({ name, percent }) => `${name.split(' ')[0]}: ${(percent * 100).toFixed(0)}%`}
                   outerRadius={100}
-                  fill="#8884d8"
+                  fill="var(--chart-3)"
                   dataKey="value"
                 >
                   {categories.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'][index % 6]} />
+                    <Cell key={`cell-${index}`} fill={['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)'][index % 6]} />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -640,8 +606,8 @@ const CategoryManagement: React.FC = () => {
                   <YAxis tickFormatter={(v) => money(v)} />
                   <Tooltip formatter={(v: number) => money(v)} />
                   <Legend />
-                  <Line type="monotone" dataKey="budget" stroke="#9CA3AF" strokeWidth={2} name="Budget" />
-                  <Line type="monotone" dataKey="spent" stroke="#3B82F6" strokeWidth={2} name="Actual Spend" />
+                  <Line type="monotone" dataKey="budget" stroke="var(--chart-5)" strokeWidth={2} name="Budget" />
+                  <Line type="monotone" dataKey="spent" stroke="var(--chart-1)" strokeWidth={2} name="Actual Spend" />
                 </LineChart>
               </ResponsiveContainer>
             </div>

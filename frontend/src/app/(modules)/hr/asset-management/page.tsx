@@ -3,10 +3,22 @@
 import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import {
-  Package, Monitor, Car, Wrench, Warehouse, FileText,
-  Plus, Search, Filter, ChevronRight, AlertCircle,
-  CheckCircle, Clock, XCircle, ArrowRight, ArrowLeftRight,
-  Clipboard, BarChart3, Settings, Users, Building2
+  Package,
+  Monitor,
+  Car,
+  Wrench,
+  Warehouse,
+  FileText,
+  Search,
+  AlertCircle,
+  Clock,
+  ArrowRight,
+  ArrowLeftRight,
+  Clipboard,
+  BarChart3,
+  Settings,
+  Users,
+  Building2,
 } from 'lucide-react';
 import {
   IT_CLASSES,

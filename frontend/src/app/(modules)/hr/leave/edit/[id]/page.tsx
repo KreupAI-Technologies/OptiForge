@@ -8,17 +8,14 @@ import { LeaveService, leaveStatusKey } from '@/services/leave.service';
 import {
   ArrowLeft,
   Save,
-  Briefcase,
   Mail,
   Phone,
-  MapPin,
   FileText,
   UserCheck,
   Upload,
   X,
   Download,
   AlertCircle,
-  Clock,
 } from 'lucide-react';
 
 interface LeaveRequest {

@@ -19,7 +19,6 @@ import {
   FileText,
   Settings,
   RefreshCw,
-  DollarSign,
   Truck,
   Box,
   BarChart3,
@@ -455,7 +454,7 @@ const MRPPage: React.FC = () => {
 
       {/* Quick Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-        <div className="bg-white rounded-lg p-3 border-l-4 border-blue-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Requirements</p>
@@ -468,7 +467,7 @@ const MRPPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg p-3 border-l-4 border-red-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Shortages</p>
@@ -479,7 +478,7 @@ const MRPPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg p-3 border-l-4 border-green-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Purchase Suggestions</p>
@@ -490,7 +489,7 @@ const MRPPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg p-3 border-l-4 border-yellow-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Excess Stock</p>

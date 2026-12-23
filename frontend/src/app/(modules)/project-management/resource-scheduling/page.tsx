@@ -6,7 +6,6 @@ import { pmPlanningService, ResourceConflict } from '@/services/pm-planning.serv
 import { resourceDashboard } from '@/components/project-management/resource-dashboard';
 import {
   Users,
-  Calendar,
   AlertTriangle,
   CheckCircle,
   TrendingUp,
@@ -14,7 +13,6 @@ import {
   Plus,
   Clock,
   Briefcase,
-  MoreHorizontal,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -32,7 +30,7 @@ import {
   Cell,
 } from 'recharts';
 
-const PIE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#6b7280'];
+const PIE_COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-5)'];
 
 type Dashboard = ReturnType<typeof resourceDashboard>;
 
@@ -224,8 +222,8 @@ export default function ResourceSchedulingDashboard() {
                         cursor={{ fill: '#f3f4f6' }}
                       />
                       <Legend />
-                      <Bar dataKey="allocated" name="Allocated %" stackId="a" fill="#3b82f6" radius={[0, 0, 4, 4]} />
-                      <Bar dataKey="over" name="Over-allocated %" stackId="a" fill="#ef4444" />
+                      <Bar dataKey="allocated" name="Allocated %" stackId="a" fill="var(--chart-1)" radius={[0, 0, 4, 4]} />
+                      <Bar dataKey="over" name="Over-allocated %" stackId="a" fill="var(--chart-6)" />
                       <Bar dataKey="available" name="Available %" stackId="a" fill="#e5e7eb" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>

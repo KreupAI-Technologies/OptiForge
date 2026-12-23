@@ -9,7 +9,6 @@ import {
   ChevronRight,
   MoreVertical,
   Check,
-  Filter,
   Search,
   Grid,
   List,

@@ -63,12 +63,6 @@ function QuotationsStatusContent() {
         <ReportDetailPage
             title={`Quotations: ${status}`}
             description={`List of quotations with status: ${status}`}
-            breadcrumbs={[
-                { label: 'Reports', href: '/reports' },
-                { label: 'Sales', href: '/reports' },
-                { label: 'Quotation Analysis', href: '/reports/sales/quotations' },
-                { label: status }
-            ]}
         >
             <Card>
                 <CardHeader>

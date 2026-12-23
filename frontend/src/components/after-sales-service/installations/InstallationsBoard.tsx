@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CalendarDays, Download, Plus, RefreshCw, Search } from 'lucide-react';
+import { CalendarDays, Plus, RefreshCw, Search } from 'lucide-react';
 import {
   Installation,
   installations,
@@ -12,7 +12,7 @@ import {
   INSTALL_STATUS_LABEL,
   INSTALL_STATUS_TONE,
 } from '@/services/installation.service';
-import { downloadCsv, fmtDate } from '@/services/warranty.service';
+import { fmtDate } from '@/services/warranty.service';
 import { INSTALL_ACTION_LABEL, InstallAction, InstallationActionDialog, installActions } from './InstallationDialogs';
 
 export type InstallPreset = 'all' | 'pending' | 'completed';
@@ -86,28 +86,6 @@ export function InstallationsBoard({ preset = 'all' }: { preset?: InstallPreset 
           <Link href="/after-sales-service/installations/calendar" className={buttonVariants({ variant: 'outline' })}>
             <CalendarDays /> Calendar
           </Link>
-          <Button
-            variant="outline"
-            onClick={() =>
-              downloadCsv(
-                'installations',
-                ['Installation', 'Customer', 'Address', 'Units', 'Scheduled', 'Slot', 'Lead', 'Status', 'Progress %'],
-                rows.map((r) => [
-                  r.installationNumber,
-                  r.customerName,
-                  r.installationAddress,
-                  r.totalItems,
-                  r.scheduledDate?.slice(0, 10) ?? '',
-                  r.scheduledTimeSlot ?? '',
-                  r.leadTechnician ?? '',
-                  r.status,
-                  r.completionPercentage,
-                ]),
-              )
-            }
-          >
-            <Download /> Export
-          </Button>
           <Button variant="outline" onClick={load}>
             <RefreshCw /> Refresh
           </Button>

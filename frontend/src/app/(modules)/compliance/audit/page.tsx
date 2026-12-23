@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import { Clock, Search, Filter, Download, User, Shield, AlertCircle, FileText } from 'lucide-react';
+import { Search, Filter, AlertCircle } from 'lucide-react';
 import { AuditLogService } from '@/services/audit-log.service';
-import { exportReport } from '@/lib/report-export';
 
 interface AuditLogRow {
     id: string;
@@ -90,13 +89,6 @@ export default function AuditLogsPage() {
                         <h1 className="text-xl font-semibold text-gray-900">Audit Logs</h1>
                         <p className="text-sm text-gray-500 mt-1">Detailed record of system events and user activities</p>
                     </div>
-                    <Button
-                        variant="outline"
-                        onClick={() => exportReport('Audit Logs', shown)}
-                    >
-                        <Download />
-                        Export CSV
-                    </Button>
                 </div>
 
                 {isLoading && (

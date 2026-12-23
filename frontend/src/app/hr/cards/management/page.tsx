@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { CreditCard, Users, CheckCircle, AlertTriangle, XCircle, Calendar, IndianRupee, AlertCircle } from 'lucide-react';
+import { CreditCard, CheckCircle, AlertTriangle, XCircle, IndianRupee, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
 import { CardControls } from '@/services/hr-card-controls.service';

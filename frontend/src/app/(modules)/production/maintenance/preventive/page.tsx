@@ -4,22 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
-import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  CheckCircle,
-  AlertCircle,
-  Download,
-  Filter,
-  Search,
-  Plus,
-  Edit,
-  Trash2,
-  PlayCircle
-} from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, CheckCircle, AlertCircle, Filter, Search, Plus, Edit, Trash2, PlayCircle } from 'lucide-react';
 
 interface PreventiveMaintenance {
   id: string;
@@ -177,25 +163,6 @@ export default function PreventiveMaintenancePage() {
     }
   };
 
-  const handleExport = () => {
-    exportToCsv(
-      `preventive-maintenance-${new Date().toISOString().slice(0, 10)}`,
-      filteredTasks,
-      [
-        { key: 'id', label: 'Task ID' },
-        { key: 'equipmentCode', label: 'Equipment Code' },
-        { key: 'equipmentName', label: 'Equipment Name' },
-        { key: 'taskType', label: 'Task Type' },
-        { key: 'frequency', label: 'Frequency' },
-        { key: 'lastCompleted', label: 'Last Completed' },
-        { key: 'nextDue', label: 'Next Due' },
-        { key: 'estimatedDuration', label: 'Duration (h)' },
-        { key: 'assignedTo', label: 'Assigned To' },
-        { key: 'status', label: 'Status' },
-        { key: 'priority', label: 'Priority' },
-      ],
-    );
-  };
 
   const handleAddNew = () => {
     setEditingTask(null);
@@ -267,13 +234,6 @@ export default function PreventiveMaintenancePage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            onClick={handleExport}
-          >
-            <Download />
-            Export
-          </Button>
           <Button
             onClick={handleAddNew}
           >

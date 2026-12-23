@@ -3,8 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Plus, RefreshCw, Search } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { Plus, RefreshCw, Search } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
 import { apiError } from '@/services/payroll-runs.service';
 import { EmployeeOption, HrLoansService, SalaryAdvance } from '@/services/hr-loans.service';
@@ -77,21 +76,6 @@ export default function AdvancesBoard({ title, subtitle }: { title: string; subt
   );
   const active = rows.filter((r) => ['Disbursed', 'Repaying'].includes(r.status));
 
-  const handleExport = () =>
-    exportToCsv(
-      'salary-advances',
-      shown.map((r) => ({
-        advance: r.advanceNumber,
-        employee: empName(byId.get(r.employeeId)),
-        requested: r.requestedAmount,
-        approved: r.approvedAmount ?? '',
-        months: r.repaymentMonths,
-        monthly: r.monthlyDeduction ?? '',
-        recovered: r.paidAmount,
-        balance: r.balanceAmount ?? '',
-        status: r.status,
-      })),
-    );
 
   const btn = 'px-2 py-1 text-xs rounded border disabled:opacity-50';
 
@@ -105,9 +89,6 @@ export default function AdvancesBoard({ title, subtitle }: { title: string; subt
         <div className="flex gap-2">
           <Button variant="outline" onClick={load}>
             <RefreshCw /> Refresh
-          </Button>
-          <Button variant="outline" onClick={handleExport}>
-            <Download /> Export
           </Button>
           <Button onClick={() => setDialog({ kind: 'new' })}>
             <Plus /> New advance request

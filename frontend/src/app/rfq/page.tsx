@@ -5,26 +5,10 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import {
-  FileText,
-  Search,
-  Filter,
-  Plus,
-  Eye,
-  Edit,
-  Trash2,
-  Download,
-  Mail,
-  Clock,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
-  Users
-} from 'lucide-react';
+import { FileText, Search, Filter, Plus, Eye, Edit, Trash2, Mail, Clock, CheckCircle, XCircle, AlertCircle, Users } from 'lucide-react';
 import { procurementRFQService } from '@/services/procurement-rfq.service';
 import apiClient from '@/lib/api-client';
 import { Shell } from '@/components/sales/DialogShell';
-import { lookup } from '@/lib/lookup';
 
 
 interface RFQ {
@@ -131,18 +115,6 @@ export default function RFQListPage() {
   const categories = Array.from(new Set(rfqs.map((r) => r.category))).sort();
   const extraFilters = (categoryFilter !== 'all' ? 1 : 0) + (closingFrom ? 1 : 0) + (closingTo ? 1 : 0);
 
-  const exportCsv = () => {
-    const header = ['RFQ Number', 'Title', 'Category', 'Issue Date', 'Closing Date', 'Status', 'Vendors', 'Responses', 'Items'];
-    const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-    const lines = [header, ...filteredRFQs.map((r) => [r.rfqNumber, r.title, r.category, r.issueDate, r.closingDate, lookup(statusConfig, r.status).label, r.vendorCount, r.responseCount, r.itemCount])]
-      .map((row) => row.map(cell).join(','));
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `rfqs-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
   const confirmDelete = async () => {
     if (!deleting) return;
@@ -269,14 +241,6 @@ export default function RFQListPage() {
               <Filter className="h-4 w-4" />
               More Filters{extraFilters ? ` (${extraFilters})` : ''}
             </button>
-            <Button
-              variant="outline"
-              onClick={exportCsv}
-              disabled={filteredRFQs.length === 0}
-            >
-              <Download />
-              Export
-            </Button>
             <Link
               href="/rfq/add"
               className={buttonVariants()}

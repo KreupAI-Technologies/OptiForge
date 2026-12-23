@@ -8,7 +8,7 @@ import { AfterSalesPartsService, WarehouseOption } from '@/services/after-sales-
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { Search, Eye, Edit, Plus, Package, CheckCircle, Clock, XCircle, AlertTriangle, User, Calendar, MapPin, FileText, Download, Filter, Send, MoreVertical, ShoppingCart, Truck, Phone } from 'lucide-react';
+import { Search, Eye, Edit, Plus, Package, Clock, XCircle, AlertTriangle, User, MapPin, FileText, Filter, ShoppingCart, Truck } from 'lucide-react';
 
 interface PartsRequisition {
   id: string;

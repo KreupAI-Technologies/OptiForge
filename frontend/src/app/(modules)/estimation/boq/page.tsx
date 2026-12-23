@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, ClipboardList, Calendar, User, Package, DollarSign, CheckCircle, Clock, Download, ChevronLeft, ChevronRight, FileText, Hash, AlertCircle } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, ClipboardList, User, Package, DollarSign, CheckCircle, Clock, FileText, Hash, AlertCircle } from 'lucide-react';
 import { estimationBOQService } from '@/services/estimation-boq.service';
-import { exportReport } from '@/lib/report-export';
 
 interface BOQ {
   id: string;
@@ -235,10 +234,6 @@ export default function BOQPage() {
           <option value="in_costing">In Costing</option>
           <option value="completed">Completed</option>
         </select>
-        <Button variant="outline" onClick={() => exportReport('Bills of Quantities', filteredBOQs)}>
-          <Download />
-          <span>Export</span>
-        </Button>
       </div>
 
       {/* Table */}

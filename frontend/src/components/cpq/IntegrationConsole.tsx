@@ -9,10 +9,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, PlugZap, RefreshCw } from 'lucide-react';
+import { PlugZap, RefreshCw } from 'lucide-react';
 import { PricingCrud, FieldDef, ColumnDef, PricingResource, opts } from './PricingCrud';
 import { day } from './CpqUi';
-import { exportToCsv } from '@/lib/export';
 import { errorText } from '@/services/cpq/http';
 import { cpqSettingsService, CPQIntegration } from '@/services/cpq/cpq-settings.service';
 import { cpqIntegrationSyncLogService, CPQIntegrationSyncLog } from '@/services/cpq/cpq-orphans.service';
@@ -97,26 +96,6 @@ function SyncLog({ system, refreshKey }: { system: string; refreshKey: number })
         <div className="flex gap-2">
           <Button variant="outline" size="sm" type="button" onClick={load}>
             <RefreshCw /> Refresh
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            type="button"
-            onClick={() =>
-              exportToCsv(
-                `cpq-${system}-sync-log`,
-                rows.map((r) => ({
-                  When: r.createdAt,
-                  Operation: r.operation ?? '',
-                  Records: r.records,
-                  Status: r.status,
-                  Duration: r.duration ?? '',
-                  Message: r.message ?? '',
-                })),
-              )
-            }
-          >
-            <Download /> Export CSV
           </Button>
         </div>
       </div>

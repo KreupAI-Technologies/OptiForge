@@ -10,9 +10,14 @@ import { analyseDowntime } from '@/lib/downtime-analysis';
 import { downtimeToApi } from '@/lib/downtime-record';
 import { exportToCsv } from '@/lib/export';
 import {
-  LogDowntimeModal, ViewDowntimeDetailsModal, EditDowntimeEventModal,
-  ResolveDowntimeModal, DeleteDowntimeModal,
-  LogDowntimeData, DowntimeEvent as DowntimeEventModal, EditDowntimeData, ResolveDowntimeData
+  LogDowntimeModal,
+  ViewDowntimeDetailsModal,
+  EditDowntimeEventModal,
+  ResolveDowntimeModal,
+  DeleteDowntimeModal,
+  LogDowntimeData,
+  EditDowntimeData,
+  ResolveDowntimeData,
 } from '@/components/production/downtime/DowntimeEventModals';
 import { QuickAnalysisModal } from '@/components/production/downtime/DowntimeAnalysisModals';
 import { ExportDowntimeDataModal, ExportDowntimeConfig } from '@/components/production/downtime/DowntimeExportModals';

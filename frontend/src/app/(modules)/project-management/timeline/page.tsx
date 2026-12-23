@@ -6,7 +6,6 @@ import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
   ArrowLeft,
-  Plus,
   Calendar,
   TrendingUp,
   Clock,

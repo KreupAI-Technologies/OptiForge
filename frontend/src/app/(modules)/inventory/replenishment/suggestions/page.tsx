@@ -5,23 +5,9 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
-import { exportToCsv } from '@/lib/export';
 import { useToast } from '@/hooks/use-toast';
 import { apiErrorMessage } from '@/services/warehouse-task.service';
-import {
-    ArrowLeft,
-    Search,
-    TrendingUp,
-    AlertTriangle,
-    CheckCircle,
-    XCircle,
-    TrendingDown,
-    Calendar,
-    Plus,
-    ShoppingCart,
-    Filter,
-    Download
-} from 'lucide-react';
+import { ArrowLeft, Search, AlertTriangle, ShoppingCart, Filter } from 'lucide-react';
 
 interface ReplenishmentSuggestion {
     id: string;
@@ -77,21 +63,6 @@ const ReplenishmentSuggestionsPage = () => {
         if (ok) toast({ title: `${ok} purchase requisition(s) raised`, description: 'Procurement converts them into purchase orders.', variant: 'success' });
     };
 
-    const handleExport = () =>
-        exportToCsv('replenishment-suggestions', filteredSuggestions.map((i) => ({
-            itemCode: i.itemCode,
-            itemName: i.itemName,
-            currentStock: i.currentStock,
-            reorderPoint: i.reorderPoint,
-            suggestedQty: i.suggestedQty,
-            uom: i.uom,
-            location: i.location,
-            supplier: i.supplier,
-            leadTimeDays: i.leadTime,
-            avgDailyConsumption: i.avgConsumption,
-            status: i.status,
-            requisition: requested[i.id] ?? '',
-        })));
 
     useEffect(() => {
         let cancelled = false;
@@ -190,10 +161,6 @@ const ReplenishmentSuggestionsPage = () => {
                     <p className="text-gray-600">AI-driven stock replenishment recommendations based on consumption patterns</p>
                 </div>
                 <div className="flex gap-3">
-                    <Button variant="outline" onClick={handleExport}>
-                        <Download />
-                        Export
-                    </Button>
                     <Button
                         onClick={() => handleCreateRequisitions(filteredSuggestions)}
                         disabled={busy || filteredSuggestions.length === 0}

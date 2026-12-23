@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Package, AlertTriangle, TrendingUp, TrendingDown, IndianRupee, X } from 'lucide-react';
+import { Package, AlertTriangle, TrendingUp, IndianRupee, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 interface StockItem {

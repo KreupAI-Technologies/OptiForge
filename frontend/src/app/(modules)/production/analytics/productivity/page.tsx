@@ -5,15 +5,13 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import {
   TrendingUp,
-  TrendingDown,
   Package,
   Users,
-  Clock,
   DollarSign,
   ArrowLeft,
   Download,
   RefreshCw,
-  Factory
+  Factory,
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import {

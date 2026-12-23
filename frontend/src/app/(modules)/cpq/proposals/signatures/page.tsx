@@ -4,10 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { PenTool, Search, Download, CheckCircle, XCircle, Clock, Eye, Printer, ExternalLink } from 'lucide-react'
+import { PenTool, Search, CheckCircle, XCircle, Clock, Eye, Printer, ExternalLink } from 'lucide-react';
 import { cpqProposalService, Proposal } from '@/services/cpq/cpq-proposal.service'
 import { errorText } from '@/services/cpq/http'
-import { exportToCsv } from '@/lib/export'
 import { Notice, NoticeState, ReasonDialog, money, day } from '@/components/cpq/CpqUi'
 
 type SigState = 'awaiting' | 'viewed' | 'signed' | 'declined' | 'expired'
@@ -78,12 +77,6 @@ export default function CPQProposalsSignaturesPage() {
           <h2 className="text-base font-semibold text-gray-900">Proposal Signatures</h2>
           <p className="text-sm text-gray-600">Sent proposals that need the customer&apos;s signature</p>
         </div>
-        <Button
-          variant="outline"
-          onClick={() => exportToCsv('proposal-signatures', shown.map((p) => ({ proposal: p.proposalNumber, customer: p.customerName ?? '', value: Number(p.totalValue ?? 0), state: sigState(p), sent: p.sentAt ?? '', lastViewed: p.lastViewedAt ?? '', views: p.viewCount, signedBy: p.signedBy ?? '', signed: p.signedAt ?? '', expires: p.expirationDate ?? '' })))}
-          disabled={!shown.length}>
-          <Download /> Export
-        </Button>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">

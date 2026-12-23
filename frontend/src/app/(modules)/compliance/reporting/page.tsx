@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { FileText, Download, Calendar, Filter, Plus, MoreVertical } from 'lucide-react';
+import { FileText, Download, Calendar, Filter, Plus } from 'lucide-react';
 import { ComplianceService, ComplianceReport } from '@/services/compliance.service';
 import { exportReport } from '@/lib/report-export';
 import { RecordFormDialog } from '@/components/logistics/RecordDialogs';

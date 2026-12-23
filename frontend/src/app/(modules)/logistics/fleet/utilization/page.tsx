@@ -5,19 +5,13 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   TrendingUp,
-  Plus,
-  Edit2,
   Eye,
   Search,
-  Truck,
-  Calendar,
-  Clock,
   DollarSign,
   AlertCircle,
-  CheckCircle,
   BarChart3,
   Activity,
-  Percent
+  Percent,
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 

@@ -14,7 +14,7 @@ import {
     type ProjectRequisition,
     type RequisitionCandidate,
 } from '@/services/pm-execution.service';
-import { Truck, Clock, CheckCircle2, AlertCircle, ArrowRight, Search, Filter, FileText } from 'lucide-react';
+import { Truck, CheckCircle2, FileText } from 'lucide-react';
 
 interface MaterialStatus {
     id: string;

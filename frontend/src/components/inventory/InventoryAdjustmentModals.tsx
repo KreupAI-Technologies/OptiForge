@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, Plus, Trash2, AlertTriangle, TrendingUp, TrendingDown, CheckCircle, FileText, Upload, Download } from 'lucide-react'
+import { X, Plus, Trash2, TrendingUp, CheckCircle, FileText, Upload, Download } from 'lucide-react'
 import { ItemPicker } from '@/components/inventory/StockPickers'
 import { AttachmentsService } from '@/services/attachments.service'
 import { neutralizeCsvFormulas } from '@/lib/csv';

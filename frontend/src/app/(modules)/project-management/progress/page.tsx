@@ -8,25 +8,24 @@ import { exportToCsv } from '@/lib/export';
 import { AttachmentsService } from '@/services/attachments.service';
 import { apiError, progressService, ProgressKpis } from '@/services/pm-planning.service';
 import {
- Calendar,
- Plus,
- Save,
- Users,
- Package,
- Clock,
- Camera,
- FileText,
- CheckCircle,
- AlertCircle,
- TrendingUp,
- BarChart,
- Target,
- Filter,
- Download,
- Share2,
- Eye,
- Image,
- Edit3,
+  Calendar,
+  Plus,
+  Save,
+  Users,
+  Clock,
+  Camera,
+  FileText,
+  CheckCircle,
+  AlertCircle,
+  TrendingUp,
+  BarChart,
+  Target,
+  Filter,
+  Download,
+  Share2,
+  Eye,
+  Image,
+  Edit3,
 } from 'lucide-react';
 import {
  UpdateProgressModal,
@@ -509,7 +508,7 @@ export default function DailyProgressPage() {
        </div>
 
        {entry.issues && entry.issues !== 'None' && (
-        <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3 mb-2">
+        <div className="bg-yellow-50 border border-yellow-200 p-3 mb-2">
          <div className="flex items-start gap-2">
           <AlertCircle className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />
           <div>

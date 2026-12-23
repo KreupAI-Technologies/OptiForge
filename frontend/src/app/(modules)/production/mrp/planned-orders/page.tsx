@@ -5,17 +5,15 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Download, Plus, Filter, Calendar, Package, CheckCircle, Clock, AlertTriangle, Eye, ThumbsUp, ArrowRight } from 'lucide-react';
+import { ArrowLeft, Plus, Filter, Calendar, Package, CheckCircle, Clock, AlertTriangle, Eye, ThumbsUp, ArrowRight } from 'lucide-react';
 import {
   CreatePlannedOrderModal,
   type CreatePlannedOrderData,
   ViewPlannedOrderModal,
   ApproveOrderModal,
   ConvertToPOModal,
-  PlannedOrder as PlannedOrderType
 } from '@/components/production/PlannedOrderModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
-import { exportToCsv } from '@/lib/export';
 
 interface PlannedOrder {
   id: string;
@@ -307,20 +305,6 @@ export default function MRPPlannedOrdersPage() {
           <Button onClick={handleCreate}>
             <Plus />
             <span>Create Order</span>
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              exportToCsv(
-                'planned-orders',
-                filteredOrders.map((r: any) =>
-                  Object.fromEntries(Object.entries(r).map(([k, v]) => [k, Array.isArray(v) ? v.join(' ') : v])),
-                ),
-              )
-            }
-          >
-            <Download />
-            <span>Export</span>
           </Button>
         </div>
       </div>

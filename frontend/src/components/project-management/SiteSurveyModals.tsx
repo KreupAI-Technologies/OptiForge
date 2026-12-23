@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { X, Edit, Camera, FileText, AlertTriangle, CheckCircle, MapPin, Upload, Download } from 'lucide-react';
+import { X, Camera, FileText, AlertTriangle, CheckCircle, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 

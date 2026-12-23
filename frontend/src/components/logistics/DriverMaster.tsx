@@ -3,34 +3,11 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import {
-  User,
-  Plus,
-  Search,
-  Edit2,
-  Trash2,
-  CheckCircle2,
-  Phone,
-  Award,
-  Eye,
-  X,
-  Calendar,
-  Mail,
-  MapPin,
-  FileText,
-  Download,
-  Filter,
-  TrendingUp,
-  Users,
-  AlertTriangle,
-  Clock,
-  Star,
-} from 'lucide-react';
+import { User, Plus, Search, Edit2, Trash2, CheckCircle2, Phone, Eye, X, Calendar, Mail, Filter, TrendingUp, Users, AlertTriangle, Star } from 'lucide-react';
 import { fleetService, Driver as ApiDriver, DRIVER_LICENSE_TYPES, DRIVER_STATUSES } from '@/services/fleet.service';
 import {
   DriverForm, EMPTY_DRIVER_FORM, driverCreatePayload, driverFormFromApi, driverUpdatePayload, validateDriverForm,
 } from './driver-form';
-import { toCsv } from '@/lib/csv';
 
 interface Driver {
   id: string;
@@ -218,22 +195,6 @@ export default function DriverMaster() {
     setShowAddModal(true);
   };
 
-  const handleExport = () => {
-    const day = (d: Date) => (Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10));
-    const csv = toCsv([
-      ['Code', 'Name', 'Mobile', 'Email', 'City', 'State', 'Licence No', 'Licence Type', 'Licence Expiry',
-        'Experience (yrs)', 'Joined', 'Vehicle', 'Trips', 'Status'],
-      ...filteredDrivers.map((d) => [d.code, d.name, d.phone, d.email, d.city, d.state, d.licenseNumber,
-        d.licenseType, day(d.licenseExpiry), d.experience, day(d.dateOfJoining), d.vehicleAssigned ?? '',
-        d.totalTrips, d.status]),
-    ]);
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `drivers-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
   return (
     <div className="p-3 max-w-[1600px]">
@@ -358,12 +319,6 @@ export default function DriverMaster() {
             </button>
 
             {/* Export Button */}
-            <Button
-              onClick={handleExport}
-            >
-              <Download />
-              Export
-            </Button>
 
             {/* Add Button */}
             <Button

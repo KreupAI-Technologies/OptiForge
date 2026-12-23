@@ -127,10 +127,10 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
 
   const getPriorityColor = (priority: ItemPriority): string => {
     switch (priority) {
-      case 'critical': return '#dc2626';
-      case 'high': return '#f59e0b';
-      case 'normal': return '#3b82f6';
-      case 'low': return '#22c55e';
+      case 'critical': return 'var(--chart-6)';
+      case 'high': return 'var(--chart-2)';
+      case 'normal': return 'var(--chart-1)';
+      case 'low': return 'var(--chart-4)';
     }
   };
 
@@ -148,18 +148,18 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
 
   const getSeverityColor = (severity: ActiveIssue['severity']): string => {
     switch (severity) {
-      case 'critical': return '#dc2626';
-      case 'major': return '#f59e0b';
-      case 'minor': return '#3b82f6';
+      case 'critical': return 'var(--chart-6)';
+      case 'major': return 'var(--chart-2)';
+      case 'minor': return 'var(--chart-1)';
     }
   };
 
   const getStatusColor = (status: 'running' | 'paused' | 'stopped' | 'changeover'): string => {
     switch (status) {
-      case 'running': return '#22c55e';
-      case 'paused': return '#f59e0b';
-      case 'stopped': return '#dc2626';
-      case 'changeover': return '#8b5cf6';
+      case 'running': return 'var(--chart-4)';
+      case 'paused': return 'var(--chart-2)';
+      case 'stopped': return 'var(--chart-6)';
+      case 'changeover': return 'var(--chart-3)';
     }
   };
 
@@ -306,7 +306,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
         (handoff.activeIssues ?? []).map(issue => (
           <div
             key={issue.id}
-            className="bg-white border border-gray-200 rounded-lg p-3 border-l-4"
+            className="bg-white border border-gray-200 rounded-lg p-3 border"
             style={{ borderLeftColor: getSeverityColor(issue.severity) }}
           >
             <div className="flex justify-between items-start mb-2">

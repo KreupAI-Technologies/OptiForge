@@ -3,10 +3,9 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle, Download, Eye, Plus, Printer, RefreshCw, Search, XCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, Eye, Plus, Printer, RefreshCw, Search, XCircle } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import { Shell } from '@/components/sales/DialogShell';
-import { exportToCsv } from '@/lib/export';
 import { FinanceService } from '@/services/finance.service';
 import { isoDay, money } from '@/services/finance-banking.service';
 
@@ -169,18 +168,6 @@ export default function AssetDisposalPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={load}><RefreshCw />Refresh</Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              exportToCsv('asset-disposals.csv', filtered.map((d) => ({
-                number: d.disposalNumber, asset: `${d.assetCode} ${d.assetName}`, method: METHODS[d.disposalMethod], date: isoDay(d.disposalDate),
-                proceeds: Number(d.saleProceeds), disposalCost: Number(d.disposalCost), bookValue: d.bookValue ?? '', gainLoss: d.gainLoss ?? '',
-                buyer: d.buyer ?? '', status: d.status, requestedBy: d.requestedBy ?? '', approvedBy: d.approvedBy ?? '',
-              })))
-            }
-          >
-            <Download />Export
-          </Button>
           <Button
             onClick={() => { setFormError(null); setForm({ assetId: '', disposalMethod: 'sale', disposalDate: new Date().toISOString().slice(0, 10), saleProceeds: '', disposalCost: '', buyer: '', reason: '' }); }}
           >

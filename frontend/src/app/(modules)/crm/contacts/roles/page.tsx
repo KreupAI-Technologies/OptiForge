@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Users, Briefcase, Crown, UserCheck, Target, TrendingUp, Mail, Phone, Building2, Award, Search, Filter, Plus, Edit, Trash2, Eye, CheckCircle, XCircle, Clock, BarChart3 } from 'lucide-react';
+import { Users, Briefcase, Crown, UserCheck, Target, TrendingUp, Mail, Phone, Building2, Award, Search, Edit, Trash2, Eye, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
 

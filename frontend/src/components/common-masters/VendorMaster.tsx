@@ -3,32 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import {
-  Plus,
-  Search,
-  Filter,
-  Edit,
-  Trash2,
-  Eye,
-  Phone,
-  Mail,
-  MapPin,
-  Building,
-  Star,
-  DollarSign,
-  CreditCard,
-  FileText,
-  Download,
-  Upload,
-  MoreHorizontal,
-  Grid,
-  List,
-  Package,
-} from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, Phone, Mail, MapPin, Building, Star, DollarSign, FileText, Upload, Grid, List, Package } from 'lucide-react';
 import { commonMastersService, Vendor } from '@/services/common-masters.service';
 import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
-import { exportReport } from '@/lib/report-export';
 
 const VendorMaster: React.FC = () => {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
@@ -172,10 +150,6 @@ const VendorMaster: React.FC = () => {
               <Button variant="outline" onClick={handleBulkImport}>
                 <Upload />
                 Import
-              </Button>
-              <Button variant="outline" onClick={() => exportReport('Vendors', filteredVendors)}>
-                <Download />
-                Export
               </Button>
               <Button
                 onClick={handleAddVendor}

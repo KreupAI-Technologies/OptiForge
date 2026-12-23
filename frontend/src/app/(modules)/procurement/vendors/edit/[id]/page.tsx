@@ -9,8 +9,6 @@ import {
   Save,
   X,
   Building2,
-  Phone,
-  Mail,
   Upload,
   Trash2,
   Plus,
@@ -19,14 +17,7 @@ import {
   Factory,
   Warehouse,
   CheckCircle,
-  XCircle,
-  Globe,
-  Briefcase,
-  IndianRupee,
-  Hash,
   FileCheck,
-  Download,
-  Eye,
   AlertCircle,
 } from 'lucide-react';
 

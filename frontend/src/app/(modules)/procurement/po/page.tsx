@@ -4,26 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Plus,
-  Search,
-  Eye,
-  Edit,
-  Trash2,
-  ShoppingCart,
-  Package,
-  Clock,
-  CheckCircle,
-  DollarSign,
-  Calendar,
-  TrendingUp,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  AlertCircle,
-} from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, ShoppingCart, Package, Clock, CheckCircle, DollarSign, Calendar, AlertCircle } from 'lucide-react';
 import { purchaseOrderService } from '@/services/purchase-order.service';
-import { exportToCsv } from '@/lib/export';
 
 interface PurchaseOrder {
   id: string;
@@ -323,13 +305,6 @@ export default function PurchaseOrdersPage() {
           <option value="high">High</option>
           <option value="urgent">Urgent</option>
         </select>
-        <Button
-          variant="outline"
-          onClick={() => exportToCsv('purchase-orders', filteredPOs as unknown as Record<string, unknown>[])}
-        >
-          <Download />
-          <span>Export</span>
-        </Button>
       </div>
 
       {/* Table */}

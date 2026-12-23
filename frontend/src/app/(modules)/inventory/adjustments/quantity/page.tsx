@@ -1,26 +1,10 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService, AdjustmentReason } from '@/services/InventoryService';
-import {
-  TrendingUp,
-  TrendingDown,
-  Package,
-  Warehouse,
-  Calendar,
-  User,
-  FileText,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  BarChart3,
-  AlertCircle
-} from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { TrendingUp, TrendingDown, Package, Warehouse, Calendar, FileText, Search, Eye, BarChart3, AlertCircle } from 'lucide-react';
 
 interface QuantityAdjustment {
   id: number;
@@ -214,12 +198,6 @@ export default function QuantityAdjustmentsPage() {
             <span>Quantity Adjustments</span>
           </h1>
           <p className="text-gray-600 mt-1">Track inventory quantity adjustments and variances</p>
-        </div>
-        <div className="flex items-center space-x-3">
-          <Button variant="outline" onClick={() => exportToCsv('quantity-adjustments', filteredAdjustments)}>
-            <Download />
-            <span>Export</span>
-          </Button>
         </div>
       </div>
 

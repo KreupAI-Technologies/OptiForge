@@ -5,11 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Home,
-  LayoutDashboard,
   Package,
   Factory,
   ShoppingCart,
-  ClipboardList,
   Users,
   Settings,
   MoreHorizontal,
@@ -21,7 +19,7 @@ import {
   FileText,
   BarChart3,
   HelpCircle,
-  type LucideIcon
+  type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem {

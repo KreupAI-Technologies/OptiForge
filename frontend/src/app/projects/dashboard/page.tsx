@@ -3,16 +3,12 @@
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState, useMemo } from 'react';
 import {
-  Search,
-  Filter,
   FolderKanban,
-  TrendingUp,
   AlertCircle,
   Clock,
   CheckCircle2,
   Users,
   DollarSign,
-  Calendar,
   Target,
   Activity,
 } from 'lucide-react';

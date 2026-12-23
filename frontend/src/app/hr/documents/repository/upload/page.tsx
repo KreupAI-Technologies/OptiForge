@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
-import { Upload, Folder, AlertCircle } from 'lucide-react';
+import { Upload, AlertCircle } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 
 const FOLDERS = [

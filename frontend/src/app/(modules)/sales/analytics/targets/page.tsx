@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { ArrowLeft, Target, Trophy, TrendingUp, TrendingDown, Users, Package, DollarSign, Calendar, Award, AlertCircle } from 'lucide-react'
+import { ArrowLeft, Target, Trophy, TrendingUp, TrendingDown, Users, Package, Calendar, Award, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService, TargetContributionDto } from '@/services/sales-config.service'
 import { exportToCsv } from '@/lib/export'

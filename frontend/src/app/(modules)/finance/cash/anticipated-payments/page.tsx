@@ -4,28 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { FinanceService } from '@/services/finance.service';
-import {
-  Plus,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  Edit,
-  CheckCircle,
-  Clock,
-  AlertCircle,
-  Calendar,
-  DollarSign,
-  User,
-  FileText,
-  TrendingDown,
-  ChevronLeft,
-  ChevronRight,
-  AlertTriangle,
-  Check,
-  X,
-} from 'lucide-react';
-import { neutralizeCsvFormulas } from '@/lib/csv';
+import { Plus, Search, Filter, Eye, Edit, CheckCircle, Clock, AlertCircle, Calendar, DollarSign, User, TrendingDown, AlertTriangle, Check, X } from 'lucide-react';
 
 interface AnticipatedPayment {
   id: string;
@@ -216,27 +195,6 @@ export default function AnticipatedPaymentsPage() {
     }
   };
 
-  const handleExportCsv = () => {
-    const headers = [
-      'Payment Number', 'Vendor', 'Vendor ID', 'Expected Date', 'Expected Amount',
-      'Paid Amount', 'Balance', 'Status', 'Urgency', 'Priority', 'Reference Type',
-      'Reference Number', 'Payment Method', 'Contact Person', 'Description',
-    ];
-    const escape = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = filteredPayments.map((p) => [
-      p.paymentNumber, p.vendorName, p.vendorId, p.expectedDate, p.expectedAmount,
-      p.paidAmount, p.balanceAmount, p.status, p.urgency, p.priority, p.referenceType,
-      p.referenceNumber, p.paymentMethod, p.contactPerson, p.description,
-    ].map(escape).join(','));
-    const csv = [headers.map(escape).join(','), ...rows].join('\n');
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `anticipated-payments-${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
 
   const stats = {
     totalExpected: payments.reduce((sum, p) => sum + (Number(p.expectedAmount) || 0), 0),
@@ -439,14 +397,6 @@ export default function AnticipatedPaymentsPage() {
               </select>
             </div>
 
-            <div className="flex items-center gap-2 mt-3">
-              <Button
-                onClick={handleExportCsv}
-              >
-                <Download />
-                <span>Export to CSV</span>
-              </Button>
-            </div>
           </div>
 
           {/* Payments Table */}

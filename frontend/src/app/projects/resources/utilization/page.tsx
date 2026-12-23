@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
-import { PieChart, Search, Filter, Download, TrendingUp, User, Briefcase, Clock, AlertTriangle, Users, DollarSign, Activity } from 'lucide-react';
+import { PieChart, Search, Filter, Download, TrendingUp, User, Briefcase, AlertTriangle, Users, DollarSign, Activity } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 

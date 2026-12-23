@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { Cog, Plus, Edit2, Trash2, Play, Pause, ChevronDown, ChevronRight, Save, X, AlertCircle } from 'lucide-react'
+import { Cog, Plus, Edit2, Trash2, Play, Pause, ChevronDown, ChevronRight, AlertCircle } from 'lucide-react'
 import { useToast } from '@/components/ui'
 import { crmService } from '@/services/crm.service'
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog'

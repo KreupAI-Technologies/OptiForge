@@ -1,26 +1,9 @@
 'use client'
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
-import { exportDashboardCsv } from '@/components/cpq/CpqUi'
-import {
-  TrendingUp,
-  TrendingDown,
-  FileText,
-  CheckCircle,
-  XCircle,
-  Clock,
-  DollarSign,
-  Users,
-  Calendar,
-  Download,
-  ArrowUpRight,
-  ArrowDownRight,
-  Loader2,
-  AlertTriangle
-} from 'lucide-react'
+import { TrendingUp, FileText, CheckCircle, XCircle, Clock, DollarSign, Users, Loader2 } from 'lucide-react';
 import { cpqAnalyticsService, type QuotesDashboard } from '@/services/cpq/cpq-analytics.service'
 import {
   LineChart,
@@ -40,7 +23,7 @@ import {
 import { useRouter } from 'next/navigation'
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow'
 
-const STATUS_COLORS = ['#10b981', '#f59e0b', '#ef4444', '#6b7280', '#3b82f6', '#8b5cf6', '#ec4899']
+const STATUS_COLORS = ['var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-5)', 'var(--chart-1)', 'var(--chart-3)', 'var(--chart-6)']
 
 export default function CPQAnalyticsQuotesPage() {
   const router = useRouter()
@@ -133,14 +116,6 @@ export default function CPQAnalyticsQuotesPage() {
     },
   ]
 
-  const exportDashboard = () =>
-    exportDashboardCsv(`cpq-quote-analytics-${timeRange}`, {
-      'Volume trend': volumeTrend,
-      'Status distribution': statusDistribution,
-      'Average quote value': avgQuoteValue,
-      'Top performers': topPerformers,
-      'Turnaround time': turnaroundTime,
-    })
 
   if (loading) {
     return (
@@ -182,10 +157,6 @@ export default function CPQAnalyticsQuotesPage() {
             <option value="last-6-months">Last 6 Months</option>
             <option value="last-year">Last Year</option>
           </select>
-          <Button type="button" onClick={exportDashboard}>
-            <Download />
-            Export
-          </Button>
         </div>
       </div>
 
@@ -254,8 +225,8 @@ export default function CPQAnalyticsQuotesPage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Line type="monotone" dataKey="quotes" stroke="#3b82f6" strokeWidth={2} name="Total Quotes" />
-              <Line type="monotone" dataKey="converted" stroke="#10b981" strokeWidth={2} name="Converted" />
+              <Line type="monotone" dataKey="quotes" stroke="var(--chart-1)" strokeWidth={2} name="Total Quotes" />
+              <Line type="monotone" dataKey="converted" stroke="var(--chart-4)" strokeWidth={2} name="Converted" />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -279,7 +250,7 @@ export default function CPQAnalyticsQuotesPage() {
                   labelLine={false}
                   label={({ name, value }) => `${name}: ${value}%`}
                   outerRadius={80}
-                  fill="#8884d8"
+                  fill="var(--chart-3)"
                   dataKey="value"
                 >
                   {statusDistribution.map((entry, index) => (
@@ -325,8 +296,8 @@ export default function CPQAnalyticsQuotesPage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Bar dataKey="avgValue" fill="#10b981" name="Average Value" />
-              <Bar dataKey="medianValue" fill="#6366f1" name="Median Value" />
+              <Bar dataKey="avgValue" fill="var(--chart-4)" name="Average Value" />
+              <Bar dataKey="medianValue" fill="var(--chart-3)" name="Median Value" />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Truck, ScanBarcode, AlertCircle, Camera, ClipboardCheck, ArrowLeft } from 'lucide-react';
+import { ScanBarcode, AlertCircle, Camera, ClipboardCheck, ArrowLeft } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { AttachmentsService } from '@/services/attachments.service';

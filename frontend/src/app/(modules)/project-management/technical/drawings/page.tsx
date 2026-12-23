@@ -5,11 +5,9 @@ export const dynamic = 'force-dynamic';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Upload, FileText, Trash2, Eye, Plus, ArrowRight, FolderOpen, AlertCircle, Loader2 } from 'lucide-react';
+import { ArrowLeft, Upload, FileText, Trash2, Eye, ArrowRight, FolderOpen, AlertCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import {

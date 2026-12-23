@@ -8,7 +8,6 @@ import {
   Wallet,
   Plus,
   Search,
-  Filter,
   Download,
   Eye,
   Edit,
@@ -16,15 +15,11 @@ import {
   Clock,
   AlertTriangle,
   XCircle,
-  Send,
-  Calendar,
-  DollarSign,
   TrendingUp,
   Building,
   FileText,
-  Mail,
   Phone,
-  X
+  X,
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';

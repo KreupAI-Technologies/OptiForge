@@ -18,11 +18,8 @@ import {
   Eye,
   TrendingUp,
   DollarSign,
-  ChevronLeft,
-  ChevronRight,
   RefreshCw,
   Info,
-  Hash,
   CheckCircle,
 } from 'lucide-react';
 import { exportToCsv, printCurrentView } from '@/lib/export';

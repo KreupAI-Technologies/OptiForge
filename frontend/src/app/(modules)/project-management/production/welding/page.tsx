@@ -233,7 +233,7 @@ export default function WeldingPage() {
         </div>
       ) : (
         <>
-          <Card className="border-l-4 border-l-yellow-500 bg-yellow-50 border-none">
+          <Card className="border border-yellow-200 bg-yellow-50 border-none">
             <CardContent className="pt-3 flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 text-yellow-600 mt-0.5" />
               <div>

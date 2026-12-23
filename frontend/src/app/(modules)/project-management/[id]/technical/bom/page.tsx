@@ -12,10 +12,7 @@ import {
   RefreshCw,
   Lock,
   Unlock,
-  Info,
-  AlertCircle,
   CheckCircle2,
-  Search,
 } from 'lucide-react';
 
 interface BOMItem {

@@ -7,18 +7,14 @@ import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
-  Save,
   Send,
-  AlertCircle,
   Settings,
   Package,
-  Clock,
   Hash,
   PlayCircle,
   ChevronLeft,
   ChevronRight,
   Plus,
-  Trash2,
   Search,
 } from 'lucide-react';
 import {

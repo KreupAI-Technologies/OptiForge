@@ -10,7 +10,6 @@ import { projectManagementService, Project } from '@/services/ProjectManagementS
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   AlertTriangle,
   Maximize,
   Search,

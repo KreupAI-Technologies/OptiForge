@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Search, BarChart3, Download, RefreshCw, TrendingUp, Package, DollarSign, Percent } from 'lucide-react';
+import { ArrowLeft, Search, BarChart3, Download, RefreshCw, TrendingUp, Package, DollarSign } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
 
 interface ABCItem {

@@ -217,7 +217,7 @@ export default function KPIAssignmentPage() {
               <button
                 key={emp.id}
                 onClick={() => setSelectedEmployeeId(emp.id)}
-                className={`w-full text-left p-3 hover:bg-purple-50 transition-colors ${selectedEmployeeId === emp.id ? 'bg-purple-50 border-l-4 border-purple-600' : 'border-l-4 border-transparent'
+                className={`w-full text-left p-3 hover:bg-purple-50 transition-colors ${selectedEmployeeId === emp.id ? 'bg-purple-50 border border-purple-200' : 'border border-transparent'
                   }`}
               >
                 <p className="font-medium text-gray-900">{emp.name}</p>

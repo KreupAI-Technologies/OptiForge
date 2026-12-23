@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, Calendar, MapPin, Star, Award, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { Plus, Search, Download, Filter, X, MapPin, Star, Award, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Holiday, getHolidayStats } from '@/data/common-masters/holidays';

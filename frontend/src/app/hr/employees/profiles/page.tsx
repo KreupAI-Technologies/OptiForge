@@ -14,11 +14,9 @@ import {
   Mail,
   Phone,
   MapPin,
-  Calendar,
   Filter,
   Download,
   Upload,
-  Building2,
   Users,
   Award,
   Clock,
@@ -686,7 +684,7 @@ export default function EmployeeProfilesPage() {
                     <h3 className="text-sm font-semibold text-gray-900 mb-2">Education</h3>
                     <div className="space-y-2">
                       {(selectedProfile.education ?? []).map((edu, idx) => (
-                        <div key={idx} className="border-l-4 border-indigo-500 pl-3">
+                        <div key={idx} className="border border-gray-200 pl-3">
                           <div className="font-semibold text-gray-900 text-sm">{edu.degree}</div>
                           <div className="text-xs text-gray-600">{edu.institution}</div>
                           <div className="text-xs text-gray-500">Year: {edu.year}</div>
@@ -701,7 +699,7 @@ export default function EmployeeProfilesPage() {
                       <h3 className="text-sm font-semibold text-gray-900 mb-2">Previous Experience</h3>
                       <div className="space-y-2">
                         {(selectedProfile.experience ?? []).map((exp, idx) => (
-                          <div key={idx} className="border-l-4 border-blue-500 pl-3">
+                          <div key={idx} className="border border-gray-200 pl-3">
                             <div className="font-semibold text-gray-900 text-sm">{exp.position}</div>
                             <div className="text-xs text-gray-600">{exp.company}</div>
                             <div className="text-xs text-gray-500">{exp.duration}</div>

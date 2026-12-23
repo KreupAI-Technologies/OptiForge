@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Save, DollarSign, User, Clock, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Save, DollarSign, Clock, AlertCircle } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
 interface ContractFormData {

@@ -4,23 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
-import {
-  DollarSign,
-  Globe,
-  TrendingUp,
-  Plus,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  Edit,
-  ToggleLeft,
-  ToggleRight,
-  Trash2,
-  CheckCircle
-} from 'lucide-react'
+import { DollarSign, Globe, TrendingUp, Plus, Search, Filter, Eye, Edit, ToggleLeft, ToggleRight, Trash2, CheckCircle } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service'
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface Currency {
   id: string
@@ -212,34 +197,6 @@ export default function CurrencyManagementPage() {
     }
   }
 
-  const handleExport = () => {
-    if (filteredCurrencies.length === 0) return
-    const rows = filteredCurrencies.map(c => ({
-      Code: c.code,
-      Name: c.name,
-      Symbol: c.symbol,
-      'Exchange Rate': Number(c.currentRate ?? 0).toFixed(6),
-      'Decimal Places': c.decimalPlaces,
-      'Base Currency': c.isBaseCurrency ? 'Yes' : 'No',
-      Status: c.isActive ? 'Active' : 'Inactive',
-      'Last Updated': c.lastUpdated,
-    }))
-    const headers = Object.keys(rows[0])
-    const escape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
-    const csv = [
-      headers.join(','),
-      ...rows.map(r => headers.map(h => escape((r as Record<string, unknown>)[h])).join(',')),
-    ].join('\n')
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `currencies-${new Date().getTime()}.csv`
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(url)
-  }
 
   const filteredCurrencies = currencies.filter(currency => {
     const matchesSearch =
@@ -346,14 +303,6 @@ export default function CurrencyManagementPage() {
               </select>
             </div>
 
-            <Button
-              variant="outline"
-              onClick={handleExport}
-              disabled={filteredCurrencies.length === 0}
-            >
-              <Download />
-              Export
-            </Button>
           </div>
         </div>
 

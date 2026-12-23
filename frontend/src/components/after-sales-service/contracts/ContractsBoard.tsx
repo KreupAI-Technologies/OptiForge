@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Download, Plus, RefreshCw, Search } from 'lucide-react';
+import { Plus, RefreshCw, Search } from 'lucide-react';
 import {
   CONTRACT_STATE_LABEL,
   CONTRACT_STATE_TONE,
@@ -12,7 +12,7 @@ import {
   ContractStats,
   ServiceContract,
 } from '@/services/service-contract.service';
-import { downloadCsv, fmtDate, fmtMoney, humanise } from '@/services/warranty.service';
+import { fmtDate, fmtMoney, humanise } from '@/services/warranty.service';
 import {
   CONTRACT_ACTION_LABEL,
   CONTRACT_INSTANT,
@@ -75,18 +75,6 @@ export function ContractsBoard({ preset = 'all' }: { preset?: ContractPreset }) 
           <p className="text-sm text-gray-500">{p.subtitle}</p>
         </div>
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={() =>
-              downloadCsv(
-                'service-contracts',
-                ['Contract', 'Customer', 'Type', 'Coverage', 'Start', 'End', 'Total', 'Paid', 'Visits used', 'State'],
-                rows.map((c) => [c.contractNumber, c.customerName, c.contractType, c.coverageType, c.startDate.slice(0, 10), c.endDate.slice(0, 10), c.totalAmount, c.amountPaid, c.visitsUsed, c.state]),
-              )
-            }
-          >
-            <Download /> Export
-          </Button>
           <Link href="/after-sales-service/service-contracts/add" className={buttonVariants()}><Plus /> New contract</Link>
         </div>
       </div>

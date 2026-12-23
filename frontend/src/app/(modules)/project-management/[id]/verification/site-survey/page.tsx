@@ -4,18 +4,17 @@ import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-    Camera,
-    Clipboard,
-    Save,
-    MapPin,
-    ArrowLeft,
-    ChevronDown,
-    Plus,
-    Trash2,
-    Calendar,
-    User,
-    CheckCircle2,
-    Loader2
+  Camera,
+  Clipboard,
+  Save,
+  MapPin,
+  ArrowLeft,
+  Plus,
+  Trash2,
+  Calendar,
+  User,
+  CheckCircle2,
+  Loader2,
 } from 'lucide-react';
 import { AttachmentsService } from '@/services/attachments.service';
 import { apiErrorMessage, pmSiteSurvey, type SiteSurveyRecord } from '@/services/pm-execution.service';

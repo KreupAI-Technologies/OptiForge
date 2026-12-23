@@ -15,17 +15,8 @@ import {
   CheckSquare,
   Link2,
   ClipboardCheck,
-  Calendar,
-  Users,
-  FileText,
   Download,
   GitBranch,
-  Save,
-  CheckCircle,
-  AlertCircle,
-  Clock,
-  Eye,
-  Trash2,
 } from 'lucide-react'
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 

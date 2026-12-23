@@ -15,11 +15,10 @@ import {
   Clock,
   DollarSign,
   TrendingUp,
-  Calendar,
   Truck,
   AlertCircle,
   Loader2,
-  RefreshCw
+  RefreshCw,
 } from 'lucide-react';
 import { routeService, Route as ServiceRoute, Trip, CreateRouteDto } from '@/services/route.service';
 import { toast } from '@/hooks/use-toast';

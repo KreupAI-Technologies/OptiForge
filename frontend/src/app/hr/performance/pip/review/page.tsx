@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { PerformanceManagementService } from '@/services/performance-management.service';
-import { CheckCircle, AlertTriangle, FileText, XCircle, Clock } from 'lucide-react';
+import { CheckCircle, XCircle, Clock } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 
 interface PIPReview {

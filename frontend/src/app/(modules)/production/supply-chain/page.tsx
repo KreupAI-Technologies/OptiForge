@@ -3,21 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import React, { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Globe,
-  Shield,
-  Clock,
-  Brain,
-  Settings,
-  Download,
-  RefreshCw,
-  MapPin,
-  Truck,
-  Package,
-  AlertTriangle,
-  TrendingUp,
-  Link,
-} from 'lucide-react';
+import { Globe, Shield, Clock, Brain, Settings, RefreshCw, MapPin, Truck, Package, AlertTriangle, Link } from 'lucide-react';
 import { SupplyChainMap } from '@/components/industry4/SupplyChainMap';
 import { leadTimeOrders, supplyFlow, type InboundSupplier, type OutboundShipment } from '@/components/industry4/supply-chain-insights';
 import { procurementPagesService } from '@/services/procurement-pages.service';
@@ -30,7 +16,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
-import { exportToCsv } from '@/lib/export';
 import { NoticeBar, useActionRunner, useApiList } from '@/components/production/advanced/shared';
 import { toReorderSuggestions, toVendors } from '@/components/production/advanced/industry4-mappers';
 
@@ -270,17 +255,6 @@ export default function SupplyChainPage() {
     );
   };
 
-  const handleExport = () =>
-    exportToCsv('supply-chain-risks', risks.map((r) => ({
-      risk: r.riskName,
-      category: r.category,
-      level: r.riskLevel,
-      score: r.overallRiskScore,
-      supplier: r.supplierName,
-      sourcing: r.sourceType,
-      status: r.status,
-      reviewDate: r.reviewDate,
-    })));
 
   const renderContent = () => {
     switch (currentView) {
@@ -438,10 +412,6 @@ export default function SupplyChainPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" onClick={handleExport}>
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
 
           <Button variant="outline" size="sm" onClick={() => router.push('/production/resilience')} aria-label="Resilience planning">
             <Settings className="w-4 h-4" />

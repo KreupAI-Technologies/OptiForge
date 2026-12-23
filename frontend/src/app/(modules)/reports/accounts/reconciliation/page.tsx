@@ -6,12 +6,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Download } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
-import { exportReport } from '@/lib/report-export';
 
 /**
  * Bank reconciliation position per bank account, from the live dataset
@@ -115,20 +112,6 @@ export default function BankReconciliationReport() {
               ))}
             </select>
           )}
-          <Button
-            variant="outline"
-            disabled={!account}
-            onClick={() =>
-              account &&
-              exportReport(`Bank Reconciliation - ${account.name}`, {
-                ...account,
-                unmatched: undefined,
-              })
-            }
-          >
-            <Download className="mr-2 h-4 w-4" />
-            Export
-          </Button>
         </div>
       </div>
 

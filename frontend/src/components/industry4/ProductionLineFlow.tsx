@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, ArrowRight, CheckCircle, AlertTriangle, XCircle, Package, Truck, Cog, ClipboardCheck } from 'lucide-react';
+import { Box, ArrowRight, CheckCircle, XCircle, Package, Truck, Cog, ClipboardCheck } from 'lucide-react';
 
 // ============================================================================
 // Types

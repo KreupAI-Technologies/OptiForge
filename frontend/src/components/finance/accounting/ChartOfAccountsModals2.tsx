@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { X, Download, Copy, Archive, Eye, Search, Filter, BarChart3, TrendingUp, FileText, AlertTriangle } from 'lucide-react';
+import { X, Download } from 'lucide-react';
 
 // 6. Export Chart of Accounts Modal (Emerald)
 export function ExportChartModal({ isOpen, onClose, onExport }: any) {

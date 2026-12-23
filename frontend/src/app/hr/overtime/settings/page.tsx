@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Settings, DollarSign, Clock, Users, Calendar, CheckCircle, AlertCircle, Save, Edit, Plus, Trash2, X } from 'lucide-react';
+import { DollarSign, Clock, Users, Calendar, CheckCircle, AlertCircle, Save, Edit, Plus, Trash2, X } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge from '@/components/StatusBadge';
 import { AddOTRateModal } from '@/components/hr/AddOTRateModal';
@@ -824,7 +824,7 @@ export default function OTSettingsPage() {
 
       {/* Success Message */}
       {!isEditMode && (
-        <div className="bg-green-50 border-l-4 border-green-500 rounded-lg p-3">
+        <div className="bg-green-50 border border-green-200 rounded-lg p-3">
           <div className="flex items-center gap-3">
             <CheckCircle className="w-4 h-4 text-green-600" />
             <div>

@@ -151,6 +151,9 @@
   font-variant-numeric: tabular-nums;
   background: #fff;
 }
+:where(.of-table > thead > tr > th, .of-table > tbody > tr > th) {
+  text-align: left;
+}
 .of-table > thead {
   background: theme('colors.gray.50');
 }
@@ -194,6 +197,26 @@
   padding: 20px 12px;
   text-align: center;
   color: theme('colors.gray.500');
+}
+/* Buttons in rows: no box, so a column of them reads as text, not as a wall of buttons. */
+.of-table td .of-btn-outline {
+  height: 24px;
+  padding: 0 6px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 13px;
+}
+.of-table td .of-btn-outline:hover:not(:disabled) {
+  background: theme('colors.gray.200');
+}
+.of-table td .of-btn-solid {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+/* The frame names the page only where the page has no heading of its own. */
+.of-page:has(.of-page-body h1) .of-page-title {
+  display: none;
 }
 .of-head {
   display: inline-flex;

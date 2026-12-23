@@ -4,10 +4,17 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Box, Plus, Search, Edit2, Trash2, CheckCircle2,
-  XCircle, Layers, Ruler, DollarSign, Image, Package
+  Box,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  CheckCircle2,
+  XCircle,
+  Ruler,
+  DollarSign,
 } from 'lucide-react';
-import { manufacturingMastersService, CabinetType as BackendCabinetType } from '@/services/manufacturing-masters.service';
+import { manufacturingMastersService } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
 

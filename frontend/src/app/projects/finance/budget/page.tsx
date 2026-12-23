@@ -2,7 +2,7 @@
 
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState, useMemo } from 'react';
-import { DollarSign, Search, Filter, PlusCircle, Download, TrendingUp, TrendingDown, AlertCircle, CheckCircle, Package, Users, Clock, Wrench } from 'lucide-react';
+import { DollarSign, TrendingUp, TrendingDown, AlertCircle, CheckCircle, Package, Users, Clock, Wrench } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 
 interface BudgetItem {

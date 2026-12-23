@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, Calendar, Clock, Users, TrendingUp, Download, ChevronDown, ChevronRight } from 'lucide-react';
+import { Search, Filter, Calendar, Clock, Users, Download, ChevronDown, ChevronRight } from 'lucide-react';
 import { TimesheetService } from '@/services/timesheet.service';
 import { exportToCsv } from '@/lib/export';
 

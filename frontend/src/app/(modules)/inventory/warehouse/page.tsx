@@ -13,9 +13,7 @@ import {
   MapPin,
   Package,
   TrendingUp,
-  ChevronLeft,
-  ChevronRight,
-  Plus
+  Plus,
 } from 'lucide-react'
 import {
   CreateWarehouseModal,

@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, CreditCard, Calendar, DollarSign, CheckCircle, XCircle, Clock, Download, ChevronLeft, ChevronRight, AlertCircle, Building, FileText, RefreshCw, Loader2 } from 'lucide-react';
+import { Plus, Search, Eye, CreditCard, Calendar, CheckCircle, XCircle, Clock, AlertCircle, FileText, RefreshCw } from 'lucide-react';
 import { PaymentService, Payment as ServicePayment, PaymentStatus, PaymentMethod as ServicePaymentMethod, PaymentType } from '@/services/payment.service';
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface Payment {
   id: string;
@@ -207,46 +206,6 @@ export default function PaymentsPage() {
     failed: payments.filter((p) => p.status === 'failed').length,
   };
 
-  // Client-side CSV export of the currently-filtered payments.
-  const handleExport = () => {
-    const headers = [
-      'Payment Number',
-      'Invoice',
-      'Customer',
-      'Date',
-      'Amount',
-      'Method',
-      'Transaction ID',
-      'Status',
-      'Reference',
-    ];
-    const escape = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
-    const rows = filteredPayments.map((p) =>
-      [
-        p.paymentNumber,
-        p.invoiceNumber,
-        p.customerName,
-        p.paymentDate,
-        p.amount,
-        methodLabels[p.paymentMethod],
-        p.transactionId,
-        statusLabels[p.status],
-        p.referenceNumber,
-      ]
-        .map((c) => escape(String(c ?? '')))
-        .join(',')
-    );
-    const csv = [headers.map(escape).join(','), ...rows].join('\n');
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `payments-${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
 
   // Show loading skeleton
   if (loading && payments.length === 0) {
@@ -368,14 +327,6 @@ export default function PaymentsPage() {
           <option value="failed">Failed</option>
           <option value="refunded">Refunded</option>
         </select>
-        <Button
-          variant="outline"
-          onClick={handleExport}
-          disabled={filteredPayments.length === 0}
-        >
-          <Download />
-          <span>Export</span>
-        </Button>
       </div>
 
       {/* Table */}

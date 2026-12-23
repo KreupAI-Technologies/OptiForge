@@ -13,7 +13,6 @@ import {
   Upload,
   Eye,
   Edit,
-  Copy,
   Trash2,
   Send,
   CheckCircle,
@@ -24,24 +23,16 @@ import {
   Package,
   Truck,
   DollarSign,
-  Calendar,
   Building2,
-  User,
   MoreVertical,
-  ChevronDown,
   ArrowUpDown,
   Printer,
   Mail,
   MessageSquare,
-  History,
-  TrendingUp,
-  TrendingDown,
   BarChart3,
-  RefreshCw,
-  Settings,
-  Loader2
+  Loader2,
 } from 'lucide-react'
-import { purchaseOrderService, PurchaseOrder as POServiceType, POStatus } from '@/services/purchase-order.service'
+import { purchaseOrderService, POStatus } from '@/services/purchase-order.service'
 import { exportToCsv, printCurrentView } from '@/lib/export'
 import { apiErrorMessage } from '@/services/purchase-requisition.service'
 

@@ -6,7 +6,6 @@ import React, { useState } from 'react';
 import {
   X,
   TrendingUp,
-  TrendingDown,
   DollarSign,
   PieChart,
   BarChart3,
@@ -14,11 +13,7 @@ import {
   AlertTriangle,
   FileText,
   Download,
-  Calculator,
   Eye,
-  Calendar,
-  Users,
-  Lock,
 } from 'lucide-react';
 
 interface ProjectProfitability {

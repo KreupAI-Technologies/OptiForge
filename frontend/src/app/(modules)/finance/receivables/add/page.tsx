@@ -10,8 +10,6 @@ import {
   AlertCircle,
   CheckCircle,
   DollarSign,
-  Calendar,
-  User,
   TrendingUp,
   FileCheck,
 } from 'lucide-react';

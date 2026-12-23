@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Hash, Search, Edit, CheckCircle, AlertTriangle, UserPlus, Download, X, Save, FileText, ExternalLink, Upload, Mail, User, CreditCard, Users } from 'lucide-react';
+import { Hash, Search, Edit, CheckCircle, AlertTriangle, UserPlus, Download, X, Save, FileText, ExternalLink, User, CreditCard, Users } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { HrPayrollService } from '@/services/hr-payroll.service';
 

@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Save, MapPin, AlertTriangle, CheckCircle, Info, Warehouse, Plus } from 'lucide-react';
+import { ArrowLeft, MapPin, AlertTriangle, CheckCircle, Info, Plus } from 'lucide-react';
 import { addStockItem } from '@/components/inventory/stock-item';
 import { useWarehouseOptions } from '@/components/inventory/StockPickers';
 

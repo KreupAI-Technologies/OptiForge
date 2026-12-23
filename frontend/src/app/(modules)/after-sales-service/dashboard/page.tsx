@@ -322,7 +322,7 @@ export default function AfterSalesDashboard() {
                     cy="80"
                     r="70"
                     fill="none"
-                    stroke={stats.slaCompliance >= 90 ? '#10B981' : stats.slaCompliance >= 75 ? '#F59E0B' : '#EF4444'}
+                    stroke={stats.slaCompliance >= 90 ? 'var(--chart-4)' : stats.slaCompliance >= 75 ? 'var(--chart-2)' : 'var(--chart-6)'}
                     strokeWidth="12"
                     strokeDasharray={`${(stats.slaCompliance / 100) * 440} 440`}
                     strokeLinecap="round"
@@ -716,7 +716,7 @@ export default function AfterSalesDashboard() {
                             cy="48"
                             r="40"
                             fill="none"
-                            stroke={stats.slaCompliance >= 90 ? '#10B981' : stats.slaCompliance >= 75 ? '#F59E0B' : '#EF4444'}
+                            stroke={stats.slaCompliance >= 90 ? 'var(--chart-4)' : stats.slaCompliance >= 75 ? 'var(--chart-2)' : 'var(--chart-6)'}
                             strokeWidth="8"
                             strokeDasharray={`${(stats.slaCompliance / 100) * 251} 251`}
                             strokeLinecap="round"

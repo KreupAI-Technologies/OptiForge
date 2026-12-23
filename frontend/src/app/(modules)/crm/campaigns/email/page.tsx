@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Mail, Plus, Send, Eye, Users, TrendingUp, Target, Calendar, Search, Filter, Edit, Copy, Trash2, Play, Pause } from 'lucide-react';
+import { Mail, Send, Eye, Users, Target, Calendar, Search, Edit, Copy, Trash2, Play } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
 import { crmService, asArray } from '@/services/crm.service';
 import { toast } from '@/hooks/use-toast';

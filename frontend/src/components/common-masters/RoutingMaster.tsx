@@ -3,10 +3,20 @@
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  GitBranch, Plus, Search, Edit2, Trash2, Copy,
-  Factory, Clock, Settings, AlertCircle, CheckCircle2,
-  Users, Wrench, DollarSign, TrendingUp, ArrowRight,
-  ArrowDown, Layers, FileText, Calendar
+  GitBranch,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  Copy,
+  Clock,
+  AlertCircle,
+  CheckCircle2,
+  DollarSign,
+  ArrowRight,
+  ArrowDown,
+  Layers,
+  FileText,
 } from 'lucide-react';
 import { ItemOptions } from '@/components/ui/MasterOptions';
 import { manufacturingMastersService, Routing as BackendRouting, RoutingStep as BackendRoutingStep } from '../../services/manufacturing-masters.service';

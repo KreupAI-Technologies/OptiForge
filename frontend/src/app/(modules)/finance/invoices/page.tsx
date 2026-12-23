@@ -5,9 +5,8 @@ import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Download, FileText, Calendar, DollarSign, TrendingUp, AlertCircle, CheckCircle, Clock, ChevronLeft, ChevronRight, Send, RefreshCw, Loader2 } from 'lucide-react';
+import { Plus, Search, Eye, Edit, FileText, Calendar, AlertCircle, CheckCircle, Clock, Send, RefreshCw, Loader2 } from 'lucide-react';
 import { InvoiceService, Invoice as ServiceInvoice, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface Invoice {
   id: string;
@@ -190,37 +189,6 @@ export default function InvoicesPage() {
     }
   };
 
-  // Client-side CSV export of the currently filtered invoices
-  const handleExport = () => {
-    const headers = ['Invoice Number', 'Customer', 'Customer ID', 'Invoice Date', 'Due Date', 'Amount', 'Tax', 'Total', 'Paid', 'Balance', 'Status'];
-    const rows = filteredInvoices.map((inv) => [
-      inv.invoiceNumber,
-      inv.customerName,
-      inv.customerId,
-      inv.invoiceDate,
-      inv.dueDate,
-      inv.amount,
-      inv.taxAmount,
-      inv.totalAmount,
-      inv.paidAmount,
-      inv.totalAmount - inv.paidAmount,
-      statusLabels[inv.status],
-    ]);
-    const escape = (v: string | number) => {
-      const s = String(v ?? '');
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    const csv = [headers, ...rows].map((r) => r.map(escape).join(',')).join('\n');
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `invoices-${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
 
   const filteredInvoices = invoices.filter((inv) => {
     const matchesSearch =
@@ -358,13 +326,6 @@ export default function InvoicesPage() {
           <option value="overdue">Overdue</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <Button
-          variant="outline"
-          onClick={handleExport}
-        >
-          <Download />
-          <span>Export</span>
-        </Button>
       </div>
 
       {/* Table */}

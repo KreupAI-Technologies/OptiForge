@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { List, Users, Mail, Phone, Filter as FilterIcon, TrendingUp, Target, Calendar, Search, Plus, Edit, Trash2, Eye, Download, Upload, CheckCircle, XCircle, Clock, BarChart3, Send, UserPlus, Copy, Archive } from 'lucide-react';
+import { List, Users, Mail, Phone, TrendingUp, Target, Calendar, Search, Edit, Trash2, Eye, Download, XCircle, Send, UserPlus, Copy } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 import { exportToCsv } from '@/lib/export';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';

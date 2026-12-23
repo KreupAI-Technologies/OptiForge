@@ -22,7 +22,6 @@ import {
   Clock,
   Database,
   Trash2,
-  Download,
   Upload,
 } from 'lucide-react';
 

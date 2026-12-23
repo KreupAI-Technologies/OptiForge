@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Calendar, Download, RefreshCw, BarChart3, Settings, Play, Pause, Zap, AlertCircle } from 'lucide-react';
+import { Calendar, RefreshCw, BarChart3, Settings, Play, Pause, Zap, AlertCircle } from 'lucide-react';
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
-import { exportToCsv } from '@/lib/export';
 import {
   LoadState,
   NoticeBar,
@@ -65,18 +64,6 @@ export default function FiniteScheduling() {
     );
   };
 
-  const handleExportSchedule = () =>
-    exportToCsv(`finite-schedule-${new Date().toISOString().slice(0, 10)}`, openOrders, [
-      { key: 'workOrderNumber', label: 'Work order' },
-      { key: 'itemName', label: 'Product' },
-      { key: 'workCenterName', label: 'Work centre' },
-      { key: 'status', label: 'Status' },
-      { key: 'priority', label: 'Priority' },
-      { key: 'plannedQuantity', label: 'Planned qty' },
-      { key: 'producedQuantity', label: 'Produced qty' },
-      { key: 'plannedStartDate', label: 'Planned start' },
-      { key: 'plannedEndDate', label: 'Planned end' },
-    ]);
 
   const handleStartJob = (wo: any) => {
     if (wo.status === 'On Hold') {
@@ -118,9 +105,6 @@ export default function FiniteScheduling() {
             </Button>
             <Button variant="ghost" onClick={() => router.push('/production/scheduling/gantt')}>
               <BarChart3 /> Gantt
-            </Button>
-            <Button variant="ghost" onClick={handleExportSchedule}>
-              <Download /> Export
             </Button>
             <Button variant="ghost" onClick={() => router.push('/production/settings/work-centers')} aria-label="Work centre settings">
               <Settings />

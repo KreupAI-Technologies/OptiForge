@@ -7,15 +7,10 @@ import { estimationBOQService } from '@/services/estimation-boq.service';
 import {
   ArrowLeft,
   Save,
-  FileText,
   Building2,
-  User,
-  Calendar,
   Package,
   Plus,
   Trash2,
-  IndianRupee,
-  Hash,
   AlertCircle,
   Copy,
 } from 'lucide-react';

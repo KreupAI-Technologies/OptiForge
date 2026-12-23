@@ -1,24 +1,10 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
-import {
-  CheckCircle,
-  TruckIcon,
-  Calendar,
-  User,
-  Package,
-  Download,
-  Search,
-  Filter,
-  Eye,
-  BarChart3,
-  AlertCircle
-} from 'lucide-react';
+import { CheckCircle, TruckIcon, Calendar, User, Package, Search, Eye, BarChart3, AlertCircle } from 'lucide-react';
 import { stockTransferService } from '@/services/stock-transfer.service';
-import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
 
 interface CompletedTransfer {
@@ -132,12 +118,6 @@ export default function CompletedTransfersPage() {
             <span>Completed Transfers</span>
           </h1>
           <p className="text-gray-600 mt-1">View history of completed stock transfers</p>
-        </div>
-        <div className="flex items-center space-x-3">
-          <Button variant="outline" onClick={() => exportToCsv('completed-transfers', filteredTransfers)}>
-            <Download />
-            <span>Export</span>
-          </Button>
         </div>
       </div>
 

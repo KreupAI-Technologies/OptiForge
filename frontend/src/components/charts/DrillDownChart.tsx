@@ -6,13 +6,10 @@ import { percentText } from '@/lib/date-text';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   ChevronRight,
-  ChevronLeft,
   Home,
   ArrowLeft,
   Table,
   X,
-  Download,
-  Filter,
 } from 'lucide-react';
 
 // Types

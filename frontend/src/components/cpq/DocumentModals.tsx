@@ -15,16 +15,10 @@ import {
   Mail,
   Building2,
   Calendar,
-  DollarSign,
   Package,
-  CheckCircle
+  CheckCircle,
 } from 'lucide-react'
-import type {
-  DocumentTemplate,
-  GeneratedDocument,
-  DocumentType,
-  TemplateField
-} from './DocumentGenerator'
+import type { DocumentTemplate, GeneratedDocument, DocumentType } from './DocumentGenerator'
 
 interface CreateTemplateModalProps {
   isOpen: boolean

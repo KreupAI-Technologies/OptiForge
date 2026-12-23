@@ -10,21 +10,13 @@ import { useState, useRef, useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import {
   ArrowLeft,
   Upload,
-  Clock,
-  Trash2,
-  Eye,
-  Download,
   Camera,
   FileImage,
-  CheckCircle,
-  Calendar,
-  Image as ImageIcon
+  Image as ImageIcon,
 } from 'lucide-react';
 import { openUrl } from '@/lib/safe-url';
 

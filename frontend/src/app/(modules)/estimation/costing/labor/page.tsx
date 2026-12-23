@@ -4,22 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  Users,
-  TrendingUp,
-  Clock,
-  DollarSign,
-  ArrowLeft,
-  Search,
-  Filter,
-  Download,
-  Wrench,
-  Activity,
-  Award,
-  AlertCircle
-} from 'lucide-react'
+import { Users, TrendingUp, DollarSign, ArrowLeft, Search, Filter, Wrench, Activity, Award, AlertCircle } from 'lucide-react';
 import { estimationLaborCostService } from '@/services/estimation-labor-cost.service'
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface LaborRate {
   id: string
@@ -116,31 +102,6 @@ export default function LaborCostingPage() {
     )
   })
 
-  const handleExport = () => {
-    const headers = ['Skill Code', 'Skill Name', 'Department', 'Category', 'Standard Rate', 'Actual Rate', 'Overtime Rate', 'Efficiency', 'Utilization', 'Status']
-    const rows = filteredLaborRates.map((l) => [
-      l.skillCode,
-      l.skillName,
-      l.department,
-      l.category,
-      l.standardRate,
-      l.actualRate,
-      l.overtimeRate,
-      l.efficiency,
-      l.utilization,
-      l.status,
-    ])
-    const csv = [headers, ...rows]
-      .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n')
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'labor-rates.csv'
-    link.click()
-    URL.revokeObjectURL(url)
-  }
 
   // Aggregate department stats from the fetched labor rates.
   const departmentStats: DepartmentStats[] = (() => {
@@ -233,12 +194,6 @@ export default function LaborCostingPage() {
           >
             <Filter />
             Filter
-          </Button>
-          <Button
-            onClick={handleExport}
-          >
-            <Download />
-            Export
           </Button>
         </div>
       </div>

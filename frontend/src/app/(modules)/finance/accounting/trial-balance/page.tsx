@@ -6,10 +6,24 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { FinanceService } from '@/services/finance.service';
 import {
-  Calendar, Download, Printer, Filter, ChevronDown, ChevronRight,
-  CheckCircle, AlertCircle, BarChart3, Building, CreditCard, TrendingUp,
-  DollarSign, ShoppingBag, ArrowUpCircle, ArrowDownCircle, FileText,
-  Eye, XCircle, RefreshCw
+  Calendar,
+  Download,
+  Printer,
+  Filter,
+  ChevronDown,
+  ChevronRight,
+  CheckCircle,
+  AlertCircle,
+  Building,
+  CreditCard,
+  TrendingUp,
+  DollarSign,
+  ShoppingBag,
+  ArrowUpCircle,
+  ArrowDownCircle,
+  FileText,
+  Eye,
+  RefreshCw,
 } from 'lucide-react';
 import { exportToCsv, printCurrentView } from '@/lib/export';
 import { lookup } from '@/lib/lookup';

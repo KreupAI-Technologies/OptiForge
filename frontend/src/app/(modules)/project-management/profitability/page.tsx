@@ -14,18 +14,12 @@ import {
   PieChart,
   BarChart3,
   ArrowUpRight,
-  ArrowDownRight,
-  Calendar,
   Download,
-  Filter,
   Eye,
   Target,
   Calculator,
   AlertTriangle,
   FileText,
-  Lock,
-  Users,
-  Plus,
 } from 'lucide-react';
 import {
   ProfitabilityDetailsModal,

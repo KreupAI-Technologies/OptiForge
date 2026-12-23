@@ -3,7 +3,7 @@
 import { buttonVariants } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Package, Truck, CheckCircle, Clock, MapPin, ChevronRight, Search, Filter, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Package, Truck, CheckCircle, Clock, ChevronRight, Search, Filter, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { PortalService } from '@/services/portal.service';
 

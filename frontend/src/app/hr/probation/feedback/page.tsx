@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { MessageSquare, Star, ThumbsUp, AlertCircle, TrendingUp, Users, Plus, X, Send } from 'lucide-react';
+import { MessageSquare, Star, ThumbsUp, AlertCircle, Plus, X, Send } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { HrProbationService, type FeedbackCategories, type Probationer, type ProbationFeedbackRow, type ProbationRecommendation } from '@/services/hr-probation.service';
 

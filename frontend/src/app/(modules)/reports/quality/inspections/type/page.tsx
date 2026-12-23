@@ -66,12 +66,6 @@ function InspectionByTypeContent() {
         <ReportDetailPage
             title={`Inspections - ${type}`}
             description={`Detailed inspection records for ${type}`}
-            breadcrumbs={[
-                { label: 'Reports', href: '/reports' },
-                { label: 'Quality', href: '/reports' },
-                { label: 'Inspections', href: '/reports/quality/inspections' },
-                { label: type }
-            ]}
         >
             <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                 <div className="overflow-x-auto">

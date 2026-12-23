@@ -105,6 +105,8 @@ export function normalise(url: string, consts: Record<string, string> = {}): str
     else u = u.replace(/^\$\{[^}]*(?:API|BASE|api|base|Url|URL)[^}]*\}/, '');
   }
   if (!u.startsWith('/')) return null;
+  // The app's own files in public/fonts, not an API call.
+  if (u.startsWith('/fonts/')) return null;
   u = u.split('?')[0];
   // `${qs}` glued onto the last segment is a query string, not a path.
   u = u.replace(/([^/])\$\{[^}]*\}$/, '$1');

@@ -16,7 +16,6 @@ import {
   MoreVertical,
   Briefcase,
   Calendar,
-  UserCheck,
   UserX,
   AlertCircle,
   Loader2,

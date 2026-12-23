@@ -6,7 +6,6 @@ import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Search,
-  Filter,
   AlertTriangle,
   AlertCircle,
   CheckCircle2,
@@ -181,9 +180,9 @@ export default function CertificationsPage() {
       else compliant += 1;
     });
     return [
-      { name: 'Compliant', value: compliant, color: '#22c55e' },
-      { name: 'Non-Compliant', value: nonCompliant, color: '#ef4444' },
-      { name: 'Expiring Soon', value: expiring, color: '#f59e0b' },
+      { name: 'Compliant', value: compliant, color: 'var(--chart-4)' },
+      { name: 'Non-Compliant', value: nonCompliant, color: 'var(--chart-6)' },
+      { name: 'Expiring Soon', value: expiring, color: 'var(--chart-2)' },
     ];
   }, [certifications]);
 

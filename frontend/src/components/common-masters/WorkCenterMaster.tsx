@@ -4,10 +4,22 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Cpu, Plus, Search, Filter, Edit2, Trash2, MoreVertical,
-  Factory, Gauge, Clock, Users, Wrench, Zap, Activity,
-  TrendingUp, AlertTriangle, CheckCircle2, XCircle, AlertCircle,
-  Calendar, DollarSign, Package, Settings, Shield, BarChart2
+  Cpu,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  Factory,
+  Gauge,
+  Clock,
+  Users,
+  Wrench,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Package,
+  Shield,
 } from 'lucide-react';
 import { manufacturingMastersService, WorkCenter as BackendWorkCenter } from '../../services/manufacturing-masters.service';
 import { lookup } from '@/lib/lookup';

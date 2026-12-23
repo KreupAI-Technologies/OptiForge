@@ -20,8 +20,6 @@ import {
   Volume2,
   VolumeX,
   X,
-  ExternalLink,
-  Filter,
 } from 'lucide-react';
 import { useNotifications, Notification, NotificationCategory } from '@/context/NotificationContext';
 
@@ -123,7 +121,7 @@ function NotificationItem({ notification, onMarkAsRead, onArchive, onDelete, onC
   return (
     <div
       className={`group relative p-3 border-b border-gray-100 hover:bg-gray-50 ${notification.status === 'unread' ? 'bg-blue-50/50' : ''}
-        ${isEscalated ? 'animate-pulse bg-red-50 border-l-4 border-l-red-500' : ''}
+        ${isEscalated ? 'animate-pulse bg-red-50 border border-red-200' : ''}
       `}
     >
       {/* Priority indicator */}

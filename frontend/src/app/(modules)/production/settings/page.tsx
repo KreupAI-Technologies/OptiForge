@@ -5,9 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
-  Settings,
   Factory,
-  Users,
   Clock,
   GitBranch,
   Cog,

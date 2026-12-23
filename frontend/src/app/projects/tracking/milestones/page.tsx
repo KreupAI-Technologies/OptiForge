@@ -3,8 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
-import { Flag, Search, Filter, PlusCircle, Download, CalendarDays, Link2, TrendingUp, AlertTriangle, CheckCircle2, Clock, Target, Users, AlertCircle } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { Flag, Search, Filter, PlusCircle, CalendarDays, Link2, TrendingUp, AlertTriangle, CheckCircle2, Clock, Target, Users, AlertCircle } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { pmPlanningService, apiError, type ProjectOption } from '@/services/pm-planning.service';
 import { Shell } from '@/components/sales/DialogShell';
@@ -257,10 +256,6 @@ export default function MilestonesPage() {
               <Filter className="h-4 w-4" />
               Filter
             </button>
-            <Button variant="outline" onClick={() => exportToCsv('milestones', filtered)}>
-              <Download />
-              Export
-            </Button>
             <Button onClick={openAdd}>
               <PlusCircle />
               Add Milestone

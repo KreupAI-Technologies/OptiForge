@@ -3,10 +3,8 @@
 import { DataGrid } from '@/components/data-grid';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Download, Factory, Loader2, AlertCircle } from 'lucide-react';
+import { Factory, Loader2, AlertCircle } from 'lucide-react';
 import { fetchReportRows } from '@/services/reports-management.service';
-import { exportReport } from '@/lib/report-export';
 
 interface WorkOrderRow {
   woNumber?: string;
@@ -50,10 +48,6 @@ export default function ActiveWorkOrdersReport() {
           <h1 className="text-xl font-semibold mb-2">Active Work Orders</h1>
           <p className="text-gray-600">Work orders currently in progress</p>
         </div>
-        <Button variant="outline" onClick={() => exportReport('Active Work Orders', rows)}>
-          <Download className="mr-2 h-4 w-4" />
-          Export
-        </Button>
       </div>
 
       {error && (

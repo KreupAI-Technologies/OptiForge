@@ -4,26 +4,21 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
   Lightbulb,
-  Package,
   Calendar,
   Wrench,
-  TrendingUp,
   DollarSign,
   Clock,
   CheckCircle,
   XCircle,
-  ChevronRight,
   Sparkles,
   Zap,
   ShoppingCart,
-  Users,
   Target,
   ArrowRight,
   ThumbsUp,
   ThumbsDown,
   RefreshCw,
   Filter,
-  BarChart3,
 } from 'lucide-react';
 
 // ============================================================================

@@ -4,8 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Download, RefreshCw, Search, Undo2 } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { ArrowLeft, RefreshCw, Search, Undo2 } from 'lucide-react';
 import { Invoice, InvoiceService, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
 
 const money = (n: number, currency = 'INR') =>
@@ -78,21 +77,6 @@ export default function CreditNotesPage() {
   const posted = notes.filter((n) => n.isPosted);
   const open = notes.filter((n) => !n.isPosted && n.status !== InvoiceStatus.CANCELLED && n.status !== InvoiceStatus.VOID);
 
-  const exportRows = () =>
-    exportToCsv(
-      `credit-notes-${new Date().toISOString().slice(0, 10)}`,
-      visible.map((n) => ({
-        creditNote: n.invoiceNumber,
-        date: day(n.invoiceDate),
-        customer: n.partyName,
-        against: n.reference ?? '',
-        status: n.statusLabel,
-        posted: n.isPosted ? 'Yes' : 'No',
-        amount: n.totalAmount,
-        currency: n.currency,
-        notes: n.notes ?? '',
-      })),
-    );
 
   return (
     <div className="p-3 space-y-3">
@@ -109,14 +93,6 @@ export default function CreditNotesPage() {
         <div className="flex gap-2">
           <Button variant="outline" type="button" onClick={load}>
             <RefreshCw /> Refresh
-          </Button>
-          <Button
-            variant="outline"
-            type="button"
-            onClick={exportRows}
-            disabled={!visible.length}
-          >
-            <Download /> Export
           </Button>
           <Link href="/sales/returns" className={buttonVariants()}>
             <Undo2 /> Sales returns

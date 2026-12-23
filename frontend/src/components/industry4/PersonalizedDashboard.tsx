@@ -1,7 +1,7 @@
 'use client';
 
 import { percentOf } from '@/lib/date-text';
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import type { DashboardFigures } from './dashboard-figures';
 import {
   GripVertical,
@@ -22,11 +22,8 @@ import {
   AlertTriangle,
   Clock,
   Target,
-  TrendingUp,
   Gauge,
   CheckCircle,
-  Calendar,
-  Users,
   Wrench,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -138,7 +135,7 @@ function WidgetContent({ type }: { type: string }) {
             <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" strokeWidth="8" />
               <circle
-                cx="50" cy="50" r="40" fill="none" stroke="#22c55e" strokeWidth="8"
+                cx="50" cy="50" r="40" fill="none" stroke="var(--chart-4)" strokeWidth="8"
                 strokeDasharray={`${Math.min(100, Math.max(0, v)) * 2.51} 251`} strokeLinecap="round"
               />
             </svg>

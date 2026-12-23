@@ -20,8 +20,6 @@ import { Shell } from '@/components/sales/DialogShell';
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
-  AlertTriangle,
   Package,
   Search,
   Loader2,

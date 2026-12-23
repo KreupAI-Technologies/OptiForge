@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { PageToolbar, ConfirmDialog } from '@/components/ui';
+import { ConfirmDialog } from '@/components/ui';
 import { TaskBoard } from '@/components/crm';
 import type { Task as CRMTask } from '@/components/crm';
 import { TaskModal, type Task as ModalTask } from '@/components/modals';

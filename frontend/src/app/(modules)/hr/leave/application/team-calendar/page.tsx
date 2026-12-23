@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import { Calendar, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Filter } from 'lucide-react';
 import { LeaveService, leaveStatusKey } from '@/services/leave.service';
 
 const capitalizeStatus = (s: any): TeamLeave['status'] =>

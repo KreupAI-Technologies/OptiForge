@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Key, User, Calendar, AlertCircle, CheckCircle } from 'lucide-react';
+import { Key, Calendar, AlertCircle, CheckCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 function parseAccessZones(raw: unknown): string[] {

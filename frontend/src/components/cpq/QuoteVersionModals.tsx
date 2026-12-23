@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
-import { X, GitBranch, TrendingUp, TrendingDown, FileText, AlertCircle, Eye, Copy, Clock } from 'lucide-react'
+import { X, GitBranch, TrendingUp, TrendingDown, FileText, Copy, Clock } from 'lucide-react'
 import { useState } from 'react'
 
 const money = (n: number, currency = 'INR') =>

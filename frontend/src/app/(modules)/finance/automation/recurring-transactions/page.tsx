@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { RefreshCw, Calendar, CheckCircle, Clock, FileText, DollarSign, TrendingUp } from 'lucide-react'
+import { RefreshCw, Calendar, CheckCircle, Clock, DollarSign } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 
 interface RecurringTransaction {

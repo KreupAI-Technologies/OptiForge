@@ -3,8 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Filter, X, Clock, Calendar, AlertCircle } from 'lucide-react';
-import { StatusBadge } from '@/components/ui/StatusBadge';
+import { ChevronLeft, ChevronRight, Filter, X, Clock, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 
 interface TeamLeave {

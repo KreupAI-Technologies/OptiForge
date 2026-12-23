@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Users, Search, Plus, Download, Filter, MoreVertical, UserX, Mail, RotateCcw, Eye } from 'lucide-react';
+import { Search, Download, UserX, RotateCcw, Eye } from 'lucide-react';
 import { UserManagementService, UserStatus } from '@/services/user-management.service';
 import { exportReport } from '@/lib/report-export';
 

@@ -462,19 +462,19 @@ export default function Page() {
       <div className="mt-3 bg-white border border-gray-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-gray-900 mb-2">Card Levels & Limits</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <div className="p-3 bg-gray-50 border-l-4 border-gray-600 rounded-lg">
+          <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg">
             <h4 className="font-semibold text-gray-900 mb-2">Silver Card</h4>
             <p className="text-sm text-gray-700">Credit Limit: ₹1,00,000 - ₹1,50,000</p>
             <p className="text-xs text-gray-600 mt-2">For Managers and Senior Staff</p>
             <p className="text-xs text-gray-600">Eligible: Employees with 2+ years tenure</p>
           </div>
-          <div className="p-3 bg-yellow-50 border-l-4 border-yellow-600 rounded-lg">
+          <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
             <h4 className="font-semibold text-gray-900 mb-2">Gold Card</h4>
             <p className="text-sm text-gray-700">Credit Limit: ₹2,00,000 - ₹2,50,000</p>
             <p className="text-xs text-gray-600 mt-2">For Department Heads</p>
             <p className="text-xs text-gray-600">Eligible: Senior managers with frequent travel</p>
           </div>
-          <div className="p-3 bg-purple-50 border-l-4 border-purple-600 rounded-lg">
+          <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
             <h4 className="font-semibold text-gray-900 mb-2">Platinum Card</h4>
             <p className="text-sm text-gray-700">Credit Limit: ₹3,00,000 - ₹5,00,000</p>
             <p className="text-xs text-gray-600 mt-2">For Directors and C-Level Executives</p>

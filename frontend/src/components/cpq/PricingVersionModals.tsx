@@ -12,18 +12,11 @@ import {
   Trash2,
   Save,
   Tag,
-  Calendar,
-  TrendingUp,
-  TrendingDown,
   GitBranch,
-  Eye,
   Upload,
   Download,
   CheckCircle,
-  AlertCircle,
-  DollarSign,
   ArrowRight,
-  Percent
 } from 'lucide-react'
 import type {
   PricingVersion,

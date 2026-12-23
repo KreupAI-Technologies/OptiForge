@@ -38,3 +38,16 @@ export function searchPages(
     .slice(0, limit)
     .map(({ name, href, path }) => ({ name, href, path }));
 }
+
+/** Every address in the menu. */
+export function menuHrefs(items: (MenuItem | SubMenuItem)[]): string[] {
+  return items.flatMap((item) => [...(item.href?.startsWith('/') ? [item.href] : []), ...menuHrefs(item.subItems ?? [])]);
+}
+
+/** The menu address that is the page itself, or else the nearest one above it. */
+export function closestHref(hrefs: string[], pathname: string | null | undefined): string | undefined {
+  if (!pathname) return undefined;
+  return hrefs
+    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+    .reduce<string | undefined>((best, href) => (best && best.length >= href.length ? best : href), undefined);
+}

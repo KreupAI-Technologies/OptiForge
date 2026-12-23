@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { toPhases } from '@/components/project-management/pm-wiring-transforms';
@@ -18,7 +17,6 @@ import {
   MapPin,
   Calendar,
   UserPlus,
-  PlayCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -258,7 +256,7 @@ export default function Phase2Dashboard() {
         ))}
 
         {/* Decision Point Card */}
-        <Card className="border-l-4 border-l-yellow-500 bg-yellow-50/50 cursor-pointer" onClick={() => router.push('/project-management/site-readiness')}>
+        <Card className="border border-yellow-200 bg-yellow-50/50 cursor-pointer" onClick={() => router.push('/project-management/site-readiness')}>
           <CardHeader className="pb-3">
             <div className="flex justify-between items-start">
               <div>

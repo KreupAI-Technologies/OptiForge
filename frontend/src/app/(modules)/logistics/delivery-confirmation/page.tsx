@@ -9,16 +9,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import {
-    ArrowLeft,
-    ArrowRight,
-    PackageCheck,
-    CheckCircle2,
-    Camera,
-    FileText,
-    Search,
-    FolderKanban,
-    Building2,
-    Loader2,
+  ArrowRight,
+  PackageCheck,
+  CheckCircle2,
+  Camera,
+  Search,
+  FolderKanban,
+  Building2,
+  Loader2,
 } from 'lucide-react';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { LogisticsService, DeliveryCoordinationDto } from '@/services/logistics.service';
@@ -598,7 +596,7 @@ export default function DeliveryConfirmationPage() {
                         Confirm Delivery & Unloading
                     </Button>
                 ) : (
-                    <Card className="flex-1 border-l-4 border-l-green-500 bg-green-50">
+                    <Card className="flex-1 border border-green-200 bg-green-50">
                         <CardContent className="pt-3 flex items-center justify-between">
                             <div className="flex items-center gap-2 text-green-600">
                                 <CheckCircle2 className="h-4 w-4" />

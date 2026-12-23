@@ -11,7 +11,6 @@ import {
   XCircle,
   Clock,
   User,
-  DollarSign,
   Calendar,
   MessageSquare,
   Download,

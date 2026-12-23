@@ -11,11 +11,10 @@ import {
   Star,
   Phone,
   Mail,
-  MapPin,
   MoreVertical,
   FileText,
   DollarSign,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react';
 import { vendorService } from '@/services/VendorService';
 

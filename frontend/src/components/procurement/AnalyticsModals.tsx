@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, Plus, CheckCircle, Download, Calendar, BarChart3, PieChart, LineChart as LineChartIcon, Settings, Save, Mail, Clock, FileText, Eye, Filter, Target, TrendingUp, DollarSign, Users } from 'lucide-react'
+import { X, Plus, CheckCircle, Download, Calendar, BarChart3, PieChart, LineChart as LineChartIcon, Settings, Save, Clock, FileText, Target, TrendingUp, DollarSign, Users } from 'lucide-react'
 import { currentActorName } from '@/lib/current-actor';
 
 // ==================== INTERFACES ====================

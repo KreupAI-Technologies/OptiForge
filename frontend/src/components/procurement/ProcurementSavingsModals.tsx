@@ -4,13 +4,11 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
 import {
   procurementSavingsService,
   type SavingsInitiative as ApiInitiative,
 } from '@/services/procurement-savings.service';
-import { exportToCsv } from '@/lib/export';
 import type { SavingsInitiative } from './ProcurementSavings';
 
 const money = (n: number) =>
@@ -193,20 +191,6 @@ export function ComparePeriodsModal({
   );
   const change = (a: number, b: number) => (b ? `${percentText(a - b, b, 1)}%` : '—');
 
-  const exportCsv = () =>
-    exportToCsv(
-      `savings-${current.replace(' ', '-')}-vs-${previous.replace(' ', '-')}.csv`,
-      rows.map((r) => ({
-        type: r.type,
-        [`${current} savings`]: r.cur,
-        [`${current} target`]: r.curTarget,
-        [`${current} initiatives`]: r.curCount,
-        [`${previous} savings`]: r.prev,
-        [`${previous} target`]: r.prevTarget,
-        [`${previous} initiatives`]: r.prevCount,
-        change: change(r.cur, r.prev),
-      })),
-    );
 
   return (
     <ModalWrapper
@@ -216,13 +200,6 @@ export function ComparePeriodsModal({
       size="xl"
       footer={
         <div className="flex justify-end gap-2">
-          <Button
-            variant="outline"
-            onClick={exportCsv}
-            disabled={rows.length === 0}
-          >
-            <Download /> Export
-          </Button>
           <Button variant="outline" onClick={onClose}>Close</Button>
         </div>
       }

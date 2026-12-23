@@ -12,11 +12,10 @@ import {
   TrendingUp,
   TrendingDown,
   Calendar,
-  FileText,
   AlertCircle,
   Save,
   Send,
-  X
+  X,
 } from 'lucide-react';
 
 interface AdjustmentItem {

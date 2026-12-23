@@ -6,30 +6,20 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { crmService, asArray } from '@/services/crm.service';
 import {
-  DollarSign,
   Calendar,
   User,
-  MoreVertical,
   Plus,
   Search,
-  Filter,
-  TrendingUp,
-  TrendingDown,
   Clock,
   Building2,
   Phone,
   Mail,
   ChevronDown,
   ChevronUp,
-  Star,
   AlertTriangle,
   CheckCircle,
-  XCircle,
   GripVertical,
-  Sparkles,
   Target,
-  ArrowRight,
-  RefreshCw
 } from 'lucide-react';
 
 // Types
@@ -75,11 +65,11 @@ interface PipelineKanbanProps {
 
 // Default stages
 const defaultStages: Stage[] = [
-  { id: 'lead', name: 'Lead', color: '#6B7280', probability: 10, order: 1 },
-  { id: 'qualified', name: 'Qualified', color: '#3B82F6', probability: 25, order: 2 },
-  { id: 'proposal', name: 'Proposal', color: '#8B5CF6', probability: 50, order: 3 },
-  { id: 'negotiation', name: 'Negotiation', color: '#F59E0B', probability: 75, order: 4 },
-  { id: 'closing', name: 'Closing', color: '#10B981', probability: 90, order: 5 },
+  { id: 'lead', name: 'Lead', color: 'var(--chart-5)', probability: 10, order: 1 },
+  { id: 'qualified', name: 'Qualified', color: 'var(--chart-1)', probability: 25, order: 2 },
+  { id: 'proposal', name: 'Proposal', color: 'var(--chart-3)', probability: 50, order: 3 },
+  { id: 'negotiation', name: 'Negotiation', color: 'var(--chart-2)', probability: 75, order: 4 },
+  { id: 'closing', name: 'Closing', color: 'var(--chart-4)', probability: 90, order: 5 },
 ];
 
 // Map a stage id from the API record onto one of the default stage ids.

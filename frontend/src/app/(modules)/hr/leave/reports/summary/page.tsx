@@ -1,11 +1,8 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
-import { exportToCsv } from '@/lib/export';
 import React, { useState, useEffect } from 'react';
-import { Download, Filter, Calendar, Users } from 'lucide-react';
 import { LeaveService } from '@/services/leave.service';
 
 interface LeaveSummary {
@@ -131,15 +128,6 @@ export default function LeaveSummaryPage() {
                                 <option key={dept} value={dept}>{dept}</option>
                             ))}
                         </select>
-                        <Button
-                            variant="outline"
-                            type="button"
-                            onClick={() => exportToCsv('leave-summary.csv', leaveSummary)}
-                            disabled={!leaveSummary.length}
-                        >
-                            <Download />
-                            Export
-                        </Button>
                     </div>
                 </div>
 

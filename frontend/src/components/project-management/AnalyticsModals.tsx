@@ -8,22 +8,17 @@ import { useEffect, useState } from 'react';
 import { projectAnalyticsService, AnalyticsConfig } from '@/services/project-analytics.service';
 import {
   BarChart3,
-  TrendingUp,
-  TrendingDown,
   DollarSign,
   Clock,
   Target,
-  Filter,
   Download,
   Calendar,
   Users,
-  Package,
   Settings,
   Bell,
   Share2,
   Eye,
   FileText,
-  Sliders,
 } from 'lucide-react';
 
 // ============================================================

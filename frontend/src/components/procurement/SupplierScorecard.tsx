@@ -286,10 +286,10 @@ export default function SupplierScorecard() {
                   <ResponsiveContainer width="100%" height={280}>
                     <BarChart data={(data.criteria ?? []).map((c) => ({ ...c, average: c.average ?? 0 }))}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="label" stroke="#6B7280" />
-                      <YAxis domain={[0, 100]} stroke="#6B7280" />
+                      <XAxis dataKey="label" stroke="var(--chart-5)" />
+                      <YAxis domain={[0, 100]} stroke="var(--chart-5)" />
                       <Tooltip />
-                      <Bar dataKey="average" name="Average score" fill="#3B82F6" />
+                      <Bar dataKey="average" name="Average score" fill="var(--chart-1)" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -441,10 +441,10 @@ export default function SupplierScorecard() {
                         }))}
                       >
                         <PolarGrid stroke="#E5E7EB" />
-                        <PolarAngleAxis dataKey="criterion" stroke="#6B7280" />
-                        <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="#6B7280" />
-                        <Radar name={focus.vendorName} dataKey="supplier" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.3} />
-                        <Radar name="All suppliers" dataKey="average" stroke="#9CA3AF" fill="#9CA3AF" fillOpacity={0.15} />
+                        <PolarAngleAxis dataKey="criterion" stroke="var(--chart-5)" />
+                        <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="var(--chart-5)" />
+                        <Radar name={focus.vendorName} dataKey="supplier" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.3} />
+                        <Radar name="All suppliers" dataKey="average" stroke="var(--chart-5)" fill="var(--chart-5)" fillOpacity={0.15} />
                         <Legend />
                         <Tooltip />
                       </RadarChart>
@@ -470,12 +470,12 @@ export default function SupplierScorecard() {
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={data.categories}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                  <XAxis dataKey="category" stroke="#6B7280" />
-                  <YAxis domain={[0, 100]} stroke="#6B7280" />
+                  <XAxis dataKey="category" stroke="var(--chart-5)" />
+                  <YAxis domain={[0, 100]} stroke="var(--chart-5)" />
                   <Tooltip />
                   <Legend />
-                  <Bar dataKey="averageScore" name="Category average" fill="#3B82F6" />
-                  <Bar dataKey="topScore" name="Best in category" fill="#10B981" />
+                  <Bar dataKey="averageScore" name="Category average" fill="var(--chart-1)" />
+                  <Bar dataKey="topScore" name="Best in category" fill="var(--chart-4)" />
                 </BarChart>
               </ResponsiveContainer>
               <DataGrid search={false} emptyText={null}>
@@ -512,15 +512,15 @@ export default function SupplierScorecard() {
                 <ResponsiveContainer width="100%" height={320}>
                   <LineChart data={data.history}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="quarter" stroke="#6B7280" />
-                    <YAxis domain={[0, 100]} stroke="#6B7280" />
+                    <XAxis dataKey="quarter" stroke="var(--chart-5)" />
+                    <YAxis domain={[0, 100]} stroke="var(--chart-5)" />
                     <Tooltip />
                     <Legend />
                     <Line type="monotone" dataKey="overall" name="Overall" stroke="#111827" strokeWidth={2} connectNulls />
-                    <Line type="monotone" dataKey="quality" name="Quality" stroke="#10B981" connectNulls />
-                    <Line type="monotone" dataKey="delivery" name="Delivery" stroke="#3B82F6" connectNulls />
-                    <Line type="monotone" dataKey="price" name="Price" stroke="#F59E0B" connectNulls />
-                    <Line type="monotone" dataKey="responsiveness" name="Responsiveness" stroke="#8B5CF6" connectNulls />
+                    <Line type="monotone" dataKey="quality" name="Quality" stroke="var(--chart-4)" connectNulls />
+                    <Line type="monotone" dataKey="delivery" name="Delivery" stroke="var(--chart-1)" connectNulls />
+                    <Line type="monotone" dataKey="price" name="Price" stroke="var(--chart-2)" connectNulls />
+                    <Line type="monotone" dataKey="responsiveness" name="Responsiveness" stroke="var(--chart-3)" connectNulls />
                   </LineChart>
                 </ResponsiveContainer>
               )}

@@ -233,7 +233,7 @@ export default function LaserCuttingPage() {
         </div>
       ) : (
         <>
-          <Card className="border-l-4 border-l-red-500 bg-red-50 border-none">
+          <Card className="border border-red-200 bg-red-50 border-none">
             <CardContent className="pt-3 flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 text-red-600 mt-0.5" />
               <div>

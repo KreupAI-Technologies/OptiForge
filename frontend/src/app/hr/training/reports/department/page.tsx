@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { exportToCsv } from '@/lib/export';
 
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, Download, Users, Target, Award, TrendingUp, AlertCircle } from 'lucide-react';
+import { Download, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import {
   BarChart,
@@ -16,11 +16,10 @@ import {
   ResponsiveContainer,
   Legend,
   ComposedChart,
-  Line,
-  Cell
+  Cell,
 } from 'recharts';
 
-const DEPT_COLORS = ['#8b5cf6', '#f59e0b', '#ec4899', '#3b82f6', '#10b981'];
+const DEPT_COLORS = ['var(--chart-3)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-1)', 'var(--chart-4)'];
 
 interface DepartmentRecord {
   name: string;
@@ -139,7 +138,7 @@ export default function DepartmentReportsPage() {
                 <Tooltip formatter={(value: number) => formatCurrency(value)} />
                 <Legend />
                 <Bar dataKey="budget" barSize={20} fill="#e5e7eb" name="Allocated Budget" />
-                <Bar dataKey="spend" barSize={20} fill="#8b5cf6" name="Actual Spend" />
+                <Bar dataKey="spend" barSize={20} fill="var(--chart-3)" name="Actual Spend" />
               </ComposedChart>
             </ResponsiveContainer>
           </div>

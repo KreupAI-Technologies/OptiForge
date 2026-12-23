@@ -37,16 +37,16 @@ export interface CapacityFlexibilityViewProps {
 type View = 'overview' | 'resources' | 'forecast' | 'options';
 
 const STATUS_COLOR: Record<CapacityStatus, string> = {
-  underutilized: '#3b82f6',
-  optimal: '#22c55e',
-  strained: '#f59e0b',
-  overloaded: '#dc2626',
+  underutilized: 'var(--chart-1)',
+  optimal: 'var(--chart-4)',
+  strained: 'var(--chart-2)',
+  overloaded: 'var(--chart-6)',
 };
-const SURGE_COLOR: Record<SurgeLevel, string> = { moderate: '#eab308', high: '#f59e0b', critical: '#dc2626' };
+const SURGE_COLOR: Record<SurgeLevel, string> = { moderate: 'var(--chart-2)', high: 'var(--chart-2)', critical: 'var(--chart-6)' };
 const AVAILABILITY_COLOR: Record<OptionAvailability, string> = {
-  available: '#22c55e',
-  limited: '#f59e0b',
-  unavailable: '#dc2626',
+  available: 'var(--chart-4)',
+  limited: 'var(--chart-2)',
+  unavailable: 'var(--chart-6)',
 };
 const TYPE_ICON: Record<string, string> = {
   machine: '⚙️',
@@ -142,7 +142,7 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
           ) : (
             <div className="space-y-2">
               {surges.slice(0, 5).map((s) => (
-                <div key={s.id} className="rounded-lg border-l-4 bg-gray-50 p-2" style={{ borderColor: SURGE_COLOR[s.surgeLevel] }}>
+                <div key={s.id} className="rounded-lg border bg-gray-50 p-2" style={{ borderColor: SURGE_COLOR[s.surgeLevel] }}>
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-gray-800">{s.resourceName}</span>
                     <span className="rounded px-2 py-0.5 text-xs font-medium text-white" style={{ backgroundColor: SURGE_COLOR[s.surgeLevel] }}>
@@ -183,7 +183,7 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
                 <tr key={b.id} className="last:border-0">
                   <td className="font-medium text-gray-800">{b.resourceName}</td>
                   <td>{b.process}</td>
-                  <td className="capitalize" style={{ color: b.severity === 'severe' ? '#dc2626' : b.severity === 'moderate' ? '#d97706' : '#6b7280' }}>
+                  <td className="capitalize" style={{ color: b.severity === 'severe' ? 'var(--chart-6)' : b.severity === 'moderate' ? 'var(--chart-2)' : 'var(--chart-5)' }}>
                     {b.severity}
                   </td>
                   <td className="text-gray-600">{b.impact}</td>
@@ -296,7 +296,7 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
                 <div className="absolute inset-y-0 left-0 bg-blue-200" style={{ width: `${(f.capacity / scale) * 100}%` }} />
                 <div
                   className="absolute inset-y-1 left-0 rounded"
-                  style={{ width: `${(f.demand / scale) * 100}%`, backgroundColor: f.demand > f.surgeCapacity ? '#dc2626' : f.demand > f.capacity ? '#f59e0b' : '#22c55e' }}
+                  style={{ width: `${(f.demand / scale) * 100}%`, backgroundColor: f.demand > f.surgeCapacity ? 'var(--chart-6)' : f.demand > f.capacity ? 'var(--chart-2)' : 'var(--chart-4)' }}
                 />
               </div>
             </div>

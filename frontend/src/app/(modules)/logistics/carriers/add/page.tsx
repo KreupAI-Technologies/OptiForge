@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
 import { logisticsInsightsService } from '@/services/logistics-insights.service';
 import { EMPTY_CARRIER_FORM, carrierPayload, type CarrierForm } from '@/components/logistics/carrier-form';
-import { ArrowLeft, Save, X, Phone, Mail, Globe, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Save, X } from 'lucide-react';
 
 export default function AddCarrierPage() {
   const router = useRouter();

@@ -25,44 +25,23 @@ import {
   AlertCircle,
   Calendar,
   DollarSign,
-  Package,
-  Building2,
   TrendingUp,
-  BarChart3,
-  Star,
-  Award,
-  Filter,
   Search,
   Plus,
   Download,
   Upload,
   Eye,
-  Copy,
-  MessageSquare,
-  Paperclip,
-  ChevronRight,
-  ArrowUpRight,
-  Target,
   Zap,
-  Shield,
   Timer,
-  Tag,
   GitCompare,
   ThumbsUp,
   XCircle,
   RefreshCw,
-  Mail,
-  Phone,
-  Globe,
-  MapPin,
-  Briefcase,
   Settings,
   Loader2,
-  X
+  X,
 } from 'lucide-react'
 import {
-  LineChart,
-  Line,
   BarChart,
   Bar,
   PieChart as RePieChart,
@@ -74,16 +53,8 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  Radar,
   AreaChart,
   Area,
-  ScatterChart,
-  Scatter,
-  ZAxis
 } from 'recharts'
 
 // Import RFQ Modals
@@ -437,7 +408,7 @@ export default function RFQRFPManagement() {
   const pct = (v: number | null) => (v === null ? '—' : `${v}%`)
   const dayText = (v: number | null) => (v === null ? '—' : `${v} days`)
 
-  const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
+  const COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)']
 
   return (
     <div className="p-3 space-y-2 bg-gray-50 min-h-screen">
@@ -564,13 +535,13 @@ export default function RFQRFPManagement() {
                   <ResponsiveContainer width="100%" height={300}>
                     <AreaChart data={trend}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="month" stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" allowDecimals={false} />
+                      <XAxis dataKey="month" stroke="var(--chart-5)" />
+                      <YAxis stroke="var(--chart-5)" allowDecimals={false} />
                       <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
                       <Legend />
-                      <Area type="monotone" dataKey="created" stackId="1" stroke="#3B82F6" fill="#DBEAFE" name="Created" />
-                      <Area type="monotone" dataKey="awarded" stackId="2" stroke="#10B981" fill="#D1FAE5" name="Awarded" />
-                      <Area type="monotone" dataKey="cancelled" stackId="3" stroke="#EF4444" fill="#FEE2E2" name="Cancelled / expired" />
+                      <Area type="monotone" dataKey="created" stackId="1" stroke="var(--chart-1)" fill="#DBEAFE" name="Created" />
+                      <Area type="monotone" dataKey="awarded" stackId="2" stroke="var(--chart-4)" fill="#D1FAE5" name="Awarded" />
+                      <Area type="monotone" dataKey="cancelled" stackId="3" stroke="var(--chart-6)" fill="#FEE2E2" name="Cancelled / expired" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -1003,12 +974,12 @@ export default function RFQRFPManagement() {
                       <ResponsiveContainer width="100%" height={260}>
                         <BarChart data={comparison}>
                           <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                          <XAxis dataKey="vendorName" stroke="#6B7280" />
-                          <YAxis stroke="#6B7280" tickFormatter={(v) => money(Number(v))} width={90} />
+                          <XAxis dataKey="vendorName" stroke="var(--chart-5)" />
+                          <YAxis stroke="var(--chart-5)" tickFormatter={(v) => money(Number(v))} width={90} />
                           <Tooltip formatter={(v: number) => money(v)} />
                           <Bar dataKey="total" name="Quoted total">
                             {comparison.map((c) => (
-                              <Cell key={c.id} fill={c.awarded ? '#10B981' : '#3B82F6'} />
+                              <Cell key={c.id} fill={c.awarded ? 'var(--chart-4)' : 'var(--chart-1)'} />
                             ))}
                           </Bar>
                         </BarChart>
@@ -1058,13 +1029,13 @@ export default function RFQRFPManagement() {
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={suppliers}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="supplier" angle={-30} textAnchor="end" height={80} stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" allowDecimals={false} />
+                      <XAxis dataKey="supplier" angle={-30} textAnchor="end" height={80} stroke="var(--chart-5)" />
+                      <YAxis stroke="var(--chart-5)" allowDecimals={false} />
                       <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
                       <Legend />
-                      <Bar dataKey="invited" fill="#9CA3AF" name="Invited" />
-                      <Bar dataKey="quoted" fill="#3B82F6" name="Quoted" />
-                      <Bar dataKey="won" fill="#10B981" name="Won" />
+                      <Bar dataKey="invited" fill="var(--chart-5)" name="Invited" />
+                      <Bar dataKey="quoted" fill="var(--chart-1)" name="Quoted" />
+                      <Bar dataKey="won" fill="var(--chart-4)" name="Won" />
                     </BarChart>
                   </ResponsiveContainer>
                 )}

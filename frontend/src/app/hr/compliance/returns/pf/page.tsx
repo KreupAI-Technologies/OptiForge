@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
-import { FileText, Download, Upload, CheckCircle, AlertCircle, Clock, Calendar, TrendingUp } from 'lucide-react';
+import { FileText, Download, Upload, CheckCircle, AlertCircle, Clock } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { openUrl } from '@/lib/safe-url';

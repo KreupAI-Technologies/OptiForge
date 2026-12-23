@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Home, RefreshCw, ChevronDown, ChevronUp, AlertCircle, ArrowLeft } from 'lucide-react';
+import { AlertTriangle, RefreshCw, ChevronDown, ChevronUp, AlertCircle, ArrowLeft } from 'lucide-react';
 
 export default function DashboardError({
   error,

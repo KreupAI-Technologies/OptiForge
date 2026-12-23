@@ -130,7 +130,7 @@ export default function ImpactPage() {
                         <XAxis type="number" dataKey="trainingHours" name="Training hours" unit="h" />
                         <YAxis type="number" dataKey="score" name="Review score" domain={[0, 5]} />
                         <Tooltip cursor={{ strokeDasharray: '3 3' }} />
-                        <Scatter data={d.scatter} fill="#8b5cf6" />
+                        <Scatter data={d.scatter} fill="var(--chart-3)" />
                       </ScatterChart>
                     </ResponsiveContainer>
                   )}
@@ -145,7 +145,7 @@ export default function ImpactPage() {
                       <XAxis dataKey="bucket" />
                       <YAxis domain={[0, 5]} />
                       <Tooltip formatter={(v: number, _k, item) => [`${v ?? '—'} (${item?.payload?.employees ?? 0} people)`, 'Avg score']} />
-                      <Bar dataKey="avgScore" fill="#06b6d4" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="avgScore" fill="var(--chart-7)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -163,8 +163,8 @@ export default function ImpactPage() {
                     <YAxis yAxisId="count" orientation="right" allowDecimals={false} />
                     <Tooltip formatter={(v: number, k: string) => (k === 'Spend' ? money(v) : v)} />
                     <Legend />
-                    <Bar yAxisId="spend" dataKey="spend" name="Spend" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
-                    <Line yAxisId="count" type="monotone" dataKey="completions" name="Completions" stroke="#10b981" strokeWidth={2} />
+                    <Bar yAxisId="spend" dataKey="spend" name="Spend" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
+                    <Line yAxisId="count" type="monotone" dataKey="completions" name="Completions" stroke="var(--chart-4)" strokeWidth={2} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>

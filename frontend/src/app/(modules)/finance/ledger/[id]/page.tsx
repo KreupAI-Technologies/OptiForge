@@ -5,10 +5,9 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Download } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { FinanceService } from '@/services/finance.service';
-import { exportToCsv } from '@/lib/export';
 
 interface LedgerTransaction {
     id: string;
@@ -120,20 +119,6 @@ export default function AccountLedgerPage() {
                     {loadError && !isLoading && (
                         <p className="mt-1 text-sm text-red-600">{loadError}</p>
                     )}
-                </div>
-                <div className="flex gap-2">
-                    <Button
-                        variant="outline"
-                        disabled={transactions.length === 0}
-                        onClick={() =>
-                            exportToCsv(
-                                `ledger-${account.code || account.id}`,
-                                transactions as unknown as Record<string, unknown>[],
-                            )
-                        }
-                    >
-                        <Download className="mr-2 h-4 w-4" />Export
-                    </Button>
                 </div>
             </div>
 

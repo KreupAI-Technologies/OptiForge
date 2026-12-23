@@ -5,23 +5,18 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
 import {
-  TrendingUp,
   Star,
   Users,
   DollarSign,
   Target,
   Award,
   ChevronRight,
-  Filter,
-  Download,
-  RefreshCw,
   Eye,
   Edit,
   ArrowUpRight,
   ArrowDownRight,
   Minus,
   Search,
-  Calendar,
   Building2,
   Mail,
   Phone,

@@ -4,24 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  AlertCircle,
-  ArrowLeft,
-  Ban,
-  CheckCircle,
-  Download,
-  Edit2,
-  Grid,
-  Layers,
-  MapPin,
-  Package,
-  Plus,
-  Search,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, Ban, CheckCircle, Edit2, Grid, Layers, MapPin, Package, Plus, Search, Trash2, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { exportToCsv } from '@/lib/export';
 import {
   num,
   STOCK_LOCATION_TYPES,
@@ -242,26 +226,6 @@ export default function WarehouseLocationsPage() {
     return act(`Location ${l.locationCode} deleted`, () => stockLocationService.remove(l.id));
   };
 
-  const handleExport = () =>
-    exportToCsv(
-      'warehouse-locations',
-      filtered.map((l) => ({
-        code: l.locationCode,
-        name: l.locationName,
-        warehouse: warehouseName(l.warehouseId),
-        type: l.locationType,
-        zone: l.zone ?? '',
-        aisle: l.aisle ?? '',
-        rack: l.rack ?? '',
-        shelf: l.shelf ?? '',
-        bin: l.bin ?? '',
-        capacity: l.maxCapacity == null ? '' : num(l.maxCapacity),
-        used: num(l.currentCapacity),
-        utilization: num(l.utilizationPercentage),
-        items: itemCount(l.id),
-        status: l.status,
-      })),
-    );
 
   const field = (label: string, key: keyof FormState, type = 'text') => (
     <label className="block text-sm">
@@ -288,12 +252,6 @@ export default function WarehouseLocationsPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            onClick={handleExport}
-          >
-            <Download /> Export
-          </Button>
           <Button
             onClick={() => setForm(emptyForm(filterWarehouse !== 'all' ? filterWarehouse : warehouses[0]?.id ?? ''))}
           >

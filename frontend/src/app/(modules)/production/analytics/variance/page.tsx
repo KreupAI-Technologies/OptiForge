@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { exportToCsv } from '@/lib/export'
 import {
-  TrendingUp,
   TrendingDown,
   AlertCircle,
   CheckCircle,
@@ -15,7 +14,7 @@ import {
   ArrowLeft,
   Download,
   RefreshCw,
-  Target
+  Target,
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import {

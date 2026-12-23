@@ -2,7 +2,7 @@
 
 import { buttonVariants } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Wifi, Activity, Thermometer, Droplets, Zap, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { ArrowLeft, Wifi, Activity, Thermometer, Zap, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { iotService } from '@/services/iot.service';
 import { EmptyState } from '@/components/ui/EmptyState';

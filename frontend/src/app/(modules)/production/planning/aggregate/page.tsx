@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Download, Plus, Calendar, Users, Package, TrendingUp, Factory, Clock, AlertTriangle, BarChart3 } from 'lucide-react';
+import { ArrowLeft, Download, Plus, Calendar, Package, TrendingUp, Factory, Clock, BarChart3 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { NewPlanModal, ExportPlanModal, ScenarioComparisonModal } from '@/components/production/AggregatePlanningModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';

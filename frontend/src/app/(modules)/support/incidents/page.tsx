@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, XCircle, AlertTriangle, Activity, Users, Clock, TrendingUp, Shield, Filter, Download, ArrowUpDown, ChevronLeft, ChevronRight, Zap } from 'lucide-react';
+import { Plus, Search, Eye, Edit, XCircle, AlertTriangle, Activity, Users, Clock, Filter, ArrowUpDown, Zap } from 'lucide-react';
 import { ITILService } from '@/services/support.service';
-import { exportToCsv } from '@/lib/export';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1';
 
@@ -181,9 +180,6 @@ export default function IncidentsPage() {
     }
   };
 
-  const handleExport = () => {
-    exportToCsv('support-incidents', filteredIncidents);
-  };
 
   return (
     <div className="p-3">
@@ -288,12 +284,6 @@ export default function IncidentsPage() {
           >
             <Filter />
             <span>Filters</span>
-          </Button>
-          <Button
-            onClick={handleExport}
-          >
-            <Download />
-            <span>Export</span>
           </Button>
         </div>
 

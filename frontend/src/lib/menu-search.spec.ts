@@ -1,4 +1,4 @@
-import { searchPages } from './menu-search';
+import { closestHref, menuHrefs, searchPages } from './menu-search';
 
 const menu = [
   { id: 'd', name: 'Dashboard', href: '/dashboard' },
@@ -27,5 +27,18 @@ describe('searchPages', () => {
   it('leaves out what the user may not open, and everything below it', () => {
     expect(searchPages(menu, 'invoices', (p) => !p)).toEqual([]);
     expect(searchPages(menu, '  ')).toEqual([]);
+  });
+});
+
+describe('closestHref', () => {
+  const hrefs = menuHrefs(menu);
+
+  it('marks the page itself, not the section above it', () => {
+    expect(closestHref(hrefs, '/sales/orders')).toBe('/sales/orders');
+  });
+
+  it('marks the nearest entry above a page that is not in the menu', () => {
+    expect(closestHref(hrefs, '/sales/orders/42')).toBe('/sales/orders');
+    expect(closestHref(hrefs, '/sales-tools')).toBeUndefined();
   });
 });

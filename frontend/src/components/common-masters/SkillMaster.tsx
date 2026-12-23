@@ -4,9 +4,21 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Award, Plus, Search, Edit2, Trash2, CheckCircle2,
-  XCircle, Star, TrendingUp, BookOpen, Briefcase,
-  GraduationCap, Wrench, Target, BarChart3, Loader2
+  Award,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  CheckCircle2,
+  XCircle,
+  Star,
+  TrendingUp,
+  BookOpen,
+  Briefcase,
+  GraduationCap,
+  Wrench,
+  Target,
+  Loader2,
 } from 'lucide-react';
 import { manufacturingMastersService, Skill as BackendSkill } from '../../services/manufacturing-masters.service';
 import { lookup } from '@/lib/lookup';

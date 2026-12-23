@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Save, X, Search, Plus, AlertCircle, Package } from 'lucide-react';
+import { ArrowLeft, Save, X, Search, AlertCircle } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
 
 interface ItemOption {

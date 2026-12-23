@@ -8,10 +8,8 @@ import Link from 'next/link';
 import {
   BarChart3,
   TrendingUp,
-  TrendingDown,
   AlertCircle,
   AlertTriangle,
-  Calendar,
   Download,
   Filter,
   ChevronRight,
@@ -19,10 +17,8 @@ import {
   ArrowDownRight,
   Zap,
   Clock,
-  Users,
   Shield,
   FileWarning,
-  Wrench,
 } from 'lucide-react';
 import {
   BarChart,
@@ -32,14 +28,12 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  LineChart,
   Line,
   PieChart,
   Pie,
   Cell,
   Area,
   AreaChart,
-  Legend
 } from 'recharts';
 import { Incident, SafetyIncidentsService } from '@/services/safety-incidents.service';
 import {
@@ -60,7 +54,7 @@ interface RecentIncidentRow {
 }
 
 // Type -> palette map (colors are stable labels, not data)
-const INCIDENT_TYPE_COLORS = ['#f59e0b', '#3b82f6', '#ef4444', '#8b5cf6', '#6b7280'];
+const INCIDENT_TYPE_COLORS = ['var(--chart-2)', 'var(--chart-1)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-5)'];
 
 const SEVERITY_BAND: Record<string, string> = { critical: 'High', serious: 'High', moderate: 'Medium', minor: 'Low' };
 const STATUS_LABEL: Record<string, string> = {
@@ -387,14 +381,14 @@ export default function IncidentAnalyticsPage() {
           <ResponsiveContainer width="100%" height={280}>
             <AreaChart data={monthlyTrends}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="#9ca3af" />
-              <YAxis tick={{ fontSize: 10 }} stroke="#9ca3af" />
+              <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="var(--chart-5)" />
+              <YAxis tick={{ fontSize: 10 }} stroke="var(--chart-5)" />
               <Tooltip
                 contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #e5e7eb' }}
               />
-              <Area type="monotone" dataKey="incidents" stackId="1" stroke="#f97316" fill="#fed7aa" />
-              <Area type="monotone" dataKey="nearMisses" stackId="2" stroke="#eab308" fill="#fef08a" />
-              <Line type="monotone" dataKey="lostDays" stroke="#ef4444" strokeWidth={2} dot={{ fill: '#ef4444', r: 4 }} />
+              <Area type="monotone" dataKey="incidents" stackId="1" stroke="var(--chart-2)" fill="#fed7aa" />
+              <Area type="monotone" dataKey="nearMisses" stackId="2" stroke="var(--chart-2)" fill="#fef08a" />
+              <Line type="monotone" dataKey="lostDays" stroke="var(--chart-6)" strokeWidth={2} dot={{ fill: 'var(--chart-6)', r: 4 }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -443,10 +437,10 @@ export default function IncidentAnalyticsPage() {
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={incidentsByDepartment} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis type="number" tick={{ fontSize: 10 }} stroke="#9ca3af" />
-              <YAxis dataKey="dept" type="category" tick={{ fontSize: 10 }} stroke="#9ca3af" width={100} />
+              <XAxis type="number" tick={{ fontSize: 10 }} stroke="var(--chart-5)" />
+              <YAxis dataKey="dept" type="category" tick={{ fontSize: 10 }} stroke="var(--chart-5)" width={100} />
               <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8 }} />
-              <Bar dataKey="incidents" fill="#f97316" radius={[0, 4, 4, 0]} />
+              <Bar dataKey="incidents" fill="var(--chart-2)" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

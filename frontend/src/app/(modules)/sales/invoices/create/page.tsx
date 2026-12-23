@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, X, Calendar, Save, Send, Eye, Search, User } from 'lucide-react';
+import { ArrowLeft, Plus, X, Save, Send, Eye } from 'lucide-react';
 import { InvoiceService } from '@/services/invoice.service';
 import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
 

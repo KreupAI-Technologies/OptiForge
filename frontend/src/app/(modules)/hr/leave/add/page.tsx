@@ -17,7 +17,6 @@ import {
   AlertCircle,
   Search,
   Building2,
-  Briefcase,
   ChevronDown,
 } from 'lucide-react';
 

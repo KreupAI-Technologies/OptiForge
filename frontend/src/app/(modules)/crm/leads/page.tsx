@@ -24,12 +24,9 @@ import {
   FileText,
   PhoneCall,
   Video,
-  Send,
   Activity,
   ArrowRight,
   Circle,
-  ChevronLeft,
-  ChevronRight,
   Download,
   RefreshCw,
   Upload,
@@ -37,11 +34,10 @@ import {
   Save,
   Check,
   UserPlus,
-  MoreVertical,
   FileSpreadsheet,
   ArrowUpDown,
 } from 'lucide-react';
-import { DataTable, EmptyState, LoadingState, PageToolbar, ConfirmDialog, useToast } from '@/components/ui';
+import { EmptyState, LoadingState, PageToolbar, ConfirmDialog, useToast } from '@/components/ui';
 import { LeadService, Lead as LeadFromService, LeadActivity } from '@/services/lead.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { parseCsv } from '@/lib/import';
@@ -613,10 +609,6 @@ export default function LeadsPage() {
       <PageToolbar
 
         subtitle={`${stats.total} leads · ${stats.newLeads} new · ${stats.qualified} qualified`}
-        breadcrumbs={[
-          { label: 'CRM', href: '/crm' },
-          { label: 'Leads' }
-        ]}
         actions={[
           {
             label: 'Import',

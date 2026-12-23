@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { exportToCsv } from '@/lib/export';
 import { projectManagementService, PmProjectPlan } from '@/services/ProjectManagementService';
-import { Plus, Search, Eye, Edit, Trash2, FolderKanban, Calendar, Users, DollarSign, TrendingUp, Clock, CheckCircle, Download, Filter, ChevronLeft, ChevronRight, Target } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, FolderKanban, Calendar, Users, DollarSign, TrendingUp, Clock, CheckCircle, Target } from 'lucide-react';
 
 interface ProjectPlan {
   id: string;
@@ -245,12 +244,6 @@ export default function ProjectPlanningPage() {
           <option value="high">High</option>
           <option value="critical">Critical</option>
         </select>
-        <Button
-          onClick={() => exportToCsv('project-plans', filteredProjects as unknown as Record<string, unknown>[])}
-        >
-          <Download />
-          <span>Export</span>
-        </Button>
       </div>
 
       {/* Table */}

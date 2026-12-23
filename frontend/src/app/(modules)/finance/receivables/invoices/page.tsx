@@ -6,28 +6,7 @@ import { dateText, percentText } from '@/lib/date-text';
 import React, { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Invoice as ApiInvoice, InvoiceService, InvoiceType } from '@/services/invoice.service';
-import { exportToCsv } from '@/lib/export';
-import {
-  FileText,
-  Plus,
-  Search,
-  Filter,
-  Download,
-  Send,
-  Eye,
-  Edit,
-  Trash2,
-  CheckCircle,
-  Clock,
-  AlertTriangle,
-  XCircle,
-  Printer,
-  Mail,
-  Copy,
-  Calendar,
-  DollarSign,
-  TrendingUp
-} from 'lucide-react';
+import { FileText, Plus, Search, Filter, Send, Eye, Edit, CheckCircle, Clock, AlertTriangle, XCircle, Copy, Calendar, DollarSign, TrendingUp } from 'lucide-react';
 import {
   RecordPaymentModal,
   SendInvoiceModal,
@@ -219,22 +198,6 @@ function InvoicesPageContent() {
     return diffDays;
   };
 
-  const handleExport = () => {
-    exportToCsv(
-      `sales-invoices-${new Date().toISOString().slice(0, 10)}`,
-      filteredInvoices.map((i) => ({ ...i, items: (i.items ?? []).length })),
-      [
-        { key: 'invoiceNumber', label: 'Invoice' },
-        { key: 'customerName', label: 'Customer' },
-        { key: 'invoiceDate', label: 'Date' },
-        { key: 'dueDate', label: 'Due' },
-        { key: 'totalAmount', label: 'Total' },
-        { key: 'paidAmount', label: 'Paid' },
-        { key: 'balanceAmount', label: 'Balance' },
-        { key: 'status', label: 'Status' },
-      ],
-    );
-  };
 
   const open = (kind: 'send' | 'payment' | 'void', invoice: Invoice) => {
     setSelected(apiById[invoice.id] ?? null);
@@ -283,13 +246,6 @@ function InvoicesPageContent() {
             >
               <Plus />
               Create Invoice
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleExport}
-            >
-              <Download />
-              Export
             </Button>
           </div>
         </div>

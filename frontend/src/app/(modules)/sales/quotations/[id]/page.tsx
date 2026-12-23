@@ -7,7 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Download, Mail, FileText, Check, X, Calendar, User, DollarSign, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import { ArrowLeft, Download, Mail, Calendar, Clock } from 'lucide-react';
 import { quotationService, Quotation } from '@/services/quotation.service';
 
 const CURRENCY_SYMBOLS: Record<string, string> = {

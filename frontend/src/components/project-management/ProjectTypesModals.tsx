@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { X, Edit, Copy, Trash2, FileText, Upload } from 'lucide-react';
+import { X, Edit, Trash2 } from 'lucide-react';
 
 // ==================== 1. Create Project Type Modal ====================
 interface CreateProjectTypeModalProps {

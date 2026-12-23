@@ -1,7 +1,6 @@
 ﻿'use client'
 
-import { useState } from 'react'
-import { Star, TrendingUp, Users, MessageSquare, ThumbsUp } from 'lucide-react'
+import { Star, TrendingUp, Users, MessageSquare } from 'lucide-react'
 
 export default function CSATSurveys() {
   return (

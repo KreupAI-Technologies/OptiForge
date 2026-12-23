@@ -3,18 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import React, { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Activity,
-  Gauge,
-  Cpu,
-  Waves,
-  Factory,
-  AlertTriangle,
-  Settings,
-  Maximize2,
-  RefreshCw,
-  Download,
-} from 'lucide-react';
+import { Activity, Gauge, Cpu, Waves, Factory, AlertTriangle, Settings, Maximize2, RefreshCw } from 'lucide-react';
 import { LiveOEEDashboard } from '@/components/industry4/LiveOEEDashboard';
 import { MachineStatusGrid, Machine } from '@/components/industry4/MachineStatusGrid';
 import { IoTSensorCharts } from '@/components/industry4/IoTSensorCharts';
@@ -25,7 +14,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
 import { productionSettingsService } from '@/services/production/production-settings.service';
-import { exportToCsv } from '@/lib/export';
 import { NoticeBar, avg, useActionRunner, useApiList } from '@/components/production/advanced/shared';
 import { toMachines } from '@/components/production/advanced/industry4-mappers';
 import { assessmentsFor, lineFlow, oeeView, productionAlerts, sensorSeries } from '@/components/industry4/monitoring-insights';
@@ -262,14 +250,6 @@ export default function RealTimeMonitoringPage() {
     setDetail({ title: alert.title, text: `${alert.message} (${alert.source}, ${alert.timestamp.toLocaleTimeString()})` });
   };
 
-  const handleExport = () =>
-    exportToCsv('equipment-health', equipmentHealth, [
-      { key: 'equipmentCode', label: 'Code' },
-      { key: 'equipmentName', label: 'Equipment' },
-      { key: 'healthScore', label: 'Health score' },
-      { key: 'healthStatus', label: 'Status' },
-      { key: 'assessmentDate', label: 'Assessed' },
-    ]);
 
   const oeeAvg = oee ? oee.oee : avg((oeeRecords.items ?? []).map((r: any) => r.oee));
 
@@ -432,10 +412,6 @@ export default function RealTimeMonitoringPage() {
             ))}
           </select>
 
-          <Button variant="outline" size="sm" onClick={handleExport}>
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
 
           <Button variant="outline" size="sm" onClick={() => router.push('/production/settings/lines')} aria-label="Production line settings">
             <Settings className="w-4 h-4" />

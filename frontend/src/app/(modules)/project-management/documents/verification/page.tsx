@@ -13,7 +13,6 @@ import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Drawing, Project } from '@/services/ProjectManagementService';
 import { AttachmentsService } from '@/services/attachments.service';
 import { useSearchParams } from 'next/navigation';
-import { LayoutGrid, List } from 'lucide-react';
 
 export default function DrawingVerificationPage() {
   const router = useRouter();

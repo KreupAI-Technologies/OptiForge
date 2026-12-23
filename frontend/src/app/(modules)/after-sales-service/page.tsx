@@ -7,18 +7,14 @@ import {
   Wrench,
   Phone,
   Clock,
-  CheckCircle,
   AlertCircle,
-  Users,
-  TrendingUp,
   Calendar,
   ArrowUpRight,
   Star,
-  ShieldCheck,
   Zap,
   Book,
   Layers,
-  Loader2
+  Loader2,
 } from 'lucide-react'
 import Link from 'next/link'
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service'

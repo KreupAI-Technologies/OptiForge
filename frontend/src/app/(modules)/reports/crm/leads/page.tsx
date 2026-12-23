@@ -5,16 +5,15 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
-    Download,
-    PieChart,
-    Users,
-    TrendingUp,
-    ArrowUpRight,
-    BarChart3,
-    Zap,
-    Target,
-    Filter,
-    Calendar
+  Download,
+  PieChart,
+  Users,
+  TrendingUp,
+  ArrowUpRight,
+  BarChart3,
+  Zap,
+  Target,
+  Filter,
 } from 'lucide-react';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
@@ -116,7 +115,7 @@ export default function LeadAnalysisReport() {
                 {/* KPI Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     <Card
-                        className="cursor-pointer border-l-4 border-l-blue-500"
+                        className="cursor-pointer border border-gray-200"
                         onClick={() => router.push('/reports/crm/leads/status?status=All')}
                     >
                         <CardContent className="p-3">
@@ -133,7 +132,7 @@ export default function LeadAnalysisReport() {
                     </Card>
 
                     <Card
-                        className="cursor-pointer border-l-4 border-l-green-500"
+                        className="cursor-pointer border border-gray-200"
                         onClick={() => router.push('/reports/crm/leads/status?period=month')}
                     >
                         <CardContent className="p-3">
@@ -151,7 +150,7 @@ export default function LeadAnalysisReport() {
                     </Card>
 
                     <Card
-                        className="cursor-pointer border-l-4 border-l-purple-500"
+                        className="cursor-pointer border border-gray-200"
                         onClick={() => router.push('/reports/crm/leads/status?status=Qualified')}
                     >
                         <CardContent className="p-3">
@@ -171,7 +170,7 @@ export default function LeadAnalysisReport() {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-l-4 border-l-orange-500">
+                    <Card className="border border-gray-200">
                         <CardContent className="p-3">
                             <div className="flex justify-between items-start">
                                 <div>

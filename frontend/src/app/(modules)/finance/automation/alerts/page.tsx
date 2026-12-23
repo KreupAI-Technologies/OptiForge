@@ -2,7 +2,7 @@
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react'
-import { Bell, AlertTriangle, Info, CheckCircle, Clock, DollarSign, TrendingUp, Settings, Mail } from 'lucide-react'
+import { Bell, AlertTriangle, Info, CheckCircle, Clock, TrendingUp, Settings, Mail } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { AutomationRulesPanel } from '@/components/workflow/AutomationRulesPanel'
 import type { AutomationRuleDTO } from '@/services/workflow-automation.service'

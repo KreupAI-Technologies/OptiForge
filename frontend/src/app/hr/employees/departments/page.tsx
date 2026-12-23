@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Building2, Plus, Users, TrendingUp, Search, Filter, X, MapPin, Phone, Mail, Trash2 } from 'lucide-react';
+import { Building2, Plus, Search, Filter, X, MapPin, Phone, Mail, Trash2 } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { AddDepartmentModal } from '@/components/hr/AddDepartmentModal';

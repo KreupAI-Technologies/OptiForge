@@ -2,7 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   Search,
   Send,
@@ -11,10 +11,7 @@ import {
   Sparkles,
   Clock,
   TrendingUp,
-  TrendingDown,
   BarChart3,
-  PieChart,
-  LineChart,
   AlertTriangle,
   CheckCircle,
   Package,
@@ -23,12 +20,10 @@ import {
   DollarSign,
   Target,
   HelpCircle,
-  X,
   ChevronRight,
   Copy,
   ThumbsUp,
   ThumbsDown,
-  RefreshCw,
   Loader2,
 } from 'lucide-react';
 

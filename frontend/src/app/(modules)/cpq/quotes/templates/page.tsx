@@ -14,9 +14,8 @@ import {
   Edit,
   Copy,
   Star,
-  ToggleLeft,
   ToggleRight,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react'
 import { TemplateModal, ViewTemplateModal, UseTemplateModal, FilterModal } from '@/components/cpq/QuoteTemplateModals'
 import { cpqQuoteService } from '@/services/cpq'

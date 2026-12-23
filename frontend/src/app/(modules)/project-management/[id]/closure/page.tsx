@@ -10,7 +10,6 @@ import {
   Award,
   DollarSign,
   Hammer,
-  ArrowRight,
   Printer,
   Download,
   Loader2,

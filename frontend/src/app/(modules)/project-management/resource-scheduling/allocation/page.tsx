@@ -9,11 +9,6 @@ import { projectManagementService } from '@/services/ProjectManagementService';
 import { EmployeeService } from '@/services/employee.service';
 import {
   Users,
-  Plus,
-  Save,
-  AlertCircle,
-  CheckCircle,
-  TrendingUp,
   Calendar,
   Search,
   Edit,

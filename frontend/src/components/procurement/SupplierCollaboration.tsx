@@ -529,9 +529,9 @@ const SupplierCollaboration: React.FC = () => {
               <YAxis allowDecimals={false} />
               <Tooltip />
               <Legend />
-              <Bar dataKey="projects" fill="#10B981" name="Projects" />
-              <Bar dataKey="messages" fill="#3B82F6" name="Messages" />
-              <Bar dataKey="documents" fill="#F59E0B" name="Documents" />
+              <Bar dataKey="projects" fill="var(--chart-4)" name="Projects" />
+              <Bar dataKey="messages" fill="var(--chart-1)" name="Messages" />
+              <Bar dataKey="documents" fill="var(--chart-2)" name="Documents" />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, Plus, Trash2, Warehouse, Grid3x3, Package, Edit, CheckCircle, AlertTriangle, Map } from 'lucide-react';
+import { X, Plus, Warehouse, Grid3x3, Package, Edit, CheckCircle } from 'lucide-react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
 
 // ==================== INTERFACES ====================

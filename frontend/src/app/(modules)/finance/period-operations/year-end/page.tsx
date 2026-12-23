@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Calendar, CheckCircle, AlertCircle, FileText, Lock } from 'lucide-react'
+import { CheckCircle, AlertCircle } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 
 interface Procedure {

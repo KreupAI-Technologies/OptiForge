@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { Activity, AlertTriangle, Clock, Users, Search, Filter, Calendar, TrendingUp, Eye, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
+import { Activity, Users, Search, Filter, TrendingUp, Eye, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { ITILService } from '@/services/support.service';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1';

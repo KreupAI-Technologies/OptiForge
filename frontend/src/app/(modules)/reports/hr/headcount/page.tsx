@@ -4,7 +4,7 @@ import { percentText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Users, TrendingUp, Award } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { closestHref, menuHrefs } from '@/lib/menu-search';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -9,7 +10,6 @@ import { useProjectContextOptional } from '@/context/ProjectContext';
 import { SIDEBAR_PHASE_MAPPING, getPhaseWorkflowStatus, getStepByHref } from '@/lib/projectChecklistData';
 import {
   Users,
-  ShoppingCart,
   Package,
   Factory,
   DollarSign,
@@ -32,7 +32,6 @@ import {
   GitBranch,
   BarChart3,
   ClipboardCheck,
-  Palette,
   Search,
   HelpCircle,
   Lock,
@@ -3445,6 +3444,7 @@ export const menuItems: MenuItem[] = [
     permission: 'ADMIN_VIEW',
     subItems: [
       { id: 'it-admin-dashboard', name: 'Admin Dashboard', href: '/it-admin', description: 'System overview' },
+      { id: 'style-guide', name: 'Style Guide', href: '/design-system', description: 'Colours, type and components' },
       {
         id: 'user-management',
         name: 'User Management',
@@ -3705,21 +3705,9 @@ export const menuItems: MenuItem[] = [
       { id: 'help-center', name: 'Help Center', href: '/help', description: 'Support resources' },
     ],
   },
-  {
-    id: 'design-system',
-    name: 'Design System',
-    icon: Palette,
-    subItems: [
-      { id: 'ds-overview', name: 'Design System Overview', href: '/design-system', description: 'Full documentation' },
-      { id: 'ds-tokens', name: 'Design Tokens', href: '/design-system#tokens', description: 'Colors, spacing, typography' },
-      { id: 'ds-components', name: 'Component Matrix', href: '/design-system#components', description: 'Component states' },
-      { id: 'ds-icons', name: 'Icon Guide', href: '/design-system#icons', description: 'Icon sizes & usage' },
-      { id: 'ds-colors', name: 'Color Guidelines', href: '/design-system#colors', description: 'Semantic colors' },
-      { id: 'ds-theme', name: 'Theme Settings', href: '/design-system#theme', description: 'Light/dark mode' },
-      { id: 'ds-branding', name: 'Branding', href: '/design-system#branding', description: 'Logo & colors' },
-    ],
-  },
 ];
+
+const MENU_HREFS = menuHrefs(menuItems);
 
 interface SidebarProps {
   isOpen: boolean;
@@ -3928,14 +3916,16 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
     setExpandedSubItems(newExpanded);
   };
 
+  // Of the entries whose address the page sits under, only the closest is marked.
+  const activeHref = closestHref(MENU_HREFS, pathname);
+
   const renderSubMenu = (subItems: SubMenuItem[], parentId: string, level: number = 1) => (
     <ul className={level === 1 ? 'mb-1 mt-0.5' : ''}>
       {subItems.map((subItem) => {
         const nested = subItem.subItems ?? [];
         const fullId = `${parentId}-${subItem.id}`;
         const isExpanded = expandedSubItems.has(fullId);
-        const isActive =
-          subItem.href !== '#' && (pathname === subItem.href || pathname?.startsWith(subItem.href + '/'));
+        const isActive = subItem.href !== '#' && subItem.href === activeHref;
         const disabled = nested.length > 0 ? isPhaseDisabled(subItem.name) : isStepDisabled(subItem.name, subItem.href);
         const style = { paddingLeft: `${2.25 + (level - 1) * 0.75}rem` };
         const base = `relative flex w-full items-center gap-1.5 rounded py-1 pr-2 text-left text-[13px] leading-5 ${
@@ -3966,7 +3956,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
           <li key={subItem.id}>
             <Link
               href={subItem.href}
-              aria-current={pathname === subItem.href ? 'page' : undefined}
+              aria-current={isActive ? 'page' : undefined}
               aria-disabled={disabled || undefined}
               onClick={(e) => {
                 if (disabled) e.preventDefault();
@@ -4038,7 +4028,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
             const isActive = item.href
               ? pathname === item.href
               : (item.subItems ?? []).some(
-                  (sub) => pathname === sub.href || (sub.subItems ?? []).some((ss) => pathname === ss.href),
+                  (sub) => sub.href === activeHref || (sub.subItems ?? []).some((ss) => ss.href === activeHref),
                 );
             const hasSubItems = (item.subItems ?? []).length > 0;
             const rowClass = `flex h-8 w-full items-center gap-2.5 rounded text-left text-[13px] font-medium hover:bg-white/10 hover:text-white ${

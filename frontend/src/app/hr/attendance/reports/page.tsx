@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { TrendingUp, Download, Filter, Calendar, Users, Clock, AlertCircle, CheckCircle } from 'lucide-react';
+import { TrendingUp, Download, Filter, Users, Clock, AlertCircle, CheckCircle } from 'lucide-react';
 import DataTable, { Column } from '@/components/DataTable';
 import { exportToCsv } from '@/lib/export';
 import { HrAttendanceService } from '@/services/hr-payroll.service';

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { inspectionService as InspectionService, Inspection, InspectionResult, InspectionStatus } from '@/services/inspection.service';
+import { inspectionService as InspectionService, Inspection, InspectionResult } from '@/services/inspection.service';
 import {
   ClipboardCheck,
   CheckCircle2,

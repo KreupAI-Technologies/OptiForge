@@ -1,6 +1,6 @@
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { ReactNode } from 'react';
-import { ArrowLeft, Plus, Download, Upload, Filter, RefreshCw, Settings, MoreVertical } from 'lucide-react';
+import { ArrowLeft, Filter, MoreVertical } from 'lucide-react';
 import Link from 'next/link';
 
 export interface ToolbarAction {
@@ -15,7 +15,6 @@ export interface ToolbarAction {
 export interface PageToolbarProps {
   title?: string;
   subtitle?: string;
-  breadcrumbs?: Array<{ label: string; href?: string }>;
   backButton?: {
     label?: string;
     href: string;
@@ -36,17 +35,16 @@ export interface PageToolbarProps {
   children?: ReactNode;
 }
 
-const variantStyles = {
-  primary: 'bg-blue-600 text-white hover:bg-blue-700',
-  secondary: 'border border-gray-300 text-gray-700 hover:bg-gray-50',
-  ghost: 'text-gray-700 hover:bg-gray-100',
-  danger: 'bg-red-600 text-white hover:bg-red-700'
-};
+const VARIANTS = {
+  primary: 'default',
+  secondary: 'outline',
+  ghost: 'ghost',
+  danger: 'destructive',
+} as const;
 
 export const PageToolbar: React.FC<PageToolbarProps> = ({
   title,
   subtitle,
-  breadcrumbs,
   backButton,
   actions = [],
   tabs,
@@ -69,38 +67,27 @@ export const PageToolbar: React.FC<PageToolbarProps> = ({
 
   const renderAction = (action: ToolbarAction, index: number) => {
     const Icon = action.icon;
-    const baseClasses = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed';
-    const variantClass = variantStyles[action.variant || 'secondary'];
-    const className = `${baseClasses} ${variantClass}`;
+    const variant = VARIANTS[action.variant || 'secondary'];
 
     const content = (
       <>
-        {Icon && <Icon className="w-4 h-4" />}
+        {Icon && <Icon />}
         {action.label}
       </>
     );
 
     if (action.href) {
       return (
-        <Link
-          key={index}
-          href={action.href}
-          className={className}
-        >
+        <Link key={index} href={action.href} className={buttonVariants({ variant })}>
           {content}
         </Link>
       );
     }
 
     return (
-      <button
-        key={index}
-        onClick={action.onClick}
-        disabled={action.disabled}
-        className={className}
-      >
+      <Button key={index} variant={variant} onClick={action.onClick} disabled={action.disabled}>
         {content}
-      </button>
+      </Button>
     );
   };
 
@@ -111,26 +98,6 @@ export const PageToolbar: React.FC<PageToolbarProps> = ({
   return (
     <div className={`bg-white border-b border-gray-200 ${className}`}>
       <div className="px-3 py-2">
-        {/* Breadcrumbs */}
-        {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav className="flex items-center gap-2 text-sm text-gray-600 mb-3">
-            {breadcrumbs.map((crumb, index) => (
-              <React.Fragment key={index}>
-                {crumb.href ? (
-                  <Link href={crumb.href} className="hover:text-gray-900 transition-colors">
-                    {crumb.label}
-                  </Link>
-                ) : (
-                  <span className="text-gray-900 font-medium">{crumb.label}</span>
-                )}
-                {index < breadcrumbs.length - 1 && (
-                  <span className="text-gray-400">/</span>
-                )}
-              </React.Fragment>
-            ))}
-          </nav>
-        )}
-
         {/* Header */}
         <div className="flex items-start justify-between mb-2">
           <div className="flex items-start gap-2">
@@ -147,7 +114,7 @@ export const PageToolbar: React.FC<PageToolbarProps> = ({
 
             {/* Title & Subtitle */}
             <div>
-              <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
+              {title && <h1 className="text-xl font-semibold text-gray-900">{title}</h1>}
               {subtitle && (
                 <p className="mt-1 text-sm text-gray-600">{subtitle}</p>
               )}

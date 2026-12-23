@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, ClipboardCheck, Factory, AlertCircle, CheckCircle, Clock, TrendingUp, Calendar, ChevronLeft, ChevronRight, Download, Users, Loader2 } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, ClipboardCheck, Factory, AlertCircle, CheckCircle, Clock, Calendar, Download, Users, Loader2 } from 'lucide-react';
 import { ExportWorkOrdersModal } from '@/components/production/WorkOrderModals';
 import { exportToCsv } from '@/lib/export';
 import { loadWorkOrders, runWorkOrderAction, WorkOrderRow } from './_lib/work-order-api';

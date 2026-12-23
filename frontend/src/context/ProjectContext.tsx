@@ -1,12 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
-import {
-    ProjectChecklist,
-    ChecklistStep,
-    ChecklistPhase,
-    getDefaultChecklist,
-} from '@/lib/projectChecklistData';
+import { ProjectChecklist, ChecklistStep, getDefaultChecklist } from '@/lib/projectChecklistData';
 
 // ============================================
 // TYPES

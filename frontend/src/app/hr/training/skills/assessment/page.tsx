@@ -6,13 +6,10 @@ import React, { useState, useEffect } from 'react';
 import {
   ClipboardCheck,
   Search,
-  Filter,
   Plus,
-  MoreVertical,
   TrendingUp,
   AlertCircle,
   CheckCircle2,
-  User
 } from 'lucide-react';
 import {
   BarChart,
@@ -134,10 +131,10 @@ export default function AssessmentPage() {
   ];
 
   const skillDistribution = [
-    { name: 'Beginner', value: assessments.filter((a) => a.score < 2).length, color: '#94a3b8' },
-    { name: 'Intermediate', value: assessments.filter((a) => a.score >= 2 && a.score < 3.5).length, color: '#60a5fa' },
-    { name: 'Advanced', value: assessments.filter((a) => a.score >= 3.5 && a.score < 4.5).length, color: '#818cf8' },
-    { name: 'Expert', value: assessments.filter((a) => a.score >= 4.5).length, color: '#a78bfa' },
+    { name: 'Beginner', value: assessments.filter((a) => a.score < 2).length, color: 'var(--chart-5)' },
+    { name: 'Intermediate', value: assessments.filter((a) => a.score >= 2 && a.score < 3.5).length, color: 'var(--chart-1)' },
+    { name: 'Advanced', value: assessments.filter((a) => a.score >= 3.5 && a.score < 4.5).length, color: 'var(--chart-3)' },
+    { name: 'Expert', value: assessments.filter((a) => a.score >= 4.5).length, color: 'var(--chart-3)' },
   ];
 
   const getScoreColor = (score: number) => {
@@ -289,7 +286,7 @@ export default function AssessmentPage() {
                   axisLine={false}
                   tickLine={false}
                   width={80}
-                  tick={{ fontSize: 12, fill: '#6b7280' }}
+                  tick={{ fontSize: 12, fill: 'var(--chart-5)' }}
                 />
                 <Tooltip
                   cursor={{ fill: 'transparent' }}

@@ -3,8 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Download, RefreshCw } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { RefreshCw } from 'lucide-react';
 import { Interview, InterviewStatus, recruitmentService as api } from '@/services/hr-recruitment.service';
 import { FeedbackDialog, RescheduleDialog } from './CandidateDialogs';
 import { Badge, RecruitmentTabs, errText, input, when, useAction } from './ui';
@@ -42,15 +41,6 @@ export default function InterviewsBoard() {
         <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2"> Interviews</h1>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => load()}><RefreshCw /> Refresh</Button>
-          <Button
-            variant="outline"
-            onClick={() => exportToCsv('interviews', rows.map((i) => ({
-              Candidate: i.candidateName ?? '', Round: i.round, Type: i.interviewType, When: when(i.scheduledAt), Interviewer: i.interviewer,
-              Mode: i.mode, Status: i.status, Rating: i.rating ?? '', Recommendation: i.recommendation ?? '',
-            })))}
-          >
-            <Download /> Export
-          </Button>
         </div>
       </div>
       <RecruitmentTabs />

@@ -10,7 +10,6 @@ import {
   Line,
   PieChart,
   Pie,
-  AreaChart,
   Area,
   XAxis,
   YAxis,
@@ -24,8 +23,6 @@ import {
   PolarAngleAxis,
   PolarRadiusAxis,
   Radar,
-  ScatterChart,
-  Scatter,
   ComposedChart,
 } from 'recharts';
 import {
@@ -40,14 +37,8 @@ import {
   Filter,
   Calendar,
   RefreshCw,
-  Eye,
   BarChart3,
-  PieChart as PieChartIcon,
-  LineChart as LineChartIcon,
-  Target,
-  AlertCircle,
   CheckCircle,
-  Clock,
   Zap,
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -385,8 +376,8 @@ export default function AnalyticsPage() {
                   yAxisId="left"
                   type="monotone"
                   dataKey="revenue"
-                  fill="#3b82f6"
-                  stroke="#2563eb"
+                  fill="var(--chart-1)"
+                  stroke="var(--chart-1)"
                   fillOpacity={0.6}
                 />
               ) : (
@@ -394,7 +385,7 @@ export default function AnalyticsPage() {
                   yAxisId="right"
                   type="monotone"
                   dataKey="orders"
-                  stroke="#10b981"
+                  stroke="var(--chart-4)"
                   strokeWidth={2}
                 />
               )}
@@ -416,7 +407,7 @@ export default function AnalyticsPage() {
                   labelLine={false}
                   label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                   outerRadius={100}
-                  fill="#8884d8"
+                  fill="var(--chart-3)"
                   dataKey="value"
                 >
                   {categoryData.map((entry, index) => (
@@ -439,15 +430,15 @@ export default function AnalyticsPage() {
                 <Radar
                   name="Current"
                   dataKey="current"
-                  stroke="#3b82f6"
-                  fill="#3b82f6"
+                  stroke="var(--chart-1)"
+                  fill="var(--chart-1)"
                   fillOpacity={0.6}
                 />
                 <Radar
                   name="Target"
                   dataKey="target"
-                  stroke="#10b981"
-                  fill="#10b981"
+                  stroke="var(--chart-4)"
+                  fill="var(--chart-4)"
                   fillOpacity={0.3}
                 />
                 <Legend />
@@ -466,7 +457,7 @@ export default function AnalyticsPage() {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="sales" fill="#8b5cf6" />
+                <Bar dataKey="sales" fill="var(--chart-3)" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -481,8 +472,8 @@ export default function AnalyticsPage() {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="efficiency" stroke="#10b981" strokeWidth={2} />
-                <Line type="monotone" dataKey="output" stroke="#3b82f6" strokeWidth={2} />
+                <Line type="monotone" dataKey="efficiency" stroke="var(--chart-4)" strokeWidth={2} />
+                <Line type="monotone" dataKey="output" stroke="var(--chart-1)" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>

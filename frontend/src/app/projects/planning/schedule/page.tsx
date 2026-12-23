@@ -1,11 +1,9 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState, useMemo } from 'react';
-import { Calendar, Search, Filter, Download, Clock, AlertTriangle, CheckCircle, Circle, AlertCircle } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { Calendar, Search, Filter, Clock, AlertTriangle, CheckCircle, Circle, AlertCircle } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 
 interface ScheduleActivity {
@@ -222,12 +220,6 @@ export default function ProjectSchedulePage() {
               onChange={(e) => setSearchTerm(e.target.value)}
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => exportToCsv('project-schedule', filteredActivities as unknown as Record<string, unknown>[])}>
-              <Download />
-              Export
-            </Button>
           </div>
         </div>
       </div>

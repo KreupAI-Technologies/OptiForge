@@ -106,12 +106,12 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
 
   const getPhaseColor = (phase: ProjectPhase): string => {
     switch (phase) {
-      case 'design': return '#8b5cf6';
-      case 'procurement': return '#f59e0b';
-      case 'production': return '#22c55e';
-      case 'quality': return '#06b6d4';
-      case 'shipping': return '#ec4899';
-      case 'delivered': return '#10b981';
+      case 'design': return 'var(--chart-3)';
+      case 'procurement': return 'var(--chart-2)';
+      case 'production': return 'var(--chart-4)';
+      case 'quality': return 'var(--chart-7)';
+      case 'shipping': return 'var(--chart-6)';
+      case 'delivered': return 'var(--chart-4)';
     }
   };
 
@@ -128,10 +128,10 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
 
   const getApprovalColor = (status: ApprovalStatus): string => {
     switch (status) {
-      case 'pending': return '#f59e0b';
-      case 'approved': return '#22c55e';
-      case 'rejected': return '#dc2626';
-      case 'revision_requested': return '#8b5cf6';
+      case 'pending': return 'var(--chart-2)';
+      case 'approved': return 'var(--chart-4)';
+      case 'rejected': return 'var(--chart-6)';
+      case 'revision_requested': return 'var(--chart-3)';
     }
   };
 

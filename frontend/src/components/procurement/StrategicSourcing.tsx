@@ -11,7 +11,6 @@ import {
   Target,
   Users,
   BarChart3,
-  PieChart,
   Activity,
   Download,
   Plus,
@@ -24,7 +23,7 @@ import {
   Shield,
   Award,
   Calendar,
-  RefreshCw
+  RefreshCw,
 } from 'lucide-react'
 import {
   CreateSourcingProjectModal,
@@ -248,7 +247,7 @@ export default function StrategicSourcing() {
   const assessedRisk = riskMatrixData.filter((r) => r.probability !== null)
   const pct = (n: number | null | undefined) => (n === null || n === undefined ? '—' : `${n}%`)
 
-  const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
+  const COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)']
 
   const stamp = () => new Date().toISOString().slice(0, 10)
 
@@ -450,15 +449,15 @@ export default function StrategicSourcing() {
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={spendTrendData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="month" stroke="#6B7280" />
-                    <YAxis stroke="#6B7280" tickFormatter={(value) => money(value)} />
+                    <XAxis dataKey="month" stroke="var(--chart-5)" />
+                    <YAxis stroke="var(--chart-5)" tickFormatter={(value) => money(value)} />
                     <Tooltip
                       formatter={(value: number) => money(value)}
                       contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }}
                     />
                     <Legend />
-                    <Line type="monotone" dataKey="actual" stroke="#3B82F6" strokeWidth={2} dot={{ r: 4 }} />
-                    <Line type="monotone" dataKey="budget" name="budget (department budgets / 12)" stroke="#10B981" strokeWidth={2} strokeDasharray="5 5" connectNulls />
+                    <Line type="monotone" dataKey="actual" stroke="var(--chart-1)" strokeWidth={2} dot={{ r: 4 }} />
+                    <Line type="monotone" dataKey="budget" name="budget (department budgets / 12)" stroke="var(--chart-4)" strokeWidth={2} strokeDasharray="5 5" connectNulls />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -477,7 +476,7 @@ export default function StrategicSourcing() {
                         labelLine={false}
                         label={({ category, percent }) => `${category}: ${(percent * 100).toFixed(0)}%`}
                         outerRadius={100}
-                        fill="#8884d8"
+                        fill="var(--chart-3)"
                         dataKey="current"
                       >
                         {categorySpendData.map((entry, index) => (
@@ -495,12 +494,12 @@ export default function StrategicSourcing() {
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={categorySpendData}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="category" angle={-45} textAnchor="end" height={80} stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" />
+                      <XAxis dataKey="category" angle={-45} textAnchor="end" height={80} stroke="var(--chart-5)" />
+                      <YAxis stroke="var(--chart-5)" />
                       <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
                       <Legend />
-                      <Bar dataKey="suppliersBefore" fill="#9CA3AF" name="Prior 12 months" />
-                      <Bar dataKey="suppliersNow" fill="#3B82F6" name="Last 12 months" />
+                      <Bar dataKey="suppliersBefore" fill="var(--chart-5)" name="Prior 12 months" />
+                      <Bar dataKey="suppliersNow" fill="var(--chart-1)" name="Last 12 months" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -766,12 +765,12 @@ export default function StrategicSourcing() {
                   <ResponsiveContainer width="100%" height={300}>
                     <AreaChart data={insights?.quarterlySavings ?? []}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="quarter" stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" tickFormatter={(value) => money(value)} />
+                      <XAxis dataKey="quarter" stroke="var(--chart-5)" />
+                      <YAxis stroke="var(--chart-5)" tickFormatter={(value) => money(value)} />
                       <Tooltip formatter={(value: number) => money(value)} />
                       <Legend />
-                      <Area type="monotone" dataKey="target" stackId="1" stroke="#F59E0B" fill="#FEF3C7" />
-                      <Area type="monotone" dataKey="actual" stackId="2" stroke="#10B981" fill="#D1FAE5" />
+                      <Area type="monotone" dataKey="target" stackId="1" stroke="var(--chart-2)" fill="#FEF3C7" />
+                      <Area type="monotone" dataKey="actual" stackId="2" stroke="var(--chart-4)" fill="#D1FAE5" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -782,10 +781,10 @@ export default function StrategicSourcing() {
                   <ResponsiveContainer width="100%" height={300}>
                     <RadarChart data={assessedRisk}>
                       <PolarGrid stroke="#E5E7EB" />
-                      <PolarAngleAxis dataKey="category" stroke="#6B7280" />
-                      <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="#6B7280" />
-                      <Radar name="Impact" dataKey="impact" stroke="#EF4444" fill="#EF4444" fillOpacity={0.3} />
-                      <Radar name="Probability" dataKey="probability" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.3} />
+                      <PolarAngleAxis dataKey="category" stroke="var(--chart-5)" />
+                      <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="var(--chart-5)" />
+                      <Radar name="Impact" dataKey="impact" stroke="var(--chart-6)" fill="var(--chart-6)" fillOpacity={0.3} />
+                      <Radar name="Probability" dataKey="probability" stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.3} />
                       <Legend />
                       <Tooltip />
                     </RadarChart>

@@ -3,9 +3,8 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Download, Edit, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { AlertCircle, Edit, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
-import { exportToCsv } from '@/lib/export';
 import { FinanceService } from '@/services/finance.service';
 import { isoDay, money } from '@/services/finance-banking.service';
 
@@ -174,24 +173,6 @@ export default function InvestmentsPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={load}><RefreshCw />Refresh</Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              exportToCsv(`investments-${today}.csv`, shown.map((r) => ({
-                name: r.name,
-                type: r.investmentType ?? '',
-                institution: r.institution ?? '',
-                principal: Number(r.principalAmount),
-                currentValue: Number(r.currentValue),
-                ratePercent: Number(r.interestRate),
-                start: isoDay(r.startDate),
-                maturity: isoDay(r.maturityDate),
-                status: r.status,
-              })))
-            }
-          >
-            <Download />Export
-          </Button>
           <Button onClick={() => { setFormError(null); setEditing({ id: null, form: empty }); }}><Plus />Add Investment</Button>
         </div>
       </div>

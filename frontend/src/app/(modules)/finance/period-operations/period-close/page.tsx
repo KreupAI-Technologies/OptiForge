@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { Calendar, CheckCircle, Clock, AlertTriangle, Play, Lock } from 'lucide-react'
+import { CheckCircle, Clock, AlertTriangle, Lock } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { FinanceBankingService } from '@/services/finance-banking.service'
 

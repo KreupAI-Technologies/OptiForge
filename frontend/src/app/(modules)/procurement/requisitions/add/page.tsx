@@ -24,16 +24,12 @@ import {
   Info,
   Save,
   Send,
-  ChevronDown,
-  Building2,
   User,
   Clock,
   Paperclip,
-  Download,
   Calculator,
   Edit2,
   Copy,
-  ShoppingCart
 } from 'lucide-react'
 import { useItemOptions } from '@/lib/use-item-options'
 

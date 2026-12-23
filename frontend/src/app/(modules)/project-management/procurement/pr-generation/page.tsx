@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, FilePlus, Trash2, Send, Info } from 'lucide-react';
+import { ArrowLeft, FilePlus, Trash2, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';

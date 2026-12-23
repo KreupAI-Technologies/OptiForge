@@ -3,13 +3,11 @@
 import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, ClipboardCheck, CheckCircle, XCircle } from 'lucide-react';
+import { ClipboardCheck, CheckCircle, XCircle } from 'lucide-react';
 import ClickableKPICard from '@/components/reports/ClickableKPICard';
 import ClickableTableRow from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
-import { exportToCsv } from '@/lib/export';
 
 interface InspectionResultsData {
     totalInspections: number;
@@ -65,13 +63,6 @@ export default function InspectionResultsReport() {
                     <h1 className="text-xl font-semibold mb-2">Inspection Results Report</h1>
                     <p className="text-gray-600">Quality inspection outcomes</p>
                 </div>
-                <Button
-                    variant="outline"
-                    onClick={() => exportToCsv('quality-inspection-results-by-type', data.byType)}
-                    disabled={data.byType.length === 0}
-                >
-                    <Download className="mr-2 h-4 w-4" />Export
-                </Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}

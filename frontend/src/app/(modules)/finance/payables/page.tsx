@@ -6,9 +6,8 @@ import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Plus, Search, Eye, Edit, Download, Building, Calendar, DollarSign, TrendingDown, AlertCircle, CheckCircle, Clock, ChevronLeft, ChevronRight, FileText, User, CreditCard, ArrowRight, Users, RefreshCw, Loader2 } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Building, Calendar, TrendingDown, AlertCircle, CheckCircle, Clock, FileText, User, CreditCard, ArrowRight, Users, RefreshCw } from 'lucide-react';
 import { InvoiceService, Invoice as ServiceInvoice, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface Payable {
   id: string;
@@ -203,38 +202,6 @@ export default function PayablesPage() {
   });
 
 
-  // Client-side CSV export from already-fetched (filtered) payables
-  const handleExport = () => {
-    const headers = ['Payable', 'Vendor', 'Vendor ID', 'Invoice', 'Invoice Date', 'Due Date', 'PO', 'Category', 'Total', 'Paid', 'Balance', 'Status', 'Aging Days', 'Assigned To'];
-    const rows = filteredPayables.map((p) => [
-      p.payableNumber,
-      p.vendorName,
-      p.vendorId,
-      p.invoiceNumber,
-      p.invoiceDate,
-      p.dueDate,
-      p.purchaseOrder,
-      p.category,
-      p.totalAmount,
-      p.paidAmount,
-      p.totalAmount - p.paidAmount,
-      statusLabels[p.status],
-      p.agingDays,
-      p.assignedTo,
-    ]);
-    const csv = [headers, ...rows]
-      .map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n');
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Payables_${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
 
   const stats = {
     totalPayables: payables.reduce((sum, p) => sum + (p.totalAmount - p.paidAmount), 0),
@@ -433,13 +400,6 @@ export default function PayablesPage() {
           <option value="Packaging">Packaging</option>
           <option value="Maintenance">Maintenance</option>
         </select>
-        <Button
-          variant="outline"
-          onClick={handleExport}
-        >
-          <Download />
-          <span>Export</span>
-        </Button>
       </div>
 
       {/* Table */}

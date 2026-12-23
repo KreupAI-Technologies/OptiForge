@@ -14,10 +14,6 @@ import {
   X,
   Copy,
   Trash2,
-  Truck,
-  IndianRupee,
-  Tag,
-  Percent,
   Info,
   AlertCircle,
 } from 'lucide-react';

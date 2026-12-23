@@ -1,13 +1,11 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import { Calendar, TrendingUp, TrendingDown, Clock, Info, Download, RefreshCw } from 'lucide-react';
+import { TrendingUp, TrendingDown, Info, RefreshCw } from 'lucide-react';
 import { LeaveService } from '@/services/leave.service';
 import apiClient from '@/lib/api-client';
-import { exportToCsv } from '@/lib/export';
 
 interface LeaveBalance {
     employeeId: string;
@@ -162,15 +160,6 @@ export default function MyBalancePage() {
                                 <option key={y} value={String(y)}>{y}</option>
                             ))}
                         </select>
-                        <Button
-                            variant="outline"
-                            type="button"
-                            disabled={!leaveBalances.length}
-                            onClick={() => exportToCsv(`leave-balance-${selectedYear}.csv`, leaveBalances.map(({ employeeId: _e, ...b }) => b))}
-                        >
-                            <Download />
-                            Export
-                        </Button>
                     </div>
                 </div>
 

@@ -8,7 +8,6 @@ import { inventoryService } from '@/services/InventoryService'
 import { groupByWarehouse } from '@/components/inventory/StockPickers'
 import {
   Search,
-  Filter,
   Download,
   Eye,
   Edit,
@@ -16,12 +15,10 @@ import {
   TrendingDown,
   RefreshCw,
   ArrowRightLeft,
-  ChevronLeft,
-  ChevronRight,
   Package,
   Send,
   RotateCcw,
-  History
+  History,
 } from 'lucide-react'
 import {
   ReceiveStockModal,
@@ -29,10 +26,7 @@ import {
   RecordReturnModal,
   ViewMovementDetailsModal,
   MovementHistoryModal,
-  ReceiveStockData,
-  IssueStockData,
-  ReturnStockData,
-  Movement
+  Movement,
 } from '@/components/inventory/InventoryMovementModals'
 import { dateText } from '@/lib/date-text'
 import { exportToCsv } from '@/lib/export'

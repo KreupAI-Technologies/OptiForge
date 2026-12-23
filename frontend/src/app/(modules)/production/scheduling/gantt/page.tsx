@@ -12,12 +12,10 @@ import {
   ChevronRight,
   Download,
   Filter,
-  ZoomIn,
-  ZoomOut,
   Maximize2,
   Package,
   Clock,
-  Users
+  Users,
 } from 'lucide-react';
 
 interface GanttTask {
@@ -130,10 +128,10 @@ export default function GanttChartPage() {
 
   const getPriorityColor = (priority: string) => {
     const colors = {
-      urgent: 'border-l-4 border-red-500',
-      high: 'border-l-4 border-orange-500',
-      medium: 'border-l-4 border-blue-500',
-      low: 'border-l-4 border-gray-400'
+      urgent: 'border border-gray-200',
+      high: 'border border-gray-200',
+      medium: 'border border-gray-200',
+      low: 'border border-gray-200'
     };
     return colors[priority as keyof typeof colors] || '';
   };

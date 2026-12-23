@@ -9,7 +9,7 @@ import { AttachmentsService } from '@/services/attachments.service';
 import { gpsTrackingService, LogisticsShipment, Trace } from '@/services/gps-tracking.service';
 import TraceView, { fmt } from '@/components/logistics/TraceView';
 import { useToast } from '@/hooks/use-toast';
-import { Truck, User, Phone, Camera, CheckCircle2, MapPin, Clock, ArrowRight, Search, ShieldCheck } from 'lucide-react';
+import { Truck, User, Camera, CheckCircle2, MapPin, Clock, ShieldCheck } from 'lucide-react';
 
 interface CrateRow {
     id: string;

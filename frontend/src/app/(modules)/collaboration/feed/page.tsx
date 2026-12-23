@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { MessageSquare, Heart, Share2, MoreHorizontal, Image, FileText, Send, ThumbsUp, MessageCircle, AlertCircle } from 'lucide-react';
+import { Image, Send, ThumbsUp, MessageCircle, AlertCircle } from 'lucide-react';
 import { collaborationService, type ActivityType } from '@/services/collaboration.service';
 import apiClient from '@/lib/api-client';
 

@@ -15,7 +15,7 @@ import {
   Award
 } from 'lucide-react'
 import { KPICard, CardSkeleton } from '@/components/ui'
-import { salesOrderService, SalesOrder as ServiceSalesOrder, SalesOrderStatistics } from '@/services/sales-order.service'
+import { salesOrderService, SalesOrder as ServiceSalesOrder } from '@/services/sales-order.service'
 import { quotationService, type Quotation } from '@/services/quotation.service'
 import { salesConfigService, type SalesTargetDto } from '@/services/sales-config.service'
 

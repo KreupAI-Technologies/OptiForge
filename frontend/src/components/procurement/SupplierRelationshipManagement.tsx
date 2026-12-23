@@ -175,7 +175,7 @@ export default function SupplierRelationshipManagement() {
     .sort((x, y) => (x.scheduledDate ?? '').localeCompare(y.scheduledDate ?? ''))
     .concat(engagements.filter((e) => e.status !== 'scheduled').slice(0, 5))
 
-  const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
+  const COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)']
 
   // ---- engagements: schedule / log / complete / action items ----
   const [scheduleForm, setScheduleForm] = useState<{
@@ -410,7 +410,7 @@ export default function SupplierRelationshipManagement() {
               const share = pct(count, h?.evaluated ?? 0)
               const Icon = c.icon
               return (
-                <div key={c.key} className={`bg-white rounded-lg p-3 border-l-4 ${c.border}`}>
+                <div key={c.key} className={`bg-white rounded-lg p-3 border ${c.border}`}>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-medium text-gray-600">{c.label}</span>
                     <Icon className={`w-5 h-5 ${c.iconClass}`} />
@@ -552,14 +552,14 @@ export default function SupplierRelationshipManagement() {
                   <ResponsiveContainer width="100%" height={300}>
                     <LineChart data={data?.performanceTrend ?? []}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="month" stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" domain={[0, 100]} />
+                      <XAxis dataKey="month" stroke="var(--chart-5)" />
+                      <YAxis stroke="var(--chart-5)" domain={[0, 100]} />
                       <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
                       <Legend />
-                      <Line type="monotone" dataKey="strategic" stroke="#8B5CF6" strokeWidth={2} dot={{ r: 4 }} name="Strategic" connectNulls />
-                      <Line type="monotone" dataKey="preferred" stroke="#3B82F6" strokeWidth={2} dot={{ r: 4 }} name="Preferred" connectNulls />
-                      <Line type="monotone" dataKey="approved" stroke="#10B981" strokeWidth={2} dot={{ r: 4 }} name="Approved" connectNulls />
-                      <Line type="monotone" dataKey="probation" stroke="#F59E0B" strokeWidth={2} dot={{ r: 4 }} name="Probation" connectNulls />
+                      <Line type="monotone" dataKey="strategic" stroke="var(--chart-3)" strokeWidth={2} dot={{ r: 4 }} name="Strategic" connectNulls />
+                      <Line type="monotone" dataKey="preferred" stroke="var(--chart-1)" strokeWidth={2} dot={{ r: 4 }} name="Preferred" connectNulls />
+                      <Line type="monotone" dataKey="approved" stroke="var(--chart-4)" strokeWidth={2} dot={{ r: 4 }} name="Approved" connectNulls />
+                      <Line type="monotone" dataKey="probation" stroke="var(--chart-2)" strokeWidth={2} dot={{ r: 4 }} name="Probation" connectNulls />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -579,7 +579,7 @@ export default function SupplierRelationshipManagement() {
                           labelLine={false}
                           label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                           outerRadius={100}
-                          fill="#8884d8"
+                          fill="var(--chart-3)"
                           dataKey="value"
                         >
                           {(data?.categoryDistribution ?? []).map((entry, index) => (
@@ -602,9 +602,9 @@ export default function SupplierRelationshipManagement() {
                   <ResponsiveContainer width="100%" height={350}>
                     <RadarChart data={(data?.relationshipHealth ?? []).map((x) => ({ ...x, score: x.score ?? 0 }))}>
                       <PolarGrid stroke="#E5E7EB" />
-                      <PolarAngleAxis dataKey="aspect" stroke="#6B7280" />
-                      <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="#6B7280" />
-                      <Radar name="Score" dataKey="score" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.5} />
+                      <PolarAngleAxis dataKey="aspect" stroke="var(--chart-5)" />
+                      <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="var(--chart-5)" />
+                      <Radar name="Score" dataKey="score" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.5} />
                       <Legend />
                       <Tooltip />
                     </RadarChart>
@@ -768,8 +768,8 @@ export default function SupplierRelationshipManagement() {
                   <ResponsiveContainer width="100%" height={360}>
                     <ScatterChart>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis type="number" dataKey="probability" name="Likelihood" domain={[0, 100]} stroke="#6B7280" />
-                      <YAxis type="number" dataKey="impact" name="Spend share %" domain={[0, 100]} stroke="#6B7280" />
+                      <XAxis type="number" dataKey="probability" name="Likelihood" domain={[0, 100]} stroke="var(--chart-5)" />
+                      <YAxis type="number" dataKey="impact" name="Spend share %" domain={[0, 100]} stroke="var(--chart-5)" />
                       <ZAxis type="number" dataKey="spend" range={[60, 400]} name="Spend" />
                       <Tooltip
                         cursor={{ strokeDasharray: '3 3' }}
@@ -784,7 +784,7 @@ export default function SupplierRelationshipManagement() {
                           ) : null
                         }}
                       />
-                      <Scatter data={data?.riskMatrix ?? []} fill="#EF4444" />
+                      <Scatter data={data?.riskMatrix ?? []} fill="var(--chart-6)" />
                     </ScatterChart>
                   </ResponsiveContainer>
                 )}

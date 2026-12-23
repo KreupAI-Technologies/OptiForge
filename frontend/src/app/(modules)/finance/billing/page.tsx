@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, ArrowRight, FileText, Plus, Search, FolderKanban, Building2, Loader2 } from 'lucide-react';
+import { ArrowRight, FileText, Plus, Search, FolderKanban, Building2, Loader2 } from 'lucide-react';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { FinanceService } from '@/services/finance.service';
 import { InvoiceService } from '@/services/invoice.service';

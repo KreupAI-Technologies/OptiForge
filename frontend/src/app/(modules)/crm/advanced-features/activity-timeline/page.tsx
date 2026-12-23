@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { PageToolbar, ConfirmDialog } from '@/components/ui';
+import { ConfirmDialog } from '@/components/ui';
 import { CollaborativeTimeline } from '@/components/crm';
 import type { TimelineActivity } from '@/components/crm';
 import { CommentModal, type Comment } from '@/components/modals';

@@ -6,20 +6,18 @@ import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import {
-    ArrowLeft,
-    ArrowRight,
-    Package,
-    AlertTriangle,
-    CheckCircle2,
-    ShoppingCart,
-    FolderKanban,
-    Search,
-    Building2,
-    Loader2,
+  ArrowRight,
+  AlertTriangle,
+  CheckCircle2,
+  ShoppingCart,
+  FolderKanban,
+  Search,
+  Building2,
+  Loader2,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { PackagingService, PackagingMaterialDto } from '@/services/packaging.service';
@@ -262,7 +260,7 @@ export default function PackingMaterialsPage() {
             ) : (
                 <>
                     {(lowStockCount > 0 || outOfStockCount > 0) && (
-                        <Card className="border-l-4 border-l-yellow-500 bg-yellow-50">
+                        <Card className="border border-yellow-200 bg-yellow-50">
                             <CardContent className="pt-3 flex items-start gap-2">
                                 <AlertTriangle className="h-4 w-4 text-yellow-600 mt-1" />
                                 <div>

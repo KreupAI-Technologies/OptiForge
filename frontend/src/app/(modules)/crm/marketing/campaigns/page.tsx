@@ -5,12 +5,27 @@ import { percentText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { crmService, asArray } from '@/services/crm.service';
 import {
-  Mail, Search, Plus, Eye, Edit, Copy, Trash2, Play, Pause,
-  BarChart3, TrendingUp, Users, Target, Calendar, Clock,
-  Send, CheckCircle, XCircle, DollarSign, Activity,
-  Filter, Settings, Tag, MoreVertical, ArrowUpRight,
-  Zap, List, GitBranch, MousePointer, StopCircle,
-  AlertCircle, RefreshCw, Download, Upload, Layers
+  Search,
+  Plus,
+  Eye,
+  Edit,
+  Copy,
+  Play,
+  Pause,
+  BarChart3,
+  TrendingUp,
+  Users,
+  Target,
+  Calendar,
+  Clock,
+  CheckCircle,
+  XCircle,
+  DollarSign,
+  Activity,
+  List,
+  MousePointer,
+  StopCircle,
+  Layers,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';

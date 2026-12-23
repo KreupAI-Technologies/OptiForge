@@ -4,22 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  TrendingUp,
-  TrendingDown,
-  Download,
-  Filter,
-  Target,
-  Award,
-  XCircle,
-  DollarSign,
-  Calendar,
-  Users,
-  Percent,
-  BarChart3
-} from 'lucide-react'
+import { TrendingUp, TrendingDown, Filter, Target, Award, XCircle, Calendar, BarChart3 } from 'lucide-react';
 import { estimationAnalyticsService, WinLossAnalysis } from '@/services/estimation-analytics.service'
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface WinLossData {
   category: string
@@ -128,27 +114,6 @@ export default function EstimationAnalyticsWinLossPage() {
   const totalWonValue = analysis?.totalWonValue ?? 0
   const totalLostValue = Math.max((analysis?.totalEstimatedValue ?? 0) - (analysis?.totalWonValue ?? 0), 0)
 
-  const handleExport = () => {
-    const headers = ['Category', 'Total', 'Won', 'Lost', 'Pending', 'Win Rate %']
-    const rows = winLossData.map((d) => [
-      d.category,
-      d.totalEstimates,
-      d.won,
-      d.lost,
-      d.pending,
-      Number(d.winRate ?? 0).toFixed(1),
-    ])
-    const csv = [headers, ...rows]
-      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
-      .join('\n')
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `win-loss-analysis-${new Date().toISOString().split('T')[0]}.csv`
-    link.click()
-    URL.revokeObjectURL(url)
-  }
 
   if (loading) {
     return (
@@ -176,12 +141,6 @@ export default function EstimationAnalyticsWinLossPage() {
           >
             <Calendar />
             Date Range
-          </Button>
-          <Button
-            onClick={handleExport}
-          >
-            <Download />
-            Export
           </Button>
         </div>
       </div>

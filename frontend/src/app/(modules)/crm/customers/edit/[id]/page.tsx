@@ -19,13 +19,8 @@ import {
   Phone,
   Mail,
   Globe,
-  User,
   Calendar,
   Tag,
-  CreditCard,
-  Briefcase,
-  AlertCircle,
-  Upload,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';

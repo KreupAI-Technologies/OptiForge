@@ -286,7 +286,7 @@ export function WorkloadBalanceCharts({
               return (
                 <div
                   key={member.id}
-                  className={`p-3 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-650 transition-colors border-l-4 ${colors.border}`}
+                  className={`p-3 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-650 transition-colors border ${colors.border}`}
                   onClick={() => onMemberClick?.(member)}
                 >
                   <div className="flex items-center justify-between mb-2">

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { X, TrendingUp, MapPin, Calendar, AlertCircle } from 'lucide-react';
+import { X, TrendingUp, AlertCircle } from 'lucide-react';
 
 interface NewTransferPromotionModalProps {
   isOpen: boolean;

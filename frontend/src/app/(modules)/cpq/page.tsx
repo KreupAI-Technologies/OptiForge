@@ -6,11 +6,8 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { cpqAnalyticsLiveService, type CPQQuoteRow } from '@/services/cpq/cpq-analytics-live.service'
 import {
-  Package,
   Settings,
   FileText,
-  TrendingUp,
-  Users,
   DollarSign,
   CheckCircle,
   Clock,
@@ -19,7 +16,7 @@ import {
   Award,
   BarChart3,
   ArrowRight,
-  Zap
+  Zap,
 } from 'lucide-react'
 
 interface DashboardMetric {

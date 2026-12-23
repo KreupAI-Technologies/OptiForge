@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
 import { stockTransferService } from '@/services/stock-transfer.service';
 import { ItemPicker, type PickedItem } from '@/components/inventory/StockPickers';
-import { Plus, Save, Send, Package, MapPin, Calendar, User, Hash, Search, AlertCircle } from 'lucide-react';
+import { Plus, Save, Send, Package, MapPin, Calendar, User, AlertCircle } from 'lucide-react';
 
 interface TransferItem {
   id: number;

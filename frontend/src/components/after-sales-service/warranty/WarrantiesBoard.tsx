@@ -4,17 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Download, Plus, RefreshCw, Search, ShieldCheck } from 'lucide-react';
-import {
-  downloadCsv,
-  fmtDate,
-  humanise,
-  Warranty,
-  WARRANTY_STATE_LABEL,
-  WARRANTY_STATE_TONE,
-  warrantyService,
-  WarrantyStats,
-} from '@/services/warranty.service';
+import { Plus, RefreshCw, Search, ShieldCheck } from 'lucide-react';
+import { fmtDate, humanise, Warranty, WARRANTY_STATE_LABEL, WARRANTY_STATE_TONE, warrantyService, WarrantyStats } from '@/services/warranty.service';
 import { WARRANTY_ACTION_LABEL, WarrantyAction, WarrantyActionDialog, warrantyActions } from './WarrantyDialogs';
 
 export type WarrantyPreset = 'all' | 'active' | 'expired';
@@ -72,18 +63,6 @@ export function WarrantiesBoard({ preset = 'all' }: { preset?: WarrantyPreset })
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/after-sales-service/warranties/claims" className={buttonVariants({ variant: 'outline' })}>Claims</Link>
-          <Button
-            variant="outline"
-            onClick={() =>
-              downloadCsv(
-                'warranties',
-                ['Warranty', 'Customer', 'Product', 'Serial', 'Coverage', 'Start', 'Covered until', 'State', 'Claims used'],
-                rows.map((w) => [w.warrantyNumber, w.customerName, w.productName, w.serialNumber, w.coverageType, w.warrantyStartDate.slice(0, 10), String(w.coverEnd).slice(0, 10), w.state, w.claimsUsed]),
-              )
-            }
-          >
-            <Download /> Export
-          </Button>
           <Link href="/after-sales-service/warranties/add" className={buttonVariants()}>
             <Plus /> Register warranty
           </Link>

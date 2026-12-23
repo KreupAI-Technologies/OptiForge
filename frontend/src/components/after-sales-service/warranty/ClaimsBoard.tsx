@@ -4,8 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Download, RefreshCw, Search } from 'lucide-react';
-import { CLAIM_LABEL, CLAIM_TONE, downloadCsv, fmtDate, fmtMoney, WarrantyClaim, warrantyService } from '@/services/warranty.service';
+import { RefreshCw, Search } from 'lucide-react';
+import { CLAIM_LABEL, CLAIM_TONE, fmtDate, fmtMoney, WarrantyClaim, warrantyService } from '@/services/warranty.service';
 import { CLAIM_ACTION_LABEL, ClaimAction, ClaimActionDialog, claimActions } from './WarrantyDialogs';
 
 const TABS = [
@@ -49,18 +49,6 @@ export function ClaimsBoard({ approvals = false }: { approvals?: boolean }) {
         </div>
         <div className="flex gap-2">
           <Link href="/after-sales-service/warranties/active" className={buttonVariants({ variant: 'outline' })}>File a claim from a warranty</Link>
-          <Button
-            variant="outline"
-            onClick={() =>
-              downloadCsv(
-                'warranty-claims',
-                ['Claim', 'Warranty', 'Customer', 'Serial', 'Claimed', 'Covered', 'Approved', 'Status', 'Date'],
-                rows.map((c) => [c.claimNumber, c.warrantyNumber, c.customerName, c.serialNumber, c.totalClaimValue, c.coveredAmount, c.approvedAmount, c.status, c.claimDate.slice(0, 10)]),
-              )
-            }
-          >
-            <Download /> Export
-          </Button>
         </div>
       </div>
       <div className="bg-white border rounded-lg">

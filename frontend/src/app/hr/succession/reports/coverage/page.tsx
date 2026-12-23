@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Target, Users, AlertCircle, CheckCircle, TrendingUp } from 'lucide-react';
+import { Target, Users, AlertCircle, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import { HrTalentService, type SuccessionCoverageRow } from '@/services/hr-talent.service';
 
@@ -141,7 +141,7 @@ export default function Page() {
                   cx="64"
                   cy="64"
                   r="56"
-                  stroke="#14B8A6"
+                  stroke="var(--chart-7)"
                   strokeWidth="12"
                   fill="none"
                   strokeDasharray={`${(overallCoverage / 100) * 352} 352`}

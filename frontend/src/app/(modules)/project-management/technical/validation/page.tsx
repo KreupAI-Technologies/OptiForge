@@ -271,7 +271,7 @@ export default function BOMValidationPage() {
               </CardContent>
             </Card>
 
-            <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/30 flex gap-3 border-l-4 border-l-blue-500">
+            <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/30 flex gap-3 border border-blue-200">
               <div className="flex-shrink-0 text-gray-400">
                 <Info className="h-4 w-4" />
               </div>

@@ -7,20 +7,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import {
   ShieldCheck,
-  Plus,
   Edit2,
   Eye,
   Search,
   FileText,
   AlertTriangle,
-  CheckCircle,
-  XCircle,
   Clock,
-  Calendar,
-  Award,
-  AlertCircle,
   Download,
-  Upload
+  Upload,
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 

@@ -128,7 +128,7 @@ export function periodRange(period: Period, today = new Date()): { start: string
   return { start: iso(start), end: iso(today) }
 }
 
-const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#14B8A6', '#F97316']
+const COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)', 'var(--chart-7)', 'var(--chart-2)']
 const TABS = ['overview', 'categories', 'suppliers', 'optimization', 'trends', 'cube'] as const
 
 const changeText = (c: number | null) => (c === null ? 'no prior spend' : `${c > 0 ? '+' : ''}${c}%`)
@@ -405,13 +405,13 @@ export default function SpendAnalysis() {
                 <ResponsiveContainer width="100%" height={300}>
                   <ComposedChart data={data.monthly}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="month" stroke="#6B7280" />
-                    <YAxis yAxisId="left" stroke="#6B7280" tickFormatter={(v) => money(v)} />
-                    <YAxis yAxisId="right" orientation="right" stroke="#6B7280" allowDecimals={false} />
+                    <XAxis dataKey="month" stroke="var(--chart-5)" />
+                    <YAxis yAxisId="left" stroke="var(--chart-5)" tickFormatter={(v) => money(v)} />
+                    <YAxis yAxisId="right" orientation="right" stroke="var(--chart-5)" allowDecimals={false} />
                     <Tooltip formatter={(v: number, name: string) => (name === 'Spend' ? money(v) : v)} />
                     <Legend />
-                    <Bar yAxisId="left" dataKey="spend" name="Spend" fill="#3B82F6" />
-                    <Line yAxisId="right" type="monotone" dataKey="orders" name="Purchase orders" stroke="#10B981" strokeWidth={2} />
+                    <Bar yAxisId="left" dataKey="spend" name="Spend" fill="var(--chart-1)" />
+                    <Line yAxisId="right" type="monotone" dataKey="orders" name="Purchase orders" stroke="var(--chart-4)" strokeWidth={2} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
@@ -443,8 +443,8 @@ export default function SpendAnalysis() {
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={data.departments}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="department" angle={-30} textAnchor="end" height={70} stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" tickFormatter={(v) => money(v)} />
+                      <XAxis dataKey="department" angle={-30} textAnchor="end" height={70} stroke="var(--chart-5)" />
+                      <YAxis stroke="var(--chart-5)" tickFormatter={(v) => money(v)} />
                       <Tooltip formatter={(v: number) => money(v)} />
                       <Bar dataKey="spend" name="Spend">
                         {(data.departments ?? []).map((d, i) => (
@@ -528,8 +528,8 @@ export default function SpendAnalysis() {
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={categoryTrend}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="month" stroke="#6B7280" />
-                    <YAxis stroke="#6B7280" tickFormatter={(v) => money(v)} />
+                    <XAxis dataKey="month" stroke="var(--chart-5)" />
+                    <YAxis stroke="var(--chart-5)" tickFormatter={(v) => money(v)} />
                     <Tooltip formatter={(v: number) => money(v)} />
                     <Legend />
                     {(data.topCategories ?? []).map((c, i) => (
@@ -678,13 +678,13 @@ export default function SpendAnalysis() {
                 <ResponsiveContainer width="100%" height={300}>
                   <AreaChart data={data.weekly}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="weekStart" stroke="#6B7280" />
-                    <YAxis yAxisId="left" stroke="#6B7280" tickFormatter={(v) => money(v)} />
-                    <YAxis yAxisId="right" orientation="right" stroke="#6B7280" allowDecimals={false} />
+                    <XAxis dataKey="weekStart" stroke="var(--chart-5)" />
+                    <YAxis yAxisId="left" stroke="var(--chart-5)" tickFormatter={(v) => money(v)} />
+                    <YAxis yAxisId="right" orientation="right" stroke="var(--chart-5)" allowDecimals={false} />
                     <Tooltip formatter={(v: number, name: string) => (name === 'Weekly spend' ? money(v) : v)} />
                     <Legend />
-                    <Area yAxisId="left" type="monotone" dataKey="spend" stroke="#3B82F6" fill="#DBEAFE" name="Weekly spend" />
-                    <Area yAxisId="right" type="monotone" dataKey="orders" stroke="#10B981" fill="#D1FAE5" name="Purchase orders" />
+                    <Area yAxisId="left" type="monotone" dataKey="spend" stroke="var(--chart-1)" fill="#DBEAFE" name="Weekly spend" />
+                    <Area yAxisId="right" type="monotone" dataKey="orders" stroke="var(--chart-4)" fill="#D1FAE5" name="Purchase orders" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>

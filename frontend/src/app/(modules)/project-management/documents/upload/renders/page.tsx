@@ -6,11 +6,10 @@ import { projectManagementService } from '@/services/ProjectManagementService';
 import { uploadPmDocument } from '@/components/project-management/upload-pm-document';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Upload, Image as ImageIcon, X, ArrowLeft, Eye, Check } from 'lucide-react';
+import { Upload, Image as ImageIcon, X, ArrowLeft, Eye } from 'lucide-react';
 
 export default function UploadRendersPage() {
   const router = useRouter();

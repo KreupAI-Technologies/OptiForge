@@ -412,7 +412,7 @@ export default function ResourceCalendarPage() {
                   {dayEvents.map(event => (
                     <div
                       key={event.id}
-                      className={`text-white ${getEventTypeColor(event.eventType)} rounded-md px-2 py-2 border-l-4 cursor-pointer`}
+                      className={`text-white ${getEventTypeColor(event.eventType)} rounded-md px-2 py-2 border cursor-pointer`}
                     >
                       <div className="text-xs font-semibold leading-tight mb-1">
                         {event.startTime} - {event.endTime}

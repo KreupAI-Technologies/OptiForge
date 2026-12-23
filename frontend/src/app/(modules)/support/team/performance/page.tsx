@@ -2,7 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react'
-import { TrendingUp, TrendingDown, Star, Clock, CheckCircle, Users, BarChart3, Target, Award, Calendar, Filter, AlertCircle } from 'lucide-react'
+import { TrendingUp, TrendingDown, Star, CheckCircle, BarChart3, Target, Award, AlertCircle } from 'lucide-react'
 import { supportPagesService } from '@/services/support-pages.service'
 
 interface TeamPerformanceData {

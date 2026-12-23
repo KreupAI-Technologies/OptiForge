@@ -12,19 +12,18 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import {
-    ArrowLeft,
-    ArrowRight,
-    MapPinned,
-    User,
-    Phone,
-    Clock,
-    Save,
-    Send,
-    Search,
-    FolderKanban,
-    Building2,
-    Loader2,
-    Mail,
+  ArrowRight,
+  MapPinned,
+  User,
+  Phone,
+  Clock,
+  Save,
+  Send,
+  Search,
+  FolderKanban,
+  Building2,
+  Loader2,
+  Mail,
 } from 'lucide-react';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { LogisticsService, DeliveryCoordinationDto } from '@/services/logistics.service';

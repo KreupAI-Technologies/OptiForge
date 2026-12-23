@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Calendar, AlertCircle, CheckCircle, Calculator, User } from 'lucide-react';
+import { X, Calendar, AlertCircle, CheckCircle, Calculator } from 'lucide-react';
 
 interface NewOvertimeRequestModalProps {
   isOpen: boolean;
@@ -395,7 +395,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
           </div>
 
           {/* Info Alert */}
-          <div className="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-3 mb-2">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
             <div className="flex items-start gap-3">
               <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
               <div className="flex-1 text-sm">

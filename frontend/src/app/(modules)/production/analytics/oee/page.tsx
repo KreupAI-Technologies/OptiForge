@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Download, Filter, TrendingUp, TrendingDown, BarChart3, Activity, Clock, Target } from 'lucide-react';
+import { ArrowLeft, Download, Filter, TrendingUp, TrendingDown, BarChart3, Activity, Target } from 'lucide-react';
 import { productionMesService, rollupOee, monthKey, monthLabel, equipmentKey, OeeRecord } from '@/services/production/production-mes.service';
 import { exportToCsv } from '@/lib/export';
 

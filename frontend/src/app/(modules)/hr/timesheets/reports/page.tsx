@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import { Download, Filter, Calendar, Users, FileText, Printer, TrendingUp } from 'lucide-react';
+import { Filter, Calendar, Users, Printer, TrendingUp } from 'lucide-react';
 import { TimesheetService } from '@/services/timesheet.service';
-import { exportToCsv } from '@/lib/export';
 
 interface TimesheetReport {
     employeeId: string;
@@ -79,20 +78,6 @@ export default function TimesheetReportsPage() {
         };
     });
 
-    const handleExport = () => {
-        if (!filteredReports.length) { alert('Nothing to export'); return; }
-        exportToCsv('timesheet-reports', filteredReports.map(r => ({
-            employeeId: r.employeeId,
-            employeeName: r.employeeName,
-            department: r.department,
-            totalHours: r.totalHours,
-            billableHours: r.billableHours,
-            nonBillableHours: r.nonBillableHours,
-            overtime: r.overtime,
-            projects: r.projects,
-            utilizationRate: r.utilizationRate,
-        })));
-    };
 
     const getUtilizationColor = (rate: number) => {
         if (rate >= 85) return 'text-green-400';
@@ -116,10 +101,6 @@ export default function TimesheetReportsPage() {
                         <Button variant="outline" onClick={() => window.print()}>
                             <Printer />
                             Print
-                        </Button>
-                        <Button onClick={handleExport}>
-                            <Download />
-                            Export
                         </Button>
                     </div>
                 </div>

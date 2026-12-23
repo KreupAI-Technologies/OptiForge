@@ -7,11 +7,9 @@ import {
   DollarSign,
   Target,
   Award,
-  Users,
   Calendar,
   BarChart3,
   ArrowRight,
-  ChevronDown,
   Briefcase,
   AlertTriangle,
 } from 'lucide-react';

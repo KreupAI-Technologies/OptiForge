@@ -6,7 +6,7 @@ import { percentText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import { useEmployeeOptions, withValue } from '@/lib/use-employee-options';
 import { useWorkCenterOptions } from '@/lib/use-work-center-options';
-import { X, Save, Plus, Trash2, Eye, Edit3, CheckCircle, AlertCircle, User, MapPin, Calendar, ClipboardList, Hash, Package, FileText, CheckSquare, Play } from 'lucide-react';
+import { X, Save, Plus, Trash2, Edit3, CheckCircle, AlertCircle, User, MapPin, Calendar, ClipboardList, Hash, Package, FileText, CheckSquare } from 'lucide-react';
 
 // Interfaces
 export interface DefectCategory {

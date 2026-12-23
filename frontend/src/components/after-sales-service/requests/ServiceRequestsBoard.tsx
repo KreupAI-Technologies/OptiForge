@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Download, Plus, RefreshCw, Search, Zap } from 'lucide-react';
+import { AlertTriangle, Plus, RefreshCw, Search, Zap } from 'lucide-react';
 import {
   afterSalesRequests,
   fmtDateTime,
@@ -144,9 +144,6 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
           </Button>
           <Button variant="outline" onClick={runEscalations} title="Raise requests whose SLA escalation steps are reached">
             <Zap /> Run escalations
-          </Button>
-          <Button variant="outline" onClick={() => csv(rows)} disabled={!rows.length}>
-            <Download /> Export
           </Button>
           <Link href="/after-sales-service/service-requests/add" className={buttonVariants()}>
             <Plus /> New request

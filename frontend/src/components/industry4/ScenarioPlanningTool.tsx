@@ -212,28 +212,28 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
   const getSeverityColor = (severity: ImpactSeverity): string => {
     switch (severity) {
       case 'catastrophic': return '#7f1d1d';
-      case 'major': return '#dc2626';
-      case 'moderate': return '#f59e0b';
-      case 'minor': return '#22c55e';
+      case 'major': return 'var(--chart-6)';
+      case 'moderate': return 'var(--chart-2)';
+      case 'minor': return 'var(--chart-4)';
     }
   };
 
   const getStatusColor = (status: ScenarioStatus): string => {
     switch (status) {
-      case 'draft': return '#6b7280';
-      case 'analyzing': return '#3b82f6';
-      case 'completed': return '#22c55e';
+      case 'draft': return 'var(--chart-5)';
+      case 'analyzing': return 'var(--chart-1)';
+      case 'completed': return 'var(--chart-4)';
       case 'approved': return '#15803d';
-      case 'archived': return '#9ca3af';
+      case 'archived': return 'var(--chart-5)';
     }
   };
 
   const getPriorityColor = (priority: MitigationAction['priority']): string => {
     switch (priority) {
-      case 'critical': return '#dc2626';
-      case 'high': return '#f59e0b';
-      case 'medium': return '#3b82f6';
-      case 'low': return '#22c55e';
+      case 'critical': return 'var(--chart-6)';
+      case 'high': return 'var(--chart-2)';
+      case 'medium': return 'var(--chart-1)';
+      case 'low': return 'var(--chart-4)';
     }
   };
 

@@ -7,17 +7,16 @@ import { useParams } from 'next/navigation';
 import { AttachmentsService } from '@/services/attachments.service';
 import { apiErrorMessage, pmDesignAssets } from '@/services/pm-execution.service';
 import {
-    Image as ImageIcon,
-    FileText,
-    Download,
-    History,
-    MoreVertical,
-    CheckCircle2,
-    Clock,
-    AlertCircle,
-    Maximize2,
-    Filter,
-    Plus,
+  Image as ImageIcon,
+  FileText,
+  Download,
+  History,
+  MoreVertical,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  Maximize2,
+  Plus,
 } from 'lucide-react';
 import { openUrl } from '@/lib/safe-url';
 

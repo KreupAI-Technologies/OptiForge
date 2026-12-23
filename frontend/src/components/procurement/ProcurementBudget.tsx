@@ -7,7 +7,22 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { procurementOperationsService } from '@/services/procurement-operations.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import {
-  DollarSign, TrendingUp, AlertCircle, Target, BarChart3, Plus, Edit, Download, RefreshCw, Settings, CheckCircle, XCircle, TrendingDown, Activity, PieChart, Users, Trash2
+  DollarSign,
+  TrendingUp,
+  AlertCircle,
+  Target,
+  BarChart3,
+  Plus,
+  Edit,
+  Download,
+  RefreshCw,
+  Settings,
+  CheckCircle,
+  XCircle,
+  TrendingDown,
+  Activity,
+  Users,
+  Trash2,
 } from 'lucide-react';
 import {
   Line, BarChart, Bar, PieChart as RePieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ComposedChart
@@ -599,7 +614,7 @@ const ProcurementBudget: React.FC = () => {
                 <Tooltip />
                 <Legend />
                 <Bar dataKey="budget" fill="#E5E7EB" name="Budget" />
-                <Line type="monotone" dataKey="spent" stroke="#3B82F6" strokeWidth={2} name="Actual Spent" />
+                <Line type="monotone" dataKey="spent" stroke="var(--chart-1)" strokeWidth={2} name="Actual Spent" />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
@@ -618,11 +633,11 @@ const ProcurementBudget: React.FC = () => {
                   labelLine={false}
                   label={({ name, percent }) => `${name.split(' ')[0]}: ${(percent * 100).toFixed(0)}%`}
                   outerRadius={100}
-                  fill="#8884d8"
+                  fill="var(--chart-3)"
                   dataKey="value"
                 >
                   {budgetLines.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'][index % 6]} />
+                    <Cell key={`cell-${index}`} fill={['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)'][index % 6]} />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -640,8 +655,8 @@ const ProcurementBudget: React.FC = () => {
                 <Tooltip />
                 <Legend />
                 <Bar dataKey="budget" fill="#E5E7EB" name="Budget" />
-                <Bar dataKey="actual" fill="#3B82F6" name="Actual" />
-                <Bar dataKey="forecast" fill="#F59E0B" name="Forecast" />
+                <Bar dataKey="actual" fill="var(--chart-1)" name="Actual" />
+                <Bar dataKey="forecast" fill="var(--chart-2)" name="Forecast" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -659,7 +674,7 @@ const ProcurementBudget: React.FC = () => {
                 <YAxis dataKey="name" type="category" width={100} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="utilization" fill="#3B82F6" name="Current %" />
+                <Bar dataKey="utilization" fill="var(--chart-1)" name="Current %" />
                 <Bar dataKey="target" fill="#E5E7EB" name="Target %" />
               </BarChart>
             </ResponsiveContainer>

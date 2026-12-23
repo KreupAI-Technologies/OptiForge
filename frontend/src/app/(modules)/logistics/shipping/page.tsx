@@ -4,41 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import {
-  Search,
-  Filter,
-  Download,
-  Plus,
-  Edit2,
-  Trash2,
-  Eye,
-  Package,
-  Truck,
-  CheckCircle,
-  AlertCircle,
-  MapPin,
-  Calendar,
-  User,
-  Building,
-  Weight,
-  Clock,
-  RefreshCw,
-  ChevronLeft,
-  ChevronRight,
-  TrendingUp,
-  DollarSign,
-  FileText,
-  Phone,
-  Mail,
-  Navigation,
-  BoxSelect,
-  Archive,
-  X,
-  Loader2
-} from 'lucide-react';
+import { Search, Filter, Plus, Edit2, Trash2, Eye, Package, Truck, CheckCircle, AlertCircle, MapPin, Calendar, User, Weight, Clock, RefreshCw, DollarSign, FileText, Phone, Navigation, BoxSelect, Archive, X, Loader2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { shipmentService, Shipment, CreateShipmentDto, ShipmentTracking } from '@/services/shipment.service';
-import { neutralizeCsvFormulas } from '@/lib/csv';
 import { isToday } from '@/lib/local-day';
 import { lookup } from '@/lib/lookup';
 
@@ -366,33 +334,6 @@ export default function LogisticsShippingPage() {
     setShowUpdateModal(true);
   };
 
-  const handleExport = () => {
-    if (filteredShipments.length === 0) {
-      toast({ title: "Nothing to export", description: "No shipments match the current filters." });
-      return;
-    }
-    const headers = [
-      'Shipment ID', 'Order Number', 'Customer', 'Origin', 'Destination',
-      'Carrier', 'Pickup Date', 'Expected Delivery', 'Actual Delivery',
-      'Weight (kg)', 'Tracking Number', 'Status', 'Priority', 'Shipping Cost'
-    ];
-    const rows = filteredShipments.map(s => [
-      s.shipment_id, s.order_number, s.customer_name, s.origin, s.destination,
-      s.carrier_name, s.shipped_date, s.expected_delivery, s.actual_delivery || 'N/A',
-      s.weight_kg, s.tracking_number, s.status, s.priority, s.shipping_cost
-    ]);
-    const csv = [headers.join(','), ...rows.map(r => r.map(v => `"${String(v ?? '')}"`).join(','))].join('\n');
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `shipments_export_${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    toast({ title: "Export complete", description: `${filteredShipments.length} shipments exported to CSV.`, variant: "success" });
-  };
 
   const handleRefresh = async () => {
     setIsLoading(true);
@@ -636,13 +577,6 @@ export default function LogisticsShippingPage() {
             </div>
 
             {/* Export Button */}
-            <Button
-              variant="outline"
-              onClick={handleExport}
-            >
-              <Download />
-              Export
-            </Button>
           </div>
         </div>
 

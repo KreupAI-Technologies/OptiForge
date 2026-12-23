@@ -8,7 +8,6 @@ import { exportToCsv } from '@/lib/export';
 import {
   ArrowLeft,
   Search,
-  IndianRupee,
   Package,
   Users,
   Settings,

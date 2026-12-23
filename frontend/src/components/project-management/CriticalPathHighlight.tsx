@@ -3,17 +3,14 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  Clock,
   ArrowRight,
   Calendar,
   Target,
-  TrendingUp,
   ChevronDown,
   ChevronUp,
   Zap,
   Shield,
-  Filter,
-  Info
+  Info,
 } from 'lucide-react';
 
 // Types

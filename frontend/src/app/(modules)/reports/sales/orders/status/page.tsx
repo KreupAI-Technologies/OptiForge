@@ -66,12 +66,6 @@ function OrdersStatusContent() {
         <ReportDetailPage
             title={`Orders: ${status}`}
             description={`List of orders with status: ${status}`}
-            breadcrumbs={[
-                { label: 'Reports', href: '/reports' },
-                { label: 'Sales', href: '/reports' },
-                { label: 'Order Fulfillment', href: '/reports/sales/orders' },
-                { label: status }
-            ]}
         >
             <Card>
                 <CardHeader>

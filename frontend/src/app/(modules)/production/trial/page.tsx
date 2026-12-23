@@ -6,17 +6,16 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import {
-    Hammer,
-    CheckCircle,
-    AlertTriangle,
-    Clock,
-    User,
-    Calendar,
-    FileText,
-    Image as ImageIcon,
-    ArrowLeft,
-    TrendingUp,
-    XCircle,
+  Hammer,
+  CheckCircle,
+  AlertTriangle,
+  Clock,
+  User,
+  Calendar,
+  FileText,
+  ArrowLeft,
+  TrendingUp,
+  XCircle,
 } from 'lucide-react';
 
 interface TrialInstallation {

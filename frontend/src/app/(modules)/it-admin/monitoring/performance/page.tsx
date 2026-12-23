@@ -57,16 +57,16 @@ function MetricChart({ data, hours, metric }: { data: PerformancePointDto[]; hou
               <XAxis
                 dataKey="at"
                 tickFormatter={(v: string) => timeLabel(v, hours)}
-                tick={{ fontSize: 11, fill: '#6b7280' }}
+                tick={{ fontSize: 11, fill: 'var(--chart-5)' }}
                 tickLine={false}
                 axisLine={{ stroke: '#d1d5db' }}
                 minTickGap={40}
               />
-              <YAxis tick={{ fontSize: 11, fill: '#6b7280' }} tickLine={false} axisLine={false} width={48} />
+              <YAxis tick={{ fontSize: 11, fill: 'var(--chart-5)' }} tickLine={false} axisLine={false} width={48} />
               <Tooltip
                 labelFormatter={(v: string) => dateTimeText(v)}
                 formatter={(v: number) => [`${v}${metric.unit}`, metric.title]}
-                cursor={{ stroke: '#9ca3af', strokeDasharray: '3 3' }}
+                cursor={{ stroke: 'var(--chart-5)', strokeDasharray: '3 3' }}
               />
               <Line
                 type="monotone"

@@ -176,7 +176,7 @@ export const ErrorInput = forwardRef<HTMLDivElement, ErrorInputProps>(
   (
     {
       hasError = false,
-      errorColor = '#EF4444',
+      errorColor = 'var(--chart-6)',
       errorBgColor = 'rgba(239, 68, 68, 0.05)',
       shake,
       children,
@@ -235,7 +235,7 @@ export function ErrorMessage({
   show,
   icon,
   variant = 'slide',
-  color = '#EF4444',
+  color = 'var(--chart-6)',
   className = '',
 }: ErrorMessageProps) {
   const [visible, setVisible] = useState(show);

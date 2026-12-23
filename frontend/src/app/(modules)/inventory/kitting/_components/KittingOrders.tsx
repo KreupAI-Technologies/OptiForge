@@ -3,23 +3,8 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  AlertCircle,
-  CheckCircle,
-  Clock,
-  Download,
-  Eye,
-  Package,
-  PackagePlus,
-  Pause,
-  Play,
-  Plus,
-  Search,
-  Undo2,
-  X,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle, Clock, Eye, Package, PackagePlus, Pause, Play, Plus, Search, Undo2, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { exportToCsv } from '@/lib/export';
 import {
   Kit,
   KittingAction,
@@ -166,23 +151,6 @@ export default function KittingOrders({ type }: { type: KittingOrderType }) {
     }
   };
 
-  const handleExport = () =>
-    exportToCsv(
-      `${type}-orders`,
-      filtered.map((o) => ({
-        order: o.orderNumber,
-        date: day(o.orderDate),
-        kit: o.kitNumber,
-        kitName: o.kitName,
-        ordered: o.quantityOrdered,
-        done: o.quantityDone,
-        handledBy: o.handledBy,
-        warehouse: o.warehouse,
-        priority: o.priority,
-        status: o.status,
-        expected: day(o.expectedDate),
-      })),
-    );
 
   const actionButtons = (o: KittingOrder) => (
     <>
@@ -232,9 +200,6 @@ export default function KittingOrders({ type }: { type: KittingOrderType }) {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={handleExport}>
-            <Download /> Export
-          </Button>
           <button
             onClick={() => setCreating({ kitId: '', quantityOrdered: '1', priority: 'normal', warehouse: '', handledBy: '', expectedDate: '', reason: '' })}
             className={`px-4 py-2 text-white rounded-lg flex items-center gap-2 ${isAssembly ? 'bg-green-600 hover:bg-green-700' : 'bg-orange-600 hover:bg-orange-700'}`}

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { AlertTriangle, Clock, Users, TrendingUp, Activity, Phone, Mail, Bell, Eye, CheckCircle2, XCircle } from 'lucide-react';
+import { AlertTriangle, Clock, Users, TrendingUp, Phone, Mail, Bell, Eye, CheckCircle2, XCircle } from 'lucide-react';
 import { ITILService } from '@/services/support.service';
 import { itil } from '@/services/support-itil.service';
 
@@ -242,7 +242,7 @@ const CriticalIncidentsPage = () => {
 
         {/* SLA Breach Alert */}
         {stats.slaBreach > 0 && (
-          <div className="bg-red-50 border-l-4 border-red-600 p-3 rounded-r-lg mb-2">
+          <div className="bg-red-50 border border-red-200 p-3 rounded-lg mb-2">
             <div className="flex items-center gap-3">
               <Bell className="w-4 h-4 text-red-600 animate-pulse" />
               <div>

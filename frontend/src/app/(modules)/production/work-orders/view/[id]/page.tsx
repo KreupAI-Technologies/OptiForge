@@ -12,8 +12,6 @@ import WorkOrderActions from '../../_lib/WorkOrderActions';
 import {
   ArrowLeft,
   Edit,
-  Play,
-  Pause,
   CheckCircle,
   XCircle,
   Clock,
@@ -24,30 +22,20 @@ import {
   FileText,
   Wrench,
   Activity,
-  BarChart3,
   PieChart,
   Target,
   Zap,
   User,
-  MapPin,
-  Hash,
   FileCheck,
   Download,
   Printer,
   Share2,
   MoreVertical,
-  PauseCircle,
   PlayCircle,
   StopCircle,
-  ListChecks,
-  Layers,
-  Timer,
   Gauge,
-  TrendingDown,
   AlertTriangle,
   CheckCircle2,
-  Box,
-  Truck,
 } from 'lucide-react';
 
 // TypeScript Interfaces
@@ -1065,7 +1053,7 @@ export default function ViewWorkOrderPage() {
 
               {/* Material Shortage Alert */}
               {materials.some(m => m.stockStatus === 'shortage' || m.stockStatus === 'critical') && (
-                <div className="mb-2 bg-orange-50 border-l-4 border-orange-500 p-3">
+                <div className="mb-2 bg-orange-50 border border-orange-200 p-3">
                   <div className="flex">
                     <AlertTriangle className="h-4 w-4 text-orange-600" />
                     <div className="ml-3">

@@ -29,41 +29,19 @@ import {
   Clock,
   CheckCircle,
   XCircle,
-  AlertCircle,
   User,
   Calendar,
   DollarSign,
-  Package,
   Building2,
-  ChevronRight,
-  ChevronDown,
-  ArrowRight,
-  Upload,
   Download,
-  Edit,
-  Trash2,
   Eye,
-  Send,
-  RefreshCw,
-  BarChart3,
-  TrendingUp,
   ShoppingCart,
-  Briefcase,
-  Tag,
-  MapPin,
   MessageSquare,
-  Paperclip,
-  AlertTriangle,
-  CheckSquare,
-  Settings,
-  Copy,
   MoreVertical,
   Activity,
-  Zap
+  Zap,
 } from 'lucide-react'
 import {
-  LineChart,
-  Line,
   BarChart,
   Bar,
   PieChart as RePieChart,
@@ -76,7 +54,7 @@ import {
   Legend,
   ResponsiveContainer,
   AreaChart,
-  Area
+  Area,
 } from 'recharts'
 import {
   ApproveRejectModal,
@@ -521,13 +499,13 @@ export default function PurchaseRequisitionWorkflow() {
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart data={stages.map((st) => ({ ...st, days: st.days ?? 0 }))} layout="vertical">
                         <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                        <XAxis type="number" stroke="#6B7280" />
-                        <YAxis dataKey="stage" type="category" stroke="#6B7280" width={140} />
+                        <XAxis type="number" stroke="var(--chart-5)" />
+                        <YAxis dataKey="stage" type="category" stroke="var(--chart-5)" width={140} />
                         <Tooltip
                           formatter={(value: number, _n, item: any) => [`${value} days (${item?.payload?.count ?? 0} requisitions)`, 'Average']}
                           contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }}
                         />
-                        <Bar dataKey="days" fill="#3B82F6" />
+                        <Bar dataKey="days" fill="var(--chart-1)" />
                       </BarChart>
                     </ResponsiveContainer>
                   )}
@@ -569,13 +547,13 @@ export default function PurchaseRequisitionWorkflow() {
                 <ResponsiveContainer width="100%" height={300}>
                   <AreaChart data={trend}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="month" stroke="#6B7280" />
-                    <YAxis stroke="#6B7280" allowDecimals={false} />
+                    <XAxis dataKey="month" stroke="var(--chart-5)" />
+                    <YAxis stroke="var(--chart-5)" allowDecimals={false} />
                     <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
                     <Legend />
-                    <Area type="monotone" dataKey="submitted" name="Raised" stroke="#3B82F6" fill="#DBEAFE" />
-                    <Area type="monotone" dataKey="approved" name="Approved" stroke="#10B981" fill="#D1FAE5" />
-                    <Area type="monotone" dataKey="rejected" name="Rejected" stroke="#EF4444" fill="#FEE2E2" />
+                    <Area type="monotone" dataKey="submitted" name="Raised" stroke="var(--chart-1)" fill="#DBEAFE" />
+                    <Area type="monotone" dataKey="approved" name="Approved" stroke="var(--chart-4)" fill="#D1FAE5" />
+                    <Area type="monotone" dataKey="rejected" name="Rejected" stroke="var(--chart-6)" fill="#FEE2E2" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -589,13 +567,13 @@ export default function PurchaseRequisitionWorkflow() {
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart data={byDepartment}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                        <XAxis dataKey="department" angle={-30} textAnchor="end" height={80} stroke="#6B7280" />
-                        <YAxis stroke="#6B7280" tickFormatter={(value) => money(Number(value))} width={90} />
+                        <XAxis dataKey="department" angle={-30} textAnchor="end" height={80} stroke="var(--chart-5)" />
+                        <YAxis stroke="var(--chart-5)" tickFormatter={(value) => money(Number(value))} width={90} />
                         <Tooltip
                           formatter={(value: number) => money(value)}
                           contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }}
                         />
-                        <Bar dataKey="amount" fill="#3B82F6" />
+                        <Bar dataKey="amount" fill="var(--chart-1)" />
                       </BarChart>
                     </ResponsiveContainer>
                   )}

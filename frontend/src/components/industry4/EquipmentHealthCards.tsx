@@ -4,16 +4,12 @@ import React, { useState, useEffect } from 'react';
 import {
   Cpu,
   Activity,
-  Thermometer,
-  Gauge,
-  Zap,
   Clock,
   AlertTriangle,
   CheckCircle,
   TrendingUp,
   TrendingDown,
   Wrench,
-  Calendar,
   BarChart3,
   Heart,
   Shield,
@@ -125,11 +121,11 @@ const healthConfig: Record<HealthStatus, {
 
 function HealthScoreGauge({ score, size = 120 }: { score: number; size?: number }) {
   const getColor = () => {
-    if (score >= 90) return '#22c55e';
-    if (score >= 75) return '#3b82f6';
-    if (score >= 60) return '#eab308';
-    if (score >= 40) return '#f97316';
-    return '#ef4444';
+    if (score >= 90) return 'var(--chart-4)';
+    if (score >= 75) return 'var(--chart-1)';
+    if (score >= 60) return 'var(--chart-2)';
+    if (score >= 40) return 'var(--chart-2)';
+    return 'var(--chart-6)';
   };
 
   const circumference = 2 * Math.PI * 45;

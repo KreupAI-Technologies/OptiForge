@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { X, Users, MapPin, Clock, DollarSign, Calendar, AlertCircle } from 'lucide-react';
+import { X, Users, AlertCircle } from 'lucide-react';
 
 interface CreateTeamModalProps {
   isOpen: boolean;

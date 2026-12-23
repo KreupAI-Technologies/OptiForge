@@ -24,14 +24,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { StepIndicator } from '@/components/ui/StepIndicator';
-import {
-  useAutoSaveDraft,
-  AutoSaveIndicator,
-  DraftRecoveryBanner,
-  useUnsavedChangesWarning,
-  HelpIcon,
-  FormProgressIndicator,
-} from '@/components/ui/FormUX';
+import { HelpIcon, FormProgressIndicator } from '@/components/ui/FormUX';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { DragDropUpload, type FileItem } from '@/components/procurement/DragDropUpload';
 import { Paperclip } from 'lucide-react';

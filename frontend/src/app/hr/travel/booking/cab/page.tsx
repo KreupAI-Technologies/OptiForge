@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect } from 'react';
 import { HrExpensesService } from '@/services/hr-expenses.service';
-import { Car, Plus, Calendar, IndianRupee, User, MapPin, Edit2, Trash2, X, Save, AlertCircle, Download, Navigation } from 'lucide-react';
+import { Car, Plus, Calendar, User, MapPin, Trash2, X, Save, AlertCircle, Download, Navigation } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 interface CabBooking {

@@ -16,7 +16,6 @@ import {
   CheckCircle,
   XCircle,
   AlertTriangle,
-  Clock,
   Calendar,
   FileText,
   Download,
@@ -763,7 +762,7 @@ export function ChangeOrderHistoryModal({ isOpen, onClose, order }: ChangeOrderH
           </p>
           <ol className="space-y-2">
             {[...entries].reverse().map((h, i) => (
-              <li key={i} className="border-l-4 border-teal-500 bg-gray-50 rounded p-3">
+              <li key={i} className="border border-gray-200 bg-gray-50 rounded p-3">
                 <div className="flex justify-between text-sm">
                   <span className="font-semibold text-gray-900">{h.action}</span>
                   <span className="text-gray-500">{h.at ? dateTimeText(h.at) : ''}</span>

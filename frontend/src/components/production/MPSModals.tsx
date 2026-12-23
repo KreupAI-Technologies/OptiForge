@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react'
-import { X, Save, Download, RefreshCw, Edit, BarChart3, AlertTriangle, CheckCircle } from 'lucide-react';
+import { X, Save, Download, RefreshCw, Edit, AlertTriangle, CheckCircle } from 'lucide-react';
 
 interface RunMRPModalProps {
   isOpen: boolean

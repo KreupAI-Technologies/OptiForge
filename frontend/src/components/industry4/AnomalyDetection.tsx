@@ -6,7 +6,6 @@ import {
   AlertTriangle,
   Activity,
   TrendingUp,
-  TrendingDown,
   Zap,
   Thermometer,
   Gauge,
@@ -195,7 +194,7 @@ function Sparkline({
       <path
         d={expectedPath}
         fill="none"
-        stroke="#9ca3af"
+        stroke="var(--chart-5)"
         strokeWidth="1"
         strokeDasharray="4,4"
         opacity="0.5"
@@ -205,7 +204,7 @@ function Sparkline({
       <path
         d={valuePath}
         fill="none"
-        stroke="#6366f1"
+        stroke="var(--chart-3)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -218,7 +217,7 @@ function Sparkline({
             cx={anomalyX}
             cy={anomalyY}
             r="6"
-            fill="#ef4444"
+            fill="var(--chart-6)"
             className="animate-pulse"
           />
           <circle

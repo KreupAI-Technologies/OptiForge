@@ -10,16 +10,20 @@ import {
   ProcurementComplianceRecord,
 } from '@/services/procurement-compliance-record.service';
 import {
-  Shield, CheckCircle, AlertTriangle, XCircle, Clock,
-  FileText, Award, Users, Target, Activity, BarChart3,
-  Settings, Download, Upload, Eye, Edit3, Plus, Search,
-  Filter, Bell, Calendar, Globe, Lock, Key, Database, RefreshCw, Zap
+  Shield,
+  CheckCircle,
+  AlertTriangle,
+  FileText,
+  Award,
+  Users,
+  Activity,
+  Settings,
+  Download,
+  Eye,
+  Plus,
+  Lock,
+  RefreshCw,
 } from 'lucide-react';
-import {
-  LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie,
-  Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
-} from 'recharts';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface ProcurementComplianceProps {}

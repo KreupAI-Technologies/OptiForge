@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
 import { useToast } from '@/components/ui';
 import { movementEntry } from '@/components/inventory/movement-entry';
-import { ArrowLeft, Save, Calendar, Plus, Minus, AlertTriangle, Info, Search, Upload } from 'lucide-react';
+import { ArrowLeft, Save, Plus, Info, Search } from 'lucide-react';
 
 interface StockMovementForm {
   itemId: string;

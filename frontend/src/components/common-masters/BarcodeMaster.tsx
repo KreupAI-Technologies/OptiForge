@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useMemo } from 'react';
-import { Barcode, Plus, Search, Edit3, Trash2, CheckCircle, Scan, Download, X } from 'lucide-react';
+import { Barcode, Plus, Search, Edit3, Trash2, CheckCircle, Scan, X } from 'lucide-react';
 import { commonMastersService, Barcode as ApiBarcode } from '@/services/common-masters.service';
 
 const DEFAULT_COMPANY_ID = 'default-company-id';

@@ -6,8 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { ClipboardCheck, AlertTriangle, CheckCircle2, Clock, Activity, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { InspectionService, InspectionStatus } from '@/services/inspection.service';
-import { NCRService, NCRStatus } from '@/services/ncr.service';
-import { CAPAService, CAPAStatus } from '@/services/capa.service';
+import { NCRService } from '@/services/ncr.service';
+import { CAPAService } from '@/services/capa.service';
 
 interface QualityStats {
     totalInspections: number;

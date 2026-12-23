@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Download, FileText, Table, FileSpreadsheet, Printer, Settings, ChevronDown } from 'lucide-react';
+import { X, Download, FileText, Table, FileSpreadsheet, Printer, Settings } from 'lucide-react';
 
 // Export Comparison Modal
 interface ExportComparisonModalProps {

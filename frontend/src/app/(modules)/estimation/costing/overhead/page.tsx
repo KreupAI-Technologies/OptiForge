@@ -4,23 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  Building,
-  Zap,
-  Wrench,
-  TrendingUp,
-  DollarSign,
-  ArrowLeft,
-  Search,
-  Filter,
-  Download,
-  PieChart,
-  Factory,
-  Truck,
-  AlertCircle
-} from 'lucide-react'
+import { Building, Zap, Wrench, TrendingUp, DollarSign, ArrowLeft, Search, Filter, PieChart, Factory, Truck, AlertCircle } from 'lucide-react';
 import { estimationOverheadCostService } from '@/services/estimation-overhead-cost.service'
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface OverheadCost {
   id: string
@@ -110,30 +95,6 @@ export default function OverheadCostingPage() {
     )
   })
 
-  const handleExport = () => {
-    const headers = ['Cost Name', 'Category', 'Subcategory', 'Allocation Basis', 'Budgeted', 'Actual', 'Variance', 'Allocation Rate', 'Status']
-    const rows = filteredOverheadCosts.map((c) => [
-      c.costName,
-      c.category,
-      c.subcategory,
-      c.allocationBasis,
-      c.budgetedAmount,
-      c.actualAmount,
-      c.variance,
-      c.allocationRate,
-      c.status,
-    ])
-    const csv = [headers, ...rows]
-      .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n')
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'overhead-costs.csv'
-    link.click()
-    URL.revokeObjectURL(url)
-  }
 
   // Aggregate category totals from the fetched overhead costs.
   const categoryTotals: CategoryTotal[] = (() => {
@@ -218,12 +179,6 @@ export default function OverheadCostingPage() {
           >
             <Filter />
             Filter
-          </Button>
-          <Button
-            onClick={handleExport}
-          >
-            <Download />
-            Export
           </Button>
         </div>
       </div>

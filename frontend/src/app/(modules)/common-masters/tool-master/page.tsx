@@ -3,9 +3,8 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, AlertCircle, Package, Calendar, CheckCircle, XCircle } from 'lucide-react';
+import { Plus, Search, Download, Filter, X, AlertCircle, Calendar, CheckCircle, XCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Tool, getToolStats, getLowStockTools } from '@/data/common-masters/tools';
 import { manufacturingMastersService, Tool as BackendTool } from '@/services/manufacturing-masters.service';
 import { exportToCsv } from '@/lib/export';
@@ -387,9 +386,9 @@ export default function ToolMasterPage() {
     <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-white px-3 py-2 rounded-lg shadow-xl border-l-4 animate-slide-in"
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-white px-3 py-2 rounded-lg shadow-xl border animate-slide-in"
           style={{
-            borderLeftColor: toast.type === 'success' ? '#10b981' : toast.type === 'error' ? '#ef4444' : '#3b82f6',
+            borderLeftColor: toast.type === 'success' ? 'var(--chart-4)' : toast.type === 'error' ? 'var(--chart-6)' : 'var(--chart-1)',
             minWidth: '300px'
           }}>
           {toast.type === 'success' && <CheckCircle className="w-4 h-4 text-green-500" />}

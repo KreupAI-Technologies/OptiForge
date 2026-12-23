@@ -298,8 +298,8 @@ export default function BudgetTracking() {
                 <Tooltip formatter={(v: number) => inr(v)} />
                 <Legend />
                 <Bar dataKey="budget" fill="#E5E7EB" name="Budget" />
-                <Bar dataKey="committed" fill="#F59E0B" name="Committed" />
-                <Bar dataKey="spent" fill="#3B82F6" name="Spent" />
+                <Bar dataKey="committed" fill="var(--chart-2)" name="Committed" />
+                <Bar dataKey="spent" fill="var(--chart-1)" name="Spent" />
               </BarChart>
             </ResponsiveContainer>
           )}

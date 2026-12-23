@@ -16,7 +16,6 @@ import {
   TrendingUp,
   TrendingDown,
   AlertCircle,
-  MessageSquare
 } from 'lucide-react';
 
 interface ApprovalItem {

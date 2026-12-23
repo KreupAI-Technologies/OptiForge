@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
+import { TrendingUp, TrendingDown } from 'lucide-react';
 
 interface ProjectProfitabilityGaugeProps {
     income: number;
@@ -61,7 +61,7 @@ export const ProjectProfitabilityGauge: React.FC<ProjectProfitabilityGaugeProps>
                     <path
                         d="M 10 50 A 40 40 0 0 1 90 50"
                         fill="none"
-                        stroke={isProfitable ? '#10b981' : '#f43f5e'}
+                        stroke={isProfitable ? 'var(--chart-4)' : 'var(--chart-6)'}
                         strokeWidth="8"
                         strokeLinecap="round"
                         strokeDasharray={`${(rotation / 180) * 125.6} 125.6`}

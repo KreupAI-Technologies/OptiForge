@@ -2,7 +2,7 @@
 
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { ListTodo, Search, Filter, PlusCircle, Download, Users, Calendar, AlertCircle, CheckCircle2, Clock, Flag, TrendingUp } from 'lucide-react';
+import { ListTodo, Users, Calendar, AlertCircle, CheckCircle2, Clock, Flag, TrendingUp } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 
 interface Task {

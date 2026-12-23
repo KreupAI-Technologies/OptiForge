@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
-import { CheckSquare, AlertCircle, CheckCircle, Clock, FileText, Calendar, Users, Plus, Eye, X } from 'lucide-react';
+import { CheckSquare, AlertCircle, CheckCircle, Clock, FileText, Calendar, Plus, Eye, X } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceRegister } from '@/services/hr-compliance-docs.service';
 import { lookup } from '@/lib/lookup';
 

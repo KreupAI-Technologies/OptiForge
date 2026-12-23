@@ -7,15 +7,10 @@ import {
   Save,
   Upload,
   AlertTriangle,
-  Calendar,
-  User,
   FileText,
   DollarSign,
   CheckCircle,
   Edit3,
-  XCircle,
-  TrendingUp,
-  Target,
   AlertCircle,
 } from 'lucide-react';
 import { currentActorName } from '@/lib/current-actor';

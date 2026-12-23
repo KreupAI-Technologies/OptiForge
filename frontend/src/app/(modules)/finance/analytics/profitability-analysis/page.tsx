@@ -2,14 +2,7 @@
 
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import {
-  TrendingUp,
-  Package,
-  Users,
-  MapPin,
-  BarChart3,
-  DollarSign
-} from 'lucide-react'
+import { Package, Users } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 
 interface ProfitRow {

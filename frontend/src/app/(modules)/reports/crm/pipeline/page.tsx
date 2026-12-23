@@ -101,7 +101,7 @@ export default function PipelineAnalysisReport() {
                 {/* Visual KPI Row */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                     <Card
-                        className="cursor-pointer border-l-4 border-l-blue-500"
+                        className="cursor-pointer border border-gray-200"
                         onClick={() => router.push('/reports/crm/pipeline/stage')}
                     >
                         <CardContent className="p-3">
@@ -119,7 +119,7 @@ export default function PipelineAnalysisReport() {
                     </Card>
 
                     <Card
-                        className="cursor-pointer border-l-4 border-l-orange-500"
+                        className="cursor-pointer border border-gray-200"
                         onClick={() => router.push('/reports/crm/pipeline/stage')}
                     >
                         <CardContent className="p-3">
@@ -138,7 +138,7 @@ export default function PipelineAnalysisReport() {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-l-4 border-l-green-500">
+                    <Card className="border border-gray-200">
                         <CardContent className="p-3">
                             <div className="flex justify-between items-start">
                                 <div>
@@ -155,7 +155,7 @@ export default function PipelineAnalysisReport() {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-l-4 border-l-purple-500">
+                    <Card className="border border-gray-200">
                         <CardContent className="p-3 text-white bg-gray-900 border-none rounded-lg">
                             <div className="flex justify-between items-start">
                                 <div>

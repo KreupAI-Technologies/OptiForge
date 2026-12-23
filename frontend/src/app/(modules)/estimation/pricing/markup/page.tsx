@@ -9,14 +9,13 @@ import {
   TrendingUp,
   Target,
   DollarSign,
-  ArrowLeft,
   Search,
   Filter,
   Download,
   Calculator,
   Edit2,
   Save,
-  Trash2
+  Trash2,
 } from 'lucide-react'
 import { neutralizeCsvFormulas } from '@/lib/csv';
 

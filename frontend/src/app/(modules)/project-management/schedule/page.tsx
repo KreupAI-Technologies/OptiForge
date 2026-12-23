@@ -5,23 +5,15 @@ import React, { useState, useEffect } from 'react';
 import { exportToCsv, printCurrentView } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import {
- ChevronLeft,
- ChevronRight,
- Calendar,
- ZoomIn,
- ZoomOut,
- Download,
- Filter,
- Plus,
- GitBranch,
- TrendingUp,
- Layers,
- Target,
- Link2,
- Clock,
- RefreshCw,
- Printer,
- FileText,
+  ZoomIn,
+  ZoomOut,
+  Download,
+  Filter,
+  Plus,
+  TrendingUp,
+  Layers,
+  Target,
+  Printer,
 } from 'lucide-react';
 import {
  AddMilestoneModal,

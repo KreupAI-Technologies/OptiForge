@@ -13,10 +13,7 @@ import {
   AlertTriangle,
   Eye,
   RotateCcw,
-  Download,
   Search,
-  Filter,
-  BarChart3,
   Calendar,
   Building2,
   Users,
@@ -465,7 +462,7 @@ export default function LostOpportunitiesPage() {
 
                 {/* Feedback */}
                 {opp.feedback && (
-                  <div className="mt-3 p-3 bg-blue-50 border-l-4 border-blue-500 rounded">
+                  <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded">
                     <div className="flex items-start">
                       <MessageSquare className="h-4 w-4 text-blue-600 mr-2 mt-0.5 flex-shrink-0" />
                       <div>

@@ -11,11 +11,9 @@ import {
   X,
   Plus,
   Trash2,
-  Building2,
   FileText,
   Search,
   Upload,
-  Calendar,
   AlertCircle,
   CheckCircle,
 } from 'lucide-react';

@@ -17,10 +17,8 @@ import {
   X,
   Calendar,
   Percent,
-  Tag,
   Paperclip,
   Users,
-  TrendingUp,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 

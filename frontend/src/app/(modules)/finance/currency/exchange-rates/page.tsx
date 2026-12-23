@@ -7,13 +7,10 @@ import {
   TrendingUp,
   TrendingDown,
   RefreshCw,
-  Calendar,
   BarChart3,
   Download,
   Filter,
   Clock,
-  AlertCircle,
-  CheckCircle
 } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { toCsv } from '@/lib/csv';

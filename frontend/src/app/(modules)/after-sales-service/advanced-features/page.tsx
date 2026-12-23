@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Ticket, Activity, ShieldCheck, CalendarClock, Loader2, AlertCircle } from 'lucide-react';
-import { LiveSLATracking, TechnicianRouting, SparePartsIntegration, ServiceDispatch, AutomatedEscalations, SelfServicePortal, CustomerFeedbackLoop } from '@/components/after-sales-service'
+import { LiveSLATracking, TechnicianRouting, SparePartsIntegration, ServiceDispatch, AutomatedEscalations, CustomerFeedbackLoop } from '@/components/after-sales-service'
 import { AfterSalesPagesService, AfterSalesOverviewStats } from '@/services/after-sales-pages.service'
 
 type TabId = 'sla' | 'routing' | 'parts' | 'dispatch' | 'escalations' | 'feedback';

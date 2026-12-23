@@ -19,10 +19,8 @@ import {
   Download,
   Eye,
   Calendar,
-  User,
   MessageSquare,
   Upload,
-  Plus,
 } from 'lucide-react';
 
 

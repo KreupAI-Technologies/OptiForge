@@ -5,7 +5,6 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
-  Save,
   Plus,
   Trash2,
   Calendar,
@@ -13,19 +12,14 @@ import {
   Search,
   AlertCircle,
   CheckCircle,
-  DollarSign,
   Copy,
   Loader,
-  TrendingUp,
-  Edit2,
-  File,
   List,
   Info,
   ArrowUpCircle,
   ArrowDownCircle,
   Zap,
   Clock,
-  FileCheck,
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 

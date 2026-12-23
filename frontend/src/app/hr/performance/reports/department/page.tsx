@@ -7,7 +7,7 @@ import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContai
 import { HrPagesService, type PerformanceAnalytics } from '@/services/hr-pages.service';
 
 const thisYear = new Date().getFullYear();
-const LINE_COLOURS = ['#9333ea', '#10b981', '#3b82f6', '#f59e0b', '#ef4444'];
+const LINE_COLOURS = ['var(--chart-3)', 'var(--chart-4)', 'var(--chart-1)', 'var(--chart-2)', 'var(--chart-6)'];
 
 const scoreColour = (score: number | null) =>
   score == null ? 'bg-gray-100 text-gray-500' : score >= 4.2 ? 'bg-green-100 text-green-800' : score >= 3.5 ? 'bg-purple-100 text-purple-800' : 'bg-amber-100 text-amber-800';
@@ -90,7 +90,7 @@ export default function DepartmentPerformancePage() {
                     <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} width={110} />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="avgScore" name={String(year)} fill="#9333ea" radius={[0, 4, 4, 0]} barSize={20} />
+                    <Bar dataKey="avgScore" name={String(year)} fill="var(--chart-3)" radius={[0, 4, 4, 0]} barSize={20} />
                     <Bar dataKey="prevScore" name={String(year - 1)} fill="#e5e7eb" radius={[0, 4, 4, 0]} barSize={20} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -105,8 +105,8 @@ export default function DepartmentPerformancePage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={trend}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
-                    <YAxis domain={[0, 5]} axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
+                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
+                    <YAxis domain={[0, 5]} axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
                     <Tooltip />
                     <Legend />
                     {top.map((d, i) => (

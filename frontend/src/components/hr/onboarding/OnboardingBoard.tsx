@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Download, Plus, RefreshCw, Search } from 'lucide-react';
+import { Plus, RefreshCw, Search } from 'lucide-react';
 import apiClient from '@/lib/api-client';
-import { exportToCsv } from '@/lib/export';
 import {
   Onboarding,
   OnboardingStage,
@@ -147,15 +146,6 @@ export default function OnboardingBoard({
         <div className="flex gap-2">
           <Link href="/hr/recruitment/offers" className={buttonVariants({ variant: 'outline' })}>Offers</Link>
           <Button variant="outline" onClick={() => load()}><RefreshCw /> Refresh</Button>
-          <Button
-            variant="outline"
-            onClick={() => exportToCsv('onboarding', shown.map((r) => ({
-              Number: r.onboardingNumber, Joiner: r.candidateName, Email: r.candidateEmail, 'Expected joining': day(r.expectedJoiningDate),
-              Joined: day(r.actualJoiningDate), Stage: STAGE_LABEL[r.currentStage], Status: STATUS_LABEL[r.status], 'Done %': r.completionPercentage,
-            })))}
-          >
-            <Download /> Export
-          </Button>
           {allowNew && (
             <Button onClick={() => setAdding(true)}><Plus /> Start onboarding</Button>
           )}

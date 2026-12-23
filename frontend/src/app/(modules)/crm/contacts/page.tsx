@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Users, Star, TrendingUp, ChevronLeft, ChevronRight, Download, Upload, Filter, Save, Check, UserPlus, List, X, Linkedin, Calendar, MapPin, Briefcase, Clock, FileSpreadsheet } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Users, Star, TrendingUp, Download, Upload, Filter, Save, List, X, Linkedin, Calendar, MapPin, Briefcase, Clock } from 'lucide-react';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { dateText } from '@/lib/date-text';

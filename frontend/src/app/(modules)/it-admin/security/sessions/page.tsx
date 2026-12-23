@@ -3,8 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react';
-import { Users, Monitor, Smartphone, Clock, MapPin, XCircle, Shield, AlertTriangle, RefreshCw, Settings, Download, Trash2, Eye, Loader2 } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { Users, Monitor, Smartphone, Clock, MapPin, XCircle, Shield, AlertTriangle, RefreshCw, Settings, Trash2, Eye, Loader2 } from 'lucide-react';
 import { ItAdminService, UserSessionDto } from '@/services/it-admin.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 
@@ -240,9 +239,6 @@ const SessionManagementPage = () => {
     loadSessions();
   };
 
-  const handleExport = () => {
-    exportToCsv('active-sessions', filteredSessions as unknown as Record<string, unknown>[]);
-  };
 
   const handleSaveSettings = async () => {
     setSavingSettings(true);
@@ -292,12 +288,6 @@ const SessionManagementPage = () => {
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               Refresh
-            </Button>
-            <Button
-              onClick={handleExport}
-            >
-              <Download />
-              Export
             </Button>
             {selectedSessions.length > 0 && (
               <Button

@@ -12,21 +12,9 @@ import {
   X,
   Plus,
   Trash2,
-  Copy,
   Calendar,
-  Users,
   AlertCircle,
   IndianRupee,
-  Clock,
-  ShoppingCart,
-  User,
-  Layers,
-  Target,
-  CheckCircle,
-  Info,
-  Upload,
-  Link as LinkIcon,
-  Search,
 } from 'lucide-react';
 
 // TypeScript Interfaces
@@ -746,7 +734,7 @@ export default function EditWorkOrderPage() {
 
               {/* Material Shortage Alert */}
               {(formData.materialRequirements ?? []).some(m => m.stockStatus === 'shortage' || m.stockStatus === 'critical') && (
-                <div className="mb-2 bg-orange-50 border-l-4 border-orange-500 p-3">
+                <div className="mb-2 bg-orange-50 border border-orange-200 p-3">
                   <div className="flex">
                     <AlertCircle className="h-4 w-4 text-orange-600" />
                     <div className="ml-3">

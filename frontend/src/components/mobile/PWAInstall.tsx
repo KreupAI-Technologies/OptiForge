@@ -9,7 +9,6 @@ import {
   PlusSquare,
   Check,
   Wifi,
-  WifiOff,
   RefreshCw,
 } from 'lucide-react';
 

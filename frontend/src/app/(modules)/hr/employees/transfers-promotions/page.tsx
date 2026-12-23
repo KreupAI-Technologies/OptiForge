@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { TrendingUp, Search, Filter, Plus, ArrowRight, Award, Building2, Calendar, CheckCircle, Clock, XCircle } from 'lucide-react';
+import { TrendingUp, Search, Filter, Plus, ArrowRight, Award, Building2, Calendar, Clock } from 'lucide-react';
 import DataTable, { Column } from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { NewTransferPromotionModal } from '@/components/hr/NewTransferPromotionModal';

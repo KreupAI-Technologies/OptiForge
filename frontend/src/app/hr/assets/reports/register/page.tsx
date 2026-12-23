@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import { useState, useEffect } from 'react';
-import { BookOpen, Calendar, IndianRupee, Tag } from 'lucide-react';
+import { Calendar, IndianRupee, Tag } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 interface AssetRegister {

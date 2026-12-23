@@ -17,10 +17,9 @@ import {
   Package,
   IndianRupee,
   Calendar,
-  Users,
   CheckCircle2,
   XCircle,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react';
 import { estimationCategoryService } from '@/services/estimation-category.service';
 

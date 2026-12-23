@@ -9,27 +9,16 @@ import {
   TrendingUp,
   TrendingDown,
   AlertCircle,
-  AlertTriangle,
-  Calendar,
   Download,
-  ChevronRight,
   ArrowUpRight,
   ArrowDownRight,
   Shield,
-  Clock,
-  Users,
   Award,
   CheckCircle2,
-  XCircle,
-  Gauge,
-  BarChart3,
   FileCheck,
-  Heart,
   Eye,
 } from 'lucide-react';
 import {
-  RadialBarChart,
-  RadialBar,
   ResponsiveContainer,
   LineChart,
   Line,
@@ -39,8 +28,7 @@ import {
   Tooltip,
   BarChart,
   Bar,
-  Legend,
-  Cell
+  Cell,
 } from 'recharts';
 import {
   HrSafetyService,
@@ -440,12 +428,12 @@ export default function SafetyKPIsPage() {
           <ResponsiveContainer width="100%" height={280}>
             <LineChart data={monthlyKPITrend}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="#9ca3af" />
-              <YAxis tick={{ fontSize: 10 }} stroke="#9ca3af" domain={[0, 'auto']} />
+              <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="var(--chart-5)" />
+              <YAxis tick={{ fontSize: 10 }} stroke="var(--chart-5)" domain={[0, 'auto']} />
               <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #e5e7eb' }} />
-              <Line type="monotone" dataKey="trir" stroke="#f97316" strokeWidth={3} dot={{ fill: '#f97316', r: 4 }} />
-              <Line type="monotone" dataKey="ltir" stroke="#3b82f6" strokeWidth={3} dot={{ fill: '#3b82f6', r: 4 }} />
-              <Line type="monotone" dataKey="target" stroke="#9ca3af" strokeWidth={2} strokeDasharray="5 5" dot={false} />
+              <Line type="monotone" dataKey="trir" stroke="var(--chart-2)" strokeWidth={3} dot={{ fill: 'var(--chart-2)', r: 4 }} />
+              <Line type="monotone" dataKey="ltir" stroke="var(--chart-1)" strokeWidth={3} dot={{ fill: 'var(--chart-1)', r: 4 }} />
+              <Line type="monotone" dataKey="target" stroke="var(--chart-5)" strokeWidth={2} strokeDasharray="5 5" dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -458,12 +446,12 @@ export default function SafetyKPIsPage() {
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={departmentScores} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis type="number" tick={{ fontSize: 10 }} stroke="#9ca3af" domain={[0, 100]} />
-              <YAxis dataKey="dept" type="category" tick={{ fontSize: 9 }} stroke="#9ca3af" width={85} />
+              <XAxis type="number" tick={{ fontSize: 10 }} stroke="var(--chart-5)" domain={[0, 100]} />
+              <YAxis dataKey="dept" type="category" tick={{ fontSize: 9 }} stroke="var(--chart-5)" width={85} />
               <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8 }} />
               <Bar dataKey="score" radius={[0, 4, 4, 0]}>
                 {departmentScores.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.score >= entry.target ? '#22c55e' : '#f97316'} />
+                  <Cell key={`cell-${index}`} fill={entry.score >= entry.target ? 'var(--chart-4)' : 'var(--chart-2)'} />
                 ))}
               </Bar>
             </BarChart>

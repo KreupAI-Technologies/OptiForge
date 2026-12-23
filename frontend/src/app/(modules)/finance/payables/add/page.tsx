@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { MasterDataService, MDVendor, mdLabel } from '@/services/master-data.service';
 import { InvoiceService, InvoiceType } from '@/services/invoice.service';
-import { ArrowLeft, Save, Plus, Trash2, IndianRupee, Upload, FileCheck } from 'lucide-react';
+import { ArrowLeft, Save, Plus, Trash2, FileCheck } from 'lucide-react';
 
 // TypeScript Interfaces
 interface BillLineItem {

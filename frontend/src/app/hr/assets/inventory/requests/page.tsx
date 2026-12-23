@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { ShoppingBag, User, Calendar, Package, CheckCircle, Clock, XCircle, AlertCircle } from 'lucide-react';
+import { ShoppingBag, User, Calendar, Package, XCircle, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 interface AssetRequest {

@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import RecordAttachments from '@/components/procurement/RecordAttachments';
 import { purchaseRequisitionService, apiErrorMessage, PRPriority } from '@/services/purchase-requisition.service';
-import { ArrowLeft, Save, X, Plus, Trash2, Building2, Calendar, AlertCircle, DollarSign, Search } from 'lucide-react';
+import { ArrowLeft, Save, X, Plus, Trash2, AlertCircle, DollarSign, Search } from 'lucide-react';
 
 // TypeScript Interfaces
 interface RequisitionItem {

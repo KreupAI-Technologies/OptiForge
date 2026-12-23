@@ -23,10 +23,7 @@ import {
   TrendingUp,
   AlertTriangle,
   CheckCircle,
-  Calendar,
-  Filter,
   Download,
-  Plus,
   Search,
   UserPlus,
 } from 'lucide-react'
@@ -77,7 +74,7 @@ export default function ResourceCapacityPage() {
         projectManagementService.getPmResourceAllocations().catch(() => []),
         projectManagementService.listAllResources().catch(() => []),
       ])
-      const palette = ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4"]
+      const palette = ["var(--chart-1)", "var(--chart-4)", "var(--chart-2)", "var(--chart-3)", "var(--chart-6)", "var(--chart-7)"]
       const byResource = new Map<string, Resource>()
       const ensure = (id: string, name: string, role: string, skills: string[], rate: number): Resource => {
         let r = byResource.get(id)
@@ -451,10 +448,10 @@ export default function ResourceCapacityPage() {
                     key={`cell-${index}`}
                     fill={
                       entry.utilizationRate > 100
-                        ? '#ef4444'
+                        ? 'var(--chart-6)'
                         : entry.utilizationRate >= 80
-                          ? '#f59e0b'
-                          : '#10b981'
+                          ? 'var(--chart-2)'
+                          : 'var(--chart-4)'
                     }
                   />
                 ))}

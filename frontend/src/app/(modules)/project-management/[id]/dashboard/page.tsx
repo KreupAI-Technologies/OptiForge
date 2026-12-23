@@ -6,21 +6,6 @@ import Link from 'next/link'
 import { use } from 'react';
 
 import { useState, useEffect } from 'react'
-import {
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from 'recharts'
 import { LayoutDashboard, Calendar, Users, DollarSign, CheckCircle, Clock, Flag, ChevronRight } from 'lucide-react';
 import { projectManagementService, Project, ProjectTask, ProjectResource, ProjectBudget } from '@/services/ProjectManagementService'
 import { HandoverGate } from '@/components/project-management/HandoverGate'
@@ -69,7 +54,7 @@ interface CriticalTask {
   priority: string
 }
 
-const COLORS = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6']
+const COLORS = ['var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-1)']
 
 export default function ProjectDashboardPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);

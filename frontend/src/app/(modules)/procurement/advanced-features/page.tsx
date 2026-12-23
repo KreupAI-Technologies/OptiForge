@@ -20,7 +20,6 @@ import {
   Users,
   Shield,
   CheckCircle2,
-  Clock,
   BarChart3,
   DollarSign,
   FileText,
@@ -30,7 +29,6 @@ import {
   Zap,
   Settings,
   Percent,
-  Award,
   AlertCircle,
   Loader2,
 } from 'lucide-react';

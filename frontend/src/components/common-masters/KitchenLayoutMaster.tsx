@@ -3,11 +3,20 @@
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Layout, Plus, Search, Edit2, Trash2, CheckCircle2,
-  XCircle, Ruler, Home, Grid, Maximize2, Image,
-  Copy, FileText, Eye, Download
+  Layout,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  CheckCircle2,
+  XCircle,
+  Ruler,
+  Home,
+  Grid,
+  Copy,
+  FileText,
 } from 'lucide-react';
-import { manufacturingMastersService, KitchenLayout as BackendLayout } from '@/services/manufacturing-masters.service';
+import { manufacturingMastersService } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
 

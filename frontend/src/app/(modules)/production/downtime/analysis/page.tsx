@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Download, Filter, BarChart3, TrendingUp, TrendingDown, Calendar } from 'lucide-react';
+import { ArrowLeft, Download, BarChart3, TrendingUp, TrendingDown, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { exportToCsv } from '@/lib/export';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';

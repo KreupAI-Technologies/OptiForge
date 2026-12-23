@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, Search, Edit2, Trash2, GitBranch, Clock, DollarSign, Layers, ChevronRight, Settings, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Plus, Search, Edit2, Trash2, GitBranch, Clock, Layers, ChevronRight, Settings, AlertTriangle } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import RecordFormModal, { RecordField } from '../_components/RecordFormModal';

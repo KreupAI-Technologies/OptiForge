@@ -4,24 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import {
-  Package,
-  TrendingDown,
-  Calendar,
-  Wrench,
-  AlertCircle,
-  Plus,
-  Search,
-  Filter,
-  Download,
-  Edit,
-  Eye,
-  Trash2,
-  CheckCircle,
-  XCircle,
-  X
-} from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { Package, TrendingDown, Calendar, Wrench, AlertCircle, Plus, Search, Filter, Edit, Eye, CheckCircle, XCircle, X } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { lookup } from '@/lib/lookup';
 
@@ -219,9 +202,6 @@ export default function FixedAssetsPage() {
     }
   };
 
-  const handleExport = () => {
-    exportToCsv('fixed-assets', filteredAssets as unknown as Record<string, unknown>[]);
-  };
 
   const filteredAssets = fixedAssets.filter(asset => {
     const matchesSearch =
@@ -438,12 +418,6 @@ export default function FixedAssetsPage() {
                   </select>
                 </div>
 
-                <Button
-                  variant="outline"
-                  onClick={handleExport}>
-                  <Download />
-                  Export
-                </Button>
               </div>
             </div>
 

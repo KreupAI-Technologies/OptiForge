@@ -13,16 +13,7 @@ import {
   TrendingUp,
   Download,
   Upload,
-  Save,
   CheckCircle,
-  AlertCircle,
-  Calendar,
-  DollarSign,
-  Clock,
-  ChevronDown,
-  ChevronRight,
-  Trash2,
-  Copy,
 } from 'lucide-react'
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 

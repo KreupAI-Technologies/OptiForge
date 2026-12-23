@@ -18,8 +18,6 @@ import {
   X,
   Trash2,
   Edit2,
-  Eye,
-  Download,
 } from 'lucide-react';
 import { StepIndicator } from '@/components/ui/StepIndicator';
 import {

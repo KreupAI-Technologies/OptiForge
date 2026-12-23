@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { FileText, TrendingUp, ArrowLeft, Download, Eye, Calendar, Filter } from 'lucide-react';
+import { FileText, ArrowLeft, Download, Calendar } from 'lucide-react';
 import {
   fetchReportCatalog,
   exportFinancialReport,

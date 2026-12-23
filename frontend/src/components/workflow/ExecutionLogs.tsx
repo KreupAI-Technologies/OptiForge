@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { FileText, CheckCircle, XCircle, Clock, AlertTriangle, ChevronDown, ChevronRight, Filter, Loader2 } from 'lucide-react'
+import { FileText, CheckCircle, XCircle, Clock, AlertTriangle, ChevronDown, ChevronRight, Loader2 } from 'lucide-react'
 import { workflowRepositoryService, WorkflowInstanceDTO } from '@/services/workflow-repository.service'
 
 export type ExecutionStatus = 'running' | 'success' | 'failed' | 'warning' | 'cancelled';

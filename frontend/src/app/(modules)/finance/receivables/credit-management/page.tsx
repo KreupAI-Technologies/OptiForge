@@ -6,24 +6,9 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle,
-  Download,
-  Edit,
-  FileText,
-  Lock,
-  Plus,
-  RefreshCw,
-  Search,
-  Trash2,
-  TrendingUp,
-  Unlock,
-} from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle, Edit, FileText, Lock, Plus, RefreshCw, Search, Trash2, TrendingUp, Unlock } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
 import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
-import { exportToCsv } from '@/lib/export';
 import {
   CreditLimitRequest,
   CreditPosition,
@@ -200,25 +185,6 @@ export default function CreditManagementPage() {
     }
   };
 
-  const exportCsv = () =>
-    exportToCsv(
-      `credit-positions-${new Date().toISOString().slice(0, 10)}.csv`,
-      filtered.map((c) => ({
-        customer: c.customerName,
-        customerId: c.customerId ?? '',
-        creditLimit: Number(c.creditLimit),
-        outstanding: c.outstanding,
-        available: c.available,
-        utilizationPercent: c.utilizationPercent,
-        overdue: c.overdue,
-        oldestOverdueDays: c.oldestOverdueDays,
-        openInvoices: c.openInvoices,
-        paymentTerms: c.paymentTerms ?? '',
-        risk: c.riskCategory ?? '',
-        position: positionLabel[c.position],
-        nextReview: isoDay(c.reviewDate),
-      })),
-    );
 
   return (
     <div className="p-3 space-y-2">
@@ -229,7 +195,6 @@ export default function CreditManagementPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={load}><RefreshCw />Refresh</Button>
-          <Button variant="outline" onClick={exportCsv}><Download />Export</Button>
           <Button
             onClick={() => open({ kind: 'new', customerId: '', customerName: '', creditLimit: '', paymentTerms: 'Net 30', creditRating: '', riskCategory: 'low', reviewDate: '', notes: '' })}
           >

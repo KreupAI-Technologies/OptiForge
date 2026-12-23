@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Calendar, TrendingUp, DollarSign, Download, Filter, ArrowUpDown, ChevronLeft, ChevronRight, Upload, Save, Check, X, UserPlus, FileSpreadsheet, MapPin, ShoppingCart, FileText, Video, Users, Zap, Clock, Activity } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, User, Calendar, TrendingUp, DollarSign, Download, Filter, ArrowUpDown, Upload, Save, Check, X, UserPlus, FileSpreadsheet, MapPin, ShoppingCart, Users, Zap } from 'lucide-react';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { AUTO_SEGMENTS, autoSegment } from '@/lib/customer-segments';

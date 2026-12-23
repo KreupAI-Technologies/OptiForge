@@ -75,8 +75,8 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
         hideChildren: collapsed.has(t.id),
         isDisabled: false,
         styles: {
-          progressColor: t.status === 'completed' || t.progress >= 100 ? '#10b981' : '#3b82f6',
-          progressSelectedColor: '#2563eb',
+          progressColor: t.status === 'completed' || t.progress >= 100 ? 'var(--chart-4)' : 'var(--chart-1)',
+          progressSelectedColor: 'var(--chart-1)',
         },
       } as Task;
     });
@@ -238,9 +238,9 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
             columnWidth={viewMode === ViewMode.Month ? 300 : viewMode === ViewMode.Week ? 250 : 65}
             ganttHeight={600}
             barBackgroundColor="#e5e7eb"
-            barProgressColor="#3b82f6"
-            barProgressSelectedColor="#2563eb"
-            arrowColor="#6b7280"
+            barProgressColor="var(--chart-1)"
+            barProgressSelectedColor="var(--chart-1)"
+            arrowColor="var(--chart-5)"
             fontSize="14px"
             todayColor="rgba(239, 68, 68, 0.2)"
           />

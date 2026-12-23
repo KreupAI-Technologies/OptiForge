@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState } from 'react'
-import { X, Plus, Download, Eye, CheckCircle, TrendingUp, TrendingDown, Minus, Package, DollarSign, Calendar } from 'lucide-react'
+import { X, Plus, Download, CheckCircle, TrendingDown, Package, DollarSign } from 'lucide-react'
 
 interface QuoteForComparison {
   id: string

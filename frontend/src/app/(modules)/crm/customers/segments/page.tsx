@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Users, TrendingUp, DollarSign, Target, Search, Filter, Download, Plus, Edit, Trash2, Eye, PieChart, BarChart3 } from 'lucide-react';
+import { Users, TrendingUp, DollarSign, Target, Search, Download, Plus, Edit, Trash2, Eye, PieChart } from 'lucide-react';
 import { useToast, ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { exportToCsv } from '@/lib/export';

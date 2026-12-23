@@ -12,7 +12,6 @@ import {
   TrendingUp,
   AlertTriangle,
   DollarSign,
-  Warehouse,
   ShoppingCart,
   CheckCircle,
   XCircle,
@@ -336,8 +335,8 @@ export default function StockViewPage({ params: paramsPromise }: { params: Promi
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="received" name="Received" fill="#10B981" />
-                <Bar dataKey="issued" name="Issued" fill="#EF4444" />
+                <Bar dataKey="received" name="Received" fill="var(--chart-4)" />
+                <Bar dataKey="issued" name="Issued" fill="var(--chart-6)" />
               </BarChart>
             </ResponsiveContainer>
           </div>

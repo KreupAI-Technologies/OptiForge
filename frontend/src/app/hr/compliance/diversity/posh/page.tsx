@@ -4,11 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Shield, Users, Clock, CheckCircle, AlertCircle, FileText, Calendar } from 'lucide-react';
-import {
-  HrComplianceDocsService,
-  HrGrievance,
-  PoshTrainingSessionDto,
-} from '@/services/hr-compliance-docs.service';
+import { HrComplianceDocsService, HrGrievance } from '@/services/hr-compliance-docs.service';
 import PoshCommittee from '@/components/hr/PoshCommittee';
 import { avgResolutionDays } from '@/services/hr-posh-committee.service';
 

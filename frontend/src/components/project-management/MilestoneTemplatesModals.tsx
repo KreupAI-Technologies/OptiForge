@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { projectPortfolioService, type ProjectRow } from '@/services/project-portfolio.service';
-import { X, Edit, Copy, Trash2, Upload } from 'lucide-react';
+import { X, Edit, Trash2, Upload } from 'lucide-react';
 
 // ==================== 1. Create Milestone Template Modal ====================
 interface CreateMilestoneTemplateModalProps {
@@ -478,7 +478,7 @@ export function ViewTemplateDetailsModal({ isOpen, onClose, template }: ViewTemp
               <h3 className="text-sm font-semibold text-gray-900 mb-2">Milestones</h3>
               <div className="space-y-2">
                 {template.milestones.slice(0, 5).map((milestone: any, idx: number) => (
-                  <div key={idx} className="bg-gray-50 rounded-lg p-3 border-l-4 border-cyan-500">
+                  <div key={idx} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                     <div className="flex items-center gap-2">
                       <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-cyan-600 text-white text-xs font-semibold">
                         {milestone.order}

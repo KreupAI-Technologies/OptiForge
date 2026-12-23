@@ -7,7 +7,6 @@ import React, { useState, useMemo } from 'react';
 import {
   LineChart,
   Line,
-  BarChart,
   Bar,
   XAxis,
   YAxis,
@@ -18,7 +17,7 @@ import {
   ReferenceLine,
   ComposedChart,
   Area,
-  Cell
+  Cell,
 } from 'recharts';
 import {
   AlertTriangle,
@@ -27,17 +26,14 @@ import {
   TrendingUp,
   TrendingDown,
   Activity,
-  Target,
   BarChart3,
-  PieChart,
   RefreshCw,
   Download,
   Filter,
-  Calendar,
   Gauge,
   ShieldCheck,
   AlertCircle,
-  Info
+  Info,
 } from 'lucide-react';
 
 // Types
@@ -439,13 +435,13 @@ export function QualityControlDashboard({
                       <XAxis dataKey="sample" tick={{ fontSize: 12 }} />
                       <YAxis domain={['auto', 'auto']} tick={{ fontSize: 12 }} />
                       <Tooltip content={<SPCTooltip />} />
-                      <ReferenceLine y={controlLimits.ucl} stroke="#ef4444" strokeDasharray="5 5" label={{ value: 'UCL', position: 'right', fontSize: 10 }} />
-                      <ReferenceLine y={controlLimits.mean} stroke="#22c55e" strokeDasharray="3 3" label={{ value: 'Mean', position: 'right', fontSize: 10 }} />
-                      <ReferenceLine y={controlLimits.lcl} stroke="#ef4444" strokeDasharray="5 5" label={{ value: 'LCL', position: 'right', fontSize: 10 }} />
+                      <ReferenceLine y={controlLimits.ucl} stroke="var(--chart-6)" strokeDasharray="5 5" label={{ value: 'UCL', position: 'right', fontSize: 10 }} />
+                      <ReferenceLine y={controlLimits.mean} stroke="var(--chart-4)" strokeDasharray="3 3" label={{ value: 'Mean', position: 'right', fontSize: 10 }} />
+                      <ReferenceLine y={controlLimits.lcl} stroke="var(--chart-6)" strokeDasharray="5 5" label={{ value: 'LCL', position: 'right', fontSize: 10 }} />
                       <Line
                         type="monotone"
                         dataKey="value"
-                        stroke="#3b82f6"
+                        stroke="var(--chart-1)"
                         strokeWidth={2}
                         dot={({ cx, cy, payload }: any) => (
                           <circle
@@ -453,8 +449,8 @@ export function QualityControlDashboard({
                             cx={cx}
                             cy={cy}
                             r={payload.outOfControl ? 6 : 3}
-                            fill={payload.outOfControl ? '#ef4444' : '#3b82f6'}
-                            stroke={payload.outOfControl ? '#ef4444' : '#3b82f6'}
+                            fill={payload.outOfControl ? 'var(--chart-6)' : 'var(--chart-1)'}
+                            stroke={payload.outOfControl ? 'var(--chart-6)' : 'var(--chart-1)'}
                           />
                         )}
                       />
@@ -486,7 +482,7 @@ export function QualityControlDashboard({
                           <Cell key={`cell-${index}`} fill={getParetoColor(index, defectData.length)} />
                         ))}
                       </Bar>
-                      <Line yAxisId="right" type="monotone" dataKey="cumulative" stroke="#f97316" strokeWidth={2} dot={{ fill: '#f97316', r: 4 }} />
+                      <Line yAxisId="right" type="monotone" dataKey="cumulative" stroke="var(--chart-2)" strokeWidth={2} dot={{ fill: 'var(--chart-2)', r: 4 }} />
                     </ComposedChart>
                   </ResponsiveContainer>
                 </div>
@@ -631,11 +627,11 @@ export function QualityControlDashboard({
                     <Tooltip content={<SPCTooltip />} />
 
                     {/* Control Limit Lines */}
-                    <ReferenceLine y={controlLimits.ucl} stroke="#ef4444" strokeWidth={2} strokeDasharray="8 4" />
-                    <ReferenceLine y={controlLimits.usl || 0} stroke="#f97316" strokeWidth={1} strokeDasharray="4 4" />
-                    <ReferenceLine y={controlLimits.mean} stroke="#22c55e" strokeWidth={2} />
-                    <ReferenceLine y={controlLimits.lsl || 0} stroke="#f97316" strokeWidth={1} strokeDasharray="4 4" />
-                    <ReferenceLine y={controlLimits.lcl} stroke="#ef4444" strokeWidth={2} strokeDasharray="8 4" />
+                    <ReferenceLine y={controlLimits.ucl} stroke="var(--chart-6)" strokeWidth={2} strokeDasharray="8 4" />
+                    <ReferenceLine y={controlLimits.usl || 0} stroke="var(--chart-2)" strokeWidth={1} strokeDasharray="4 4" />
+                    <ReferenceLine y={controlLimits.mean} stroke="var(--chart-4)" strokeWidth={2} />
+                    <ReferenceLine y={controlLimits.lsl || 0} stroke="var(--chart-2)" strokeWidth={1} strokeDasharray="4 4" />
+                    <ReferenceLine y={controlLimits.lcl} stroke="var(--chart-6)" strokeWidth={2} strokeDasharray="8 4" />
 
                     {/* 2-sigma zones */}
                     <Area
@@ -650,7 +646,7 @@ export function QualityControlDashboard({
                     <Line
                       type="monotone"
                       dataKey="value"
-                      stroke="#3b82f6"
+                      stroke="var(--chart-1)"
                       strokeWidth={2}
                       dot={({ cx, cy, payload }: any) => (
                         <circle
@@ -658,12 +654,12 @@ export function QualityControlDashboard({
                           cx={cx}
                           cy={cy}
                           r={payload.outOfControl ? 8 : 4}
-                          fill={payload.outOfControl ? '#ef4444' : '#3b82f6'}
-                          stroke={payload.outOfControl ? '#991b1b' : '#1d4ed8'}
+                          fill={payload.outOfControl ? 'var(--chart-6)' : 'var(--chart-1)'}
+                          stroke={payload.outOfControl ? '#991b1b' : 'var(--chart-1)'}
                           strokeWidth={2}
                         />
                       )}
-                      activeDot={{ r: 8, fill: '#3b82f6', stroke: '#1d4ed8', strokeWidth: 2 }}
+                      activeDot={{ r: 8, fill: 'var(--chart-1)', stroke: 'var(--chart-1)', strokeWidth: 2 }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -785,7 +781,7 @@ export function QualityControlDashboard({
                     <Legend />
 
                     {/* 80% Reference Line */}
-                    <ReferenceLine yAxisId="right" y={80} stroke="#9333ea" strokeDasharray="5 5" label={{ value: '80%', position: 'right', fontSize: 12 }} />
+                    <ReferenceLine yAxisId="right" y={80} stroke="var(--chart-3)" strokeDasharray="5 5" label={{ value: '80%', position: 'right', fontSize: 12 }} />
 
                     <Bar yAxisId="left" dataKey="count" name="Defect Count" radius={[4, 4, 0, 0]}>
                       {defectData.map((_, index) => (
@@ -797,9 +793,9 @@ export function QualityControlDashboard({
                       type="monotone"
                       dataKey="cumulative"
                       name="Cumulative %"
-                      stroke="#f97316"
+                      stroke="var(--chart-2)"
                       strokeWidth={3}
-                      dot={{ fill: '#f97316', r: 5, strokeWidth: 2, stroke: '#fff' }}
+                      dot={{ fill: 'var(--chart-2)', r: 5, strokeWidth: 2, stroke: '#fff' }}
                     />
                   </ComposedChart>
                 </ResponsiveContainer>
@@ -858,25 +854,25 @@ export function QualityControlDashboard({
           <div className="space-y-3">
             {/* Inspection Summary */}
             <div className="grid md:grid-cols-4 gap-2">
-              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border-l-4 border-green-500">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Passed</p>
                 <p className="text-xl font-semibold text-green-600">
                   {inspectionResults.filter(r => r.status === 'pass').length}
                 </p>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border-l-4 border-red-500">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Failed</p>
                 <p className="text-xl font-semibold text-red-600">
                   {inspectionResults.filter(r => r.status === 'fail').length}
                 </p>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border-l-4 border-yellow-500">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200">
                 <p className="text-sm text-gray-500 dark:text-gray-400">On Hold</p>
                 <p className="text-xl font-semibold text-yellow-600">
                   {inspectionResults.filter(r => r.status === 'hold').length}
                 </p>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border-l-4 border-blue-500">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Pass Rate</p>
                 <p className="text-xl font-semibold text-blue-600">
                   {inspectionResults.length ? `${percentOf(passCount, inspectionResults.length)}%` : '—'}

@@ -3,9 +3,8 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Edit, Copy, Download, Trash2, Calendar, User, Hash, TrendingUp, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Edit, Copy, Trash2, Calendar, User, Hash, TrendingUp, AlertCircle } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
-import { exportToCsv } from '@/lib/export';
 import { estimationTemplateService } from '@/services/estimation-template.service';
 
 interface TemplateItem {
@@ -117,10 +116,6 @@ export default function ViewBOQTemplate() {
     router.push(`/estimation/boq/add?template=${templateId}`);
   };
 
-  const handleExport = () => {
-    if (!templateData) return;
-    exportToCsv(`boq-template-${templateData.templateCode}`, templateData.items);
-  };
 
   const handleDelete = async () => {
     if (!confirm('Are you sure you want to delete this template? This action cannot be undone.')) {
@@ -210,13 +205,6 @@ export default function ViewBOQTemplate() {
             >
               <Copy />
               Use Template
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleExport}
-            >
-              <Download />
-              Export
             </Button>
             <Button
               variant="outline"

@@ -22,20 +22,13 @@ import {
   MapPin,
   CheckSquare,
   Clock,
-  AlertCircle,
   FileText,
   Truck,
   XCircle,
   User,
-  DollarSign,
-  IndianRupee,
   ClipboardCheck,
   CheckCircle,
-  Tag,
-  Box,
-  Percent,
   Receipt,
-  Activity,
 } from 'lucide-react';
 
 interface PurchaseOrder {

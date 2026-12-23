@@ -19,10 +19,8 @@ import {
   Shield,
   Star,
   MessageSquare,
-  Eye,
-  Mail,
   Printer,
-  Zap
+  Zap,
 } from 'lucide-react'
 
 export default function QuotationComparisonPage() {

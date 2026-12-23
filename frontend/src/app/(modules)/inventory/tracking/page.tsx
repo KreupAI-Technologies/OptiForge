@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, Clock, AlertTriangle, ArrowRight, Truck, BarChart2 } from 'lucide-react';
+import { Search, Filter, Clock, ArrowRight, Truck, BarChart2 } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
 import { useRouter } from 'next/navigation';
 

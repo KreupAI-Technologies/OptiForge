@@ -5,16 +5,13 @@ import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import {
-    AlertTriangle,
-    CheckCircle2,
-    ArrowRight,
-    Split,
-    Layout,
-    Search,
-    MessageSquare,
-    Check,
-    X,
-    MoreHorizontal
+  AlertTriangle,
+  Split,
+  Layout,
+  Search,
+  MessageSquare,
+  Check,
+  MoreHorizontal,
 } from 'lucide-react';
 import { designVerificationService, Discrepancy } from '@/services/DesignVerificationService';
 import { boqService, BOQ } from '@/services/BOQService';

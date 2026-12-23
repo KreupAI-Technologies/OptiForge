@@ -13,7 +13,7 @@ const CHECKPOINTS = [
     'Edge Deburring & Smoothness',
 ];
 type Result = 'Pass' | 'Fail' | 'Pending';
-import { ClipboardCheck, RotateCcw, AlertTriangle, CheckCircle2, ArrowRight, Camera, Hash } from 'lucide-react';
+import { RotateCcw, AlertTriangle, CheckCircle2, Camera } from 'lucide-react';
 
 export default function FinalQCPage() {
     const { id: projectId } = useParams() as { id: string };

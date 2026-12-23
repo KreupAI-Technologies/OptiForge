@@ -62,7 +62,7 @@ export function EnergyConsumptionDashboard({ className = '' }: EnergyConsumption
           </div>
           <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
             <Panel title="Last 12 months (kWh)">
-              <Trend data={v.trend} bars={[{ key: 'kwh', name: 'Total kWh', color: '#f59e0b' }, { key: 'renewable', name: 'Renewable kWh', color: '#10b981' }]} />
+              <Trend data={v.trend} bars={[{ key: 'kwh', name: 'Total kWh', color: 'var(--chart-2)' }, { key: 'renewable', name: 'Renewable kWh', color: 'var(--chart-4)' }]} />
             </Panel>
             <Panel title="By zone (30 d, kWh)">
               <BarList rows={(v.zones ?? []).map((z) => ({ name: z.name, value: z.value, share: z.share, note: z.peak ? <span className="text-xs text-gray-500">peak {fmt(z.peak)} kW</span> : null }))} unit="kWh" />

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect } from 'react';
-import { Monitor, User, Calendar, CheckCircle } from 'lucide-react';
+import { Monitor, User } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import AssetCustodyActions from '@/components/hr/AssetCustodyActions';
 

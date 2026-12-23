@@ -7,16 +7,13 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft,
   FileText,
-  IndianRupee,
   Clock,
   CheckCircle,
   AlertCircle,
-  Calendar,
   Plus,
   Search,
   Download,
   Send,
-  Eye,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Invoice, InvoiceService, InvoiceStatus, InvoiceType } from '@/services/invoice.service';

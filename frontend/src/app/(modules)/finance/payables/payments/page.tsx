@@ -7,25 +7,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { FinanceService } from '@/services/finance.service';
 import { PaymentService } from '@/services/payment.service';
-import {
-  CreditCard,
-  Plus,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  CheckCircle,
-  Clock,
-  AlertTriangle,
-  XCircle,
-  Send,
-  Calendar,
-  DollarSign,
-  TrendingDown,
-  Building,
-  FileText
-} from 'lucide-react';
-import { neutralizeCsvFormulas } from '@/lib/csv';
+import { CreditCard, Plus, Search, Filter, Eye, CheckCircle, Clock, AlertTriangle, XCircle, Calendar, DollarSign, TrendingDown } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
 
 interface Payment {
@@ -114,27 +96,6 @@ export default function PaymentsPage() {
     loadPayments();
   }, [loadPayments]);
 
-  // Client-side CSV export from already-fetched (filtered) payments
-  const handleExport = () => {
-    const headers = ['Payment #', 'Vendor', 'Vendor Code', 'Date', 'Method', 'Bank', 'Reference', 'Invoice', 'Amount', 'TDS', 'Net Payment', 'Status', 'Created By'];
-    const rows = filteredPayments.map((p) => [
-      p.paymentNumber, p.vendorName, p.vendorCode, p.paymentDate, p.paymentMethod,
-      p.bankAccount, p.referenceNumber ?? '', p.invoiceNumber ?? '', p.amount, p.tdsDeducted,
-      p.netPayment, p.status, p.createdBy,
-    ]);
-    const csv = [headers, ...rows]
-      .map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n');
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Payments_${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
 
   const handleApprove = async (payment: Payment) => {
     setApprovingId(payment.id);
@@ -255,13 +216,6 @@ export default function PaymentsPage() {
               <Plus />
               Make Payment
             </Link>
-            <Button
-              variant="outline"
-              onClick={handleExport}
-            >
-              <Download />
-              Export
-            </Button>
           </div>
         </div>
 

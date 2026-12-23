@@ -16,7 +16,7 @@ import {
  pmInspections,
  type ProjectRef,
 } from '@/services/pm-execution.service';
-import { ClipboardCheck, CheckCircle, XCircle, AlertTriangle, Plus, Download, Eye, Camera, Edit, FileText, Upload, Users, TrendingUp, Calendar, Shield } from 'lucide-react';
+import { ClipboardCheck, CheckCircle, XCircle, AlertTriangle, Plus, Download, Eye, Camera, FileText } from 'lucide-react';
 import {
  ScheduleInspectionModal,
  EditInspectionModal,

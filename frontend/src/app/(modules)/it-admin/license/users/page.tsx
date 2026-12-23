@@ -1,12 +1,9 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Download, Users } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
 import { ItAdminService, LicenceDto, SeatHolderDto } from '@/services/it-admin.service';
 import { seatText } from '@/components/it-admin/licence';
 
@@ -51,18 +48,6 @@ export default function SeatHoldersPage() {
             </p>
           </div>
         </div>
-        <Button
-          variant="outline"
-          onClick={() =>
-            exportToCsv(
-              'seat-holders',
-              users.map((u) => ({ username: u.username, name: u.fullName, email: u.email, status: u.status, lastSignIn: u.lastLoginAt ?? '' })),
-            )
-          }
-          disabled={!users.length}
-        >
-          <Download /> Export CSV
-        </Button>
       </div>
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}

@@ -3,11 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Filter, Edit, Trash2, Eye, Warehouse, MapPin, Phone, Mail, Package, Truck, Grid, List, Download, Upload, BarChart3, ThermometerSun } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, Warehouse, MapPin, Phone, Package, Truck, Grid, List, Upload, BarChart3, ThermometerSun } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
-import { exportReport } from '@/lib/report-export';
 
 interface WarehouseLocation {
   id: string;
@@ -317,10 +316,6 @@ export default function WarehouseMaster() {
             <Button variant="outline" onClick={handleBulkImport}>
               <Upload />
               Import
-            </Button>
-            <Button variant="outline" onClick={() => exportReport('Warehouses', filteredWarehouses)}>
-              <Download />
-              Export
             </Button>
             <Button
               onClick={handleAddWarehouse}

@@ -6,13 +6,11 @@ import {
   RotateCcw,
   ZoomIn,
   ZoomOut,
-  Maximize2,
   Eye,
   EyeOff,
   Layers,
   Grid3X3,
   Move,
-  Settings,
   Info,
   AlertTriangle,
   CheckCircle,
@@ -67,12 +65,12 @@ export interface FactoryFloor3DProps {
 // ============================================================================
 
 const statusColors: Record<MachineStatus, { fill: string; stroke: string; glow: string }> = {
-  running: { fill: '#22c55e', stroke: '#16a34a', glow: '#4ade80' },
-  idle: { fill: '#eab308', stroke: '#ca8a04', glow: '#facc15' },
-  warning: { fill: '#f97316', stroke: '#ea580c', glow: '#fb923c' },
-  error: { fill: '#ef4444', stroke: '#dc2626', glow: '#f87171' },
-  maintenance: { fill: '#3b82f6', stroke: '#2563eb', glow: '#60a5fa' },
-  offline: { fill: '#6b7280', stroke: '#4b5563', glow: '#9ca3af' },
+  running: { fill: 'var(--chart-4)', stroke: 'var(--chart-4)', glow: 'var(--chart-4)' },
+  idle: { fill: 'var(--chart-2)', stroke: 'var(--chart-2)', glow: '#facc15' },
+  warning: { fill: 'var(--chart-2)', stroke: 'var(--chart-2)', glow: '#fb923c' },
+  error: { fill: 'var(--chart-6)', stroke: 'var(--chart-6)', glow: 'var(--chart-6)' },
+  maintenance: { fill: 'var(--chart-1)', stroke: 'var(--chart-1)', glow: 'var(--chart-1)' },
+  offline: { fill: 'var(--chart-5)', stroke: '#4b5563', glow: 'var(--chart-5)' },
 };
 
 const statusIcons: Record<MachineStatus, React.ElementType> = {

@@ -8,10 +8,7 @@ import {
   Users,
   Building,
   DollarSign,
-  TrendingUp,
-  TrendingDown,
   AlertCircle,
-  CheckCircle,
   Clock,
   Search,
   Filter,
@@ -24,8 +21,7 @@ import {
   MapPin,
   Calendar,
   CreditCard,
-  FileText,
-  Award
+  Award,
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 

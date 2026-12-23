@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { Save, Plus, Trash2, Clock, AlertTriangle, Bell, Calendar, Users, Settings as SettingsIcon } from 'lucide-react'
+import { Save, Plus, Trash2, Clock, AlertTriangle, Calendar, Settings as SettingsIcon } from 'lucide-react'
 import { SlaSettingsService } from '@/services/support.service'
 
 interface SLAConfig {

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react'
-import { Link2, ExternalLink, ArrowRight, FileText, Package, CreditCard, Wrench, TrendingUp, AlertCircle } from 'lucide-react'
+import { Link2, ExternalLink, ArrowRight, FileText, Package, CreditCard, Wrench, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui'
 

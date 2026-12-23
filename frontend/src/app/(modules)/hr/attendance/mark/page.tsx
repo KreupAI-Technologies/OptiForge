@@ -3,16 +3,12 @@
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
-    CheckCircle,
-    XCircle,
-    Clock,
-    Search,
-    Filter,
-    Calendar,
-    Users,
-    MapPin,
-    Wifi,
-    Save
+  CheckCircle,
+  XCircle,
+  Clock,
+  Search,
+  Filter,
+  Save,
 } from 'lucide-react';
 import { EmployeeService } from '@/services/employee.service';
 import { AttendanceService, AttendanceStatus, CheckInMethod, MarkAttendanceDto } from '@/services/attendance.service';

@@ -7,7 +7,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { designVerificationService } from '@/services/DesignVerificationService';
 import { HandoverService } from '@/services/HandoverService';
 import { SignatureCanvas } from '@/components/ui/SignatureCanvas';
-import { FileText, PenTool, CheckCircle2, Clock, Download, Eye, ChevronRight } from 'lucide-react';
+import { FileText, CheckCircle2, Clock, Download, Eye } from 'lucide-react';
 import { openUrl } from '@/lib/safe-url';
 
 export default function ClientApprovalPortal() {

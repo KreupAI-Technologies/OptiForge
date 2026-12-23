@@ -24,7 +24,6 @@ import {
   Zap,
   Layers,
   BarChart3,
-  Target,
   Play,
   CheckCircle2,
   Circle,
@@ -36,13 +35,6 @@ import {
   AlertCircle,
   TrendingDown,
   Flag,
-  GitBranch,
-  Maximize2,
-  ChevronRight,
-  Gauge,
-  Box,
-  FileText,
-  Filter,
 } from 'lucide-react';
 
 // TypeScript Interfaces

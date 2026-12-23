@@ -2,7 +2,6 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -10,18 +9,16 @@ import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { Shell } from '@/components/sales/DialogShell';
 import {
-    CheckCircle,
-    Camera,
-    User,
-    Calendar,
-    ArrowLeft,
-    FileText,
-    Award,
-    Sparkles,
-    Search,
-    Loader2,
-    FolderKanban,
-    Building2
+  CheckCircle,
+  User,
+  Calendar,
+  ArrowLeft,
+  FileText,
+  Award,
+  Search,
+  Loader2,
+  FolderKanban,
+  Building2,
 } from 'lucide-react';
 
 interface ProjectInfo {

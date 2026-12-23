@@ -8,7 +8,6 @@ import { FinanceService } from '@/services/finance.service'
 import {
   Wallet,
   TrendingUp,
-  TrendingDown,
   ArrowUpCircle,
   ArrowDownCircle,
   Calendar,
@@ -18,10 +17,9 @@ import {
   PiggyBank,
   BarChart3,
   ArrowUpRight,
-  ArrowDownRight,
   ArrowRight,
   GitCompare,
-  X
+  X,
 } from 'lucide-react'
 
 interface CashStats {

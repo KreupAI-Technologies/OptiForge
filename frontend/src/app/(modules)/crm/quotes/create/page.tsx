@@ -12,8 +12,6 @@ import {
   Plus,
   X,
   Search,
-  Percent,
-  DollarSign,
   Calendar,
   User,
   Building2,

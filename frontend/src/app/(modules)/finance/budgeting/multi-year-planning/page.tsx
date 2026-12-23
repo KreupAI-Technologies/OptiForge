@@ -18,8 +18,7 @@ import {
   Edit,
   Copy,
   CheckCircle,
-  AlertCircle,
-  ArrowRight
+  ArrowRight,
 } from 'lucide-react'
 
 interface YearlyBudget {

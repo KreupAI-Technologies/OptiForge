@@ -4,12 +4,11 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Search, Download } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { cpqProposalService, Proposal, ProposalTemplate, PROPOSAL_STATUS_STYLE } from '@/services/cpq/cpq-proposal.service'
 import { cpqQuoteService, Quote } from '@/services/cpq/cpq-quote.service'
 import { crmService } from '@/services/crm.service'
 import { errorText } from '@/services/cpq/http'
-import { exportToCsv } from '@/lib/export'
 import { inputCls, money, day } from '@/components/cpq/CpqUi'
 
 export default function CPQProposalsBuilderPage() {
@@ -130,10 +129,6 @@ function Builder() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search…" className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
             </div>
-            <Button variant="outline" size="sm" onClick={() => exportToCsv('proposals', shown.map((p) => ({ number: p.proposalNumber, name: p.name, customer: p.customerName ?? '', status: p.status, value: Number(p.totalValue ?? 0), views: p.viewCount, sent: p.sentAt ?? '', signed: p.signedAt ?? '' })))}
-              disabled={!shown.length}>
-              <Download /> Export
-            </Button>
           </div>
           <DataGrid search={false}>
             <thead><tr>

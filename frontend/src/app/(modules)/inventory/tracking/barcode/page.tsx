@@ -5,9 +5,8 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Search, QrCode, Scan, Package, MapPin, Calendar, Download, Upload, Printer, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Search, QrCode, Scan, Package, MapPin, Calendar, Upload, Printer, CheckCircle } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
-import { exportToCsv } from '@/lib/export';
 
 interface BarcodeItem {
   id: string;
@@ -257,19 +256,6 @@ export default function BarcodeTrackingPage() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={() =>
-              exportToCsv(
-                'barcodes',
-                filteredItems as unknown as Record<string, unknown>[]
-              )
-            }
-            disabled={filteredItems.length === 0}
-          >
-            <Download />
-            <span>Export</span>
-          </Button>
           {/* Bulk barcode import — parses the selected CSV/JSON file client-side
               and POSTs the rows to /inventory/barcodes/bulk-import. */}
           <input

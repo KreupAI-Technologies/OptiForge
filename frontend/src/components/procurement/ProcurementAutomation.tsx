@@ -262,14 +262,14 @@ export default function ProcurementAutomation() {
                   <ResponsiveContainer width="100%" height={280}>
                     <BarChart data={trend}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="month" stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" allowDecimals={false} />
+                      <XAxis dataKey="month" stroke="var(--chart-5)" />
+                      <YAxis stroke="var(--chart-5)" allowDecimals={false} />
                       <Tooltip />
                       <Legend />
-                      <Bar dataKey="matched" stackId="r" fill="#10B981" name="Matched" />
-                      <Bar dataKey="noMatch" stackId="r" fill="#9CA3AF" name="No match" />
-                      <Bar dataKey="skipped" stackId="r" fill="#F59E0B" name="Skipped" />
-                      <Bar dataKey="failed" stackId="r" fill="#EF4444" name="Failed" />
+                      <Bar dataKey="matched" stackId="r" fill="var(--chart-4)" name="Matched" />
+                      <Bar dataKey="noMatch" stackId="r" fill="var(--chart-5)" name="No match" />
+                      <Bar dataKey="skipped" stackId="r" fill="var(--chart-2)" name="Skipped" />
+                      <Bar dataKey="failed" stackId="r" fill="var(--chart-6)" name="Failed" />
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (

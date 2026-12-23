@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { InvoiceParty, InvoiceService, InvoiceStatus } from '@/services/invoice.service';
 import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
-import { ArrowLeft, Save, Receipt, Calendar, Plus, X, Copy, Trash2, IndianRupee } from 'lucide-react';
+import { ArrowLeft, Save, Calendar, Plus, Copy, Trash2 } from 'lucide-react';
 
 interface LineItem {
   id: string;

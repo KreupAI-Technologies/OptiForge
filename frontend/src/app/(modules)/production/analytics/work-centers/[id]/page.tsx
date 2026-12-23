@@ -3,21 +3,17 @@
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, BarChart3, Clock, Users, Zap, Activity, Download } from 'lucide-react';
+import { ArrowLeft, Clock, Users, Zap, Activity, Download } from 'lucide-react';
 import {
-    BarChart,
-    Bar,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    Legend,
-    ResponsiveContainer,
-    LineChart,
-    Line,
-    Cell,
-    PieChart,
-    Pie
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  Cell,
 } from 'recharts';
 import { workCenterService } from '@/services/work-center.service';
 import { exportToCsv } from '@/lib/export';
@@ -51,8 +47,8 @@ export default function WorkCenterAnalyticsPage() {
     if (!analytics) return <div className="p-3 text-center text-red-500">Analytics not found or failed to load.</div>;
 
     const hourData = [
-        { name: 'Machine Hours', value: analytics.totalMachineHours, color: '#3b82f6' },
-        { name: 'Labor Hours', value: analytics.totalLaborHours, color: '#8b5cf6' },
+        { name: 'Machine Hours', value: analytics.totalMachineHours, color: 'var(--chart-1)' },
+        { name: 'Labor Hours', value: analytics.totalLaborHours, color: 'var(--chart-3)' },
     ];
 
     const shiftData = Object.keys(analytics.shiftComparison).map(key => ({
@@ -161,7 +157,7 @@ export default function WorkCenterAnalyticsPage() {
                             <BarChart data={hourData} layout="vertical" margin={{ left: 20, right: 20 }}>
                                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
                                 <XAxis type="number" hide />
-                                <YAxis type="category" dataKey="name" stroke="#64748b" fontSize={12} fontWeight="bold" />
+                                <YAxis type="category" dataKey="name" stroke="var(--chart-5)" fontSize={12} fontWeight="bold" />
                                 <Tooltip
                                     cursor={{ fill: '#f8fafc' }}
                                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
@@ -185,14 +181,14 @@ export default function WorkCenterAnalyticsPage() {
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={shiftData}>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                <XAxis dataKey="name" stroke="#64748b" fontSize={12} fontWeight="bold" />
-                                <YAxis stroke="#64748b" fontSize={12} />
+                                <XAxis dataKey="name" stroke="var(--chart-5)" fontSize={12} fontWeight="bold" />
+                                <YAxis stroke="var(--chart-5)" fontSize={12} />
                                 <Tooltip
                                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                                 />
                                 <Legend iconType="circle" />
-                                <Bar dataKey="machine" name="Machine Hours" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                                <Bar dataKey="labor" name="Labor Hours" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="machine" name="Machine Hours" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="labor" name="Labor Hours" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>

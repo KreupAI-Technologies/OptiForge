@@ -6,7 +6,6 @@ import { useState, useMemo, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { Users, Search, Filter, Download, CheckCircle, Mail, Phone, Calendar, Building2, Award, AlertCircle } from 'lucide-react';
 import DataTable from '@/components/DataTable';
-import StatusBadge from '@/components/StatusBadge';
 import { EmployeeService } from '@/services/employee.service';
 import { EmptyState } from '@/components/ui/EmptyState';
 

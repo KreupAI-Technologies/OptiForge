@@ -16,6 +16,7 @@ import NotificationCenter from '@/components/notifications/NotificationCenter';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useAuth } from '@/context/AuthContext';
 import { useUserPreferenceOptional } from '@/contexts/UserPreferenceContext';
+import { pageLabel } from '@/lib/page-label';
 import { AttachmentsService } from '@/services/attachments.service';
 import PageSearch from './PageSearch';
 
@@ -148,10 +149,13 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </header>
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="px-3 pt-2">
-            <Breadcrumbs />
+          <div className="of-page">
+            <div className="px-3 pt-2">
+              <Breadcrumbs />
+              <h1 className="of-page-title mt-0.5 text-xl font-semibold text-gray-900">{pageLabel(pathname)}</h1>
+            </div>
+            <div className="of-page-body">{children}</div>
           </div>
-          {children}
         </main>
       </div>
     </div>

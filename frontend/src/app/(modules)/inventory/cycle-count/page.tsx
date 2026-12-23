@@ -5,23 +5,7 @@ import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
-import {
-  ClipboardList,
-  Calendar,
-  TrendingUp,
-  AlertTriangle,
-  CheckCircle,
-  Clock,
-  Users,
-  Package,
-  Search,
-  Filter,
-  Download,
-  Plus,
-  RefreshCw,
-  BarChart3,
-  Play
-} from 'lucide-react';
+import { ClipboardList, Calendar, TrendingUp, AlertTriangle, CheckCircle, Clock, Users, Search, Plus, RefreshCw, Play } from 'lucide-react';
 import {
   CreateScheduleModal,
   StartSessionModal,
@@ -33,7 +17,6 @@ import {
   CycleCountVarianceAnalysis,
   CycleCountItem
 } from '@/components/inventory/InventoryCycleCountModals';
-import { exportToCsv } from '@/lib/export';
 
 interface CycleCount {
   id: string;
@@ -426,10 +409,6 @@ export default function CycleCountPage() {
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
-          </Button>
-          <Button variant="outline" onClick={() => exportToCsv('cycle-counts', filteredCounts)}>
-            <Download />
-            <span>Export</span>
           </Button>
           <Button
             type="button"

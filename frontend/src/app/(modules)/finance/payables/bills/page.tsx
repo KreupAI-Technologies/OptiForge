@@ -17,13 +17,8 @@ import {
   CheckCircle,
   Clock,
   AlertCircle,
-  Calendar,
-  Building,
-  DollarSign,
-  Tag,
-  TrendingUp,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 

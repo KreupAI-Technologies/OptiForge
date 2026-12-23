@@ -5,23 +5,7 @@ import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import {
-  CheckCircle,
-  Clock,
-  FileText,
-  Building2,
-  Calendar,
-  Download,
-  Eye,
-  Send,
-  XCircle,
-  RefreshCw,
-  Search,
-  Plus,
-  ArrowRight,
-  TrendingUp,
-  ExternalLink,
-} from 'lucide-react';
+import { CheckCircle, Clock, FileText, Building2, Calendar, Eye, Send, XCircle, RefreshCw, Search, Plus, ArrowRight, TrendingUp, ExternalLink } from 'lucide-react';
 import {
   BarChart,
   Bar,
@@ -34,7 +18,6 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts'
-import { exportToCsv } from '@/lib/export'
 import {
   ONBOARDING_STAGES,
   OnboardingApplication,
@@ -69,7 +52,7 @@ const DOC_STYLE: Record<OnboardingDocument['status'], string> = {
   rejected: 'bg-red-100 text-red-700',
 }
 
-const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
+const COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)']
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -208,28 +191,6 @@ export default function SupplierOnboarding() {
     }
   }
 
-  const handleExportApplications = () => {
-    exportToCsv(
-      'supplier-onboarding-applications.csv',
-      filtered.map((a) => ({
-        application: a.applicationNumber,
-        company: a.companyName,
-        contact: a.contactName ?? '',
-        email: a.email ?? '',
-        phone: a.phone ?? '',
-        category: a.category ?? '',
-        status: STAGE_LABEL[a.status],
-        progress: progressOf(a),
-        priority: a.priority,
-        riskScore: a.riskScore ?? '',
-        documentsVerified: `${(a.documents ?? []).filter((d) => d.status === 'verified').length}/${(a.documents ?? []).length}`,
-        assignedTo: a.assignedTo ?? '',
-        submitted: day(a.createdAt),
-        decided: day(a.decidedAt),
-        vendorId: a.vendorId ?? '',
-      })),
-    )
-  }
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase()
@@ -297,14 +258,6 @@ export default function SupplierOnboarding() {
               title="Refresh Data"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleExportApplications}
-              title="Export Applications"
-            >
-              <Download />
-              Export
             </Button>
             <Button
               onClick={() => {
@@ -375,10 +328,10 @@ export default function SupplierOnboarding() {
                   <ResponsiveContainer width="100%" height={250}>
                     <BarChart data={byStage}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="stage" stroke="#6B7280" />
-                      <YAxis allowDecimals={false} stroke="#6B7280" />
+                      <XAxis dataKey="stage" stroke="var(--chart-5)" />
+                      <YAxis allowDecimals={false} stroke="var(--chart-5)" />
                       <Tooltip />
-                      <Bar dataKey="count" fill="#3B82F6" name="Applications" />
+                      <Bar dataKey="count" fill="var(--chart-1)" name="Applications" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

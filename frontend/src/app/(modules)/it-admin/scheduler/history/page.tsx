@@ -6,9 +6,8 @@ import { dateTimeText } from '@/lib/date-text';
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, Download, RefreshCw } from 'lucide-react';
+import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { ItAdminService, type ScheduledJobDto, type ScheduledJobRunDto } from '@/services/it-admin.service';
-import { exportToCsv } from '@/lib/export';
 
 /** Runs of the system's scheduled jobs (scheduled_job_runs, kept 30 days). */
 
@@ -53,15 +52,6 @@ function HistoryView() {
 
   const shown = runs.filter((r) => status === 'all' || r.status === status);
 
-  const exportCsv = () =>
-    exportToCsv('scheduled-job-runs', shown, [
-      { key: 'jobName', label: 'Job' },
-      { key: 'startedAt', label: 'Started' },
-      { key: 'finishedAt', label: 'Finished' },
-      { key: 'status', label: 'Status' },
-      { key: 'durationMs', label: 'Duration (ms)' },
-      { key: 'error', label: 'Error' },
-    ]);
 
   return (
     <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full">
@@ -73,9 +63,6 @@ function HistoryView() {
           <h1 className="text-xl font-semibold text-gray-900">Job Run History</h1>
           <p className="text-sm text-gray-600 mt-1">Every run of the scheduled jobs in the last 30 days</p>
         </div>
-        <Button variant="outline" onClick={exportCsv} disabled={!shown.length}>
-          <Download /> Export CSV
-        </Button>
         <Button variant="outline" onClick={load}>
           <RefreshCw /> Refresh
         </Button>

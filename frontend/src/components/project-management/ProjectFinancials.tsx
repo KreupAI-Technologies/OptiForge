@@ -6,24 +6,22 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
-    BarChart,
-    Bar,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    Legend,
-    ResponsiveContainer,
-    PieChart,
-    Pie,
-    Cell,
-    LineChart,
-    Line,
-    AreaChart,
-    Area
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  AreaChart,
+  Area,
 } from 'recharts';
 import { projectFinancialsApi } from '@/services/api';
-import { Download, Plus, Filter, TrendingUp, TrendingDown, DollarSign, Wallet } from 'lucide-react';
+import { Download, Plus, TrendingUp, TrendingDown, DollarSign, Wallet } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface ProjectFinancialsProps {
@@ -325,8 +323,8 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                     contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                                 />
                                 <Legend />
-                                <Bar dataKey="income" fill="#10b981" name="Income" radius={[4, 4, 0, 0]} />
-                                <Bar dataKey="expense" fill="#ef4444" name="Expenditure" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="income" fill="var(--chart-4)" name="Income" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="expense" fill="var(--chart-6)" name="Expenditure" radius={[4, 4, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     </CardContent>
@@ -342,8 +340,8 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                             <AreaChart data={financials.monthlyTrend} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                                 <defs>
                                     <linearGradient id="colorCashFlow" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8} />
-                                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.8} />
+                                        <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -353,7 +351,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                     formatter={(value: number) => [`₹${value.toLocaleString()}`, 'Net Cash Flow']}
                                     contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                                 />
-                                <Area type="monotone" dataKey="cashFlow" stroke="#3b82f6" fillOpacity={1} fill="url(#colorCashFlow)" strokeWidth={2} />
+                                <Area type="monotone" dataKey="cashFlow" stroke="var(--chart-1)" fillOpacity={1} fill="url(#colorCashFlow)" strokeWidth={2} />
                             </AreaChart>
                         </ResponsiveContainer>
                     </CardContent>

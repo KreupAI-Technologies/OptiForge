@@ -4,12 +4,12 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Package, AlertTriangle, TrendingUp, TrendingDown, Download, Filter, ChevronLeft, ChevronRight, BarChart3, Warehouse } from 'lucide-react';
+import { Plus, Search, Edit, Package, AlertTriangle, TrendingUp, TrendingDown } from 'lucide-react';
 import {
   ViewStockDetailsModal, AddStockItemModal, EditStockItemModal, QuickAdjustmentModal,
   StockItem as ModalStockItem, AddStockItemData, QuickAdjustmentData
 } from '@/components/inventory/InventoryStockModals';
-import { inventoryService, StockBalance } from '@/services/InventoryService';
+import { inventoryService } from '@/services/InventoryService';
 import { addStockItem } from '@/components/inventory/stock-item';
 import { exportToCsv } from '@/lib/export';
 
@@ -87,7 +87,7 @@ export default function StockPage() {
           reorderLevel: balance.reorderLevel,
           maxLevel: 0, // Placeholder
           location: balance.locationName || balance.warehouseName,
-          lastUpdated: new Date(balance.lastUpdated).toISOString().split('T')[0],
+          lastUpdated: balance.lastUpdated ? String(balance.lastUpdated).slice(0, 10) : '',
           status,
           unitCost: balance.availableQuantity > 0 ? balance.stockValue / balance.availableQuantity : 0,
           totalValue: balance.stockValue,
@@ -417,13 +417,6 @@ export default function StockPage() {
           <option value="out_of_stock">Out of Stock</option>
           <option value="overstock">Overstock</option>
         </select>
-        <Button
-          variant="outline"
-          onClick={handleExport}
-        >
-          <Download />
-          <span>Export</span>
-        </Button>
       </div>
 
       {/* Table */}

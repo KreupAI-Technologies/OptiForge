@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, Camera, Clock, Wifi, WifiOff, Navigation, Image as ImageIcon, X } from 'lucide-react';
+import { MapPin, Camera, Clock, Wifi, WifiOff, Navigation, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, FieldScheduleItem, FieldAttendance } from '@/services/ProjectManagementService';
 

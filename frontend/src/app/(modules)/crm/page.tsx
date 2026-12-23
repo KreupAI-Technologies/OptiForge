@@ -13,8 +13,8 @@ import {
   ArrowUpRight
 } from 'lucide-react'
 import { KPICard, CardSkeleton } from '@/components/ui'
-import { LeadService, Lead as ServiceLead } from '@/services/lead.service'
-import { OpportunityService, Opportunity as ServiceOpportunity } from '@/services/opportunity.service'
+import { LeadService } from '@/services/lead.service'
+import { OpportunityService } from '@/services/opportunity.service'
 import { ContactService } from '@/services/contact.service'
 import { crmService } from '@/services/crm.service'
 

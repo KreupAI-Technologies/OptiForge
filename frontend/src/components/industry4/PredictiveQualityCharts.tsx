@@ -8,12 +8,8 @@ import {
   TrendingDown,
   AlertTriangle,
   CheckCircle,
-  Calendar,
-  Clock,
   BarChart3,
-  RefreshCw,
   Download,
-  Settings,
   Info,
   Layers,
 } from 'lucide-react';

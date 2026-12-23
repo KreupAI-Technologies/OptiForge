@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Scale, Search, FileText, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { Scale, Search, FileText, AlertTriangle, Clock } from 'lucide-react';
 import { HrComplianceDocsService, DisciplinaryAction as DisciplinaryActionDto } from '@/services/hr-compliance-docs.service';
 
 interface DisciplinaryAction {

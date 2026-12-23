@@ -5,16 +5,14 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
-    CalendarCheck,
-    Plus,
-    Search,
-    Filter,
-    Calendar,
-    Clock,
-    CheckCircle,
-    XCircle,
-    AlertCircle,
-    User
+  CalendarCheck,
+  Plus,
+  Search,
+  Calendar,
+  Clock,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
 } from 'lucide-react';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
 

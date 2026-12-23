@@ -17,26 +17,16 @@ import {
   Minimize2,
   RefreshCw,
   Eye,
-  Lock,
-  Unlock,
   Grid,
   Save,
   X,
   TrendingUp,
   TrendingDown,
-  Activity,
-  AlertTriangle,
   CheckCircle,
-  Clock,
   Target,
   BarChart3,
-  PieChart,
-  Calendar,
-  Filter,
   Search,
   Star,
-  Bookmark,
-  ExternalLink,
 } from 'lucide-react';
 import {
   BarChart,
@@ -468,7 +458,7 @@ export default function DashboardsPage() {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="value" fill="#3b82f6" />
+                <Bar dataKey="value" fill="var(--chart-1)" />
               </BarChart>
             ) : type === 'area' ? (
               <AreaChart data={series}>
@@ -477,7 +467,7 @@ export default function DashboardsPage() {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Area type="monotone" dataKey="value" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.6} />
+                <Area type="monotone" dataKey="value" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.6} />
               </AreaChart>
             ) : type === 'pie' ? (
               <RechartsPie>
@@ -488,11 +478,11 @@ export default function DashboardsPage() {
                   labelLine={false}
                   label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                   outerRadius={80}
-                  fill="#8884d8"
+                  fill="var(--chart-3)"
                   dataKey="value"
                 >
                   {pieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color ?? '#3b82f6'} />
+                    <Cell key={`cell-${index}`} fill={entry.color ?? 'var(--chart-1)'} />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -504,7 +494,7 @@ export default function DashboardsPage() {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="value" stroke="#3b82f6" strokeWidth={2} />
+                <Line type="monotone" dataKey="value" stroke="var(--chart-1)" strokeWidth={2} />
               </LineChart>
             )}
           </ResponsiveContainer>

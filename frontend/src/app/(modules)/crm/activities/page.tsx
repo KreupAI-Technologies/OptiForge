@@ -2,7 +2,7 @@
 
 import { dateTimeText, percentText } from '@/lib/date-text';
 import { useState, useEffect, useMemo } from 'react';
-import { Activity, CheckSquare, Calendar, Phone, Mail, Users, Clock, TrendingUp, Target, AlertCircle, CheckCircle, XCircle, BarChart3, PieChart, ArrowRight } from 'lucide-react';
+import { Activity, CheckSquare, Phone, Mail, Users, Clock, Target, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { crmService } from '@/services/crm.service';
 import { teamActivity } from '@/components/crm/team-activity';

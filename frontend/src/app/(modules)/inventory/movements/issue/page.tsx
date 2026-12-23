@@ -1,26 +1,10 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
-import {
-  PackageMinus,
-  Factory,
-  Calendar,
-  User,
-  Package,
-  MapPin,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  CheckCircle,
-  Clock,
-  AlertCircle
-} from 'lucide-react';
+import { PackageMinus, Factory, Calendar, Package, MapPin, Search, Eye, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import { stockEntryService, StockEntryType } from '@/services/stock-entry.service';
-import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
 import { isToday } from '@/lib/local-day';
 
@@ -181,12 +165,6 @@ export default function InventoryIssuePage() {
             <span>Inventory Issues</span>
           </h1>
           <p className="text-gray-600 mt-1">Track and manage outgoing stock issues</p>
-        </div>
-        <div className="flex items-center space-x-3">
-          <Button variant="outline" onClick={() => exportToCsv('material-issues', filteredIssues)}>
-            <Download />
-            <span>Export</span>
-          </Button>
         </div>
       </div>
 

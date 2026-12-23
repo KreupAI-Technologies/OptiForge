@@ -338,10 +338,10 @@ function getInitials(name: string): string {
 
 function getColorFromName(name: string): string {
   const colors = [
-    '#EF4444', '#F97316', '#F59E0B', '#84CC16',
-    '#22C55E', '#14B8A6', '#06B6D4', '#0EA5E9',
-    '#3B82F6', '#6366F1', '#8B5CF6', '#A855F7',
-    '#D946EF', '#EC4899', '#F43F5E',
+    'var(--chart-6)', 'var(--chart-2)', 'var(--chart-2)', '#84CC16',
+    'var(--chart-4)', 'var(--chart-7)', 'var(--chart-7)', 'var(--chart-7)',
+    'var(--chart-1)', 'var(--chart-3)', 'var(--chart-3)', 'var(--chart-3)',
+    '#D946EF', 'var(--chart-6)', 'var(--chart-6)',
   ];
   const hash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
   return colors[hash % colors.length];
@@ -359,7 +359,7 @@ export function AvatarImage({
   const [hasError, setHasError] = useState(false);
   const sizeConfig = avatarSizes[size];
   const initials = name ? getInitials(name) : '?';
-  const bgColor = fallbackColor || (name ? getColorFromName(name) : '#9CA3AF');
+  const bgColor = fallbackColor || (name ? getColorFromName(name) : 'var(--chart-5)');
 
   if (!src || hasError) {
     return (

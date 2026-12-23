@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Save, Plus, Trash2, CheckCircle, AlertTriangle, FileText, Calendar, Clipboard } from 'lucide-react';
+import { X, Save, Plus, Trash2, CheckCircle, AlertTriangle, FileText, Clipboard } from 'lucide-react';
 
 export interface QualityPlan {
   id: string;

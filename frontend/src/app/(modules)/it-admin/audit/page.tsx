@@ -4,8 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Search, Download, Eye, CheckCircle, XCircle, AlertCircle, RefreshCw, X } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { Search, Eye, CheckCircle, XCircle, AlertCircle, RefreshCw, X } from 'lucide-react';
 import { AuditLogService, AuditLog as ServiceAuditLog } from '@/services/audit-log.service';
 import { isToday } from '@/lib/local-day';
 
@@ -84,9 +83,6 @@ export default function AuditPage() {
     setToast({ message, type });
   };
 
-  const handleExport = () => {
-    exportToCsv('audit-logs', filteredLogs as unknown as Record<string, unknown>[]);
-  };
 
   const handleViewDetails = (log: AuditLog) => {
     setDetailRow(log);
@@ -193,15 +189,6 @@ export default function AuditPage() {
           <div>
             <h1 className="text-xl font-semibold text-gray-800">Audit Logs</h1>
             <p className="text-gray-600 mt-1">Track and monitor all system activities</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              onClick={handleExport}
-            >
-              <Download />
-              Export
-            </Button>
           </div>
         </div>
 

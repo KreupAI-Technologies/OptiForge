@@ -18,8 +18,7 @@ import {
   Package,
   GripVertical,
   Save,
-  RefreshCw,
-  Zap
+  Zap,
 } from 'lucide-react';
 
 interface SequenceItem {

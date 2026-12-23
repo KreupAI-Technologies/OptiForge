@@ -2,7 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react'
-import { AlertTriangle, CheckCircle, TrendingUp, Target, Zap } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Target, Zap } from 'lucide-react';
 import { SlaPolicyService, type SlaPolicyRecord, type SlaDashboardRecord } from '@/services/support.service'
 
 export type SLAStatus = 'met' | 'at-risk' | 'breached';

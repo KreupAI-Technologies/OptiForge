@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { X, Plus } from 'lucide-react';
+import { X } from 'lucide-react';
 
 // 1. Create Project Modal (Blue)
 export function CreateProjectModal({ isOpen, onClose, onCreate }: any) {

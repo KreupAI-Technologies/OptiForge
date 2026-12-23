@@ -6,7 +6,7 @@ import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Plus, Search, Eye, Edit, Download, Building, Calendar, DollarSign, TrendingUp, AlertCircle, CheckCircle, Clock, ChevronLeft, ChevronRight, FileText, User, BarChart3, CreditCard, ArrowRight, RefreshCw, Loader2 } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Download, Building, Calendar, TrendingUp, AlertCircle, CheckCircle, Clock, FileText, User, BarChart3, CreditCard, ArrowRight, RefreshCw } from 'lucide-react';
 import { InvoiceService, Invoice as ServiceInvoice, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 

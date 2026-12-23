@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Users, Search, Filter, PlusCircle, UserPlus, Shield, Mail } from 'lucide-react';
+import { Users, Search, Filter, UserPlus, Shield, Mail } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import { apiError, pmPlanningService } from '@/services/pm-planning.service';
 import { AllocationDialog } from '@/components/project-management/AllocationDialog';

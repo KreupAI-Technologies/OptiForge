@@ -269,7 +269,7 @@ export function LiveOEEDashboard({
             value={oeeData.availability}
             target={95}
             label="Availability"
-            color="#22c55e"
+            color="var(--chart-4)"
             size="md"
             trend={oeeData.trend}
           />
@@ -277,7 +277,7 @@ export function LiveOEEDashboard({
             value={oeeData.performance}
             target={90}
             label="Performance"
-            color="#3b82f6"
+            color="var(--chart-1)"
             size="md"
             trend={oeeData.trend}
           />
@@ -285,7 +285,7 @@ export function LiveOEEDashboard({
             value={oeeData.quality}
             target={99}
             label="Quality"
-            color="#8b5cf6"
+            color="var(--chart-3)"
             size="md"
             trend={oeeData.trend}
           />
@@ -293,7 +293,7 @@ export function LiveOEEDashboard({
             value={oeeData.oee}
             target={oeeData.target}
             label="OEE"
-            color={oeeData.oee >= oeeData.target ? '#22c55e' : '#ef4444'}
+            color={oeeData.oee >= oeeData.target ? 'var(--chart-4)' : 'var(--chart-6)'}
             size="md"
             trend={oeeData.trend}
           />

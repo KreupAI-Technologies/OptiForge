@@ -4,17 +4,14 @@ import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import {
   TrendingUp,
-  TrendingDown,
   DollarSign,
-  Users,
   Package,
-  ShoppingCart,
   CreditCard,
   BarChart3,
   PieChart,
   Activity,
   ArrowUpRight,
-  ArrowDownRight
+  ArrowDownRight,
 } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 

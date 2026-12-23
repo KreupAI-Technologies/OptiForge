@@ -100,7 +100,7 @@ export default function CustomerGrowthReport() {
                 {/* KPI Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                     <Card
-                        className="cursor-pointer border-l-4 border-l-blue-500"
+                        className="cursor-pointer border border-gray-200"
                         onClick={() => router.push('/reports/crm/customers/acquisition')}
                     >
                         <CardContent className="p-3">
@@ -121,7 +121,7 @@ export default function CustomerGrowthReport() {
                     </Card>
 
                     <Card
-                        className="cursor-pointer border-l-4 border-l-green-500"
+                        className="cursor-pointer border border-gray-200"
                         onClick={() => router.push('/reports/crm/customers/acquisition')}
                     >
                         <CardContent className="p-3">
@@ -138,7 +138,7 @@ export default function CustomerGrowthReport() {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-l-4 border-l-red-500">
+                    <Card className="border border-gray-200">
                         <CardContent className="p-3">
                             <div className="flex justify-between items-start">
                                 <div>
@@ -156,7 +156,7 @@ export default function CustomerGrowthReport() {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-l-4 border-l-purple-500">
+                    <Card className="border border-gray-200">
                         <CardContent className="p-3">
                             <div className="flex justify-between items-start">
                                 <div>

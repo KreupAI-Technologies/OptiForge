@@ -4,35 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Plus,
-  Search,
-  Eye,
-  Edit,
-  Download,
-  Calendar,
-  DollarSign,
-  CheckCircle,
-  Clock,
-  RotateCcw,
-  Filter,
-  FileText,
-  TrendingUp,
-  ChevronLeft,
-  ChevronRight,
-  ArrowUpCircle,
-  ArrowDownCircle,
-  Activity,
-  Archive,
-  FileCheck,
-  AlertCircle,
-  BookOpen,
-  User,
-  XCircle,
-  Check,
-  Loader,
-} from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { Plus, Search, Eye, Edit, Calendar, CheckCircle, Clock, RotateCcw, Filter, TrendingUp, ArrowUpCircle, ArrowDownCircle, Activity, Archive, FileCheck, AlertCircle, BookOpen, XCircle, Check, Loader } from 'lucide-react';
 import { JournalService } from '@/services/journal.service';
 import { lookup } from '@/lib/lookup';
 
@@ -205,9 +177,6 @@ export default function JournalEntriesPage() {
     }
   };
 
-  const handleExport = () => {
-    exportToCsv('journal-entries', filteredEntries as unknown as Record<string, unknown>[]);
-  };
 
   return (
     <div className="h-screen flex flex-col overflow-hidden">
@@ -356,13 +325,6 @@ export default function JournalEntriesPage() {
                 >
                   <XCircle />
                   <span>Clear Filters</span>
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={handleExport}
-                >
-                  <Download />
-                  <span>Export</span>
                 </Button>
               </div>
             </div>

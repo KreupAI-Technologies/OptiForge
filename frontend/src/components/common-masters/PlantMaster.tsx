@@ -5,11 +5,17 @@ import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Factory, Plus, Search, Filter, Edit2, Trash2, MoreVertical,
-  MapPin, Phone, Mail, Calendar, Users, Package, Truck,
-  Gauge, Zap, Thermometer, Shield, AlertTriangle, Activity,
-  CheckCircle2, XCircle, AlertCircle, TrendingUp, Clock,
-  BarChart2, Settings, Wrench, DollarSign, Building2
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  MapPin,
+  Users,
+  CheckCircle2,
+  XCircle,
+  TrendingUp,
+  Wrench,
+  Building2,
 } from 'lucide-react';
 import { commonMastersService, Plant as ApiPlant } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';

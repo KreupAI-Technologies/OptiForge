@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { ArrowLeft, GitCompare, TrendingUp, TrendingDown, CheckCircle, AlertTriangle, DollarSign, Percent } from 'lucide-react'
+import { ArrowLeft, GitCompare, CheckCircle, AlertTriangle, DollarSign, Percent } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { estimationBOQService, type BOQ } from '@/services/estimation-boq.service'
 

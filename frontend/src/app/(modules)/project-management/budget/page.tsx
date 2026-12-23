@@ -22,16 +22,15 @@ import {
  Cell,
 } from 'recharts'
 import {
- DollarSign,
- TrendingUp,
- TrendingDown,
- AlertTriangle,
- CheckCircle,
- Download,
- Plus,
- Calendar,
+  DollarSign,
+  TrendingUp,
+  TrendingDown,
+  AlertTriangle,
+  CheckCircle,
+  Download,
+  Plus,
 } from 'lucide-react'
-import { projectManagementService, Project, ProjectBudget } from '@/services/ProjectManagementService'
+import { projectManagementService, Project } from '@/services/ProjectManagementService'
 
 interface BudgetCategory {
  category: string
@@ -50,11 +49,11 @@ interface SpendingTrend {
 }
 
 const COLORS = {
- labor: '#3b82f6',
- materials: '#10b981',
- equipment: '#f59e0b',
- subcontractor: '#8b5cf6',
- other: '#6b7280',
+ labor: 'var(--chart-1)',
+ materials: 'var(--chart-4)',
+ equipment: 'var(--chart-2)',
+ subcontractor: 'var(--chart-3)',
+ other: 'var(--chart-5)',
 }
 
 export default function BudgetManagementPage() {
@@ -300,11 +299,11 @@ export default function BudgetManagementPage() {
         labelLine={false}
         label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
         outerRadius={100}
-        fill="#8884d8"
+        fill="var(--chart-3)"
         dataKey="value"
        >
         {pieData.map((entry, index) => (
-         <Cell key={`cell-${index}`} fill={COLORS[(entry.name ?? '').toLowerCase() as keyof typeof COLORS] || '#8884d8'} />
+         <Cell key={`cell-${index}`} fill={COLORS[(entry.name ?? '').toLowerCase() as keyof typeof COLORS] || 'var(--chart-3)'} />
         ))}
        </Pie>
        <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
@@ -322,8 +321,8 @@ export default function BudgetManagementPage() {
        <YAxis />
        <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
        <Legend />
-       <Bar dataKey="planned" fill="#3b82f6" name="Planned" />
-       <Bar dataKey="actual" fill="#10b981" name="Actual" />
+       <Bar dataKey="planned" fill="var(--chart-1)" name="Planned" />
+       <Bar dataKey="actual" fill="var(--chart-4)" name="Actual" />
       </BarChart>
      </ResponsiveContainer>
     </div>
@@ -339,12 +338,12 @@ export default function BudgetManagementPage() {
       <YAxis />
       <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
       <Legend />
-      <Line type="monotone" dataKey="planned" stroke="#3b82f6" strokeWidth={2} name="Planned" />
-      <Line type="monotone" dataKey="actual" stroke="#10b981" strokeWidth={2} name="Actual" />
+      <Line type="monotone" dataKey="planned" stroke="var(--chart-1)" strokeWidth={2} name="Planned" />
+      <Line type="monotone" dataKey="actual" stroke="var(--chart-4)" strokeWidth={2} name="Actual" />
       <Line
        type="monotone"
        dataKey="forecast"
-       stroke="#f59e0b"
+       stroke="var(--chart-2)"
        strokeWidth={2}
        strokeDasharray="5 5"
        name="Forecast"
@@ -407,7 +406,7 @@ export default function BudgetManagementPage() {
           <div className="flex items-center gap-2">
            <div
             className="w-3 h-3 rounded"
-            style={{ backgroundColor: COLORS[(cat.category ?? '').toLowerCase() as keyof typeof COLORS] || '#8884d8' }}
+            style={{ backgroundColor: COLORS[(cat.category ?? '').toLowerCase() as keyof typeof COLORS] || 'var(--chart-3)' }}
            ></div>
            <span className="font-medium text-gray-900">{cat.category}</span>
           </div>

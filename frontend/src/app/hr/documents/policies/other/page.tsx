@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Files, Download, Eye, AlertCircle, Send } from 'lucide-react';
+import { Download, Eye, AlertCircle, Send } from 'lucide-react';
 import { DocumentManagementService, PolicyCategory } from '@/services/document-management.service';
 import { openUrl } from '@/lib/safe-url';
 

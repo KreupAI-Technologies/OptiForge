@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { bomService, BomItemOption } from '@/services/bom.service'
-import { X, Plus, Edit, Copy, Package, CheckCircle, AlertTriangle } from 'lucide-react';
+import { X, Plus, Copy, Package, CheckCircle, AlertTriangle } from 'lucide-react';
 
 // ============================================================================
 // INTERFACES

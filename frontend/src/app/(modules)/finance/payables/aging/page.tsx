@@ -6,19 +6,16 @@ import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Calendar,
-  Building,
   DollarSign,
   AlertCircle,
   Clock,
-  TrendingUp,
   Download,
   Filter,
   Search,
-  ArrowUpRight,
   ArrowDownRight,
   ChevronDown,
   ChevronRight,
-  Eye
+  Eye,
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';

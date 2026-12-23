@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
 import { ProductionAdvancedService } from '@/services/production/production-advanced.service';
@@ -14,7 +14,6 @@ import {
   Download,
   RefreshCw,
   Plug,
-  Zap,
   ArrowRightLeft,
 } from 'lucide-react';
 import MESIntegration from '@/components/production/MESIntegration';

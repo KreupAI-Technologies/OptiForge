@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Package, TrendingUp, TrendingDown, DollarSign, ShoppingCart, Star, AlertCircle, BarChart3 } from 'lucide-react'
+import { ArrowLeft, Package, TrendingUp, TrendingDown, DollarSign, Star, AlertCircle, BarChart3 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
 

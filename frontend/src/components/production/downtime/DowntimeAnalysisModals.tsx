@@ -27,9 +27,7 @@ import {
   RefreshCw,
   Eye,
   Settings,
-  Target,
   Award,
-  TrendingDown as Stable,
 } from 'lucide-react'
 
 // =====================================================

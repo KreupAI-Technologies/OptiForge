@@ -4,26 +4,13 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  GitBranch,
-  Search,
-  Filter,
-  Download,
-  Plus,
-  Edit,
-  ToggleLeft,
-  ToggleRight,
-  AlertCircle,
-  CheckCircle,
-  Loader2
-} from 'lucide-react'
+import { GitBranch, Search, Filter, Plus, Edit, ToggleLeft, ToggleRight, AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
 import { cpqConfigRuleService } from '@/services/cpq/cpq-orphans.service'
 import {
   RuleModal,
   ViewRuleModal,
   FilterModal
 } from '@/components/cpq/RuleModals'
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface ConfigurationRule {
   id: string
@@ -147,34 +134,6 @@ export default function CPQProductsRulesPage() {
     }
   }
 
-  const handleExport = () => {
-    if (filteredRules.length === 0) return
-    const data = filteredRules.map(r => ({
-      ID: r.id,
-      Name: r.name,
-      Type: r.type,
-      Condition: r.condition,
-      Action: r.action,
-      Priority: r.priority,
-      'Affected Products': r.affectedProducts,
-      Status: r.status
-    }))
-
-    const csv = [
-      Object.keys(data[0]).join(','),
-      ...data.map(row => Object.values(row).map(v =>
-        typeof v === 'string' && v.includes(',') ? `"${v}"` : v
-      ).join(','))
-    ].join('\n')
-
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' })
-    const url = window.URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `configuration-rules-${new Date().toISOString().split('T')[0]}.csv`
-    a.click()
-    window.URL.revokeObjectURL(url)
-  }
 
   const handleApplyFilters = (filters: any) => {
     setAppliedFilters(filters)
@@ -256,10 +215,6 @@ export default function CPQProductsRulesPage() {
           <Button variant="outline" onClick={() => setIsFilterModalOpen(true)}>
             <Filter />
             Filter
-          </Button>
-          <Button variant="outline" onClick={handleExport}>
-            <Download />
-            Export
           </Button>
           <Button onClick={handleAddRule}>
             <Plus />

@@ -4,15 +4,11 @@ import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import {
   Play,
-  Pause,
   Plus,
   Trash2,
   Edit,
-  GitBranch,
-  Clock,
   Filter,
   Send,
-  Bell,
   UserPlus,
   Tag,
   CheckCircle,
@@ -20,7 +16,6 @@ import {
   Zap,
   Settings,
   Save,
-  Eye,
 } from 'lucide-react';
 
 export type TriggerType = 'record_created' | 'record_updated' | 'field_changed' | 'time_based' | 'manual';

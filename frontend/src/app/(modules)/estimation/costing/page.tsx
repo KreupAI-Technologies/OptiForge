@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, FileText, Calendar, DollarSign, User, TrendingUp, Download, Filter, ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, FileText, Calendar, DollarSign, TrendingUp, AlertCircle } from 'lucide-react';
 import { costEstimateService } from '@/services/estimation-cost-estimate.service';
-import { exportReport } from '@/lib/report-export';
 
 interface CostEstimation {
   id: string;
@@ -235,10 +234,6 @@ export default function CostingPage() {
           <option value="rejected">Rejected</option>
           <option value="expired">Expired</option>
         </select>
-        <Button variant="outline" onClick={() => exportReport('Cost Estimates', filteredEstimations)}>
-          <Download />
-          <span>Export</span>
-        </Button>
       </div>
 
       {/* Table */}

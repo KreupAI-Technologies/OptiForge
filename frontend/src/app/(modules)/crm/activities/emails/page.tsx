@@ -5,7 +5,7 @@ import { dateText, dateTimeText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
-import { Mail, Plus, Search, Send, Inbox, Archive, Star, Clock, User, CheckCircle, XCircle, Eye, TrendingUp, BarChart3, Calendar, Edit, Trash2, FileText, Paperclip } from 'lucide-react';
+import { Mail, Plus, Search, Send, Inbox, Clock, User, Eye, TrendingUp, BarChart3, Calendar, Edit, Trash2, FileText, Paperclip } from 'lucide-react';
 
 interface Email {
   id: string;

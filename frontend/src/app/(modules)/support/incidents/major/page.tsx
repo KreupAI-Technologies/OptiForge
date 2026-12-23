@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { AlertCircle, Clock, Users, Activity, TrendingUp, Eye, CheckCircle2, XCircle, Calendar, Filter, Search } from 'lucide-react';
+import { AlertCircle, Users, Activity, TrendingUp, Eye, CheckCircle2, XCircle, Filter, Search } from 'lucide-react';
 import { ITILService } from '@/services/support.service';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1';
@@ -324,7 +324,7 @@ const MajorIncidentsPage = () => {
               </div>
 
               {incident.workaround && (
-                <div className="bg-blue-50 border-l-4 border-blue-500 p-3 mb-2">
+                <div className="bg-blue-50 border border-blue-200 p-3 mb-2">
                   <div className="text-xs font-medium text-blue-900 mb-1">Workaround Available:</div>
                   <div className="text-sm text-blue-800">{incident.workaround}</div>
                 </div>

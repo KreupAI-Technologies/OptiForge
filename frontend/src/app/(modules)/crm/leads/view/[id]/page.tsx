@@ -12,7 +12,6 @@ import {
   User,
   Calendar,
   TrendingUp,
-  Globe,
   Clock,
   CheckCircle,
   MessageSquare,
@@ -22,8 +21,6 @@ import {
   Activity,
   ArrowRight,
   Circle,
-  Trash2,
-  MoreVertical,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';

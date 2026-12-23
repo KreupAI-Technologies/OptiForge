@@ -6,10 +6,28 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { workflowAutomationService } from '@/services/workflow-automation.service';
 import {
-  Plus, Search, Eye, Edit, Trash2, Play, Pause, Power,
-  Zap, Clock, CheckCircle, XCircle, AlertCircle, TrendingUp,
-  ChevronLeft, ChevronRight, Settings, RefreshCw, Calendar,
-  Activity, Filter, BarChart3, Target, Bot, Users, GitBranch
+  Plus,
+  Search,
+  Eye,
+  Edit,
+  Trash2,
+  Play,
+  Pause,
+  Zap,
+  Clock,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  TrendingUp,
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw,
+  Activity,
+  Filter,
+  Target,
+  Bot,
+  Users,
+  GitBranch,
 } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
 

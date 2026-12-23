@@ -8,9 +8,6 @@ import {
   DollarSign,
   TrendingUp,
   TrendingDown,
-  Clock,
-  Package,
-  Users,
   Settings,
   CheckCircle,
   AlertTriangle,
@@ -18,7 +15,7 @@ import {
   Filter,
   Download,
   Eye,
-  Edit
+  Edit,
 } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { exportToCsv } from '@/lib/export'

@@ -8,7 +8,6 @@ import { FinanceService } from '@/services/finance.service'
 import {
   Package,
   TrendingDown,
-  TrendingUp,
   Building2,
   Truck,
   Laptop,
@@ -17,13 +16,11 @@ import {
   Calendar,
   DollarSign,
   BarChart3,
-  Clock,
   CheckCircle,
   XCircle,
   ArrowRight,
   RefreshCw,
-  Download,
-  Plus
+  Plus,
 } from 'lucide-react'
 
 interface AssetSummary {

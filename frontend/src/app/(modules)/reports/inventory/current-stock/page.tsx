@@ -2,10 +2,8 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Download, Package, Loader2, AlertCircle } from 'lucide-react';
+import { Package, Loader2, AlertCircle } from 'lucide-react';
 import { fetchReportRows } from '@/services/reports-management.service';
-import { exportReport } from '@/lib/report-export';
 
 interface StockRow {
   sku?: string;
@@ -53,10 +51,6 @@ export default function CurrentStockReport() {
           <h1 className="text-xl font-semibold mb-2">Current Stock</h1>
           <p className="text-gray-600">Live stock levels across warehouses</p>
         </div>
-        <Button variant="outline" onClick={() => exportReport('Current Stock', rows)}>
-          <Download className="mr-2 h-4 w-4" />
-          Export
-        </Button>
       </div>
 
       {error && (

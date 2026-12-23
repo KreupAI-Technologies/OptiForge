@@ -44,7 +44,6 @@ import {
   Lightbulb,
   Shield,
   Star,
-  Eye,
   Settings,
 } from 'lucide-react';
 

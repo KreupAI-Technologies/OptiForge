@@ -6,7 +6,7 @@ import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
 import { useRouter } from 'next/navigation';
-import { Search, Eye, Edit, Plus, Package, RotateCcw, AlertTriangle, CheckCircle, XCircle, Clock, User, Calendar, MapPin, FileText, Download, Filter, MoreVertical, TrendingDown, DollarSign, Percent } from 'lucide-react';
+import { Search, Eye, Edit, Plus, Package, RotateCcw, CheckCircle, XCircle, Clock, User, Calendar, FileText, TrendingDown, DollarSign } from 'lucide-react';
 
 interface PartsReturn {
   id: string;

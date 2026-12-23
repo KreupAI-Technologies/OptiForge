@@ -4,24 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
-import {
-  Package,
-  Search,
-  Filter,
-  Download,
-  RefreshCw,
-  AlertTriangle,
-  TrendingUp,
-  TrendingDown,
-  Warehouse,
-  BarChart3,
-  Eye,
-  ArrowUpRight,
-  ArrowDownRight,
-  AlertCircle
-} from 'lucide-react';
+import { Package, Search, RefreshCw, AlertTriangle, TrendingUp, TrendingDown, Warehouse, BarChart3, Eye, AlertCircle } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
-import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
 
 interface StockItem {
@@ -165,10 +149,6 @@ export default function StockLevelsPage() {
           <Button variant="outline" onClick={() => setReloadKey((k) => k + 1)}>
             <RefreshCw />
             <span>Refresh</span>
-          </Button>
-          <Button variant="outline" onClick={() => exportToCsv('stock-levels', filteredItems)}>
-            <Download />
-            <span>Export</span>
           </Button>
         </div>
       </div>

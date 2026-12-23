@@ -3,11 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Filter, Edit, Trash2, Eye, Tag, Star, DollarSign, Package, Download, Upload, Grid, List, Building2 } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, Tag, Star, DollarSign, Upload, Grid, List, Building2 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
-import { exportReport } from '@/lib/report-export';
 
 interface Brand {
   id: string;
@@ -212,10 +211,6 @@ export default function BrandMaster() {
             <Button variant="outline" onClick={handleImport}>
               <Upload />
               Import
-            </Button>
-            <Button variant="outline" onClick={() => exportReport('Brands', filteredBrands)}>
-              <Download />
-              Export
             </Button>
             <Button
               onClick={handleAddBrand}

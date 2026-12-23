@@ -3,9 +3,8 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Download, Filter, Calendar, Clock, Users, TrendingUp, DollarSign, FileText, Printer } from 'lucide-react';
+import { Filter, Calendar, Clock, Users, DollarSign, Printer } from 'lucide-react';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
-import { exportToCsv } from '@/lib/export';
 
 interface OvertimeReport {
     id: string;
@@ -94,30 +93,6 @@ export default function OvertimeReportsPage() {
         totalCost: employeeReports.reduce((sum, r) => sum + (Number(r.totalAmount) || 0), 0)
     };
 
-    const handleExport = () => {
-        if (reportType === 'department') {
-            if (!departmentSummaries.length) { alert('Nothing to export'); return; }
-            exportToCsv('overtime-report-by-department', departmentSummaries.map(d => ({
-                department: d.department,
-                totalHours: d.totalHours,
-                totalEmployees: d.totalEmployees,
-                totalCost: d.totalCost,
-                avgHoursPerEmployee: d.avgHoursPerEmployee,
-            })));
-            return;
-        }
-        if (!filteredReports.length) { alert('Nothing to export'); return; }
-        exportToCsv('overtime-report-by-employee', filteredReports.map(r => ({
-            employeeId: r.employeeId,
-            employeeName: r.employeeName,
-            department: r.department,
-            month: r.month,
-            totalHours: r.totalHours,
-            paidHours: r.paidHours,
-            compOffHours: r.compOffHours,
-            totalAmount: r.totalAmount,
-        })));
-    };
 
     const formatCurrency = (value: number) => {
         return new Intl.NumberFormat('en-US', {
@@ -143,10 +118,6 @@ export default function OvertimeReportsPage() {
                         <Button variant="outline" onClick={() => window.print()}>
                             <Printer />
                             Print
-                        </Button>
-                        <Button onClick={handleExport}>
-                            <Download />
-                            Export
                         </Button>
                     </div>
                 </div>

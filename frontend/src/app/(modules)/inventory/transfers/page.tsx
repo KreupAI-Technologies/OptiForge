@@ -10,15 +10,12 @@ import {
   Eye,
   Edit,
   CheckCircle,
-  TrendingUp,
   Package,
   Truck,
   DollarSign,
-  ChevronLeft,
-  ChevronRight,
   Plus,
   Filter,
-  Trash2
+  Trash2,
 } from 'lucide-react'
 import {
   CreateTransferModal,

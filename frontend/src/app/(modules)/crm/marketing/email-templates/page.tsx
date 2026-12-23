@@ -4,11 +4,25 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react';
 import { crmService, asArray } from '@/services/crm.service';
 import {
-  Mail, Search, Plus, Eye, Edit, Copy, Trash2, Play, Pause,
-  BarChart3, TrendingUp, Users, Target, Calendar, Clock,
-  FileText, Send, CheckCircle, XCircle, AlertCircle, Zap,
-  Filter, Download, Upload, Settings, Tag, MoreVertical,
-  ArrowUpRight, Sparkles, Activity, MousePointer, Archive
+  Mail,
+  Search,
+  Plus,
+  Eye,
+  Edit,
+  Copy,
+  Users,
+  Target,
+  Clock,
+  FileText,
+  Send,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  Zap,
+  ArrowUpRight,
+  Sparkles,
+  Activity,
+  MousePointer,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { useRouter } from 'next/navigation';

@@ -13,8 +13,6 @@ import {
   DollarSign,
   Calendar,
   Tag,
-  TrendingUp,
-  Copy,
   CheckCircle,
   XCircle,
   AlertCircle,

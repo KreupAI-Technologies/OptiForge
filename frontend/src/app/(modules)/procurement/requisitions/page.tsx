@@ -13,17 +13,15 @@ import {
   CheckCircle,
   XCircle,
   ShoppingCart,
-  ChevronLeft,
-  ChevronRight,
   FileText,
   Users,
   Clock,
   DollarSign,
   Loader2,
   AlertCircle,
-  X
+  X,
 } from 'lucide-react'
-import { purchaseRequisitionService, PurchaseRequisition as PRServiceType, PRStatus, PRPriority } from '@/services/purchase-requisition.service'
+import { purchaseRequisitionService, PRStatus, PRPriority } from '@/services/purchase-requisition.service'
 import { exportToCsv } from '@/lib/export'
 import { apiErrorMessage } from '@/services/purchase-requisition.service'
 import ConvertRequisitionToPoModal from '@/components/procurement/ConvertRequisitionToPoModal'

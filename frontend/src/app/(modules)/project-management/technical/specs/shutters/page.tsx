@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Save, ArrowRight, Layers, Check, Info } from 'lucide-react';
+import { ArrowLeft, Save, ArrowRight, Layers, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -378,7 +378,7 @@ export default function ShutterSpecsPage() {
             </TabsContent>
           </Tabs>
 
-          <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/30 flex gap-3 border-l-4 border-l-blue-500">
+          <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/30 flex gap-3 border border-blue-200">
             <div className="flex-shrink-0 text-gray-400">
               <Info className="h-4 w-4" />
             </div>

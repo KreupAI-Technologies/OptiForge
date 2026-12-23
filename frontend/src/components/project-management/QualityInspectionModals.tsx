@@ -2,20 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
-import {
-  X,
-  CheckCircle,
-  AlertTriangle,
-  FileText,
-  Upload,
-  Camera,
-  Edit,
-  Users,
-  TrendingUp,
-  Shield,
-  Eye,
-  Download,
-} from 'lucide-react';
+import { X, Camera } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 // ============================================================================

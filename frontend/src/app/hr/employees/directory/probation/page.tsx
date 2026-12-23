@@ -5,7 +5,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { Clock, Search, Filter, AlertCircle, CheckCircle, XCircle, Calendar, TrendingUp, Users } from 'lucide-react';
+import { Clock, Search, Filter, AlertCircle, CheckCircle, Users } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { HrPagesService } from '@/services/hr-pages.service';
@@ -217,7 +217,7 @@ export default function ProbationEmployeesPage() {
       </div>
 
       {stats.reviewDue > 0 && (
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 rounded-lg p-3 mb-2">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
           <div className="flex items-center gap-3"><AlertCircle className="w-4 h-4 text-yellow-600" />
             <div><h3 className="font-semibold text-yellow-900">Probation Reviews Due</h3>
             <p className="text-sm text-yellow-700">{stats.reviewDue} employee{stats.reviewDue > 1 ? 's are' : ' is'} due for probation review. Schedule review meetings immediately.</p></div>

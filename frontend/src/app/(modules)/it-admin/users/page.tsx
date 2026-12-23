@@ -1,11 +1,10 @@
 'use client';
 
-import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
-import { dateTimeText, percentText } from '@/lib/date-text';
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, Download, Eye, Edit, UserCheck, UserX, RefreshCw } from 'lucide-react';
+import { Search, Download, RefreshCw } from 'lucide-react';
 import { UserManagementService, User as ServiceUser } from '@/services/user-management.service';
 import { ItAdminService } from '@/services/it-admin.service';
 import { exportToCsv } from '@/lib/export';

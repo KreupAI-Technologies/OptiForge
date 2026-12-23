@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateTimeText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Plus, Users, Phone, Mail, CheckSquare, Clock, MapPin } from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Users, Phone, Mail, CheckSquare, Clock, MapPin } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
 interface CalendarEvent {
@@ -332,7 +332,7 @@ export default function CalendarPage() {
             <h2 className="text-base font-semibold text-gray-900 mb-2">Upcoming Events</h2>
             <div className="space-y-2">
               {upcomingEvents.map((event) => (
-                <div key={event.id} className={`border-l-4 pl-3 py-2 ${getEventColor(event.type)}`}>
+                <div key={event.id} className={`border pl-3 py-2 ${getEventColor(event.type)}`}>
                   <div className="flex items-center gap-2 mb-1">
                     {getEventIcon(event.type)}
                     <span className="text-xs font-medium">{event.type}</span>

@@ -13,14 +13,11 @@ import {
   XCircle,
   Eye,
   MessageSquare,
-  ArrowLeft,
   Search,
-  Filter,
   Download,
-  User,
   DollarSign,
   Calendar,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react'
 import { currentActorName } from '@/lib/current-actor';
 import { rowMatches } from '@/lib/row-search';

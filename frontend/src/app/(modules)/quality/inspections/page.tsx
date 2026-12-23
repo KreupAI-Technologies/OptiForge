@@ -6,7 +6,7 @@ import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { inspectionService as InspectionService, Inspection, InspectionStatus } from '@/services/inspection.service';
@@ -16,7 +16,6 @@ import {
   Clock,
   XCircle,
   ArrowLeft,
-  FileText,
   User,
   Calendar,
   Package,

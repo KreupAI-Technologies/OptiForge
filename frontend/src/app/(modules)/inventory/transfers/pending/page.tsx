@@ -4,23 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Clock,
-  CheckCircle,
-  XCircle,
-  Eye,
-  TruckIcon,
-  Package,
-  MapPin,
-  User,
-  Calendar,
-  Search,
-  Filter,
-  Download,
-  AlertCircle
-} from 'lucide-react';
+import { Clock, CheckCircle, XCircle, Eye, TruckIcon, Package, User, Calendar, Search, AlertCircle } from 'lucide-react';
 import { stockTransferService } from '@/services/stock-transfer.service';
-import { exportToCsv } from '@/lib/export';
 
 interface PendingTransfer {
   id: string;
@@ -208,12 +193,6 @@ export default function PendingTransfersPage() {
             <span>Pending Transfers</span>
           </h1>
           <p className="text-gray-600 mt-1">Monitor and manage active stock transfers</p>
-        </div>
-        <div className="flex items-center space-x-3">
-          <Button variant="outline" onClick={() => exportToCsv('pending-transfers', filteredTransfers)}>
-            <Download />
-            <span>Export</span>
-          </Button>
         </div>
       </div>
 

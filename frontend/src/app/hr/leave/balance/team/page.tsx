@@ -6,7 +6,6 @@ import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, Search, Filter, X, Download, Calendar, AlertCircle, TrendingUp, UserCheck } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import type { TeamMemberLeaveSummary } from '@/data/hr/leave-balances';
 import { exportToCsv } from '@/lib/export';
 

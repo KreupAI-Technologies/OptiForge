@@ -5,9 +5,8 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Search, Filter, QrCode, Download, Plus, Edit2, Eye, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Search, QrCode, Edit2, Eye, AlertCircle } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
-import { exportToCsv } from '@/lib/export';
 
 const SERIAL_STATUSES = [
   'Available', 'In Store', 'Issued', 'In Transit', 'Installed', 'In Service',
@@ -352,12 +351,6 @@ export default function SerialTrackingPage() {
         </div>
 
         {/* Export Button */}
-        <div className="mt-3 flex justify-end">
-          <Button variant="outline" onClick={() => exportToCsv('serial-numbers', filteredProducts)}>
-            <Download />
-            Export Data
-          </Button>
-        </div>
       </div>
       {dialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">

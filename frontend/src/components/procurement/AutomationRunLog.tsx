@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react'
-import { CheckCircle, Download, FileSearch, MinusCircle, RefreshCw, X, XCircle } from 'lucide-react'
+import { CheckCircle, FileSearch, MinusCircle, RefreshCw, X, XCircle } from 'lucide-react';
 import {
   AutomationRun,
   procurementAutomationRuleService,
@@ -97,15 +97,6 @@ export function AutomationRunLog({ rule, onClose, onExport }: Props) {
               <option value="skipped">Skipped</option>
               <option value="failed">Failed</option>
             </select>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onExport({ ruleId: rule.id, ruleName: rule.name, exportedAt: new Date().toISOString(), runs: shown })}
-              disabled={!shown.length}
-              className="ml-auto"
-            >
-              <Download /> Export
-            </Button>
           </div>
 
           {!loading && !runs.length ? (

@@ -5,16 +5,12 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { apiErrorMessage, pmCrates } from '@/services/pm-execution.service';
 import {
-    Package,
-    Weight,
-    QrCode,
-    CheckCircle2,
-    AlertCircle,
-    ArrowRight,
-    Boxes,
-    Search,
-    Printer,
-    Scaling
+  Package,
+  Weight,
+  QrCode,
+  Boxes,
+  Printer,
+  Scaling,
 } from 'lucide-react';
 
 interface Crate {

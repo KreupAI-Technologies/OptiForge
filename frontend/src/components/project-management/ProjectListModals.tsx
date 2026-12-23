@@ -23,10 +23,6 @@ import {
   Package,
   Building2,
   MapPin,
-  Settings,
-  Upload,
-  ChevronDown,
-  ChevronRight,
   Trash2,
   Save,
 } from 'lucide-react';

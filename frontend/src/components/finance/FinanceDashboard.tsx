@@ -40,7 +40,7 @@ const SECTIONS = {
 } as const;
 type SectionKey = keyof typeof SECTIONS;
 const LAYOUT_KEY = 'finance-dashboard-sections';
-const COLORS = ['#2563EB', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#64748B'];
+const COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-5)'];
 
 const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
@@ -295,8 +295,8 @@ export default function FinanceDashboard() {
                 <YAxis tickFormatter={compact} fontSize={12} />
                 <Tooltip formatter={(v: number) => money(v)} />
                 <Legend />
-                <Area type="monotone" dataKey="revenue" name="Revenue" stroke="#2563EB" fill="#BFDBFE" />
-                <Area type="monotone" dataKey="profit" name="Profit" stroke="#10B981" fill="#A7F3D0" />
+                <Area type="monotone" dataKey="revenue" name="Revenue" stroke="var(--chart-1)" fill="#BFDBFE" />
+                <Area type="monotone" dataKey="profit" name="Profit" stroke="var(--chart-4)" fill="#A7F3D0" />
               </AreaChart>
             </ResponsiveContainer>
           </Card>
@@ -313,9 +313,9 @@ export default function FinanceDashboard() {
                   <YAxis tickFormatter={compact} fontSize={12} />
                   <Tooltip formatter={(v: number) => money(v)} />
                   <Legend />
-                  <Bar dataKey="operating" name="Operating" fill="#2563EB" />
-                  <Bar dataKey="investing" name="Investing" fill="#F59E0B" />
-                  <Bar dataKey="financing" name="Financing" fill="#8B5CF6" />
+                  <Bar dataKey="operating" name="Operating" fill="var(--chart-1)" />
+                  <Bar dataKey="investing" name="Investing" fill="var(--chart-2)" />
+                  <Bar dataKey="financing" name="Financing" fill="var(--chart-3)" />
                 </BarChart>
               </ResponsiveContainer>
             )}

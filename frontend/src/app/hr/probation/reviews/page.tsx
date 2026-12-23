@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { Calendar, Clock, Users, CheckCircle, AlertCircle, TrendingUp, X, FileText, Edit, Plus } from 'lucide-react';
+import { Calendar, Clock, CheckCircle, TrendingUp, X, FileText } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { HrProbationService, type Probationer, type ProbationReviewType } from '@/services/hr-probation.service';
 

@@ -6,23 +6,7 @@ import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { costEstimateService } from '@/services/estimation-cost-estimate.service';
-import {
-  ArrowLeft,
-  Edit,
-  FileText,
-  TrendingUp,
-  CheckCircle,
-  Activity,
-  Package,
-  MoreVertical,
-  Download,
-  Send,
-  AlertCircle,
-  Clock,
-  User,
-  Calculator,
-} from 'lucide-react';
-import { exportReport } from '@/lib/report-export';
+import { ArrowLeft, Edit, FileText, TrendingUp, CheckCircle, Activity, Package, Clock } from 'lucide-react';
 import { costLines, costingEvents, type CostingEvent } from '@/components/estimation/costing-view';
 
 interface CostItem {
@@ -197,10 +181,6 @@ export default function ViewCostingPage() {
               >
                 <Edit />
                 <span>Edit</span>
-              </Button>
-              <Button onClick={() => costing && exportReport(`Cost estimate ${costing.id}`, { ...costing, items: costItems })}>
-                <Download />
-                <span>Export</span>
               </Button>
             </div>
           </div>

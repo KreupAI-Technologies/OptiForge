@@ -3,7 +3,7 @@
 import { buttonVariants } from '@/components/ui/button';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { BarChart3, FileText, TrendingUp, Wallet, BookOpen, ArrowRight, RefreshCw } from 'lucide-react';
+import { FileText, TrendingUp, Wallet, BookOpen, ArrowRight, RefreshCw } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 
 export default function FinancialReportsPage() {

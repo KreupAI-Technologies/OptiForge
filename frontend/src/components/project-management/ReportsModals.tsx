@@ -9,19 +9,11 @@ import { projectPortfolioService, type ProjectRow } from '@/services/project-por
 import {
   FileText,
   Download,
-  Calendar,
   Filter,
   Eye,
   TrendingUp,
   BarChart3,
-  PieChart,
   Clock,
-  DollarSign,
-  Users,
-  CheckCircle,
-  AlertTriangle,
-  FileSpreadsheet,
-  Layout,
   Settings,
   Mail,
   Bell,
@@ -29,8 +21,6 @@ import {
   Share2,
   Trash2,
   Plus,
-  Edit,
-  Save,
 } from 'lucide-react';
 
 // ============================================================

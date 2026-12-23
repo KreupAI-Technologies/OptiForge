@@ -174,10 +174,6 @@ export default function CRMAdvancedFeaturesPage() {
     <div className="w-full h-full flex flex-col">
       <PageToolbar
         subtitle="Enterprise AI & Automation capabilities for modern sales teams"
-        breadcrumbs={[
-          { label: 'CRM', href: '/crm' },
-          { label: 'Advanced Features', href: '/crm/advanced-features' },
-        ]}
       />
 
       <div className="flex-1 px-3 py-2 overflow-auto">

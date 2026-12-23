@@ -56,7 +56,7 @@ const COMMITTED_STATUSES = new Set([
 ])
 const OPEN_STATUSES = new Set(['Approved', 'Sent to Vendor', 'Partially Received'])
 
-const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
+const COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)']
 
 function periodStart(period: Period): Date {
   const now = new Date()
@@ -415,8 +415,8 @@ export default function ProcurementDashboard() {
                 <YAxis stroke="#888" fontSize={12} tickFormatter={(value) => formatINR(value)} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend />
-                <Area type="monotone" dataKey="ordered" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.25} strokeWidth={2} name="Ordered" />
-                <Area type="monotone" dataKey="received" stroke="#10B981" fill="#10B981" fillOpacity={0.25} strokeWidth={2} name="Received" />
+                <Area type="monotone" dataKey="ordered" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.25} strokeWidth={2} name="Ordered" />
+                <Area type="monotone" dataKey="received" stroke="var(--chart-4)" fill="var(--chart-4)" fillOpacity={0.25} strokeWidth={2} name="Received" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -478,7 +478,7 @@ export default function ProcurementDashboard() {
                 <XAxis type="number" stroke="#888" fontSize={12} allowDecimals={false} />
                 <YAxis dataKey="status" type="category" stroke="#888" fontSize={11} width={120} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#3B82F6" radius={[0, 4, 4, 0]} name="POs" />
+                <Bar dataKey="count" fill="var(--chart-1)" radius={[0, 4, 4, 0]} name="POs" />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -518,7 +518,7 @@ export function LoadingProgressBar({
   progress,
   showPercentage = false,
   height = '4px',
-  color = '#3B82F6',
+  color = 'var(--chart-1)',
   backgroundColor = '#E5E7EB',
   animated = true,
   className = '',

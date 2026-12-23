@@ -1,12 +1,10 @@
 'use client'
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Download, GitCompare } from 'lucide-react'
+import { GitCompare } from 'lucide-react';
 import { cpqAnalyticsLiveService, type CPQQuoteVersionRow } from '@/services/cpq/cpq-analytics-live.service'
-import { exportToCsv } from '@/lib/export'
 
 const MAX = 3
 const money = (n: number, currency = 'INR') =>
@@ -94,28 +92,6 @@ export default function CPQQuotesComparisonPage() {
             </p>
           </div>
         </div>
-        <Button
-          variant="outline"
-          disabled={!chosen.length}
-          onClick={() =>
-            exportToCsv(
-              'quote-comparison',
-              chosen.map((v) => ({
-                Quote: v.versionQuoteNumber,
-                Version: v.version,
-                Status: v.quoteStatus ?? v.status,
-                Total: value(v),
-                'Discount %': Number(v.discountPercentage ?? 0),
-                Lines: v.itemCount ?? 0,
-                'Payment terms': v.paymentTerms ?? '',
-                'Delivery terms': v.deliveryTerms ?? '',
-                'Valid days': v.validityDays ?? '',
-              })),
-            )
-          }
-        >
-          <Download /> Export
-        </Button>
       </div>
 
       {error && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700">{error}</div>}

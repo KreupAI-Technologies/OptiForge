@@ -5,28 +5,8 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import {
-    Plus,
-    Search,
-    Edit,
-    Copy,
-    Trash2,
-    Power,
-    PowerOff,
-    Filter,
-    Download,
-    Upload,
-    Settings,
-    CheckCircle,
-    Clock,
-    Users,
-    ChevronRight,
-    BarChart3,
-    Activity,
-    AlertCircle,
-} from 'lucide-react'
+import { Plus, Search, Edit, Copy, Trash2, Power, PowerOff, Settings, CheckCircle, Clock, Users, BarChart3, Activity, AlertCircle } from 'lucide-react';
 import { WorkflowService, WorkflowTemplate, WorkflowStatus } from '@/services/workflow.service'
-import { exportReport } from '@/lib/report-export'
 
 interface WorkflowChain {
     id: string
@@ -166,10 +146,6 @@ export default function WorkflowsListPage() {
                     <p className="text-gray-500 mt-1">Configure and manage approval workflows</p>
                 </div>
                 <div className="flex gap-3">
-                    <Button variant="outline" onClick={() => exportReport('Workflows', filteredWorkflows)}>
-                        <Download />
-                        Export
-                    </Button>
                     <Link
                         href="/admin/workflows/builder"
                         className={buttonVariants()}

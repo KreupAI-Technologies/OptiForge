@@ -11,15 +11,12 @@ import {
   Eye,
   Search,
   Truck,
-  Calendar,
   Clock,
   MapPin,
   CheckCircle,
-  AlertTriangle,
   AlertCircle,
   TrendingUp,
   Phone,
-  FileText
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 

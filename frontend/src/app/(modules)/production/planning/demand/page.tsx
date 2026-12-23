@@ -4,8 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Download, Plus, Edit, Trash2, Play, Loader2 } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { ArrowLeft, Plus, Edit, Trash2, Play, Loader2 } from 'lucide-react';
 import { StatCard, useLoader } from '@/components/ui/LiveTabShell';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DemandPlanFormModal, ForecastRunModal } from '@/components/production/DemandPlanModals';
@@ -57,20 +56,6 @@ export default function DemandPlanningPage() {
     }
   };
 
-  const exportPlans = () =>
-    exportToCsv(
-      'demand-plans',
-      plans.map((p) => ({
-        planNumber: p.planNumber,
-        name: p.name,
-        status: p.status,
-        method: methodLabel(p.forecastMethod),
-        startDate: String(p.startDate).slice(0, 10),
-        horizonMonths: p.planningHorizonMonths,
-        items: itemCount(p),
-        lastRunMapePercent: lastMape(p) ?? '',
-      })),
-    );
 
   return (
     <div className="p-3 space-y-3">
@@ -85,9 +70,6 @@ export default function DemandPlanningPage() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={exportPlans} disabled={!plans.length}>
-            <Download /> Export
-          </Button>
           <Button onClick={() => setEditing('new')}>
             <Plus /> New plan
           </Button>

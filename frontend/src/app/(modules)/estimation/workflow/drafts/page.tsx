@@ -11,13 +11,10 @@ import {
   Trash2,
   Send,
   Copy,
-  ArrowLeft,
-  Search,
-  Filter,
   Plus,
   Calendar,
   User,
-  DollarSign
+  DollarSign,
 } from 'lucide-react'
 
 const companyId = 'default-company-id'

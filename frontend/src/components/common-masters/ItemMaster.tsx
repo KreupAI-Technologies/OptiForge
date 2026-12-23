@@ -3,16 +3,9 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import {
-  Package, Plus, Search, Filter, Edit3, Eye, Trash2, Upload,
-  Download, Copy, MoreVertical, Barcode, DollarSign, Ruler,
-  Tag, Star, ShoppingCart, Factory, Warehouse, Camera,
-  FileText, CheckCircle, XCircle, AlertCircle, Save, X,
-  Grid, List, Package2, Layers, Boxes, Calendar
-} from 'lucide-react';
+import { Package, Plus, Search, Edit3, Eye, Trash2, DollarSign, AlertCircle, Save, X, Grid, List } from 'lucide-react';
 import { CoreService } from '@/services/core.service';
 import { commonMastersService } from '@/services/common-masters.service';
-import { exportReport } from '@/lib/report-export';
 
 
 interface Item {
@@ -624,10 +617,6 @@ const ItemMaster: React.FC = () => {
             >
               {viewMode === 'grid' ? <List className="h-4 w-4" /> : <Grid className="h-4 w-4" />}
               {viewMode === 'grid' ? 'List View' : 'Grid View'}
-            </Button>
-            <Button variant="outline" onClick={() => exportReport('Items', filteredItems)}>
-              <Download />
-              Export
             </Button>
             <Button
               onClick={handleCreateItem}

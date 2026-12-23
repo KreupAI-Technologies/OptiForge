@@ -9,7 +9,6 @@ import { useAuth } from '@/context/AuthContext';
 import {
   EMPLOYEE_STATUSES,
   EMPLOYMENT_TYPES,
-  NEW_EMPLOYEE_STATUSES,
   emptyEmployeeForm,
   employeeFormErrors,
   employeeFormToApi,
@@ -17,7 +16,7 @@ import {
   useEmployeeMasters,
   type EmployeeFormValues,
 } from '@/components/hr/employee-form';
-import { ArrowLeft, Save, X, Mail, Phone, MapPin, Calendar } from 'lucide-react';
+import { ArrowLeft, Save, X } from 'lucide-react';
 
 type EmployeeForm = EmployeeFormValues;
 

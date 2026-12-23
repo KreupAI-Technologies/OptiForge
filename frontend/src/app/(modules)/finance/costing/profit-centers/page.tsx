@@ -3,10 +3,9 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Download, Edit, Plus, Printer, RefreshCw, Search } from 'lucide-react';
+import { AlertCircle, Edit, Plus, Printer, RefreshCw, Search } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import { Shell } from '@/components/sales/DialogShell';
-import { exportToCsv } from '@/lib/export';
 import { money } from '@/services/finance-banking.service';
 
 interface Performance {
@@ -154,24 +153,6 @@ export default function ProfitCentersPage() {
     }
   };
 
-  const exportCsv = () =>
-    exportToCsv(
-      `profit-centers-${from}-to-${to}.csv`,
-      filtered.map((r) => ({
-        code: r.code,
-        name: r.name,
-        manager: r.managerName ?? '',
-        costCenters: (r.costCenters ?? []).join(' '),
-        revenue: r.revenue,
-        directCosts: r.directCosts,
-        grossProfit: r.grossProfit,
-        grossMarginPercent: r.grossMargin,
-        operatingCosts: r.operatingCosts,
-        netProfit: r.netProfit,
-        netMarginPercent: r.netMargin,
-        active: r.isActive ? 'yes' : 'no',
-      })),
-    );
 
   const set = (patch: Partial<CenterForm>) => setEditing((e) => (e ? { ...e, form: { ...e.form, ...patch } } : e));
 
@@ -184,7 +165,6 @@ export default function ProfitCentersPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={load}><RefreshCw />Refresh</Button>
-          <Button variant="outline" onClick={exportCsv}><Download />Export</Button>
           <Button onClick={() => openEdit(null)}><Plus />Add Profit Center</Button>
         </div>
       </div>

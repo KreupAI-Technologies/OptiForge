@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Download, Plus, RefreshCw, Search } from 'lucide-react';
+import { Plus, RefreshCw, Search } from 'lucide-react';
 import apiClient from '@/lib/api-client';
-import { exportToCsv } from '@/lib/export';
 import {
   EMPLOYMENT_TYPES,
   RecruitmentSummary,
@@ -217,17 +216,6 @@ export default function RequisitionsBoard() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => load()}><RefreshCw /> Refresh</Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              exportToCsv('job-requisitions', shown.map((r) => ({
-                Number: r.requisitionNumber, Title: r.title, Department: r.departmentName ?? '', Openings: r.openings, Filled: r.filled,
-                Status: r.status, Priority: r.priority, 'Target date': day(r.targetDate), 'Requested by': r.requestedBy ?? '', 'Approved by': r.approvedBy ?? '',
-              })))
-            }
-          >
-            <Download /> Export
-          </Button>
           <Button onClick={() => setDialog({ kind: 'edit' })}>
             <Plus /> New requisition
           </Button>

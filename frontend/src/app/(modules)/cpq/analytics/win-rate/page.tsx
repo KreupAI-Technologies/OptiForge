@@ -1,47 +1,25 @@
 'use client'
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
-import { exportDashboardCsv } from '@/components/cpq/CpqUi'
-import {
-  TrendingUp,
-  TrendingDown,
-  Target,
-  XCircle,
-  CheckCircle,
-  AlertTriangle,
-  Users,
-  Package,
-  MapPin,
-  Download,
-  Loader2
-} from 'lucide-react'
+import { TrendingUp, Target, XCircle, CheckCircle, AlertTriangle, Package, MapPin, Loader2 } from 'lucide-react';
 import { cpqAnalyticsService, type WinRateDashboard } from '@/services/cpq/cpq-analytics.service'
 import {
   LineChart,
   Line,
   BarChart,
   Bar,
-  PieChart,
-  Pie,
-  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   Legend,
   ResponsiveContainer,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  Radar
 } from 'recharts'
 import { useRouter } from 'next/navigation'
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow'
 
-const LOSS_COLORS = ['#ef4444', '#f59e0b', '#6b7280', '#8b5cf6', '#3b82f6', '#10b981']
+const LOSS_COLORS = ['var(--chart-6)', 'var(--chart-2)', 'var(--chart-5)', 'var(--chart-3)', 'var(--chart-1)', 'var(--chart-4)']
 
 export default function CPQAnalyticsWinRatePage() {
   const router = useRouter()
@@ -124,13 +102,6 @@ export default function CPQAnalyticsWinRatePage() {
     metrics.dealsLost > 0
 
 
-  const exportDashboard = () =>
-    exportDashboardCsv(`cpq-win-rate-analytics-${timeRange}`, {
-      winLossTrend,
-      lossReasons,
-      dealSizeWinRate,
-      regionWinRate,
-    })
   return (
     <div className="p-3">
       {/* Header Actions */}
@@ -150,10 +121,6 @@ export default function CPQAnalyticsWinRatePage() {
             <option value="last-6-months">Last 6 Months</option>
             <option value="last-year">Last Year</option>
           </select>
-          <Button type="button" onClick={exportDashboard}>
-            <Download />
-            Export
-          </Button>
         </div>
       </div>
 
@@ -229,9 +196,9 @@ export default function CPQAnalyticsWinRatePage() {
               <YAxis yAxisId="right" orientation="right" />
               <Tooltip />
               <Legend />
-              <Line yAxisId="left" type="monotone" dataKey="won" stroke="#10b981" strokeWidth={2} name="Won" />
-              <Line yAxisId="left" type="monotone" dataKey="lost" stroke="#ef4444" strokeWidth={2} name="Lost" />
-              <Line yAxisId="right" type="monotone" dataKey="winRate" stroke="#8b5cf6" strokeWidth={2} name="Win Rate %" />
+              <Line yAxisId="left" type="monotone" dataKey="won" stroke="var(--chart-4)" strokeWidth={2} name="Won" />
+              <Line yAxisId="left" type="monotone" dataKey="lost" stroke="var(--chart-6)" strokeWidth={2} name="Lost" />
+              <Line yAxisId="right" type="monotone" dataKey="winRate" stroke="var(--chart-3)" strokeWidth={2} name="Win Rate %" />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -346,9 +313,9 @@ export default function CPQAnalyticsWinRatePage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Bar dataKey="won" fill="#10b981" name="Won" />
-              <Bar dataKey="lost" fill="#ef4444" name="Lost" />
-              <Bar dataKey="winRate" fill="#8b5cf6" name="Win Rate %" />
+              <Bar dataKey="won" fill="var(--chart-4)" name="Won" />
+              <Bar dataKey="lost" fill="var(--chart-6)" name="Lost" />
+              <Bar dataKey="winRate" fill="var(--chart-3)" name="Win Rate %" />
             </BarChart>
           </ResponsiveContainer>
         )}

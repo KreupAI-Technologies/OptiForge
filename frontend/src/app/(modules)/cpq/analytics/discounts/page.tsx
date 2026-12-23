@@ -12,11 +12,8 @@ import {
   Users,
   CheckCircle,
   XCircle,
-  Clock,
   AlertTriangle,
   Download,
-  ArrowUpRight,
-  ArrowDownRight
 } from 'lucide-react'
 import { cpqAnalyticsLiveService, type DiscountsDashboardLive } from '@/services/cpq/cpq-analytics-live.service'
 import {
@@ -38,7 +35,7 @@ import {
 } from 'recharts'
 
 // Fixed colour palette for the discount-distribution pie (config, not data).
-const DISCOUNT_DIST_COLORS = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#991b1b']
+const DISCOUNT_DIST_COLORS = ['var(--chart-4)', 'var(--chart-1)', 'var(--chart-3)', 'var(--chart-2)', 'var(--chart-6)', '#991b1b']
 
 interface DiscountTrendRow { month: string; avgDiscount: number; totalDiscountValue: number; dealsWithDiscount: number }
 interface DiscountDistRow { range: string; count: number; percentage: number; color: string }
@@ -194,8 +191,8 @@ export default function CPQAnalyticsDiscountsPage() {
               <YAxis yAxisId="right" orientation="right" />
               <Tooltip />
               <Legend />
-              <Line yAxisId="left" type="monotone" dataKey="avgDiscount" stroke="#8b5cf6" strokeWidth={2} name="Avg Discount %" />
-              <Line yAxisId="right" type="monotone" dataKey="totalDiscountValue" stroke="#ef4444" strokeWidth={2} name="Total Value (₹Cr)" />
+              <Line yAxisId="left" type="monotone" dataKey="avgDiscount" stroke="var(--chart-3)" strokeWidth={2} name="Avg Discount %" />
+              <Line yAxisId="right" type="monotone" dataKey="totalDiscountValue" stroke="var(--chart-6)" strokeWidth={2} name="Total Value (₹Cr)" />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -219,7 +216,7 @@ export default function CPQAnalyticsDiscountsPage() {
                   labelLine={false}
                   label={({ range, percentage }) => `${range}: ${percentage}%`}
                   outerRadius={80}
-                  fill="#8884d8"
+                  fill="var(--chart-3)"
                   dataKey="percentage"
                 >
                   {discountDistribution.map((entry, index) => (
@@ -331,9 +328,9 @@ export default function CPQAnalyticsDiscountsPage() {
             <YAxis yAxisId="right" orientation="right" />
             <Tooltip />
             <Legend />
-            <Bar yAxisId="left" dataKey="approved" stackId="a" fill="#10b981" name="Approved" />
-            <Bar yAxisId="left" dataKey="rejected" stackId="a" fill="#ef4444" name="Rejected" />
-            <Line yAxisId="right" type="monotone" dataKey="avgDiscount" stroke="#8b5cf6" strokeWidth={2} name="Avg Discount %" />
+            <Bar yAxisId="left" dataKey="approved" stackId="a" fill="var(--chart-4)" name="Approved" />
+            <Bar yAxisId="left" dataKey="rejected" stackId="a" fill="var(--chart-6)" name="Rejected" />
+            <Line yAxisId="right" type="monotone" dataKey="avgDiscount" stroke="var(--chart-3)" strokeWidth={2} name="Avg Discount %" />
           </BarChart>
         </ResponsiveContainer>
         <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -366,7 +363,7 @@ export default function CPQAnalyticsDiscountsPage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Area type="monotone" dataKey="avgMargin" stroke="#10b981" fill="#d1fae5" name="Avg Margin %" />
+              <Area type="monotone" dataKey="avgMargin" stroke="var(--chart-4)" fill="#d1fae5" name="Avg Margin %" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -387,7 +384,7 @@ export default function CPQAnalyticsDiscountsPage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Bar dataKey="winRate" fill="#3b82f6" name="Win Rate %" />
+              <Bar dataKey="winRate" fill="var(--chart-1)" name="Win Rate %" />
             </BarChart>
           </ResponsiveContainer>
         </div>

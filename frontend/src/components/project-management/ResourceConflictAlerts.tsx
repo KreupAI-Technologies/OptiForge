@@ -13,14 +13,11 @@ import {
   ChevronUp,
   ArrowRight,
   CheckCircle,
-  XCircle,
   RefreshCw,
-  Filter,
   Bell,
   BellOff,
-  UserX,
   Hammer,
-  Cog
+  Cog,
 } from 'lucide-react';
 
 // Types

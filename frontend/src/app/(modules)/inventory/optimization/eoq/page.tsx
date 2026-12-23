@@ -1,23 +1,10 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
-import {
-    ArrowLeft,
-    Calculator,
-    TrendingDown,
-    DollarSign,
-    Package,
-    RotateCcw,
-    BarChart2,
-    Download,
-    Save,
-    Info
-} from 'lucide-react';
+import { ArrowLeft, Calculator, DollarSign, Package, RotateCcw, BarChart2, Info } from 'lucide-react';
 
 interface EOQItem {
     id: string;
@@ -141,12 +128,6 @@ const EOQPage = () => {
                         <Calculator className="w-4 h-4 text-blue-600" />
                     </div>
                     <p className="text-gray-600">Determine the optimal order quantity to minimize total inventory costs</p>
-                </div>
-                <div className="flex gap-3">
-                    <Button variant="outline" onClick={() => exportToCsv('eoq-analysis', simulationItems)}>
-                        <Download />
-                        Export
-                    </Button>
                 </div>
             </div>
 

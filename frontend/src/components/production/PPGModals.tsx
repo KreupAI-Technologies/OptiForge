@@ -6,17 +6,12 @@ import { useEffect, useState } from 'react';
 import { workOrderService } from '@/services/work-order.service';
 import {
   X,
-  Factory,
   Package,
-  Users,
-  Clock,
   TrendingUp,
   Activity,
   Download,
   CheckCircle,
   AlertTriangle,
-  Plus,
-  Trash2,
 } from 'lucide-react';
 
 interface ProductionPlan {

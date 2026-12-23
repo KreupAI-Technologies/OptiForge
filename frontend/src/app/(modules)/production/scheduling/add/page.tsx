@@ -6,29 +6,15 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ProductionOrphanService } from "@/services/production/production-orphan.service";
 import {
-  Clock,
   Save,
   X,
   AlertTriangle,
   CheckCircle,
-  Users,
-  Settings,
-  Plus,
   Search,
-  Filter,
   Zap,
-  Database,
   RefreshCw,
   Send,
-  Activity,
-  Timer,
   AlertCircle,
-  FileText,
-  Layers,
-  CheckSquare,
-  ArrowRight,
-  Wrench,
-  Play,
 } from 'lucide-react';
 
 // TypeScript Interfaces

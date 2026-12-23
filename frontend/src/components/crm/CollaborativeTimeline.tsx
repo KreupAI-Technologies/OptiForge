@@ -5,7 +5,6 @@ import { dateTimeText, timeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   Clock,
-  User,
   Mail,
   Phone,
   Video,
@@ -21,7 +20,6 @@ import {
   AtSign,
   Paperclip,
   Send,
-  MoreVertical,
 } from 'lucide-react';
 
 export interface TimelineUser {

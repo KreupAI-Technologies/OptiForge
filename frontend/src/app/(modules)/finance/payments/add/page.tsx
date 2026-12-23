@@ -17,10 +17,8 @@ import {
   Building,
   User,
   AlertCircle,
-  Info,
   Upload,
   Trash2,
-  CheckCircle,
   Smartphone,
   Banknote,
   Landmark,
@@ -28,7 +26,6 @@ import {
   Search,
   ChevronDown,
   ChevronUp,
-  Plus,
   Check,
 } from 'lucide-react';
 

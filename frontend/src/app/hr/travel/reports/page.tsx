@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { TrendingUp, Users, Calendar, CreditCard, Download, FileText } from 'lucide-react';
+import { TrendingUp, Users, Calendar, CreditCard, FileText } from 'lucide-react';
 import { HrExpensesService } from '@/services/hr-expenses.service';
-import { exportToCsv } from '@/lib/export';
 
 interface DeptRow { name: string; trips: number; expenses: number; avgCost: number }
 interface TravelerRow { name: string; trips: number; expenses: number }
@@ -131,15 +130,6 @@ export default function Page() {
     };
   }, []);
 
-  const exportReport = () => {
-    const rows = [
-      ...Object.entries(travelStats).map(([metric, value]) => ({ section: 'Summary', name: metric, trips: '', expenses: value })),
-      ...departmentData.map((d) => ({ section: 'Department', name: d.name, trips: d.trips, expenses: d.expenses })),
-      ...topTravelers.map((t) => ({ section: 'Traveller', name: t.name, trips: t.trips, expenses: t.expenses })),
-      ...topDestinations.map((d) => ({ section: 'Destination', name: d.city, trips: d.trips, expenses: d.expenses })),
-    ];
-    exportToCsv(`travel-report-${new Date().toISOString().slice(0, 10)}`, rows);
-  };
 
   return (
     <div className="p-3">
@@ -184,10 +174,6 @@ export default function Page() {
             </select>
           </div>
           <div className="md:col-span-2 flex items-end gap-2">
-            <Button onClick={exportReport} className="flex-1">
-              <Download />
-              Export Excel
-            </Button>
             <Button variant="destructive" onClick={() => window.print()} className="flex-1">
               <FileText />
               Generate PDF

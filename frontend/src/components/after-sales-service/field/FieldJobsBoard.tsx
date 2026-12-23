@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Download, MapPin, Plus, RefreshCw, Search, Truck, Users } from 'lucide-react';
+import { MapPin, Plus, RefreshCw, Search, Truck, Users } from 'lucide-react';
 import {
   FIELD_STATUS_LABEL,
   FIELD_STATUS_TONE,
@@ -118,9 +118,6 @@ export function FieldJobsBoard() {
           <Link href="/after-sales-service/field-service/schedule" className={buttonVariants({ variant: 'outline' })}>
             <Users /> Technicians
           </Link>
-          <Button variant="outline" onClick={() => csv(rows)}>
-            <Download /> Export
-          </Button>
           <Link href="/after-sales-service/field-service/add" className={buttonVariants()}>
             <Plus /> New job
           </Link>

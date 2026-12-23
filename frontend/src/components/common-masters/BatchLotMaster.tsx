@@ -4,9 +4,20 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Package, Plus, Search, Edit2, Trash2, CheckCircle2,
-  XCircle, Calendar, Hash, AlertCircle, Clock,
-  MapPin, Thermometer, TrendingDown, Box, FileText
+  Package,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  CheckCircle2,
+  XCircle,
+  Calendar,
+  Hash,
+  AlertCircle,
+  Clock,
+  MapPin,
+  TrendingDown,
+  Box,
 } from 'lucide-react';
 import { ItemOptions } from '@/components/ui/MasterOptions';
 import { manufacturingMastersService, Batch as BackendBatch } from '../../services/manufacturing-masters.service';

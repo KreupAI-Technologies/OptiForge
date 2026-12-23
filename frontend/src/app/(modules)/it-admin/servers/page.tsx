@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { RefreshCw, Server } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { ItAdminService, ServerInstanceDto } from '@/services/it-admin.service';
 import { InstancesTable } from '@/components/it-admin/ServerHealth';
 

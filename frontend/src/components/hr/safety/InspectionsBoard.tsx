@@ -3,8 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ClipboardCheck, Download, Plus, RefreshCw, Search } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { ClipboardCheck, Plus, RefreshCw, Search } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
 import {
   apiError,
@@ -127,25 +126,6 @@ export default function InspectionsBoard({ view, title, subtitle }: { view: Insp
     ] as const;
   }, [rows, view, findingsView]);
 
-  const handleExport = () =>
-    exportToCsv(
-      `safety-${view}`,
-      shown.map((r) => ({
-        code: r.code ?? '',
-        title: r.title,
-        type: r.auditType ?? '',
-        area: r.area ?? '',
-        auditor: r.auditor ?? '',
-        scheduled: r.scheduledDate ?? '',
-        completed: r.completedDate ?? '',
-        score: r.score ?? '',
-        severity: r.severity ?? '',
-        owner: r.assignedTo ?? '',
-        due: r.dueDate ?? '',
-        status: r.status,
-        correction: r.meta?.correction ?? '',
-      })),
-    );
 
   const btn = 'px-2 py-1 text-xs rounded border disabled:opacity-50';
 
@@ -161,9 +141,6 @@ export default function InspectionsBoard({ view, title, subtitle }: { view: Insp
         <div className="flex gap-2">
           <Button variant="outline" onClick={load}>
             <RefreshCw /> Refresh
-          </Button>
-          <Button variant="outline" onClick={handleExport}>
-            <Download /> Export
           </Button>
           {!findingsView && (
             <Button onClick={() => setDialog({ kind: 'schedule' })}>

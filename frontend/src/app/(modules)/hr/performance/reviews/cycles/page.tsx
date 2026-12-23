@@ -4,17 +4,13 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
-    Target,
-    Plus,
-    Search,
-    Filter,
-    Calendar,
-    Users,
-    CheckCircle,
-    Clock,
-    BarChart2,
-    MoreHorizontal,
-    ArrowRight
+  Target,
+  Plus,
+  Search,
+  Filter,
+  Calendar,
+  Users,
+  ArrowRight,
 } from 'lucide-react';
 import { PerformanceManagementService } from '@/services/performance-management.service';
 

@@ -2,7 +2,7 @@
 
 import { buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { Search, FileText, CheckCircle, AlertCircle, HelpCircle, ChevronRight, Download } from 'lucide-react';
+import { Search, FileText, AlertCircle, HelpCircle, ChevronRight } from 'lucide-react';
 import Link from 'next/link'
 import { AfterSalesKnowledgeService, apiErrorMessage } from '@/services/after-sales-knowledge.service'
 

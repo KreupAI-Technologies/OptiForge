@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, Plus, Trash2, Calendar, ClipboardList, CheckCircle, AlertCircle, Play, Pause, FileText, Download, TrendingUp } from 'lucide-react'
+import { X, Plus, Calendar, ClipboardList, CheckCircle, AlertCircle, Play, FileText, Download, TrendingUp } from 'lucide-react'
 import { inventoryService } from '@/services/InventoryService'
 import { exportToCsv } from '@/lib/export'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'

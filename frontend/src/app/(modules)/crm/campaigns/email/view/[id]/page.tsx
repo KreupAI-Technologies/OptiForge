@@ -5,7 +5,7 @@ import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Edit, Send, Eye, Target, Calendar, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Edit, Send, Eye, Target, AlertCircle } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
 interface EmailCampaign {

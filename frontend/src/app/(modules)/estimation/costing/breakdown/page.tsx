@@ -4,25 +4,11 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  Layers,
-  TrendingUp,
-  DollarSign,
-  ArrowLeft,
-  Search,
-  Filter,
-  Download,
-  Package,
-  Users,
-  Building,
-  PieChart,
-  BarChart3
-} from 'lucide-react'
+import { TrendingUp, ArrowLeft, Search, Filter, Package, Users, Building } from 'lucide-react';
 import {
   estimationCostEstimateLiveService,
   CostEstimateRecord,
 } from '@/services/estimation-cost-estimate-live.service'
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface CostBreakdown {
   id: string
@@ -145,32 +131,6 @@ export default function CostBreakdownPage() {
     )
   })
 
-  const handleExport = () => {
-    const headers = ['Product Code', 'Product Name', 'Category', 'Total Cost', 'Material Cost', 'Labor Cost', 'Overhead Cost', 'Units', 'Selling Price', 'Profit Margin', 'Profit %']
-    const rows = filteredBreakdowns.map((p) => [
-      p.productCode,
-      p.productName,
-      p.category,
-      p.totalCost,
-      p.materialCost,
-      p.laborCost,
-      p.overheadCost,
-      p.unitsProduced,
-      p.sellingPrice,
-      p.profitMargin,
-      Number(p.profitPercent ?? 0).toFixed(1),
-    ])
-    const csv = [headers, ...rows]
-      .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n')
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'cost-breakdown.csv'
-    link.click()
-    URL.revokeObjectURL(url)
-  }
 
   return (
     <div className="p-3">
@@ -196,12 +156,6 @@ export default function CostBreakdownPage() {
           >
             <Filter />
             Filter
-          </Button>
-          <Button
-            onClick={handleExport}
-          >
-            <Download />
-            Export
           </Button>
         </div>
       </div>

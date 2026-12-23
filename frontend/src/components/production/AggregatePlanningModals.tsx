@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react'
-import { X, Save, TrendingUp, Package, Users, Factory, Download, BarChart3, Layers } from 'lucide-react';
+import { X, Save, Download, BarChart3, Layers } from 'lucide-react';
 
 interface AggregatePlan {
   id: string

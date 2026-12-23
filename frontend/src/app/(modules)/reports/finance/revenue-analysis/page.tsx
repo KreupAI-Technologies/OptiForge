@@ -1,11 +1,9 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useLoader } from '@/components/ui/LiveTabShell';
-import { exportToCsv } from '@/lib/export';
 import { FinancialReportsService } from '@/services/financial-reports.service';
 import { Figure, PeriodControls, StatementFrame } from '@/components/finance/statements/StatementParts';
 import { formatAmount, formatPercent, resolvePeriod, type PeriodKey } from '@/components/finance/statements/statement-periods';
@@ -30,15 +28,6 @@ export default function RevenueAnalysisReport() {
       controls={
         <>
           <PeriodControls period={period} onPeriod={setPeriod} custom={custom} onCustom={setCustom} />
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!r?.customers.length}
-            onClick={() => r && exportToCsv(`revenue-by-customer-${r.periodStart}-${r.periodEnd}`, (r.customers ?? []).map(({ partyId, ...c }) => c))}
-            className="ml-auto"
-          >
-            Export CSV
-          </Button>
         </>
       }
     >

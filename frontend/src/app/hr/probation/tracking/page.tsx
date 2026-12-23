@@ -6,7 +6,6 @@ import { useState, useEffect } from 'react';
 import {
   Clock,
   Users,
-  CheckCircle,
   AlertTriangle,
   TrendingUp,
   User,

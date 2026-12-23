@@ -8,7 +8,7 @@ import { AttachmentsService } from '@/services/attachments.service';
 
 /** Site issue files are attachments of the issue under this entity type. */
 const SITE_ISSUE_ATTACHMENT_ENTITY = 'site_issue';
-import { AlertTriangle, CheckCircle, Clock, XCircle, TrendingUp, Calendar, Users, Eye, Plus, Download, Edit, FileText, Upload, MessageSquare, Shield } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Clock, XCircle, TrendingUp, Users, Eye, Plus, Edit, FileText, Upload, MessageSquare, Shield } from 'lucide-react';
 import {
  ReportIssueModal,
  EditIssueModal,

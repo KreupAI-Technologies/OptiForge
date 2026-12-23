@@ -12,13 +12,11 @@ import {
   AlertCircle,
   CheckCircle,
   Code,
-  Zap,
-  Filter,
   DollarSign,
   Percent,
   Calendar,
   Users,
-  Package
+  Package,
 } from 'lucide-react'
 import type {
   PricingRule,

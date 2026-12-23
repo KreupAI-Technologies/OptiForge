@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { Users, Save, Send, ArrowLeft, CheckCircle2, Plus, X } from 'lucide-react';
+import { Save, Send, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { ITILService } from '@/services/support.service';
 

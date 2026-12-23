@@ -2,7 +2,7 @@
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { User, Mail, Phone, MapPin, Calendar, Briefcase, Shield, Key, Bell, Eye, EyeOff, Save, Edit2, Loader2, AlertCircle } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Calendar, Briefcase, Shield, Bell, Save, Edit2, Loader2, AlertCircle } from 'lucide-react';
 import { authService, AuthProfile } from '@/services/auth.service';
 import Link from 'next/link';
 import SecurityPanel from '@/components/profile/SecurityPanel';

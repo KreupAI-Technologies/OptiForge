@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { X, PlayCircle, XCircle, AlertCircle, Upload, Edit, Users, TrendingUp, Shield, Eye } from 'lucide-react';
+import { X, Upload } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 // 1. Schedule Commissioning Modal (Blue)

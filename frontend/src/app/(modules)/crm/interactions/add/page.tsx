@@ -16,13 +16,10 @@ import {
   Calendar,
   Clock,
   User,
-  Building2,
   FileText,
-  Paperclip,
   Tag,
   Plus,
   X,
-  Link as LinkIcon,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';

@@ -3,9 +3,8 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useMemo, useState } from 'react';
-import { ClipboardCheck, Download, RefreshCw, CheckCircle, XCircle, FileWarning } from 'lucide-react';
+import { ClipboardCheck, RefreshCw, CheckCircle, XCircle, FileWarning } from 'lucide-react';
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
-import { exportToCsv } from '@/lib/export';
 import { LoadState, NoticeBar, StatCard, StatusBadge, fmtDate, fmtNum, useActionRunner, useApiList, avg } from './advanced/shared';
 
 /**
@@ -29,20 +28,6 @@ export default function QualityChecks() {
     [inspections.items],
   );
 
-  const handleExportQualityReport = () =>
-    exportToCsv('quality-inspections', rows, [
-      { key: 'inspectionNumber', label: 'Inspection' },
-      { key: 'inspectionType', label: 'Type' },
-      { key: 'itemCode', label: 'Item code' },
-      { key: 'itemName', label: 'Item' },
-      { key: 'status', label: 'Status' },
-      { key: 'result', label: 'Result' },
-      { key: 'sampleSize', label: 'Sample' },
-      { key: 'acceptedQuantity', label: 'Accepted' },
-      { key: 'rejectedQuantity', label: 'Rejected' },
-      { key: 'defectRate', label: 'Defect rate %' },
-      { key: 'scheduledDate', label: 'Scheduled' },
-    ]);
 
   const handleApproveInspection = (i: any) => run(i.id, () => api.approveInspection(i.id), `${i.inspectionNumber} approved.`);
 
@@ -86,9 +71,6 @@ export default function QualityChecks() {
         <div className="flex gap-2">
           <Button variant="ghost" onClick={() => { inspections.reload(); ncrs.reload(); }}>
             <RefreshCw /> Refresh
-          </Button>
-          <Button variant="ghost" onClick={handleExportQualityReport}>
-            <Download /> Export
           </Button>
         </div>
       </div>

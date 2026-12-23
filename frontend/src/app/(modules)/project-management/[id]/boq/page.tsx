@@ -6,17 +6,14 @@ import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import {
-    Table,
-    Plus,
-    Upload,
-    RefreshCw,
-    Save,
-    Trash2,
-    CheckCircle,
-    Package,
-    AlertTriangle,
-    Search,
-    Filter,
+  Plus,
+  Upload,
+  RefreshCw,
+  Save,
+  Trash2,
+  CheckCircle,
+  Package,
+  AlertTriangle,
 } from 'lucide-react';
 import { boqService, BOQ, BOQItem } from '@/services/BOQService';
 import { AttachmentsService } from '@/services/attachments.service';

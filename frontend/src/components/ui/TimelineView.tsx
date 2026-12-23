@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Clock, User, Mail, Phone, MessageCircle, CheckCircle2, AlertCircle, Info } from 'lucide-react'
+import { Clock, User, Mail, Phone, MessageCircle, Info } from 'lucide-react'
 
 export interface TimelineEvent {
   id: string

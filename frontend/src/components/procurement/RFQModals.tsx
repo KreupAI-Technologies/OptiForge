@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, Plus, CheckCircle, XCircle, AlertTriangle, FileText, Upload, Eye, Edit, Calendar, DollarSign, Users, Send, Download, GitCompare, Award, Star, Clock, Target, Package, Scale, MessageSquare, Mail, Clipboard } from 'lucide-react'
+import { X, Plus, CheckCircle, XCircle, FileText, Eye, Edit, DollarSign, Users, Send, Download, GitCompare, Award, Clock, Target } from 'lucide-react'
 import { exportToCsv } from '@/lib/export'
 import { currentActorName } from '@/lib/current-actor';
 

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Edit, Trash2, Download, Send, Copy, FileText, DollarSign, Calendar, User, Building2, CheckCircle, XCircle, Clock, Package, Mail, Phone, MapPin, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Download, Send, Copy, FileText, DollarSign, User, Building2, CheckCircle, XCircle, Clock, Mail, Phone, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';

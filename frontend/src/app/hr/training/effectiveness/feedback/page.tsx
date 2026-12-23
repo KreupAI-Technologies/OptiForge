@@ -6,16 +6,13 @@ import React, { useState, useEffect } from 'react';
 import {
   MessageSquare,
   Search,
-  Filter,
-  ThumbsUp,
-  ThumbsDown,
   Star,
   Download,
   Smile,
   Meh,
   Frown,
   Plus,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react';
 import { TrainingDevelopmentService } from '@/services/training-development.service';
 import {
@@ -303,15 +300,15 @@ export default function FeedbackPage() {
               <AreaChart data={feedbackTrends} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorOverall" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8} />
-                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--chart-3)" stopOpacity={0.8} />
+                    <stop offset="95%" stopColor="var(--chart-3)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} domain={[0, 5]} />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} domain={[0, 5]} />
                 <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }} />
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                <Area type="monotone" dataKey="overall" stroke="#8b5cf6" fillOpacity={1} fill="url(#colorOverall)" />
+                <Area type="monotone" dataKey="overall" stroke="var(--chart-3)" fillOpacity={1} fill="url(#colorOverall)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

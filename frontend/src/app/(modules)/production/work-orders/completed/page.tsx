@@ -53,17 +53,14 @@ import {
   ArrowLeft,
   Search,
   CheckCircle2,
-  Calendar,
   Package,
-  User,
   Clock,
   TrendingUp,
   TrendingDown,
   Eye,
   Download,
   Award,
-  XCircle,
-  AlertTriangle
+  AlertTriangle,
 } from 'lucide-react';
 
 interface CompletedWorkOrder {

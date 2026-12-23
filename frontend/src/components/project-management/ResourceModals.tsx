@@ -8,20 +8,12 @@ import {
   X,
   Plus,
   Save,
-  Phone,
-  MapPin,
-  Calendar,
   Clock,
   AlertCircle,
   CheckCircle,
   TrendingUp,
   Target,
-  Settings,
-  Upload,
   Download,
-  Search,
-  Filter,
-  Layers,
 } from 'lucide-react';
 
 interface BaseModalProps {

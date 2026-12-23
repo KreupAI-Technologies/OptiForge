@@ -11,17 +11,14 @@ import {
   Building2,
   ArrowLeftRight,
   DollarSign,
-  TrendingUp,
-  CheckCircle,
   AlertTriangle,
   Clock,
   Search,
-  Filter,
   Download,
   Eye,
   Edit,
   Plus,
-  X
+  X,
 } from 'lucide-react'
 
 interface IntercompanyTransaction {

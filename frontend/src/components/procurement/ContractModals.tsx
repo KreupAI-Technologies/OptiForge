@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState } from 'react'
-import { X, Plus, CheckCircle, XCircle, AlertTriangle, FileText, Upload, Eye, Edit, Calendar, DollarSign, Building2, User, Clock, RefreshCw, Scale, Award, Send, Download, History, Trash2, Copy, FilePlus } from 'lucide-react'
+import { X, Plus, CheckCircle, XCircle, AlertTriangle, FileText, Eye, Edit, RefreshCw, Download, Trash2, FilePlus } from 'lucide-react'
 import { currentActorName } from '@/lib/current-actor';
 import { openUrl } from '@/lib/safe-url';
 
@@ -1434,7 +1434,7 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
           {/* Warning */}
-          <div className="bg-red-50 border-l-4 border-red-500 p-3 rounded">
+          <div className="bg-red-50 border border-red-200 p-3 rounded">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
               <div>

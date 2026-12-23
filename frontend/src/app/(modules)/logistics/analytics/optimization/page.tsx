@@ -8,16 +8,14 @@ import {
   MapPin,
   Truck,
   Package,
-  Clock,
   DollarSign,
   Target,
   Download,
   Play,
   RefreshCw,
   CheckCircle,
-  AlertTriangle,
   AlertCircle,
-  BarChart3
+  BarChart3,
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 import { routeService } from '@/services/route.service';

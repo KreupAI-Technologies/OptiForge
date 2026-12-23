@@ -5,13 +5,12 @@ import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { exportToCsv, printCurrentView } from '@/lib/export';
+import { printCurrentView } from '@/lib/export';
 import { goodsReceiptService } from '@/services/goods-receipt.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import {
   Package,
   FileText,
-  User,
   Calendar,
   TrendingUp,
   TrendingDown,
@@ -19,47 +18,27 @@ import {
   XCircle,
   Clock,
   AlertTriangle,
-  FileCheck,
-  Upload,
   Download,
   Edit,
   Send,
   RotateCcw,
   Archive,
   Receipt,
-  ClipboardCheck,
   ShieldCheck,
   AlertCircle,
-  ChevronRight,
   Eye,
   Printer,
-  Mail,
-  Share2,
   MoreVertical,
   ExternalLink,
   Image as ImageIcon,
   BarChart3,
-  PieChart,
   Target,
-  Zap,
-  ThumbsUp,
-  ThumbsDown,
   Info,
-  DollarSign,
-  Layers,
-  Box,
-  CheckSquare,
-  XSquare,
   MinusSquare,
-  Hash,
   MapPin,
   Building2,
   Phone,
   Mail as MailIcon,
-  Globe,
-  CreditCard,
-  Banknote,
-  CircleDollarSign,
   Loader2,
   X,
 } from 'lucide-react';
@@ -526,9 +505,6 @@ const GRNViewPage = () => {
     printCurrentView();
   };
 
-  const handleExport = () => {
-    exportToCsv('grn-line-items', (grnData?.line_items ?? []) as unknown as Record<string, unknown>[]);
-  };
 
   if (loading) {
     return (
@@ -607,13 +583,6 @@ const GRNViewPage = () => {
               >
                 <Printer />
                 Print
-              </Button>
-              <Button
-                variant="outline"
-                onClick={handleExport}
-              >
-                <Download />
-                Export
               </Button>
               <div className="relative">
                 <Button
@@ -800,7 +769,7 @@ const GRNViewPage = () => {
           {(grnData.qty_variance !== 0 || grnData.total_rejected_qty > 0 || grnData.price_variance !== 0) && (
             <div className="mt-3 space-y-2">
               {grnData.qty_variance < 0 && (
-                <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded flex items-start gap-2">
+                <div className="bg-yellow-50 border border-yellow-200 p-3 rounded flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-yellow-800">Quantity Variance</p>
@@ -812,7 +781,7 @@ const GRNViewPage = () => {
                 </div>
               )}
               {grnData.total_rejected_qty > 0 && (
-                <div className="bg-red-50 border-l-4 border-red-400 p-3 rounded flex items-start gap-2">
+                <div className="bg-red-50 border border-red-200 p-3 rounded flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-red-800">Quality Issues Detected</p>
@@ -824,7 +793,7 @@ const GRNViewPage = () => {
                 </div>
               )}
               {grnData.price_variance !== 0 && (
-                <div className="bg-orange-50 border-l-4 border-orange-400 p-3 rounded flex items-start gap-2">
+                <div className="bg-orange-50 border border-orange-200 p-3 rounded flex items-start gap-2">
                   <Info className="w-4 h-4 text-orange-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-orange-800">Price Variance</p>

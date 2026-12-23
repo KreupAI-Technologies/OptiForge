@@ -5,7 +5,7 @@ import { dateText, dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
-import { CheckSquare, Plus, Search, Filter, Calendar, User, Tag, Clock, AlertCircle, CheckCircle, XCircle, Flag, Edit, Trash2, Eye, MoreVertical } from 'lucide-react';
+import { CheckSquare, Plus, Search, Calendar, User, Tag, Clock, AlertCircle, CheckCircle, XCircle, Flag, Edit, Trash2, Eye } from 'lucide-react';
 
 interface Task {
   id: string;

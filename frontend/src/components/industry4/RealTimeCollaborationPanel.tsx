@@ -72,19 +72,19 @@ const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({
 
   const getStatusColor = (status: UserStatus): string => {
     switch (status) {
-      case 'online': return '#22c55e';
-      case 'away': return '#eab308';
-      case 'busy': return '#dc2626';
-      case 'offline': return '#9ca3af';
+      case 'online': return 'var(--chart-4)';
+      case 'away': return 'var(--chart-2)';
+      case 'busy': return 'var(--chart-6)';
+      case 'offline': return 'var(--chart-5)';
     }
   };
 
   const getActivityColor = (type: ActivityType): string => {
     switch (type) {
-      case 'viewing': return '#3b82f6';
-      case 'editing': return '#f59e0b';
-      case 'commenting': return '#8b5cf6';
-      case 'approving': return '#22c55e';
+      case 'viewing': return 'var(--chart-1)';
+      case 'editing': return 'var(--chart-2)';
+      case 'commenting': return 'var(--chart-3)';
+      case 'approving': return 'var(--chart-4)';
     }
   };
 

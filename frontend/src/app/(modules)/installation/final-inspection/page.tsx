@@ -8,16 +8,15 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import {
-    ArrowLeft,
-    ArrowRight,
-    ClipboardCheck,
-    CheckCircle2,
-    AlertOctagon,
-    ThumbsUp,
-    Search,
-    Loader2,
-    FolderKanban,
-    Building2
+  ArrowLeft,
+  ArrowRight,
+  ClipboardCheck,
+  AlertOctagon,
+  ThumbsUp,
+  Search,
+  Loader2,
+  FolderKanban,
+  Building2,
 } from 'lucide-react';
 
 interface ProjectInfo {

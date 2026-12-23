@@ -15,11 +15,8 @@ import {
   Calendar,
   DollarSign,
   AlertTriangle,
-  CheckCircle,
-  Truck,
   MapPin,
-  FileText,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 

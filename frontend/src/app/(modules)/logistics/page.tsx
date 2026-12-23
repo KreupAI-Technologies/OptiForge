@@ -2,16 +2,13 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
   Truck,
-  Package,
   MapPin,
   Clock,
   AlertCircle,
   CheckCircle,
-  Activity,
   ArrowUpRight,
   Navigation,
 } from 'lucide-react';

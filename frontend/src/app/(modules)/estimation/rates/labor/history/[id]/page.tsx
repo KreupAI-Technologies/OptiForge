@@ -10,7 +10,7 @@ import {
   type ResourceRate,
   type ResourceRateHistoryEntry,
 } from '@/services/estimation-resource-rate.service'
-import { ArrowLeft, History, Edit2, AlertCircle, Clock } from 'lucide-react'
+import { ArrowLeft, Edit2, AlertCircle, Clock } from 'lucide-react'
 
 const COMPANY_ID = 'company-001'
 

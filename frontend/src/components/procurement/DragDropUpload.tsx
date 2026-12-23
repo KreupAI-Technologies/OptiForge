@@ -1,11 +1,24 @@
 'use client'
 
 import { Button } from '@/components/ui/button';
-import React, { useState, useRef, useCallback, useEffect } from 'react'
+import React, { useState, useRef, useCallback } from 'react'
 import {
-  Upload, X, File as FileIcon, FileText, Image as ImageIcon, Archive, Check, AlertTriangle,
-  Trash2, Eye, Download, RotateCcw, Plus, Paperclip, Cloud,
-  FileSpreadsheet, FileImage, FileVideo, Music, Folder
+  Upload,
+  X,
+  File as FileIcon,
+  FileText,
+  Archive,
+  Check,
+  AlertTriangle,
+  Trash2,
+  Eye,
+  RotateCcw,
+  Paperclip,
+  Cloud,
+  FileSpreadsheet,
+  FileImage,
+  FileVideo,
+  Music,
 } from 'lucide-react'
 
 // ============= Types =============

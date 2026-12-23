@@ -14,19 +14,17 @@ import {
   Edit,
   Globe,
   Building2,
-  Target,
   BarChart3,
   CheckCircle,
   AlertCircle,
   ArrowUpRight,
   Calendar,
-  User,
   Mail,
   Phone,
   Briefcase,
   Award,
   Activity,
-  Clock
+  Clock,
 } from 'lucide-react';
 
 interface Territory {

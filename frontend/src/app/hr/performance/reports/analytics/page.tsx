@@ -119,12 +119,12 @@ export default function PerformanceAnalyticsPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={data.trend}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
-                    <YAxis domain={[0, 5]} axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
+                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
+                    <YAxis domain={[0, 5]} axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
                     <Tooltip />
                     <Legend />
-                    <Area type="monotone" dataKey="score" name={department || 'Organisation'} stroke="#9333ea" fill="#ede9fe" connectNulls />
-                    {department && <Area type="monotone" dataKey="organisation" name="Organisation" stroke="#9ca3af" strokeDasharray="5 5" fill="none" connectNulls />}
+                    <Area type="monotone" dataKey="score" name={department || 'Organisation'} stroke="var(--chart-3)" fill="#ede9fe" connectNulls />
+                    {department && <Area type="monotone" dataKey="organisation" name="Organisation" stroke="var(--chart-5)" strokeDasharray="5 5" fill="none" connectNulls />}
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -135,10 +135,10 @@ export default function PerformanceAnalyticsPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.distribution}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                    <XAxis dataKey="rating" axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 10 }} interval={0} />
-                    <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
+                    <XAxis dataKey="rating" axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)', fontSize: 10 }} interval={0} />
+                    <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
                     <Tooltip />
-                    <Bar dataKey="count" name="Reviews" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="count" name="Reviews" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -152,11 +152,11 @@ export default function PerformanceAnalyticsPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.departmentScores} barGap={8}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
-                    <YAxis domain={[0, 5]} axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
+                    <YAxis domain={[0, 5]} axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="avgScore" name={String(year)} fill="#9333ea" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="avgScore" name={String(year)} fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="prevScore" name={String(year - 1)} fill="#e5e7eb" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -173,8 +173,8 @@ export default function PerformanceAnalyticsPage() {
                       <PolarGrid />
                       <PolarAngleAxis dataKey="competency" tick={{ fontSize: 11 }} />
                       <PolarRadiusAxis domain={[0, 5]} />
-                      <Radar name={department || 'Organisation'} dataKey="selected" stroke="#9333ea" fill="#9333ea" fillOpacity={0.3} />
-                      {department && <Radar name="Organisation" dataKey="organisation" stroke="#9ca3af" fill="#9ca3af" fillOpacity={0.1} />}
+                      <Radar name={department || 'Organisation'} dataKey="selected" stroke="var(--chart-3)" fill="var(--chart-3)" fillOpacity={0.3} />
+                      {department && <Radar name="Organisation" dataKey="organisation" stroke="var(--chart-5)" fill="var(--chart-5)" fillOpacity={0.1} />}
                       <Legend />
                       <Tooltip />
                     </RadarChart>

@@ -13,7 +13,6 @@ import {
   TrendingUp,
   Users,
   Clock,
-  Factory,
   FileText,
 } from 'lucide-react';
 

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { Calendar, ChevronLeft, ChevronRight, Users, Search, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Users, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import { useEmployeeOptions } from '@/lib/use-employee-options';
 import { localDay } from '@/lib/local-day';

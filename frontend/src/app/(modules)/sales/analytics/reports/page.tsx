@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { ArrowLeft, FileText, Download, Calendar, Filter, TrendingUp, DollarSign, Package, Users, Eye } from 'lucide-react'
+import { ArrowLeft, FileText, Download, Calendar, Filter, TrendingUp, Eye } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService, SalesReportDto } from '@/services/sales-config.service'
 import { exportToCsv } from '@/lib/export'

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Users, Save, Download, Upload, Search, Filter, Calendar, Clock, AlertCircle, CheckCircle, X } from 'lucide-react';
+import { Users, Save, Download, Upload, Search, Filter, Calendar, X } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeeService } from '@/services/employee.service';

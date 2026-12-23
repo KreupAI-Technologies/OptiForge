@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Lock, User, Download, Trash2, CheckCircle, Clock, XCircle, Search, Filter } from 'lucide-react';
+import { Download, Search } from 'lucide-react';
 import { ComplianceService, ComplianceDataRequest, DataRequestSummary } from '@/services/compliance.service';
 import { exportReport } from '@/lib/report-export';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';

@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { Shield, User, Clock, FileText, Search, Filter, Download } from 'lucide-react'
+import { User, Search, Download } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { rowMatches } from '@/lib/row-search';

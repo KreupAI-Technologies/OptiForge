@@ -5,7 +5,7 @@ import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
-import { Search, Filter, X, Download, Calendar, Mail, Phone, Building, Briefcase } from 'lucide-react';
+import { Search, Filter, X, Download, Mail, Phone } from 'lucide-react';
 import DataTable, { Column } from '@/components/DataTable';
 import StatusBadge from '@/components/StatusBadge';
 import { HrPagesService } from '@/services/hr-pages.service';

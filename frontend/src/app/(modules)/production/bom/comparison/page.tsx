@@ -16,9 +16,8 @@ import {
   Plus,
   Minus,
   AlertCircle,
-  CheckCircle2,
   Download,
-  Package
+  Package,
 } from 'lucide-react';
 import { ExportComparisonModal } from '@/components/production/bom/BOMExportModals';
 

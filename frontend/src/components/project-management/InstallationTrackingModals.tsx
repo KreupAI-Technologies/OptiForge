@@ -6,7 +6,7 @@ import { Attachment, AttachmentsService } from '@/services/attachments.service';
 
 /** Installation photos are attachments of the activity under this entity type. */
 export const INSTALLATION_PHOTO_ENTITY = 'installation_activity';
-import { X, Edit, Wrench, Upload, AlertTriangle } from 'lucide-react';
+import { X, Upload, AlertTriangle } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 // ==================== 1. Add Installation Activity Modal ====================

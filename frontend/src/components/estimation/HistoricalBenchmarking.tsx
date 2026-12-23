@@ -1,20 +1,7 @@
 'use client';
 
 import { dateText } from '@/lib/date-text';
-import React, { useState } from 'react';
-import {
-  BarChart3,
-  TrendingUp,
-  TrendingDown,
-  Target,
-  Award,
-  AlertCircle,
-  CheckCircle,
-  Package,
-  DollarSign,
-  Clock,
-  Percent,
-} from 'lucide-react';
+import React from 'react';
 
 export interface HistoricalProject {
   id: string;

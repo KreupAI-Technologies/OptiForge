@@ -18,11 +18,11 @@ const buttonVariants = cva(
     {
         variants: {
             variant: {
-                default: "bg-primary-600 text-white hover:bg-primary-700",
-                outline: "border border-gray-300 bg-white text-gray-800 hover:bg-gray-100",
+                default: "of-btn-solid bg-primary-600 text-white hover:bg-primary-700",
+                outline: "of-btn-outline border border-gray-300 bg-white text-gray-800 hover:bg-gray-100",
                 ghost: "text-gray-700 hover:bg-gray-100 hover:text-gray-900",
                 link: "text-primary-700 underline-offset-4 hover:underline",
-                destructive: "bg-red-600 text-white hover:bg-red-700",
+                destructive: "of-btn-solid bg-red-600 text-white hover:bg-red-700",
             },
             size: {
                 default: "h-8 px-3",

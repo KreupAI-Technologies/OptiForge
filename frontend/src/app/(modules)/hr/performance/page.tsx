@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, Eye, Edit, Download, ChevronLeft, ChevronRight, Award, TrendingUp, Clock, CheckCircle, AlertCircle, Star } from 'lucide-react';
+import { Search, Eye, Edit, Download, Award, TrendingUp, Clock, CheckCircle, AlertCircle, Star } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { PerformanceManagementService } from '@/services/performance-management.service';
 import { goalCounts, toReviewView, type ReviewStage } from '@/components/hr/performance/review-view';

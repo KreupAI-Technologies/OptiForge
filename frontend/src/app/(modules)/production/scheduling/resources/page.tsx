@@ -12,7 +12,6 @@ import {
   AlertCircle,
   Clock,
   CheckCircle2,
-  Search
 } from 'lucide-react';
 
 interface ResourceAllocation {

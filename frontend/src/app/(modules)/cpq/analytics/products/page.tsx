@@ -8,20 +8,14 @@ import { exportDashboardCsv, KpiRow } from '@/components/cpq/CpqUi'
 import {
   Package,
   TrendingUp,
-  TrendingDown,
   DollarSign,
   ShoppingCart,
   GitMerge,
   Target,
-  ArrowUpRight,
-  ArrowDownRight,
   Download,
-  Filter
 } from 'lucide-react'
 import { cpqAnalyticsLiveService, type ProductsDashboardLive } from '@/services/cpq/cpq-analytics-live.service'
 import {
-  LineChart,
-  Line,
   BarChart,
   Bar,
   PieChart,
@@ -34,11 +28,11 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-  ResponsiveContainer
+  ResponsiveContainer,
 } from 'recharts'
 
 // Fixed colour palette for the product-mix pie (config, not data).
-const PRODUCT_MIX_COLORS = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#6b7280']
+const PRODUCT_MIX_COLORS = ['var(--chart-1)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-5)']
 
 interface ProductMixRow { category: string; value: number; percentage: number; deals: number; color: string }
 interface ProductTrendRow { month: string; kitchens: number; wardrobes: number; living: number; office: number; bathroom: number }
@@ -208,7 +202,7 @@ export default function CPQAnalyticsProductsPage() {
                   labelLine={false}
                   label={({ category, percentage }) => `${percentage}%`}
                   outerRadius={80}
-                  fill="#8884d8"
+                  fill="var(--chart-3)"
                   dataKey="percentage"
                 >
                   {productMix.map((entry, index) => (
@@ -251,11 +245,11 @@ export default function CPQAnalyticsProductsPage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Area type="monotone" dataKey="kitchens" stackId="1" stroke="#3b82f6" fill="#93c5fd" name="Kitchens" />
-              <Area type="monotone" dataKey="wardrobes" stackId="1" stroke="#8b5cf6" fill="#c4b5fd" name="Wardrobes" />
-              <Area type="monotone" dataKey="living" stackId="1" stroke="#10b981" fill="#6ee7b7" name="Living Room" />
-              <Area type="monotone" dataKey="office" stackId="1" stroke="#f59e0b" fill="#fcd34d" name="Office" />
-              <Area type="monotone" dataKey="bathroom" stackId="1" stroke="#ef4444" fill="#fca5a5" name="Bathroom" />
+              <Area type="monotone" dataKey="kitchens" stackId="1" stroke="var(--chart-1)" fill="#93c5fd" name="Kitchens" />
+              <Area type="monotone" dataKey="wardrobes" stackId="1" stroke="var(--chart-3)" fill="var(--chart-3)" name="Wardrobes" />
+              <Area type="monotone" dataKey="living" stackId="1" stroke="var(--chart-4)" fill="#6ee7b7" name="Living Room" />
+              <Area type="monotone" dataKey="office" stackId="1" stroke="var(--chart-2)" fill="#fcd34d" name="Office" />
+              <Area type="monotone" dataKey="bathroom" stackId="1" stroke="var(--chart-6)" fill="#fca5a5" name="Bathroom" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -340,8 +334,8 @@ export default function CPQAnalyticsProductsPage() {
             <YAxis yAxisId="right" orientation="right" />
             <Tooltip />
             <Legend />
-            <Bar yAxisId="left" dataKey="adoption" fill="#8b5cf6" name="Adoption %" />
-            <Bar yAxisId="right" dataKey="avgUpsell" fill="#10b981" name="Avg Upsell (₹L)" />
+            <Bar yAxisId="left" dataKey="adoption" fill="var(--chart-3)" name="Adoption %" />
+            <Bar yAxisId="right" dataKey="avgUpsell" fill="var(--chart-4)" name="Avg Upsell (₹L)" />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -426,8 +420,8 @@ export default function CPQAnalyticsProductsPage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Bar dataKey="revenue" fill="#3b82f6" name="Revenue" />
-              <Bar dataKey="cost" fill="#ef4444" name="Cost" />
+              <Bar dataKey="revenue" fill="var(--chart-1)" name="Revenue" />
+              <Bar dataKey="cost" fill="var(--chart-6)" name="Cost" />
             </BarChart>
           </ResponsiveContainer>
         </div>

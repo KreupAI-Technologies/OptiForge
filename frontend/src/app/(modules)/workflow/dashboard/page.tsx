@@ -11,13 +11,10 @@ import {
   CheckCircle,
   Clock,
   AlertTriangle,
-  TrendingUp,
   Factory,
   ClipboardCheck,
-  DollarSign,
   RefreshCw,
   Search,
-  Filter,
   ArrowRight,
   Eye,
 } from 'lucide-react';

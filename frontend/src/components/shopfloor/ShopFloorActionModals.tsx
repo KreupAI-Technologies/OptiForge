@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
-import { AlertTriangle, Bell, Clock, Wrench, X, Upload, CheckCircle2 } from 'lucide-react'
+import { AlertTriangle, Bell, Clock, X, Upload, CheckCircle2 } from 'lucide-react'
 
 // ==================== Quality Alert Modal ====================
 
@@ -403,7 +403,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
 
             {/* Severity Warning */}
             {formData.severity === 'critical' && (
-              <div className="bg-red-50 border-l-4 border-red-500 p-3 rounded">
+              <div className="bg-red-50 border border-red-200 p-3 rounded">
                 <div className="flex items-start">
                   <AlertTriangle className="w-4 h-4 text-red-500 mr-3 mt-0.5" />
                   <div>
@@ -787,7 +787,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
 
             {/* Priority Warning */}
             {formData.priority === 'emergency' && (
-              <div className="bg-red-50 border-l-4 border-red-500 p-3 rounded">
+              <div className="bg-red-50 border border-red-200 p-3 rounded">
                 <div className="flex items-start">
                   <AlertTriangle className="w-4 h-4 text-red-500 mr-3 mt-0.5" />
                   <div>
@@ -803,7 +803,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
 
             {/* Impact Warning */}
             {formData.estimatedImpact === 'Production Stopped' && (
-              <div className="bg-orange-50 border-l-4 border-orange-500 p-3 rounded">
+              <div className="bg-orange-50 border border-orange-200 p-3 rounded">
                 <div className="flex items-start">
                   <AlertTriangle className="w-4 h-4 text-orange-500 mr-3 mt-0.5" />
                   <div>
@@ -1119,7 +1119,7 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
 
             {/* Duration Warning */}
             {showImpactWarning && (
-              <div className="bg-orange-50 border-l-4 border-orange-500 p-3 rounded">
+              <div className="bg-orange-50 border border-orange-200 p-3 rounded">
                 <div className="flex items-start">
                   <AlertTriangle className="w-4 h-4 text-orange-500 mr-3 mt-0.5" />
                   <div>

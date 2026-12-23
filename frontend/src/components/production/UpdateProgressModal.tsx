@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { percentOf, percentText } from '@/lib/date-text';
 import { useState } from 'react'
-import { X, TrendingUp, Package, AlertTriangle, CheckCircle, Clock, User, FileText } from 'lucide-react'
+import { X, TrendingUp, Package, AlertTriangle, CheckCircle } from 'lucide-react'
 
 interface InProgressWorkOrder {
   id: string

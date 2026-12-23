@@ -9,11 +9,9 @@ import {
   Target,
   Calendar,
   Brain,
-  AlertTriangle,
   CheckCircle,
   Activity,
   BarChart3,
-  ArrowRight,
   Info,
 } from 'lucide-react';
 

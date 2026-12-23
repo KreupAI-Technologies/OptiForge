@@ -4,7 +4,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { Headphones, Package, AlertCircle } from 'lucide-react';
+import { Headphones, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 interface AccessoryAsset {

@@ -272,7 +272,7 @@ export default function ExpiredDocumentsPage() {
 
       <div className="space-y-2">
         {filteredDocs.map(doc => (
-          <div key={doc.id} className="bg-white rounded-lg border-l-4 border-l-red-500 border-t border-r border-b border-gray-200 p-3">
+          <div key={doc.id} className="bg-white rounded-lg border border-gray-200 border-t border-r border-b border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">

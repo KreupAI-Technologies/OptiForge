@@ -5,7 +5,7 @@ import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
-import { ArrowLeft, Edit, Trash2, Download, Send, Copy, FileText, DollarSign, Calendar, User, AlertCircle, CheckCircle, XCircle, Clock, Eye, Package, Mail, Phone, MapPin, Building2 } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Download, Send, Copy, FileText, DollarSign, Calendar, User, AlertCircle, CheckCircle, XCircle, Clock, Eye, Mail, Phone, MapPin, Building2 } from 'lucide-react';
 import Link from 'next/link';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { downloadProposalPdf } from '@/lib/crm/document-pdf';

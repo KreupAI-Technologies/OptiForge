@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, CheckCircle2, Circle, Mail, RefreshCw, RotateCcw, Users } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Circle, Mail, RefreshCw, RotateCcw } from 'lucide-react';
 import {
   ItAdminService,
   type TwoFactorOverviewDto,

@@ -6,21 +6,19 @@ import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import {
-    ArrowLeft,
-    ArrowRight,
-    RefreshCw,
-    AlertCircle,
-    CheckCircle2,
-    Clock,
-    Wrench,
-    FolderKanban,
-    Search,
-    Building2,
-    Loader2,
+  ArrowRight,
+  RefreshCw,
+  AlertCircle,
+  CheckCircle2,
+  Wrench,
+  FolderKanban,
+  Search,
+  Building2,
+  Loader2,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { QualityService } from '@/services/quality.service';

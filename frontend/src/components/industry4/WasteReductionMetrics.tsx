@@ -66,7 +66,7 @@ export function WasteReductionMetrics({ className = '' }: WasteReductionMetricsP
           </div>
           <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
             <Panel title={`Monthly waste (${v.unit})`}>
-              <Trend data={v.trend} bars={[{ key: 'total', name: 'Generated', color: '#f97316' }, { key: 'recycled', name: 'Recycled', color: '#10b981' }]} />
+              <Trend data={v.trend} bars={[{ key: 'total', name: 'Generated', color: 'var(--chart-2)' }, { key: 'recycled', name: 'Recycled', color: 'var(--chart-4)' }]} />
             </Panel>
             <Panel title="By disposal method (12 m)"><BarList rows={v.byMethod} unit={v.unit} /></Panel>
             <Panel title="By waste type (12 m)"><BarList rows={v.byType} unit={v.unit} /></Panel>

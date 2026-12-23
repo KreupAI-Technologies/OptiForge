@@ -60,12 +60,6 @@ function AgingBucketContent() {
         <ReportDetailPage
             title={`Aging Bucket: ${bucket}`}
             description={`Bills falling into the ${bucket} aging category`}
-            breadcrumbs={[
-                { label: 'Reports', href: '/reports' },
-                { label: 'Finance', href: '/reports' },
-                { label: 'AP Aging', href: '/reports/finance/ap-aging' },
-                { label: bucket }
-            ]}
             onBack={() => router.back()}
             onExport={() => exportToCsv(`ap-aging-${bucket}`, bills)}
         >

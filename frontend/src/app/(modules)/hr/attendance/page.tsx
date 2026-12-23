@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, Filter, Download, Clock, CheckCircle, XCircle, AlertCircle, Loader2, Fingerprint, RefreshCw } from 'lucide-react';
+import { Search, Filter, Download, Clock, CheckCircle, XCircle, AlertCircle, Loader2, Fingerprint } from 'lucide-react';
 import {
   AttendanceService,
   Attendance,

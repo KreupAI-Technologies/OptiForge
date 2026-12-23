@@ -4,30 +4,11 @@ import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
 import {
   X,
-  Plus,
   Target,
   BarChart3,
-  TrendingUp,
-  Users,
-  Calendar,
-  DollarSign,
-  Package,
-  CheckCircle,
-  AlertTriangle,
   Save,
-  Eye,
-  Edit,
-  Trash2,
-  Clock,
-  Filter,
   Award,
-  Shield,
-  Zap,
   Activity,
-  Search,
-  Download,
-  Upload,
-  Star,
 } from 'lucide-react';
 
 // ========================

@@ -3,29 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
-import {
-    FileText,
-    Search,
-    Plus,
-    Filter,
-    DollarSign,
-    Clock,
-    CheckCircle2,
-    XCircle,
-    ChevronRight,
-    MoreVertical,
-    Download,
-    Eye,
-    Edit,
-    Truck,
-    Package,
-    MapPin,
-    Calendar,
-    Send,
-    AlertCircle,
-    TrendingUp
-} from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { FileText, Search, Plus, DollarSign, Clock, CheckCircle2, XCircle, ChevronRight, Eye, Edit, Truck, Package, MapPin, Send, AlertCircle, TrendingUp } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
@@ -156,9 +134,6 @@ export default function FreightQuotesPage() {
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <Button variant="outline" onClick={() => exportToCsv('freight-quotes', filteredQuotes)}>
-                        <Download /> Export
-                    </Button>
                     <Button onClick={() => setDialog({ mode: 'create' })}>
                         <Plus /> Request Quote
                     </Button>

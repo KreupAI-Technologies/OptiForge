@@ -5,53 +5,9 @@ import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { exportToCsv } from '@/lib/export';
 import { procurementVendorScorecardService } from '@/services/procurement-vendor-scorecard.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
-import {
-  Building2,
-  TrendingUp,
-  TrendingDown,
-  Star,
-  Award,
-  AlertTriangle,
-  CheckCircle,
-  XCircle,
-  DollarSign,
-  Package,
-  FileText,
-  Users,
-  Calendar,
-  BarChart3,
-  Activity,
-  Filter,
-  Download,
-  Upload,
-  Plus,
-  Search,
-  Eye,
-  Edit,
-  Trash2,
-  MoreVertical,
-  RefreshCw,
-  Target,
-  Zap,
-  Shield,
-  AlertCircle,
-  ThumbsUp,
-  ThumbsDown,
-  TrendingDown as Down,
-  ArrowUpRight,
-  ArrowDownRight,
-  Percent,
-  Timer,
-  ShoppingCart,
-  Truck,
-  FileCheck,
-  XOctagon,
-  MinusCircle,
-  CheckSquare,
-} from 'lucide-react';
+import { Building2, Star, AlertTriangle, DollarSign, Package, Users, BarChart3, Activity, Plus, Search, Eye, Edit, Target, AlertCircle, ThumbsUp, ThumbsDown, ShoppingCart, FileCheck, CheckSquare } from 'lucide-react';
 
 // TypeScript Interfaces
 interface VendorPerformance {
@@ -341,13 +297,6 @@ const VendorManagementDashboard = () => {
               <p className="text-sm text-gray-600 mt-1">Comprehensive vendor analytics and performance tracking</p>
             </div>
             <div className="flex items-center gap-3">
-              <Button
-                variant="outline"
-                onClick={() => exportToCsv('vendor-management', filteredVendors as unknown as Record<string, unknown>[])}
-              >
-                <Download />
-                Export
-              </Button>
               <Button
                 onClick={() => router.push('/procurement/vendors/add')}
               >

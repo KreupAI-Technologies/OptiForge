@@ -12,10 +12,9 @@ import {
   CheckCircle,
   BarChart3,
   Package,
-  Users,
   Settings,
   Calendar,
-  FileText
+  FileText,
 } from 'lucide-react'
 
 interface VarianceData {

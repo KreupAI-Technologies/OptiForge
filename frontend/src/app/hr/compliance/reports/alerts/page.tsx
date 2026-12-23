@@ -87,7 +87,7 @@ export default function Page() {
         {alerts.map((a) => {
           const t = tone(a.severity);
           return (
-            <div key={a.id} className={`p-3 rounded-lg border-l-4 ${t.box}`}>
+            <div key={a.id} className={`p-3 rounded-lg border ${t.box}`}>
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">

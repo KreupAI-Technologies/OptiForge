@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Building2, ChevronDown, ChevronRight, Users, DollarSign, Package, MapPin, Phone, Mail, Globe, Plus, Edit, Trash2, Eye, Network, ArrowRight } from 'lucide-react';
+import { Building2, ChevronDown, ChevronRight, Users, DollarSign, Package, MapPin, Phone, Mail, Globe, Edit, Eye, Network } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
 interface CustomerNode {

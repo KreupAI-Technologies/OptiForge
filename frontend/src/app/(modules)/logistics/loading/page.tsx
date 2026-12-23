@@ -4,19 +4,17 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
 import {
-    Package,
-    CheckCircle,
-    User,
-    Calendar,
-    ArrowLeft,
-    FileText,
-    Truck,
-    Search,
-    FolderKanban,
-    Building2,
-    Loader2,
+  Package,
+  CheckCircle,
+  User,
+  Calendar,
+  FileText,
+  Truck,
+  Search,
+  FolderKanban,
+  Building2,
+  Loader2,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';

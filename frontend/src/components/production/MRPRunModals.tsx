@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react'
-import { X, Play, Settings, CheckCircle, AlertTriangle, Clock } from 'lucide-react';
+import { X, Play, CheckCircle, AlertTriangle } from 'lucide-react';
 
 // Run MRP Modal
 interface RunMRPModalProps {

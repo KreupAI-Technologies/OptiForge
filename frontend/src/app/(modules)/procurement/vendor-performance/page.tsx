@@ -45,10 +45,10 @@ import {
 } from '@/services/procurement-operations.service'
 
 const DELIVERY_COLORS: Record<string, string> = {
-  early: '#3B82F6',
-  onTime: '#10B981',
-  late1to3: '#F59E0B',
-  lateOver3: '#EF4444',
+  early: 'var(--chart-1)',
+  onTime: 'var(--chart-4)',
+  late1to3: 'var(--chart-2)',
+  lateOver3: 'var(--chart-6)',
 }
 const PERIOD_LABEL: Record<PerformancePeriod, string> = { month: 'month', quarter: 'quarter', year: 'year' }
 
@@ -301,10 +301,10 @@ export default function VendorPerformancePage() {
               <YAxis domain={[0, 100]} />
               <Tooltip />
               <Legend />
-              <Line type="monotone" dataKey="quality" stroke="#10B981" strokeWidth={2} name="Quality" connectNulls />
-              <Line type="monotone" dataKey="delivery" stroke="#3B82F6" strokeWidth={2} name="Delivery" connectNulls />
-              <Line type="monotone" dataKey="price" stroke="#8B5CF6" strokeWidth={2} name="Price" connectNulls />
-              <Line type="monotone" dataKey="service" stroke="#F59E0B" strokeWidth={2} name="Responsiveness" connectNulls />
+              <Line type="monotone" dataKey="quality" stroke="var(--chart-4)" strokeWidth={2} name="Quality" connectNulls />
+              <Line type="monotone" dataKey="delivery" stroke="var(--chart-1)" strokeWidth={2} name="Delivery" connectNulls />
+              <Line type="monotone" dataKey="price" stroke="var(--chart-3)" strokeWidth={2} name="Price" connectNulls />
+              <Line type="monotone" dataKey="service" stroke="var(--chart-2)" strokeWidth={2} name="Responsiveness" connectNulls />
             </LineChart>
           </ResponsiveContainer>
         )}
@@ -325,7 +325,7 @@ export default function VendorPerformancePage() {
                 <Tooltip />
                 <Bar dataKey="score" name="Score">
                   {(data?.categoryPerformance ?? []).map((entry) => (
-                    <Cell key={entry.category} fill={entry.score >= 80 ? '#10B981' : entry.score >= 70 ? '#F59E0B' : '#EF4444'} />
+                    <Cell key={entry.category} fill={entry.score >= 80 ? 'var(--chart-4)' : entry.score >= 70 ? 'var(--chart-2)' : 'var(--chart-6)'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -499,8 +499,8 @@ export default function VendorPerformancePage() {
               <YAxis allowDecimals={false} />
               <Tooltip />
               <Legend />
-              <Bar dataKey="passed" stackId="a" fill="#10B981" name="Passed" />
-              <Bar dataKey="failed" stackId="a" fill="#EF4444" name="Failed" />
+              <Bar dataKey="passed" stackId="a" fill="var(--chart-4)" name="Passed" />
+              <Bar dataKey="failed" stackId="a" fill="var(--chart-6)" name="Failed" />
             </BarChart>
           </ResponsiveContainer>
         )}

@@ -14,8 +14,6 @@ import {
   PieChart,
   TrendingUp,
   Settings,
-  CheckCircle2,
-  AlertCircle,
   Info,
   Search,
   ChevronDown,

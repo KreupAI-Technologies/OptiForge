@@ -9,7 +9,6 @@ import {
   Volume2,
   VolumeX,
   Smartphone,
-  Mail,
   Clock,
   AlertCircle,
   MessageSquare,
@@ -17,7 +16,6 @@ import {
   RefreshCw,
   Save,
   Moon,
-  Sun,
   CheckCircle,
 } from 'lucide-react';
 import { useNotifications, NotificationCategory, NotificationPreferences } from '@/context/NotificationContext';

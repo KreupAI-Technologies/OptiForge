@@ -11,7 +11,6 @@ import {
   Package,
   Warehouse,
   TrendingUp,
-  TrendingDown,
   AlertTriangle,
   CheckCircle,
   Clock,
@@ -22,16 +21,12 @@ import {
   Boxes,
   RefreshCw,
   MapPin,
-  ShoppingCart,
   DollarSign,
-  Activity,
   Archive,
   Eye,
   FileText,
   Settings,
   Search,
-  Filter,
-  Calendar
 } from 'lucide-react';
 
 interface StockItem {

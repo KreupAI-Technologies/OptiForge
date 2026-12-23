@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
-import { X, Plus, Search, AlertTriangle, CheckCircle, Upload, Download, Copy, Archive, Eye, Edit, Trash2, Power, PowerOff, FileText, BarChart3, TrendingUp, DollarSign, Building } from 'lucide-react';
+import { X, AlertTriangle, CheckCircle, Upload, Download, Edit, FileText } from 'lucide-react';
 
 // 1. Add Account Modal (Blue) - Create new account
 export function AddAccountModal({ isOpen, onClose, onCreate }: any) {

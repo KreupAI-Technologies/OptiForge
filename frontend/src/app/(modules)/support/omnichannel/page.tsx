@@ -13,14 +13,13 @@ import {
   TabContent,
   DrawerPanel,
   TimelineView,
-  Input,
   Textarea,
   useToast,
   ToastProvider,
-  PageToolbar
+  PageToolbar,
 } from '@/components/ui'
 import type { Channel, ConversationMessage, QueueItem, QueueStats, TimelineEvent } from '@/components/ui'
-import { Send, Paperclip, Phone, MoreVertical, User, Tag as TagIcon, X } from 'lucide-react'
+import { Send, Paperclip, Phone, User, Tag as TagIcon, X } from 'lucide-react'
 
 function OmnichannelSupportPageContent() {
   const [selectedChannel, setSelectedChannel] = useState<Channel>('all')
@@ -188,10 +187,6 @@ function OmnichannelSupportPageContent() {
         <PageToolbar
          
           subtitle="Unified inbox across all communication channels"
-          breadcrumbs={[
-            { label: 'Support', href: '/support' },
-            { label: 'Omnichannel' }
-          ]}
         />
       </div>
 

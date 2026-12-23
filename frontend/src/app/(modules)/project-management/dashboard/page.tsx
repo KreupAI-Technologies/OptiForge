@@ -9,23 +9,14 @@ import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { getProjectPerformance, ProjectPerformance } from '@/services/project-performance.service';
 import {
-  TrendingUp,
-  AlertTriangle,
-  CheckCircle,
-  DollarSign,
-  Clock,
   Users,
   Calendar,
   Package,
-  BarChart3,
   ArrowRight,
   Filter,
   RefreshCw,
-  Layout,
-  Download,
   Bell,
   Zap,
-  Activity,
   Target,
 } from 'lucide-react';
 import {
@@ -348,7 +339,7 @@ export default function ProjectDashboardPage() {
             {recentProjects.map((project) => (
               <div
                 key={project.id}
-                className="p-3 border-l-4 border-l-blue-600 group cursor-pointer hover:border-l-blue-400 rounded-lg"
+                className="p-3 border border-gray-200 group cursor-pointer hover:border-gray-200 rounded-lg"
                 onClick={() => openDetailsModal(project)}
               >
                 <div className="flex justify-between items-start mb-2">

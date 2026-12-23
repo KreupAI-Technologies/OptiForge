@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Users, TrendingUp, Calendar, Download, AlertCircle } from 'lucide-react';
+import { Users, Calendar, Download, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { HrPagesService } from '@/services/hr-pages.service';
 

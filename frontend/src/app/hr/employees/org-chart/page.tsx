@@ -6,7 +6,6 @@ import {
   ZoomIn,
   ZoomOut,
   Download,
-  Maximize2,
   ChevronDown,
   ChevronRight,
   Users,

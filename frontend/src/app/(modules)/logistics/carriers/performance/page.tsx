@@ -1,10 +1,8 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import { useMemo, useState } from 'react';
-import { ChevronRight, Download, Star } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { ChevronRight, Star } from 'lucide-react';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { LiveTabShell, StatCard, money, useLoader } from '@/components/ui/LiveTabShell';
 import { logisticsInsightsService, type CarrierScorecardRow } from '@/services/logistics-insights.service';
@@ -50,25 +48,6 @@ export default function CarrierPerformancePage() {
   const cost = rows.reduce((a, r) => a + (Number(r.score.freightCost) || 0), 0);
   const top = rows.filter((r) => r.score.measured > 0).sort((a, b) => (b.score.onTimeRate ?? 0) - (a.score.onTimeRate ?? 0))[0];
 
-  const exportRows = () =>
-    exportToCsv(
-      'carrier-performance',
-      rows.map((r) => ({
-        code: r.companyCode,
-        carrier: r.companyName,
-        status: r.status,
-        rating: r.performanceRating ?? '',
-        shipments: r.score.shipments,
-        delivered: r.score.delivered,
-        onTime: r.score.onTime,
-        late: r.score.late,
-        onTimeRate: r.score.onTimeRate ?? '',
-        failed: r.score.failed,
-        avgTransitDays: r.score.avgTransitDays ?? '',
-        freightCost: r.score.freightCost,
-        avgCostPerShipment: r.score.avgCostPerShipment,
-      })),
-    );
 
   return (
     <div className="p-3 space-y-3">
@@ -83,9 +62,6 @@ export default function CarrierPerformancePage() {
           <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             {Object.entries(PERIODS).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
           </select>
-          <Button onClick={exportRows} disabled={!rows.length}>
-            <Download /> Export
-          </Button>
         </div>
       </div>
 

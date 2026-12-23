@@ -4,23 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
-import { exportToCsv } from '@/lib/export';
 import { Kit as KitRecord } from '@/services/kitting.service';
-import { KitFormDialog, KitViewDialog, componentsToText } from '../_components/KitDialogs';
-import {
-  Package,
-  Boxes,
-  Calendar,
-  User,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  Edit2,
-  Plus,
-  CheckCircle,
-  BarChart3
-} from 'lucide-react';
+import { KitFormDialog, KitViewDialog } from '../_components/KitDialogs';
+import { Package, Boxes, Calendar, Search, Eye, Edit2, Plus, CheckCircle, BarChart3 } from 'lucide-react';
 
 interface Kit {
   id: string;
@@ -132,27 +118,6 @@ export default function KitsPage() {
           <p className="text-gray-600 mt-1">Manage kit definitions and component lists</p>
         </div>
         <div className="flex items-center space-x-3">
-          <Button
-            variant="outline"
-            onClick={() =>
-              exportToCsv(
-                'kits',
-                filteredKits.map((k) => ({
-                  kitNumber: k.kitNumber,
-                  kitName: k.kitName,
-                  category: k.category,
-                  components: componentsToText(recordOf(k.id)?.components).replace(/\n/g, ' | '),
-                  outputQuantity: k.outputQuantity,
-                  outputUOM: k.outputUOM,
-                  assemblies: k.assemblyCount,
-                  status: k.status,
-                })),
-              )
-            }
-          >
-            <Download />
-            <span>Export</span>
-          </Button>
           <Button
             onClick={() => setEditing('new')}
           >

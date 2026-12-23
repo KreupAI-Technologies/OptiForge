@@ -7,7 +7,7 @@ import { inventoryService } from '@/services/InventoryService';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Package, BarChart3, History, Layers } from 'lucide-react';
+import { ArrowLeft, Package, BarChart3, History } from 'lucide-react';
 
 /** Opens a one-label print view (item code, name, location) and prints it. */
 function printItemLabel(item: any) {

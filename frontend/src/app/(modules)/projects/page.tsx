@@ -6,15 +6,13 @@ import Link from 'next/link'
 import { projectManagementService } from '@/services/ProjectManagementService'
 import {
   Briefcase,
-  TrendingUp,
   CheckCircle,
-  Clock,
   Users,
   DollarSign,
   AlertTriangle,
   Calendar,
   ArrowUpRight,
-  Activity
+  Activity,
 } from 'lucide-react'
 
 interface ProjectStats {

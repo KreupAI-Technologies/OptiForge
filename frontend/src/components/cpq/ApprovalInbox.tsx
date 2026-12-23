@@ -4,14 +4,11 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  CheckCircle, XCircle, Clock, AlertTriangle, Search, Download, MessageSquare, ExternalLink, ArrowUpCircle,
-} from 'lucide-react';
+import { CheckCircle, XCircle, Clock, AlertTriangle, Search, MessageSquare, ExternalLink, ArrowUpCircle } from 'lucide-react';
 import {
   cpqApprovalService, CPQApprovalItem, ApprovalCategory, ApprovalItemStatus, approvalComments, approvalRecordHref,
 } from '@/services/cpq/cpq-approval.service';
 import { errorText } from '@/services/cpq/http';
-import { exportToCsv } from '@/lib/export';
 import { Notice, NoticeState, ReasonDialog, money, day } from './CpqUi';
 import { RaiseReviewDialog, RaiseReviewConfig } from './RaiseReviewDialog';
 
@@ -123,29 +120,6 @@ export function ApprovalInbox({
             {raise.buttonLabel}
           </Button>
         )}
-        <Button
-          variant="outline"
-          onClick={() =>
-            exportToCsv(
-              'cpq-approvals',
-              shown.map((i) => ({
-                reference: i.reference ?? '',
-                category: i.category,
-                title: i.title ?? '',
-                customer: i.customerName ?? '',
-                value: Number(i.value ?? 0),
-                requestedBy: i.requestedBy ?? '',
-                priority: i.priority,
-                status: i.status,
-                due: i.dueDate ?? '',
-                requested: i.createdAt,
-              })),
-            )
-          }
-          disabled={!shown.length}
-        >
-          <Download /> Export
-        </Button>
         </div>
       </div>
       {raising && raise && (

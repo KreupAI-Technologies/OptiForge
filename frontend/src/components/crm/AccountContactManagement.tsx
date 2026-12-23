@@ -3,7 +3,7 @@
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Building2, Users, User, Star, Mail, Phone, MapPin, Briefcase, Award, TrendingUp, Shield, AlertCircle } from 'lucide-react';
+import { Building2, Users, User, Star, Mail, Phone, MapPin, Award, TrendingUp, Shield, AlertCircle } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
 

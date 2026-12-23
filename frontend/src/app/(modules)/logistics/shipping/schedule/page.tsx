@@ -9,17 +9,14 @@ import {
   Package,
   MapPin,
   Search,
-  Filter,
   Plus,
   ChevronLeft,
   ChevronRight,
   MoreVertical,
   AlertCircle,
   CheckCircle2,
-  Clock3,
   ArrowUpRight,
   Building2,
-  User,
 } from 'lucide-react';
 import { rowMatches } from '@/lib/row-search';
 

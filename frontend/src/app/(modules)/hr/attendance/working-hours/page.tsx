@@ -3,16 +3,14 @@
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
-    Clock,
-    Plus,
-    Search,
-    Trash2,
-    Calendar,
-    Sun,
-    Moon,
-    Sunrise,
-    Users,
-    CheckCircle
+  Clock,
+  Plus,
+  Search,
+  Trash2,
+  Sun,
+  Moon,
+  Sunrise,
+  Users,
 } from 'lucide-react';
 import { AttendanceService } from '@/services/attendance.service';
 

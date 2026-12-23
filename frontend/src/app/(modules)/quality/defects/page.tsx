@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -20,21 +20,18 @@ import {
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import {
-    AlertTriangle,
-    CheckCircle,
-    Clock,
-    Camera,
-    User,
-    Calendar,
-    ArrowLeft,
-    Package,
-    Wrench,
-    XCircle,
-    FolderKanban,
-    Search,
-    Building2,
-    Loader2,
-    Plus,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  User,
+  Calendar,
+  ArrowLeft,
+  XCircle,
+  FolderKanban,
+  Search,
+  Building2,
+  Loader2,
+  Plus,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { defectService } from '@/services/defect.service';

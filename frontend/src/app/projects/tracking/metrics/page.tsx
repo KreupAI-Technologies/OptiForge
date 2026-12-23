@@ -1,11 +1,9 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import { useMemo, useState } from 'react';
-import { Download, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { exportToCsv } from '@/lib/export';
 import { LiveTabShell, StatCard, money, useLoader } from '@/components/ui/LiveTabShell';
 import { getProjectPerformance, ProjectHealth } from '@/services/project-performance.service';
 
@@ -103,18 +101,6 @@ export default function PerformanceMetricsPage() {
                 <option value="not-started">Not started</option>
                 <option value="closed">Closed</option>
               </select>
-              <Button
-                variant="outline"
-                type="button"
-                disabled={!rows.length}
-                onClick={() => exportToCsv('project-performance', rows.map((r) => ({
-                  code: r.projectCode, name: r.projectName, health: r.status, progress: r.progress, planned: r.plannedProgress ?? '',
-                  spi: r.spi ?? '', cpi: r.cpi ?? '', budget: r.budget, actualCost: r.actualCost, milestonesOnTime: r.milestonesOnTime ?? '',
-                  milestonesOverdue: r.milestonesOverdue, passRate: r.qualityPassRate ?? '', defects: r.defects, openIssues: r.openIssues,
-                })))}
-              >
-                <Download /> Export
-              </Button>
             </div>
 
             <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
@@ -167,7 +153,7 @@ export default function PerformanceMetricsPage() {
                       <XAxis dataKey="week" tick={{ fontSize: 11 }} />
                       <YAxis allowDecimals={false} />
                       <Tooltip />
-                      <Bar dataKey="tasksClosed" name="Tasks closed" fill="#0d9488" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="tasksClosed" name="Tasks closed" fill="var(--chart-7)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -183,8 +169,8 @@ export default function PerformanceMetricsPage() {
                       <YAxis yAxisId="count" orientation="right" allowDecimals={false} />
                       <Tooltip />
                       <Legend />
-                      <Bar yAxisId="count" dataKey="defects" name="Defects" fill="#f87171" radius={[4, 4, 0, 0]} />
-                      <Line yAxisId="rate" dataKey="passRate" name="Pass rate %" stroke="#0d9488" strokeWidth={2} connectNulls />
+                      <Bar yAxisId="count" dataKey="defects" name="Defects" fill="var(--chart-6)" radius={[4, 4, 0, 0]} />
+                      <Line yAxisId="rate" dataKey="passRate" name="Pass rate %" stroke="var(--chart-7)" strokeWidth={2} connectNulls />
                     </ComposedChart>
                   </ResponsiveContainer>
                 </div>
@@ -199,8 +185,8 @@ export default function PerformanceMetricsPage() {
                       <YAxis />
                       <Tooltip formatter={(v: any, name: any, item: any) => [v ?? '—', `${name} (${item?.payload?.projects ?? 0} projects)`]} />
                       <Legend />
-                      <Bar dataKey="avgSPI" name="Avg SPI" fill="#3b82f6" />
-                      <Bar dataKey="avgCPI" name="Avg CPI" fill="#10b981" />
+                      <Bar dataKey="avgSPI" name="Avg SPI" fill="var(--chart-1)" />
+                      <Bar dataKey="avgCPI" name="Avg CPI" fill="var(--chart-4)" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

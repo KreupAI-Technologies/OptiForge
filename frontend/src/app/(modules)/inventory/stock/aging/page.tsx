@@ -4,25 +4,11 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
-import {
-  Package,
-  AlertCircle,
-  TrendingDown,
-  Search,
-  Download,
-  RefreshCw,
-  Filter,
-  BarChart3,
-  Archive,
-  DollarSign,
-  Calendar,
-  FileText,
-} from 'lucide-react';
+import { Package, AlertCircle, TrendingDown, Search, RefreshCw, Archive, Calendar, FileText } from 'lucide-react';
 import {
   StockAgingModal,
   StockAgingData
 } from '@/components/inventory/InventoryAnalyticsModals';
-import { exportToCsv } from '@/lib/export';
 
 interface AgingItem {
   id: number;
@@ -191,10 +177,6 @@ export default function StockAgingPage() {
           <Button variant="outline" onClick={() => setReloadKey((k) => k + 1)}>
             <RefreshCw />
             <span>Refresh</span>
-          </Button>
-          <Button variant="outline" onClick={() => exportToCsv('stock-aging', filteredItems)}>
-            <Download />
-            <span>Export</span>
           </Button>
         </div>
       </div>

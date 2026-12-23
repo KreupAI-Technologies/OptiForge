@@ -203,7 +203,7 @@ export default function DealStagesPage() {
                   {index < array.length - 1 && (
                     <div className="flex items-center mx-2">
                       <div className="w-8 h-0.5 bg-gray-300"></div>
-                      <div className="w-0 h-0 border-t-4 border-b-4 border-l-4 border-transparent border-l-gray-300"></div>
+                      <div className="w-0 h-0 border-t-4 border-b-4 border border-transparent border-gray-200"></div>
                     </div>
                   )}
                 </div>

@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
-import React, { ReactNode, useState } from 'react';
-import { Filter, X, ChevronDown, ChevronUp } from 'lucide-react';
+import React, { useState } from 'react';
+import { Filter, ChevronDown, ChevronUp } from 'lucide-react';
 
 export interface FilterOption {
   label: string;

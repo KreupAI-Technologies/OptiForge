@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { GitBranch, CheckCircle, Clock, XCircle, User, ArrowRight } from 'lucide-react'
+import { GitBranch, CheckCircle, Clock, User, ArrowRight } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 
 interface WorkflowRow {

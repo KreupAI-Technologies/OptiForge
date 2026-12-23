@@ -12,8 +12,6 @@ import {
   ArrowLeft,
   Plus,
   FileText,
-  Download,
-  Upload,
   CheckCircle,
   Clock,
   AlertCircle,

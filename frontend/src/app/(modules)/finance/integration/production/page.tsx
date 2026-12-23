@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { FinanceService } from '@/services/finance.service'
-import { Factory, TrendingUp, DollarSign, Package, Users, Zap, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react'
+import { Factory, DollarSign, Package, Zap, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react'
 
 interface ProductionSync {
   id: string

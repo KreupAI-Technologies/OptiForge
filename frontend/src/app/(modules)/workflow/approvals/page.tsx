@@ -5,10 +5,29 @@ import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  Plus, Search, Eye, CheckCircle, XCircle, Clock, AlertCircle,
-  ChevronLeft, ChevronRight, Filter, User, Users, FileText,
-  TrendingUp, Calendar, DollarSign, ShoppingCart, Package,
-  Briefcase, Activity, MessageSquare, ThumbsUp, ThumbsDown, Flag, Upload
+  Search,
+  Eye,
+  CheckCircle,
+  XCircle,
+  Clock,
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  User,
+  Users,
+  FileText,
+  Calendar,
+  DollarSign,
+  ShoppingCart,
+  Package,
+  Briefcase,
+  Activity,
+  MessageSquare,
+  ThumbsUp,
+  ThumbsDown,
+  Flag,
+  Upload,
 } from 'lucide-react';
 import {
   approvalService,
@@ -825,7 +844,7 @@ export default function ApprovalsPage() {
               <div className="mt-3 pt-3 border-t border-gray-200 space-y-2">
                 {/* Previous Rejection Alert */}
                 {(approval.history ?? []).some(h => h.action === 'rejected') && approval.status === 'pending' && (
-                  <div className="bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r-lg">
+                  <div className="bg-amber-50 border border-amber-200 p-3 rounded-lg">
                     <div className="flex items-start space-x-3">
                       <AlertCircle className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
                       <div>

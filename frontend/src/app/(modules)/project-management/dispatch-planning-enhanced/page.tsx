@@ -4,20 +4,17 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import {
- Truck,
- Package,
- MapPin,
- Calendar,
- Users,
- CheckCircle,
- ArrowLeft,
- Building2,
- FileText,
- Clock,
- AlertCircle,
- Plus,
- Trash2,
- Route
+  Truck,
+  Package,
+  MapPin,
+  CheckCircle,
+  ArrowLeft,
+  Building2,
+  FileText,
+  AlertCircle,
+  Plus,
+  Trash2,
+  Route,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';

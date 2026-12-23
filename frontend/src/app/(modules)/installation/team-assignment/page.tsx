@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
-import { ArrowLeft, ArrowRight, UserPlus, CheckCircle2, Search, Loader2, FolderKanban, Building2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, UserPlus, Search, Loader2, FolderKanban, Building2 } from 'lucide-react';
 
 interface ProjectInfo {
     id: string;

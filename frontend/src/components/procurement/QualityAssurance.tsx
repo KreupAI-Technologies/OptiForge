@@ -4,17 +4,40 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
-  ClipboardCheck, Package, AlertTriangle, CheckCircle,
-  XCircle, Clock, TrendingUp, Shield, FileText, Camera,
-  Settings, Download, Upload, Calendar, Filter, Search,
-  BarChart3, PieChart, Activity, Users, Zap, AlertCircle,
-  Target, Award, Gauge, ChevronRight, Eye, Edit3
+  ClipboardCheck,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  Clock,
+  TrendingUp,
+  Shield,
+  FileText,
+  Download,
+  Calendar,
+  Search,
+  AlertCircle,
+  Target,
+  Award,
+  Gauge,
+  Eye,
+  Edit3,
 } from 'lucide-react';
 import {
-  LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie,
-  Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
-  AreaChart, Area, ScatterChart, Scatter, Treemap, Sankey
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  PieChart as RePieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  AreaChart,
+  Area,
 } from 'recharts';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import {
@@ -726,8 +749,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Line type="monotone" dataKey="passRate" stroke="#10B981" name="Pass Rate %" strokeWidth={2} />
-              <Line type="monotone" dataKey="defectRate" stroke="#EF4444" name="Defect Rate %" strokeWidth={2} />
+              <Line type="monotone" dataKey="passRate" stroke="var(--chart-4)" name="Pass Rate %" strokeWidth={2} />
+              <Line type="monotone" dataKey="defectRate" stroke="var(--chart-6)" name="Defect Rate %" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -744,7 +767,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                 labelLine={false}
                 label={({ name, value }) => `${name}: ${value}%`}
                 outerRadius={100}
-                fill="#8884d8"
+                fill="var(--chart-3)"
                 dataKey="value"
               >
                 {defectCategories.map((entry, index) => (
@@ -961,7 +984,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               <XAxis dataKey="month" />
               <YAxis />
               <Tooltip />
-              <Area type="monotone" dataKey="inspections" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.3} />
+              <Area type="monotone" dataKey="inspections" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.3} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -977,7 +1000,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               <XAxis dataKey="priority" />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="count" fill="#8B5CF6" />
+              <Bar dataKey="count" fill="var(--chart-3)" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -1244,8 +1267,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Line type="monotone" dataKey="major" stroke="#EF4444" name="Major / critical NCR" strokeWidth={2} />
-              <Line type="monotone" dataKey="minor" stroke="#F59E0B" name="Minor NCR" strokeWidth={2} />
+              <Line type="monotone" dataKey="major" stroke="var(--chart-6)" name="Major / critical NCR" strokeWidth={2} />
+              <Line type="monotone" dataKey="minor" stroke="var(--chart-2)" name="Minor NCR" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
         </div>

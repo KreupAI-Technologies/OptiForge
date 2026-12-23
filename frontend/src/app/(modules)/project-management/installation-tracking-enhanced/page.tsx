@@ -4,23 +4,17 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import {
-    Wrench,
-    Users,
-    Calendar,
-    MapPin,
-    CheckCircle,
-    ArrowLeft,
-    Building2,
-    FileText,
-    Clock,
-    AlertCircle,
-    Plus,
-    Trash2,
-    Camera,
-    ClipboardCheck,
-    Package,
-    Shield,
-    CheckSquare
+  Wrench,
+  Users,
+  Calendar,
+  CheckCircle,
+  ArrowLeft,
+  AlertCircle,
+  Plus,
+  Trash2,
+  ClipboardCheck,
+  Package,
+  Shield,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';

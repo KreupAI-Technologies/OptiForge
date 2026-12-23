@@ -26,7 +26,6 @@ import {
   RefreshCw,
   Ban,
   Receipt,
-  Activity,
   Bell,
   Check,
   X,

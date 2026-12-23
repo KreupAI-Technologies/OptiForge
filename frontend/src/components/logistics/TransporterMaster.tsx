@@ -4,9 +4,15 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
-  Truck, Plus, Search, Edit2, Trash2, CheckCircle2,
-  XCircle, MapPin, Phone, Mail, Star, DollarSign,
-  Award, FileText, Calendar, TrendingUp
+  Truck,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  CheckCircle2,
+  XCircle,
+  Phone,
+  Star,
 } from 'lucide-react';
 import { logisticsService } from '@/services/logistics.service';
 import { RecordFormDialog, type FieldDef, type FormValues } from './RecordDialogs';

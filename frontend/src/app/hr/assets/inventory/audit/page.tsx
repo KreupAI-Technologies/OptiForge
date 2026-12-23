@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { ClipboardCheck, Calendar, CheckCircle, AlertCircle, XCircle, Package, User } from 'lucide-react';
+import { ClipboardCheck, Calendar, CheckCircle, AlertCircle, XCircle, User } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 interface AuditRecord {

@@ -1,11 +1,9 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useLoader } from '@/components/ui/LiveTabShell';
-import { exportToCsv } from '@/lib/export';
 import { FinancialReportsService } from '@/services/financial-reports.service';
 import { Figure, StatementFrame } from '@/components/finance/statements/StatementParts';
 import { formatAmount, formatPercent } from '@/components/finance/statements/statement-periods';
@@ -36,21 +34,6 @@ export default function ExpenseAnalysisReport() {
               ))}
             </select>
           </label>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!t?.lines.length}
-            onClick={() =>
-              t &&
-              exportToCsv(
-                `expense-analysis-${t.periodEnd}`,
-                (t.lines ?? []).map((l) => ({ Code: l.accountCode, Account: l.accountName, ...Object.fromEntries((t.months ?? []).map((m, i) => [m, l.values[i]])), Total: l.total })),
-              )
-            }
-            className="ml-auto"
-          >
-            Export CSV
-          </Button>
         </>
       }
     >

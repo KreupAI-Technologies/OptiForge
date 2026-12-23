@@ -9,12 +9,10 @@ import {
   CheckCircle,
   Clock,
   AlertCircle,
-  Calendar,
   FileCheck,
   Shield,
-  ArrowUpRight,
   BarChart3,
-  TrendingUp
+  TrendingUp,
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { FinanceService } from '@/services/finance.service'

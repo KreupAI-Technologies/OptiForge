@@ -11,21 +11,18 @@ import {
   Phone,
   User,
   Calendar,
-  Globe,
   Clock,
   MessageSquare,
   FileText,
   PhoneCall,
   Video,
   Activity,
-  ArrowRight,
   MapPin,
   UserCheck,
   Tag,
   Linkedin,
   Twitter,
   Facebook,
-  MoreVertical,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { useRecordActivity, useLinkedActivities, openMailTo, openTel } from '@/components/crm/use-record-activity';

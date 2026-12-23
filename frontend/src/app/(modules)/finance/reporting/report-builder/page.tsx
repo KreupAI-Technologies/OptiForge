@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { FileText, Plus, Download, Eye, Edit, Trash2, Copy, Layout, Filter, BarChart3, PieChart, TrendingUp } from 'lucide-react'
+import { FileText, Plus, Download, Eye, Edit, Trash2, Copy, Layout, BarChart3, PieChart, TrendingUp } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 
 interface ReportTemplate {

@@ -11,7 +11,6 @@ import { byType, deadlines, lifecycle, valueTrend } from './contract-insights'
 import { useRouter } from 'next/navigation'
 import {
   FileText,
-  Calendar,
   DollarSign,
   AlertTriangle,
   Clock,
@@ -19,53 +18,21 @@ import {
   XCircle,
   TrendingUp,
   Shield,
-  Users,
   Building2,
   RefreshCw,
   Download,
-  Upload,
   Search,
   Filter,
   Plus,
   Edit,
   Eye,
   Bell,
-  Timer,
-  Award,
-  Briefcase,
-  Tag,
-  Activity,
-  BarChart3,
-  PieChart,
-  ArrowUpRight,
-  ArrowDownRight,
-  ChevronRight,
-  Mail,
-  Phone,
-  MapPin,
-  Paperclip,
-  MessageSquare,
-  Settings,
-  MoreVertical,
   AlertCircle,
   CheckSquare,
-  XSquare,
-  Copy,
-  Archive,
   Trash2,
-  Star,
-  GitBranch,
-  Key,
-  Lock,
-  Unlock,
   FileEdit,
-  Zap,
-  Target
 } from 'lucide-react'
 import {
-  LineChart,
-  Line,
-  AreaChart,
   Area,
   BarChart,
   Bar,
@@ -81,7 +48,6 @@ import {
   RadialBarChart,
   RadialBar,
   ComposedChart,
-  Scatter
 } from 'recharts'
 
 interface Contract {
@@ -351,7 +317,7 @@ export default function ContractManagement() {
   })
   const sum = insights?.summary
 
-  const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
+  const COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)']
 
   return (
     <div className="p-3 space-y-2 bg-gray-50 min-h-screen">
@@ -450,16 +416,16 @@ export default function ContractManagement() {
                 <ResponsiveContainer width="100%" height={300}>
                   <ComposedChart data={contractValueTrend}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="month" stroke="#6B7280" />
-                    <YAxis stroke="#6B7280" tickFormatter={(value) => money(Number(value))} width={90} />
+                    <XAxis dataKey="month" stroke="var(--chart-5)" />
+                    <YAxis stroke="var(--chart-5)" tickFormatter={(value) => money(Number(value))} width={90} />
                     <Tooltip
                       formatter={(value: number) => money(value)}
                       contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }}
                     />
                     <Legend />
-                    <Area type="monotone" dataKey="active" fill="#DBEAFE" stroke="#3B82F6" name="Active Value" />
-                    <Bar dataKey="new" fill="#10B981" name="New Contracts" />
-                    <Bar dataKey="expired" fill="#EF4444" name="Expired" />
+                    <Area type="monotone" dataKey="active" fill="#DBEAFE" stroke="var(--chart-1)" name="Active Value" />
+                    <Bar dataKey="new" fill="var(--chart-4)" name="New Contracts" />
+                    <Bar dataKey="expired" fill="var(--chart-6)" name="Expired" />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
@@ -477,7 +443,7 @@ export default function ContractManagement() {
                         labelLine={false}
                         label={({ type, percent }) => `${ type }: ${ (percent * 100).toFixed(0) }% `}
                         outerRadius={100}
-                        fill="#8884d8"
+                        fill="var(--chart-3)"
                         dataKey="count"
                       >
                         {contractsByType.map((entry, index) => (
@@ -943,10 +909,10 @@ export default function ContractManagement() {
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart data={insights.valueByDepartment}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                        <XAxis dataKey="department" stroke="#6B7280" />
-                        <YAxis stroke="#6B7280" tickFormatter={(v) => money(Number(v))} width={90} />
+                        <XAxis dataKey="department" stroke="var(--chart-5)" />
+                        <YAxis stroke="var(--chart-5)" tickFormatter={(v) => money(Number(v))} width={90} />
                         <Tooltip formatter={(v: number) => money(v)} />
-                        <Bar dataKey="value" fill="#3B82F6" />
+                        <Bar dataKey="value" fill="var(--chart-1)" />
                       </BarChart>
                     </ResponsiveContainer>
                   )}

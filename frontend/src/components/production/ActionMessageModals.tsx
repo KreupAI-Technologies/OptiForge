@@ -14,7 +14,6 @@ import {
   TrendingUp,
   AlertCircle,
   Zap,
-  Settings,
   MessageSquare,
   ShoppingCart,
 } from 'lucide-react';

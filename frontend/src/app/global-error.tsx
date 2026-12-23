@@ -2,7 +2,6 @@
 
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { Zap, Home, RefreshCw, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
 
 export default function GlobalError({

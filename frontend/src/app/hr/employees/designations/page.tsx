@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect } from 'react';
-import { Briefcase, Plus, Search, Filter, TrendingUp, Users, Award, DollarSign, BarChart3 } from 'lucide-react';
+import { Briefcase, Plus, Search, Filter, Users, Award, DollarSign } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { AddDesignationModal } from '@/components/hr/AddDesignationModal';

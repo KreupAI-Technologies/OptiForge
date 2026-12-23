@@ -16,9 +16,7 @@ import {
   Calendar,
   FileText,
   Eye,
-  Edit,
   X as XIcon,
-  MessageSquare
 } from 'lucide-react';
 
 interface MaintenanceRequest {

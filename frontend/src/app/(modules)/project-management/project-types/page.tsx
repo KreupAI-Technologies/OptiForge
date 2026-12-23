@@ -5,20 +5,18 @@ import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { EmptyState } from '@/components/ui/EmptyState';
 import {
- FolderKanban,
- Plus,
- Edit,
- Trash2,
- Settings,
- ChevronRight,
- DollarSign,
- Clock,
- Users,
- FileText,
- CheckCircle,
- Tag,
- Copy,
- Eye,
+  FolderKanban,
+  Plus,
+  Edit,
+  Trash2,
+  Settings,
+  ChevronRight,
+  DollarSign,
+  Clock,
+  FileText,
+  Tag,
+  Copy,
+  Eye,
 } from 'lucide-react';
 import {
  CreateProjectTypeModal,

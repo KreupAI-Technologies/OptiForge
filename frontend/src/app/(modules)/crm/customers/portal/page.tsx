@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import crmService from '@/services/crm.service';
 import { useFormDraft } from '@/lib/form-draft';
-import { Globe, Users, Lock, Key, Settings, CheckCircle, XCircle, Clock, Activity, Download, Upload, Eye, Edit, Trash2, Plus, FileText, Package, DollarSign, BarChart3, AlertCircle, Shield, Monitor } from 'lucide-react';
+import { Globe, Users, Key, Settings, CheckCircle, XCircle, Clock, Activity, Download, Eye, Edit, Trash2, FileText, Package, DollarSign, BarChart3, AlertCircle, Shield, Monitor } from 'lucide-react';
 
 interface PortalUser {
   id: string;

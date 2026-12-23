@@ -3,9 +3,8 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Filter, Download, Users, Sun, Moon, Sunrise, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Filter, Sun, Moon, Sunrise, Clock } from 'lucide-react';
 import { HrShiftsService } from '@/services/hr-shifts.service';
-import { exportToCsv } from '@/lib/export';
 
 interface RosterEntry {
     employeeId: string;
@@ -94,15 +93,6 @@ export default function ShiftRosterPage() {
 
     const weekDates = getWeekDates();
 
-    const handleExport = () => {
-        if (!filteredRoster.length) { alert('Nothing to export'); return; }
-        exportToCsv('shift-roster', filteredRoster.map(entry => ({
-            employeeId: entry.employeeId,
-            employeeName: entry.employeeName,
-            department: entry.department,
-            ...weekDays.reduce((acc, day) => ({ ...acc, [day]: entry.shifts[day] ?? '' }), {} as Record<string, string>),
-        })));
-    };
 
     const shiftCounts = {
         day: filteredRoster.reduce((sum, r) => sum + Object.values(r.shifts).filter(s => s === 'DAY').length, 0),
@@ -140,10 +130,6 @@ export default function ShiftRosterPage() {
                             onClick={() => navigateWeek(1)}
                         >
                             <ChevronRight />
-                        </Button>
-                        <Button variant="outline" onClick={handleExport} className="ml-2">
-                            <Download />
-                            Export
                         </Button>
                     </div>
                 </div>

@@ -38,7 +38,7 @@ const RENEWAL_COLORS: Record<string, { bar: string; bg: string }> = {
   Renewed: { bar: 'bg-green-500', bg: 'bg-green-50' },
   'Not Renewed': { bar: 'bg-red-500', bg: 'bg-red-50' },
 };
-const TYPE_HEX = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#06B6D4'];
+const TYPE_HEX = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-7)'];
 const TYPE_BG = ['bg-blue-500', 'bg-green-500', 'bg-yellow-500', 'bg-red-500', 'bg-violet-500', 'bg-cyan-500'];
 
 const formatCurrency = (amount: number) =>

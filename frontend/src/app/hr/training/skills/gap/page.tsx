@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Target, Users, ArrowRight, Filter, AlertTriangle, AlertCircle, Lightbulb } from 'lucide-react';
+import { Users, ArrowRight, AlertCircle, Lightbulb } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { TrainingDevelopmentService, TrainingSchedule } from '@/services/training-development.service';
 import { HrTrainingService } from '@/services/hr-training.service';
@@ -209,10 +209,10 @@ export default function GapAnalysisPage() {
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="80%" data={gapData}>
                 <PolarGrid stroke="#e5e7eb" />
-                <PolarAngleAxis dataKey="subject" tick={{ fill: '#6b7280', fontSize: 12 }} />
-                <PolarRadiusAxis angle={30} domain={[0, 5]} tick={{ fill: '#9ca3af', fontSize: 10 }} />
-                <Radar name="Target Level" dataKey="A" stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.2} />
-                <Radar name="Actual Level" dataKey="B" stroke="#ef4444" fill="#ef4444" fillOpacity={0.2} />
+                <PolarAngleAxis dataKey="subject" tick={{ fill: 'var(--chart-5)', fontSize: 12 }} />
+                <PolarRadiusAxis angle={30} domain={[0, 5]} tick={{ fill: 'var(--chart-5)', fontSize: 10 }} />
+                <Radar name="Target Level" dataKey="A" stroke="var(--chart-3)" fill="var(--chart-3)" fillOpacity={0.2} />
+                <Radar name="Actual Level" dataKey="B" stroke="var(--chart-6)" fill="var(--chart-6)" fillOpacity={0.2} />
                 <Legend />
                 <Tooltip
                   contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #e5e7eb' }}

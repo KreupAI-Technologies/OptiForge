@@ -29,7 +29,7 @@ export function traceMarkers(trace: Trace): GeoMarker[] {
     m.push({
       id: 'c',
       kind: 'current',
-      color: '#7c3aed',
+      color: 'var(--chart-3)',
       latitude: trace.lastPosition.latitude,
       longitude: trace.lastPosition.longitude,
       label: trace.vehicle || 'Vehicle',

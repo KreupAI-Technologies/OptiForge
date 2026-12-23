@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Download, Plus, RefreshCw, Search } from 'lucide-react';
+import { Plus, RefreshCw, Search } from 'lucide-react';
 import {
   BillingStats,
   INVOICE_STATUS_LABEL,
@@ -12,7 +12,7 @@ import {
   ServiceInvoice,
   serviceBilling,
 } from '@/services/service-billing.service';
-import { downloadCsv, fmtDate, fmtMoney, humanise } from '@/services/warranty.service';
+import { fmtDate, fmtMoney, humanise } from '@/services/warranty.service';
 
 export type InvoicePreset = 'all' | 'payments';
 const TABS = [
@@ -81,18 +81,6 @@ export function InvoicesBoard({ preset = 'all' }: { preset?: InvoicePreset }) {
         <div className="flex flex-wrap gap-2">
           <Link href="/after-sales-service/billing/pending" className={buttonVariants({ variant: 'outline' })}>To bill</Link>
           <Button variant="outline" onClick={syncAll}><RefreshCw /> Refresh from Finance</Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              downloadCsv(
-                'service-invoices',
-                ['Invoice', 'Date', 'Customer', 'Type', 'Taxable', 'Tax', 'Total', 'Paid', 'Status', 'Finance invoice'],
-                rows.map((i) => [i.invoiceNumber, i.invoiceDate.slice(0, 10), i.customerName, i.invoiceType, i.taxableAmount, i.totalTax, i.grandTotal, i.amountPaid, i.status, i.financeInvoiceNumber]),
-              )
-            }
-          >
-            <Download /> Export
-          </Button>
           <Link href="/after-sales-service/billing/create" className={buttonVariants()}><Plus /> New invoice</Link>
         </div>
       </div>

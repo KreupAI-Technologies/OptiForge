@@ -11,17 +11,13 @@ import {
   ArrowLeft,
   Save,
   Send,
-  Receipt,
   Calendar,
   Plus,
-  X,
   Copy,
   Trash2,
   Eye,
-  DollarSign,
   Phone,
   Mail,
-  CheckCircle,
 } from 'lucide-react';
 
 interface LineItem {

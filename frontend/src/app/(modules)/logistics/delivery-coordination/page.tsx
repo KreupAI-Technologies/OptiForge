@@ -4,18 +4,16 @@ import { buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-    MapPin,
-    User,
-    Clock,
-    Phone,
-    Mail,
-    Calendar,
-    Truck,
-    Send,
-    CheckCircle,
-    ArrowLeft,
-    MessageSquare,
-    AlertCircle,
+  MapPin,
+  User,
+  Clock,
+  Phone,
+  Mail,
+  Calendar,
+  Truck,
+  CheckCircle,
+  ArrowLeft,
+  AlertCircle,
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 

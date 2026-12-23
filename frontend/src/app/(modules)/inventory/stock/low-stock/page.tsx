@@ -384,13 +384,6 @@ export default function LowStockPage() {
             <RefreshCw />
             <span>Refresh</span>
           </Button>
-          <Button
-            variant="outline"
-            onClick={handleExport}
-          >
-            <Download />
-            <span>Export</span>
-          </Button>
         </div>
       </div>
 

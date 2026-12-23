@@ -12,10 +12,8 @@ import {
   Plus,
   Trash2,
   Copy,
-  AlertCircle,
   Calculator,
   Percent,
-  TrendingUp,
 } from 'lucide-react';
 
 interface CostItem {

@@ -8,16 +8,6 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronUp,
-  FileText,
-  Ruler,
-  Cog,
-  ShoppingCart,
-  Factory,
-  PackageCheck,
-  Truck,
-  Home,
-  Users,
-  Calendar,
   ArrowRight,
 } from 'lucide-react';
 
@@ -232,7 +222,7 @@ export function PhaseProgressVisualization({
                 const PhaseIcon = phase.icon;
 
                 return (
-                  <div key={phase.id} className={`rounded-lg border-l-4 ${colors.border} ${colors.light} dark:bg-gray-700/50 p-3`}>
+                  <div key={phase.id} className={`rounded-lg border ${colors.border} ${colors.light} dark:bg-gray-700/50 p-3`}>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-3">
                         <div className="flex-shrink-0 text-gray-400">
@@ -387,7 +377,7 @@ export function PhaseProgressVisualization({
                 onClick={() => togglePhase(phase.id)}
                 className={`w-full flex items-center gap-2 p-3 rounded-lg border ${
                   isExpanded
-                    ? `${colors.light} ${colors.border} border-l-4`
+                    ? `${colors.light} ${colors.border} border`
                     : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
               >

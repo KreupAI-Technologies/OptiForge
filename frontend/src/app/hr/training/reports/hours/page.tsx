@@ -5,11 +5,9 @@ import { exportToCsv } from '@/lib/export';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { trainingHoursReport, type EnrollmentRow, type TrainingRange } from '@/components/hr/training-hours';
-import { Search, Filter, Download, Calendar, BarChart as BarChartIcon, AlertCircle } from 'lucide-react';
+import { Download, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import {
-  BarChart,
-  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -20,10 +18,10 @@ import {
   Area,
   PieChart,
   Pie,
-  Cell
+  Cell,
 } from 'recharts';
 
-const MODE_COLORS = ['#8b5cf6', '#ec4899', '#f59e0b', '#3b82f6', '#10b981', '#6b7280'];
+const MODE_COLORS = ['var(--chart-3)', 'var(--chart-6)', 'var(--chart-2)', 'var(--chart-1)', 'var(--chart-4)', 'var(--chart-5)'];
 
 export default function TrainingHoursPage() {
   const [timeRange, setTimeRange] = useState<TrainingRange>('Last 6 Months');
@@ -137,23 +135,23 @@ export default function TrainingHoursPage() {
               <AreaChart data={report.months} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorTech" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8} />
-                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--chart-3)" stopOpacity={0.8} />
+                    <stop offset="95%" stopColor="var(--chart-3)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="colorSoft" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#ec4899" stopOpacity={0.8} />
-                    <stop offset="95%" stopColor="#ec4899" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--chart-6)" stopOpacity={0.8} />
+                    <stop offset="95%" stopColor="var(--chart-6)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
                 <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }} />
                 <Legend verticalAlign="top" height={36} />
-                <Area type="monotone" dataKey="technical" stackId="1" stroke="#8b5cf6" fill="url(#colorTech)" name="Technical Skills" />
-                <Area type="monotone" dataKey="softSkills" stackId="1" stroke="#ec4899" fill="url(#colorSoft)" name="Soft Skills" />
-                <Area type="monotone" dataKey="compliance" stackId="1" stroke="#f59e0b" fill="#f59e0b" name="Compliance" />
-                <Area type="monotone" dataKey="other" stackId="1" stroke="#9ca3af" fill="#d1d5db" name="Other" />
+                <Area type="monotone" dataKey="technical" stackId="1" stroke="var(--chart-3)" fill="url(#colorTech)" name="Technical Skills" />
+                <Area type="monotone" dataKey="softSkills" stackId="1" stroke="var(--chart-6)" fill="url(#colorSoft)" name="Soft Skills" />
+                <Area type="monotone" dataKey="compliance" stackId="1" stroke="var(--chart-2)" fill="var(--chart-2)" name="Compliance" />
+                <Area type="monotone" dataKey="other" stackId="1" stroke="var(--chart-5)" fill="#d1d5db" name="Other" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

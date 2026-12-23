@@ -5,28 +5,8 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import {
-  ArrowLeft,
-  Users,
-  TrendingUp,
-  DollarSign,
-  Calendar,
-  Target,
-  Filter,
-  Download,
-  Mail,
-  Phone,
-  Building2,
-  MapPin,
-  Edit,
-  RefreshCw,
-  Search,
-  Eye,
-  BarChart3,
-  PieChart,
-} from 'lucide-react';
+import { ArrowLeft, Users, TrendingUp, DollarSign, Target, Mail, Phone, Building2, MapPin, Edit, RefreshCw, Search, Eye } from 'lucide-react';
 import { useToast } from '@/components/ui';
-import { exportToCsv } from '@/lib/export';
 import { crmService } from '@/services/crm.service';
 import { compact, criterionLabel, growthText } from '@/components/crm/segment-format';
 
@@ -150,14 +130,6 @@ export default function SegmentDetailPage() {
 
   const handleRefreshData = () => setReload((n) => n + 1);
 
-  const handleExportCustomers = () => {
-    exportToCsv('segment-customers', filteredCustomers as unknown as Record<string, unknown>[]);
-    addToast({
-      title: 'Export Started',
-      message: `Exporting ${filteredCustomers.length} customers to CSV`,
-      variant: 'success'
-    });
-  };
 
   /** Starts a draft CRM campaign aimed at this segment and opens it for editing. */
   const handleSendCampaign = async () => {
@@ -314,13 +286,6 @@ export default function SegmentDetailPage() {
               >
                 <Mail />
                 <span>{creatingCampaign ? 'Creating…' : 'Create Campaign'}</span>
-              </Button>
-              <Button
-                variant="outline"
-                onClick={handleExportCustomers}
-              >
-                <Download />
-                <span>Export</span>
               </Button>
             </div>
           </div>

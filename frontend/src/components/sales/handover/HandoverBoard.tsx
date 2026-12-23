@@ -4,8 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Download, Plus, RefreshCw, Search } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { ArrowLeft, Plus, RefreshCw, Search } from 'lucide-react';
 import {
   HANDOVER_STATUS_LABEL,
   Handover,
@@ -122,24 +121,6 @@ export default function HandoverBoard({
     }
   };
 
-  const exportRows = () =>
-    exportToCsv(
-      `sales-handovers-${new Date().toISOString().slice(0, 10)}`,
-      visible.map((h) => ({
-        handover: h.handoverNumber,
-        order: h.orderNumber ?? '',
-        project: h.projectName,
-        projectNumber: h.projectNumber ?? '',
-        customer: h.customer ?? '',
-        salesPerson: h.salesPerson ?? '',
-        projectManager: h.projectManager ?? '',
-        status: HANDOVER_STATUS_LABEL[h.status] ?? h.status,
-        documents: `${h.documentsAttached}/${h.requiredDocuments}`,
-        submitted: day(h.submittedAt),
-        accepted: day(h.approvedAt),
-        value: Number(h.contractValue) || '',
-      })),
-    );
 
   const btn = 'px-2.5 py-1 text-xs rounded-lg disabled:opacity-50 whitespace-nowrap';
 
@@ -158,9 +139,6 @@ export default function HandoverBoard({
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={load}>
             <RefreshCw /> Refresh
-          </Button>
-          <Button variant="outline" onClick={exportRows} disabled={!visible.length}>
-            <Download /> Export
           </Button>
           <Button onClick={() => setDialog({ kind: 'new' })}>
             <Plus /> New handover

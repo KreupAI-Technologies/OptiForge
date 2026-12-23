@@ -18,8 +18,6 @@ import {
   Calendar,
   Download,
   Eye,
-  Settings,
-  Filter,
   Search,
 } from 'lucide-react';
 

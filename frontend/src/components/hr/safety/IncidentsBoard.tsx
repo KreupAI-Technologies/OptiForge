@@ -3,8 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle, Download, Plus, RefreshCw, Search, X } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { AlertTriangle, CheckCircle, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
 import {
   apiError,
@@ -139,24 +138,6 @@ export default function IncidentsBoard({
     };
   }, [rows]);
 
-  const handleExport = () =>
-    exportToCsv(
-      'safety-incidents',
-      shown.map((r) => ({
-        number: r.incidentNumber,
-        date: r.incidentDate,
-        type: r.type,
-        severity: r.severity,
-        location: r.location,
-        department: r.department ?? '',
-        description: r.description,
-        status: r.status,
-        investigator: r.investigator ?? '',
-        rootCause: r.rootCause ?? '',
-        daysLost: r.daysLost ?? 0,
-        openActions: (r.correctiveActions ?? []).filter((a) => !a.done).length,
-      })),
-    );
 
   const available: IncidentStatus[] = statuses ?? ['reported', 'investigating', 'action-pending', 'closed'];
   const btn = 'px-2 py-1 text-xs rounded border disabled:opacity-50';
@@ -173,9 +154,6 @@ export default function IncidentsBoard({
         <div className="flex gap-2">
           <Button variant="outline" onClick={load}>
             <RefreshCw /> Refresh
-          </Button>
-          <Button variant="outline" onClick={handleExport}>
-            <Download /> Export
           </Button>
           <Button variant="destructive" onClick={() => setDialog({ kind: 'report' })}>
             <Plus /> {type === 'near-miss' ? 'Report near miss' : 'Report incident'}

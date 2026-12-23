@@ -41,10 +41,10 @@ const RATE_BADGE = {
 }
 
 const COLORS = {
-    onTime: '#10b981',
-    approaching: '#f59e0b',
-    breached: '#ef4444',
-    primary: '#3b82f6',
+    onTime: 'var(--chart-4)',
+    approaching: 'var(--chart-2)',
+    breached: 'var(--chart-6)',
+    primary: 'var(--chart-1)',
 }
 
 export default function SLAAnalyticsPage() {
@@ -226,7 +226,7 @@ export default function SLAAnalyticsPage() {
                                 labelLine={false}
                                 label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
                                 outerRadius={100}
-                                fill="#8884d8"
+                                fill="var(--chart-3)"
                                 dataKey="value"
                             >
                                 {pieData.map((entry, index) => (
@@ -249,7 +249,7 @@ export default function SLAAnalyticsPage() {
                             <YAxis domain={[0, 100]} unit="%" />
                             <Tooltip />
                             <Legend />
-                            <Line connectNulls type="linear" dataKey="complianceRate" stroke="#3b82f6" strokeWidth={2} name="Compliance %" />
+                            <Line connectNulls type="linear" dataKey="complianceRate" stroke="var(--chart-1)" strokeWidth={2} name="Compliance %" />
                         </LineChart>
                     </ResponsiveContainer>
                 </div>

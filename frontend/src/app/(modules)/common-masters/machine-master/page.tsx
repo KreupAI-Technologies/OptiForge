@@ -5,7 +5,6 @@ import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, Download, Filter, X, Activity, AlertCircle, TrendingUp, CheckCircle, XCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Machine } from '@/data/common-masters/machines';
 import { manufacturingMastersService, Machine as BackendMachine } from '@/services/manufacturing-masters.service';
 import { exportToCsv } from '@/lib/export';

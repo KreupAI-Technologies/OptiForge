@@ -14,8 +14,6 @@ import {
   Search,
   Filter,
   ChevronRight,
-  RefreshCw,
-  AlertTriangle,
   CheckCircle,
   XCircle,
   Layers,
@@ -476,7 +474,7 @@ function AssetDetailPanel({
   );
 }
 
-const ZONE_COLOURS = ['#3b82f6', '#8b5cf6', '#f97316', '#22c55e', '#eab308', '#06b6d4', '#ef4444', '#6b7280'];
+const ZONE_COLOURS = ['var(--chart-1)', 'var(--chart-3)', 'var(--chart-2)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-7)', 'var(--chart-6)', 'var(--chart-5)'];
 
 /**
  * Schematic layout: one rectangle per zone the trackers report, assets

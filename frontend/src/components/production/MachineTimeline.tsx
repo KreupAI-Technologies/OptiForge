@@ -12,12 +12,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Filter,
-  Download,
   ZoomIn,
   ZoomOut,
   Play,
   Pause,
-  XCircle
+  XCircle,
 } from 'lucide-react';
 
 export interface MachineEvent {

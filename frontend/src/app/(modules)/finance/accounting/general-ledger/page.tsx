@@ -5,20 +5,8 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { FinanceService, Account } from '@/services/finance.service';
-import { exportToCsv, printCurrentView } from '@/lib/export';
-import {
-  BookOpen,
-  Calendar,
-  Download,
-  Filter,
-  Search,
-  Eye,
-  ChevronDown,
-  ChevronRight,
-  TrendingUp,
-  TrendingDown,
-  FileText
-} from 'lucide-react';
+import { printCurrentView } from '@/lib/export';
+import { BookOpen, Search, Eye, ChevronDown, ChevronRight, TrendingUp, TrendingDown, FileText } from 'lucide-react';
 import { monthRange } from '@/lib/local-day';
 
 interface LedgerEntry {
@@ -231,18 +219,6 @@ export default function GeneralLedgerPage() {
             {/* Action Bar */}
             <div className="flex items-center justify-end">
               <div className="flex gap-3">
-                <Button
-                  onClick={() =>
-                    exportToCsv(
-                      `general-ledger-${ledgerData.accountCode || 'account'}`,
-                      filteredEntries as unknown as Record<string, unknown>[],
-                    )
-                  }
-                  disabled={filteredEntries.length === 0}
-                >
-                  <Download />
-                  Export
-                </Button>
                 <Button
                   variant="outline"
                   onClick={() => printCurrentView()}

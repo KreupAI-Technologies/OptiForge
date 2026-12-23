@@ -5,17 +5,14 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Activity,
   TrendingUp,
   Clock,
   Download,
   Filter,
   Target,
-  Award,
   Calendar,
   DollarSign,
   CheckCircle,
-  Percent,
   BarChart3,
 } from 'lucide-react';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow'

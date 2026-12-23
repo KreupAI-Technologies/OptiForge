@@ -7,14 +7,10 @@ import { exportDashboardCsv, KpiRow } from '@/components/cpq/CpqUi'
 import {
   Clock,
   TrendingUp,
-  TrendingDown,
   AlertTriangle,
-  CheckCircle,
   Zap,
   Target,
   Download,
-  ArrowUpRight,
-  ArrowDownRight
 } from 'lucide-react'
 import { cpqAnalyticsLiveService, type SalesCycleDashboardLive } from '@/services/cpq/cpq-analytics-live.service'
 import {
@@ -22,10 +18,6 @@ import {
   Line,
   BarChart,
   Bar,
-  AreaChart,
-  Area,
-  FunnelChart,
-  Funnel,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -33,13 +25,13 @@ import {
   Legend,
   ResponsiveContainer,
   Cell,
-  LabelList
+  LabelList,
 } from 'recharts'
 import { useRouter } from 'next/navigation'
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow'
 
 // Fixed colour palette for the conversion funnel bars (config, not data).
-const FUNNEL_COLORS = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444']
+const FUNNEL_COLORS = ['var(--chart-1)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)']
 const CYCLE_TARGET_DAYS = 25
 
 interface CycleTrendRow { month: string; avgDays: number; targetDays: number; deals: number }
@@ -194,8 +186,8 @@ export default function CPQAnalyticsSalesCyclePage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Line type="monotone" dataKey="targetDays" stroke="#10b981" strokeWidth={2} strokeDasharray="5 5" name="Target Days" />
-              <Line type="monotone" dataKey="avgDays" stroke="#3b82f6" strokeWidth={2} name="Actual Days" />
+              <Line type="monotone" dataKey="targetDays" stroke="var(--chart-4)" strokeWidth={2} strokeDasharray="5 5" name="Target Days" />
+              <Line type="monotone" dataKey="avgDays" stroke="var(--chart-1)" strokeWidth={2} name="Actual Days" />
             </LineChart>
           </ResponsiveContainer>
           <div className="mt-3 pt-3 border-t border-gray-200">
@@ -220,7 +212,7 @@ export default function CPQAnalyticsSalesCyclePage() {
               <XAxis dataKey="stage" angle={-45} textAnchor="end" height={100} />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="avgDays" fill="#8b5cf6" name="Avg Days">
+              <Bar dataKey="avgDays" fill="var(--chart-3)" name="Avg Days">
                 <LabelList dataKey="avgDays" position="top" />
               </Bar>
             </BarChart>
@@ -244,7 +236,7 @@ export default function CPQAnalyticsSalesCyclePage() {
               <XAxis type="number" />
               <YAxis dataKey="stage" type="category" />
               <Tooltip />
-              <Bar dataKey="value" fill="#3b82f6" name="Deals">
+              <Bar dataKey="value" fill="var(--chart-1)" name="Deals">
                 <LabelList dataKey="value" position="right" />
                 {conversionFunnel.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={entry.fill} />
@@ -413,7 +405,7 @@ export default function CPQAnalyticsSalesCyclePage() {
               <XAxis type="number" />
               <YAxis dataKey="category" type="category" width={120} />
               <Tooltip />
-              <Bar dataKey="avgDays" fill="#3b82f6" name="Avg Days">
+              <Bar dataKey="avgDays" fill="var(--chart-1)" name="Avg Days">
                 <LabelList dataKey="avgDays" position="right" />
               </Bar>
             </BarChart>

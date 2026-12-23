@@ -9,12 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import {
-  ArrowLeft,
   ArrowRight,
-  Send,
-  CheckCircle2,
-  Calendar,
-  Clock,
   Search,
   FolderKanban,
   Building2,

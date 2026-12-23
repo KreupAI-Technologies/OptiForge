@@ -16,13 +16,10 @@ import {
   ChevronRight,
   RefreshCw,
   Sparkles,
-  BarChart3,
   ArrowUpRight,
   ArrowDownRight,
   Minus,
-  Info,
   CheckCircle,
-  XCircle,
 } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
 

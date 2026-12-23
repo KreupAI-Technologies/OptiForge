@@ -8,7 +8,6 @@ import { exportToCsv, printCurrentView } from '@/lib/export';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import {
   ArrowLeft,
-  Search,
   ChevronRight,
   ChevronDown,
   Package,
@@ -18,7 +17,7 @@ import {
   Minimize2,
   Maximize2,
   Download,
-  Printer
+  Printer,
 } from 'lucide-react';
 import { ExportMultiLevelModal, PrintPreviewModal } from '@/components/production/bom/BOMExportModals';
 

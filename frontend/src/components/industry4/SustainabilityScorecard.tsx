@@ -166,7 +166,7 @@ export function SustainabilityScorecard({
                 cy="50"
                 r="40"
                 fill="none"
-                stroke="#22c55e"
+                stroke="var(--chart-4)"
                 strokeWidth="10"
                 strokeDasharray={`${esgScore.overall * 2.51} 251`}
                 strokeLinecap="round"
@@ -240,7 +240,7 @@ export function SustainabilityScorecard({
       {/* KPI Status Summary */}
       <div className="grid grid-cols-4 gap-2">
         {Object.entries(statusConfig).map(([status, config]) => (
-          <div key={status} className={`bg-gray-800 rounded-lg p-3 border-l-4 ${(config.bgColor ?? '').replace('bg-', 'border-')}`}>
+          <div key={status} className={`bg-gray-800 rounded-lg p-3 border ${(config.bgColor ?? '').replace('bg-', 'border-')}`}>
             <div className="flex items-center justify-between">
               <span className={`text-xl font-semibold ${config.color}`}>
                 {kpisByStatus[status as KPIStatus]}
@@ -336,7 +336,7 @@ export function SustainabilityScorecard({
           return (
             <div
               key={kpi.id}
-              className={`bg-gray-800 rounded-lg p-3 cursor-pointer hover:bg-gray-750 transition-colors border-l-4 ${colors.border}`}
+              className={`bg-gray-800 rounded-lg p-3 cursor-pointer hover:bg-gray-750 transition-colors border ${colors.border}`}
               onClick={() => onKPIClick?.(kpi)}
             >
               <div className="flex items-start justify-between mb-2">

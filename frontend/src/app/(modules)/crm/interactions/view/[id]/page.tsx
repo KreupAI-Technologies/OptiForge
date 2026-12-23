@@ -15,11 +15,9 @@ import {
   AlertCircle,
   ThumbsUp,
   Calendar,
-  Clock,
   User,
   FileText,
   Send,
-  Plus,
   ArrowRight,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
@@ -291,7 +289,7 @@ export default function ViewInteractionPage() {
 
       {/* Follow-up Call-to-Action */}
       {interaction.followUpRequired && (
-        <div className="mb-2 bg-white border-l-4 border-yellow-500 rounded-lg p-3">
+        <div className="mb-2 bg-white border border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-semibold text-yellow-900 mb-1">Follow-up Required</h3>

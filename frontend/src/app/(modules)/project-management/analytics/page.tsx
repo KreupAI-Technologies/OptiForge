@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
-import { BarChart3, TrendingUp, TrendingDown, DollarSign, Clock, CheckCircle, AlertTriangle, Users, Package, Target, Settings, Calendar, Download, Target as TargetIcon, GitCompare, Bell, Send, Share2, Bookmark } from 'lucide-react';
+import { BarChart3, TrendingUp, TrendingDown, DollarSign, Clock, CheckCircle, AlertTriangle, Users, Target, Settings, Calendar, Download, Target as TargetIcon, GitCompare, Bell, Send, Share2, Bookmark } from 'lucide-react';
 import {
  CustomDashboardModal,
  TimePeriodFilterModal,
@@ -703,7 +703,7 @@ export default function ProjectAnalyticsPage() {
          cx="80"
          cy="80"
          r="70"
-         stroke="#10B981"
+         stroke="var(--chart-4)"
          strokeWidth="12"
          fill="none"
          strokeDasharray={`${(metrics.customerSatisfaction / 5) * 440} 440`}

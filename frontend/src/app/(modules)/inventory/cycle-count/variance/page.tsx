@@ -13,11 +13,10 @@ import {
   CheckCircle,
   XCircle,
   Search,
-  Filter,
   Download,
   MessageSquare,
   Edit,
-  BarChart3
+  BarChart3,
 } from 'lucide-react';
 
 interface VarianceItem {

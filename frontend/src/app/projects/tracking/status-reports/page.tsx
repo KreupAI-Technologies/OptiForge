@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
 import { FileText, Search, Filter, PlusCircle, Download, Calendar, User, CheckCircle2, Clock, AlertTriangle, TrendingUp, Eye } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import apiClient from '@/lib/api-client';
 import { apiError } from '@/services/pm-planning.service';
@@ -215,10 +214,6 @@ export default function StatusReportsPage() {
             <Button variant="outline" onClick={() => setShowFilters((v) => !v)} aria-pressed={showFilters}>
               <Filter />
               Filter
-            </Button>
-            <Button variant="outline" onClick={() => exportToCsv('status-reports', filtered)}>
-              <Download />
-              Export
             </Button>
             <Button onClick={() => { setCreateError(null); setShowCreate(true); }}>
               <PlusCircle />

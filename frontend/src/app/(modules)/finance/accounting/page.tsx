@@ -4,9 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Download, BookOpen, Calendar, DollarSign, FileText, AlertCircle, CheckCircle, Clock, ChevronLeft, ChevronRight, User, TrendingUp, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
+import { Plus, Search, Eye, Edit, BookOpen, Calendar, AlertCircle, CheckCircle, Clock, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
 import { JournalService } from '@/services/journal.service';
-import { exportToCsv } from '@/lib/export';
 
 interface JournalEntry {
   id: string;
@@ -249,19 +248,6 @@ export default function AccountingPage() {
           <option value="4">4000 - Revenue</option>
           <option value="5">5000 - Expenses</option>
         </select>
-        <Button
-          variant="outline"
-          onClick={() =>
-            exportToCsv(
-              'journal-entries',
-              filteredEntries as unknown as Record<string, unknown>[],
-            )
-          }
-          disabled={filteredEntries.length === 0}
-        >
-          <Download />
-          <span>Export</span>
-        </Button>
       </div>
 
       {isLoading && (

@@ -11,13 +11,11 @@ import {
   Package,
   TrendingUp,
   AlertCircle,
-  FileText,
   Edit,
   Eye,
   CheckCircle,
   Clock,
-  ArrowUpRight,
-  Layers
+  Layers,
 } from 'lucide-react'
 
 interface BreakdownItem {

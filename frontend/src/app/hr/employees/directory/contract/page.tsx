@@ -5,7 +5,7 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
-import { FileText, Search, Filter, Calendar, AlertCircle, CheckCircle, Clock, Mail, Phone, Building2, Users, RefreshCw, Download } from 'lucide-react';
+import { FileText, Search, Filter, AlertCircle, CheckCircle, Clock, Building2, RefreshCw, Download } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { HrPagesService } from '@/services/hr-pages.service';
@@ -454,7 +454,7 @@ export default function ContractEmployeesPage() {
 
       {/* Expiring Soon Alert */}
       {stats.expiringSoon > 0 && (
-        <div className="bg-orange-50 border-l-4 border-orange-500 rounded-lg p-3 mb-2">
+        <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mb-2">
           <div className="flex items-center gap-3">
             <AlertCircle className="w-4 h-4 text-orange-600" />
             <div>

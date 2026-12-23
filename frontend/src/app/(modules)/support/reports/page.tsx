@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { FileText, Download, Calendar, BarChart3, Filter, Plus, Play, Settings, Eye, TrendingUp, Trash2, Loader2 } from 'lucide-react'
+import { FileText, Download, Calendar, BarChart3, Plus, Play, Settings, Eye, TrendingUp, Trash2, Loader2 } from 'lucide-react'
 import { supportPagesService } from '@/services/support-pages.service'
 import EmptyState from '@/components/ui/EmptyState'
 import { supportAnalytics, isoDay, daysAgo, REPORT_DATASETS, type ReportTemplateRecord } from '@/services/support-analytics.service'

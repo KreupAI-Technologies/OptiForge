@@ -3,19 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Box,
-  Heart,
-  Sliders,
-  MapPin,
-  Activity,
-  Settings,
-  Download,
-  Wrench,
-  RefreshCw,
-  Layers,
-  Cpu,
-} from 'lucide-react';
+import { Box, Heart, Sliders, MapPin, Activity, Settings, Wrench, RefreshCw, Layers, Cpu } from 'lucide-react';
 import { FactoryFloor3D, FloorMachine, FloorZone } from '@/components/industry4/FactoryFloor3D';
 import { EquipmentHealthCards, Equipment, MaintenancePrediction } from '@/components/industry4/EquipmentHealthCards';
 import { ProductionSimulation, SimulationScenario, SimulationResults } from '@/components/industry4/ProductionSimulation';
@@ -255,13 +243,6 @@ export default function DigitalTwinPage() {
     setSelected({ title: zone.name, fields: [['Assets', inZone.length], ['Names', inZone.map((a) => a.name).join(', ') || 'none']] });
   };
 
-  const handleExport = () =>
-    exportToCsv('digital-twins', twins.items, [
-      { key: 'name', label: 'Name' },
-      { key: 'twinType', label: 'Type' },
-      { key: 'status', label: 'Status' },
-      { key: 'lastSyncAt', label: 'Last sync' },
-    ]);
 
   const renderContent = () => {
     switch (currentView) {
@@ -415,10 +396,6 @@ export default function DigitalTwinPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" onClick={handleExport}>
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
 
           <Button variant="outline" size="sm" onClick={() => router.push('/production/settings')} aria-label="Production settings">
             <Settings className="w-4 h-4" />

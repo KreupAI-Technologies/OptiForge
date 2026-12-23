@@ -5,9 +5,23 @@ import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Search, Plus, HelpCircle, ThumbsUp, ThumbsDown, Eye, Calendar,
-  ChevronDown, ChevronUp, Tag, Star, TrendingUp, Edit, Trash2,
-  Filter, BookOpen, MessageCircle, AlertCircle, X
+  Search,
+  Plus,
+  HelpCircle,
+  ThumbsUp,
+  ThumbsDown,
+  Eye,
+  Calendar,
+  ChevronDown,
+  ChevronUp,
+  Tag,
+  Star,
+  Edit,
+  Trash2,
+  BookOpen,
+  MessageCircle,
+  AlertCircle,
+  X,
 } from 'lucide-react'
 import { supportPagesService } from '@/services/support-pages.service'
 

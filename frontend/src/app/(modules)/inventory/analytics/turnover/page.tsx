@@ -6,9 +6,7 @@ import React, { useState, useEffect } from 'react';
 import {
   TrendingUp,
   Calendar,
-  Package,
   Download,
-  Filter,
   ArrowUpRight,
   ArrowDownRight,
   Percent,

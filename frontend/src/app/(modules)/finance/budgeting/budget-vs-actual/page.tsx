@@ -10,13 +10,12 @@ import {
   BarChart3,
   TrendingUp,
   TrendingDown,
-  AlertTriangle,
   Calendar,
   Filter,
   Download,
   ChevronDown,
   ChevronRight,
-  Target
+  Target,
 } from 'lucide-react';
 
 interface BudgetLine {

@@ -44,8 +44,6 @@ import {
   Search,
   GitBranch,
   XCircle,
-  Target,
-  Calendar,
 } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 import { currentActorName } from '@/lib/current-actor';

@@ -6,18 +6,12 @@ import {
   Phone,
   PhoneCall,
   PhoneOff,
-  PhoneIncoming,
-  PhoneOutgoing,
   Mail,
   Send,
   Calendar,
   Video,
-  MessageSquare,
   FileText,
   CheckSquare,
-  Clock,
-  User,
-  Building2,
   Search,
   X,
   ChevronDown,
@@ -27,7 +21,7 @@ import {
   MicOff,
   Timer,
   Check,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 import { AttachmentsService } from '@/services/attachments.service';

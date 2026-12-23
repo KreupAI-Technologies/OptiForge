@@ -78,10 +78,10 @@ export default function AssessmentsPage() {
   // Derived from fetched assessments: distribution of passing thresholds across tests.
   const scoreDistribution = React.useMemo(() => {
     const buckets = [
-      { range: '0-50%', count: 0, color: '#ef4444' },
-      { range: '51-70%', count: 0, color: '#f59e0b' },
-      { range: '71-85%', count: 0, color: '#3b82f6' },
-      { range: '86-100%', count: 0, color: '#22c55e' },
+      { range: '0-50%', count: 0, color: 'var(--chart-6)' },
+      { range: '51-70%', count: 0, color: 'var(--chart-2)' },
+      { range: '71-85%', count: 0, color: 'var(--chart-1)' },
+      { range: '86-100%', count: 0, color: 'var(--chart-4)' },
     ];
     assessments.forEach((a) => {
       const pct = a.totalMarks > 0 ? (a.passingMarks / a.totalMarks) * 100 : 0;
@@ -309,13 +309,13 @@ export default function AssessmentsPage() {
                   dataKey="range"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: '#6b7280', fontSize: 12 }}
+                  tick={{ fill: 'var(--chart-5)', fontSize: 12 }}
                   dy={10}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: '#6b7280', fontSize: 12 }}
+                  tick={{ fill: 'var(--chart-5)', fontSize: 12 }}
                 />
                 <Tooltip
                   cursor={{ fill: 'transparent' }}

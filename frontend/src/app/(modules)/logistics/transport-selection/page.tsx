@@ -9,17 +9,16 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import {
-    ArrowLeft,
-    ArrowRight,
-    Truck,
-    Ship,
-    Plane,
-    MapPin,
-    IndianRupee,
-    Search,
-    FolderKanban,
-    Building2,
-    Loader2,
+  ArrowRight,
+  Truck,
+  Ship,
+  Plane,
+  MapPin,
+  IndianRupee,
+  Search,
+  FolderKanban,
+  Building2,
+  Loader2,
 } from 'lucide-react';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { LogisticsService, DeliveryCoordinationDto } from '@/services/logistics.service';
@@ -279,7 +278,7 @@ export default function TransportSelectionPage() {
                 </div>
             </div>
 
-            <Card className="border-l-4 border-l-blue-500 bg-blue-50">
+            <Card className="border border-blue-200 bg-blue-50">
                 <CardContent className="pt-3">
                     <div className="flex items-center gap-2">
                         <MapPin className="h-4 w-4 text-blue-600" />
@@ -342,7 +341,7 @@ export default function TransportSelectionPage() {
             </div>
 
             {selectedTransport && (
-                <Card className="border-l-4 border-l-green-500 bg-green-50">
+                <Card className="border border-green-200 bg-green-50">
                     <CardContent className="pt-3">
                         <div className="text-sm text-green-600">
                             ✓ Transport method selected. Click "Next" to proceed with site location details.

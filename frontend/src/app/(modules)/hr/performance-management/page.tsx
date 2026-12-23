@@ -3,8 +3,16 @@
 import { DataGrid } from '@/components/data-grid';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Target, Star, MessageSquare, BarChart3, TrendingUp, AlertTriangle,
-  Plus, Search, Award, Users, Calendar, ThumbsUp, Send, Activity, PieChart, ClipboardList,
+  Target,
+  Star,
+  MessageSquare,
+  BarChart3,
+  AlertTriangle,
+  Search,
+  Award,
+  Calendar,
+  Activity,
+  PieChart,
 } from 'lucide-react';
 import {
   HrPerformanceService,

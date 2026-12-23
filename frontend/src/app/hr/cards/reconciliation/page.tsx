@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { CheckCircle, XCircle, AlertCircle, Calendar, CreditCard, TrendingUp, FileText, Check, X } from 'lucide-react';
+import { CheckCircle, AlertCircle, Calendar, CreditCard, TrendingUp, FileText, Check, X } from 'lucide-react';
 import Link from 'next/link';
 import { CardControls, CardReconciliation } from '@/services/hr-card-controls.service';
 import { exportToCsv } from '@/lib/export';

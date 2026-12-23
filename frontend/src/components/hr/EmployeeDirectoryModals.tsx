@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Download, FileText, Users, Filter, Calendar, Briefcase, Award } from 'lucide-react';
+import { X, Download, FileText, Users, Calendar, Briefcase, Award } from 'lucide-react';
 
 // Export Employees Modal
 export function ExportEmployeesModal({ isOpen, onClose, onExport }: any) {

@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { projectCostingService } from '@/services/project-costing.service';
 import { exportToCsv } from '@/lib/export';
-import { DollarSign, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, BarChart3, Eye, Download, Plus, Edit, Calculator, Target, Users, PieChart, FileText, History, Lock, Filter } from 'lucide-react';
+import { DollarSign, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, BarChart3, Eye, Download, Plus, Calculator, Target, Users, PieChart, FileText, History, Lock, Filter } from 'lucide-react';
 import {
  CostBreakdownModal,
  AddCostEntryModal,

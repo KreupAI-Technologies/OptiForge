@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Edit, Download, FileText, DollarSign, Calendar, AlertCircle, CheckCircle, RefreshCw, User, Building2, Clock, TrendingUp, Package, Mail, Phone, MapPin, Trash2 } from 'lucide-react';
+import { ArrowLeft, Edit, Download, DollarSign, Calendar, AlertCircle, CheckCircle, RefreshCw, User, Building2, TrendingUp, Mail, Phone, MapPin, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import RecordAttachments from '@/components/procurement/RecordAttachments';

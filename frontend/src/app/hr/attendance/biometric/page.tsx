@@ -2,9 +2,8 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect } from 'react';
-import { Fingerprint, Plus, Edit, Activity, MapPin, Wifi, WifiOff, RefreshCw, AlertTriangle, CheckCircle, Search, Filter } from 'lucide-react';
+import { Fingerprint, Plus, Activity, MapPin, Wifi, WifiOff, RefreshCw, AlertTriangle, CheckCircle, Search, Filter } from 'lucide-react';
 import DataTable, { Column } from '@/components/DataTable';
-import StatusBadge from '@/components/StatusBadge';
 import { AttendanceService } from '@/services/attendance.service';
 
 interface BiometricDevice {
@@ -284,7 +283,7 @@ export default function BiometricDevicesPage() {
 
       {/* Alerts */}
       {stats.offline > 0 && (
-        <div className="bg-red-50 border-l-4 border-red-500 rounded-lg p-3 mb-2">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-2">
           <div className="flex items-center gap-3">
             <WifiOff className="w-4 h-4 text-red-600" />
             <div>
@@ -295,7 +294,7 @@ export default function BiometricDevicesPage() {
         </div>
       )}
       {stats.error > 0 && (
-        <div className="bg-orange-50 border-l-4 border-orange-500 rounded-lg p-3 mb-2">
+        <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mb-2">
           <div className="flex items-center gap-3">
             <AlertTriangle className="w-4 h-4 text-orange-600" />
             <div>

@@ -11,7 +11,6 @@ import {
   TrendingUp,
   TrendingDown,
   Minus,
-  DollarSign,
   Calendar,
   User,
   FileText,
@@ -21,8 +20,6 @@ import {
   RotateCcw,
   AlertCircle,
   Info,
-  Percent,
-  Package,
 } from 'lucide-react';
 
 export type VersionStatus = 'draft' | 'submitted' | 'approved' | 'rejected' | 'superseded';

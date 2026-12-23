@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, Search, Edit2, Trash2, Settings, MapPin, Users, Clock, Activity, Loader2, AlertCircle, X, BarChart3, Wrench } from 'lucide-react';
+import { ArrowLeft, Plus, Search, Edit2, Settings, MapPin, Users, Clock, Activity, Loader2, AlertCircle, X, BarChart3, Wrench } from 'lucide-react';
 import { workCenterService, WorkCenter as ServiceWorkCenter } from '@/services/work-center.service';
 import { ShiftManager } from '@/components/production/ShiftManager';
 import { MaintenanceLogList } from '@/components/production/MaintenanceLogList';

@@ -13,10 +13,8 @@ import {
   Settings,
   Download,
   RefreshCw,
-  TrendingUp,
   Target,
   Activity,
-  Zap,
 } from 'lucide-react';
 import { AIInsightsPanel, MLPrediction } from '@/components/industry4/AIInsightsPanel';
 import { AnomalyDetection, Anomaly } from '@/components/industry4/AnomalyDetection';

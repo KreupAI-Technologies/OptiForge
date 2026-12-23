@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { FinanceService } from '@/services/finance.service'
-import { ShoppingCart, FileText, CreditCard, CheckCircle, Clock, XCircle, TrendingUp, DollarSign } from 'lucide-react'
+import { ShoppingCart, FileText, CreditCard, CheckCircle, Clock, XCircle } from 'lucide-react'
 
 interface ProcurementSync {
   id: string

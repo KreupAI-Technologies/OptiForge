@@ -14,17 +14,15 @@ import {
   Plus,
   Edit,
   Trash2,
-  Save,
   X,
   ArrowUp,
   ArrowDown,
   Settings,
   Copy,
   Users,
-  BarChart3,
   TrendingUp,
   Eye,
-  EyeOff
+  EyeOff,
 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
 

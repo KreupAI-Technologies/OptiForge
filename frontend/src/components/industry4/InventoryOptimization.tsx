@@ -3,23 +3,16 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Package,
-  TrendingUp,
-  TrendingDown,
   AlertTriangle,
-  CheckCircle,
   DollarSign,
   ShoppingCart,
-  Zap,
   Brain,
   RefreshCw,
-  Filter,
   Download,
   ChevronRight,
   ArrowUpRight,
   ArrowDownRight,
-  Clock,
   Boxes,
-  BarChart3,
   Target,
   Sparkles,
 } from 'lucide-react';
