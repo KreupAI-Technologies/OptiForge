@@ -17,6 +17,8 @@ export enum ShiftType {
   ROTATING = 'Rotating',
   FLEXIBLE = 'Flexible',
   NIGHT = 'Night',
+  MORNING = 'Morning',
+  EVENING = 'Evening',
 }
 
 @Unique('UQ_hr_shifts_company_code', ['companyId', 'code'])

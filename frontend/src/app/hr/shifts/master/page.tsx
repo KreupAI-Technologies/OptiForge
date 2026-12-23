@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Clock, Plus, Edit, Trash2, Sun, Moon, Sunrise, Sunset, Users, Coffee, CheckCircle, AlertCircle } from 'lucide-react';
 import StatusBadge from '@/components/StatusBadge';
 import { CreateShiftModal } from '@/components/hr/CreateShiftModal';
+import { toast } from '@/hooks/use-toast';
 import { HrPagesService } from '@/services/hr-pages.service';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -14,9 +15,35 @@ function normalizeShiftType(raw: string): Shift['type'] {
   if (SHIFT_TYPES.includes(t)) return t as Shift['type'];
   if (t.includes('night')) return 'night';
   if (t.includes('rotat')) return 'rotational';
-  if (t.includes('flex') || t === 'general') return 'flexible';
+  if (t.includes('flex')) return 'flexible';
   return 'day';
 }
+
+/** The API's names for the shift types; a day shift is its General one. */
+const API_SHIFT_TYPE: Record<Shift['type'], string> = {
+  day: 'General',
+  night: 'Night',
+  morning: 'Morning',
+  evening: 'Evening',
+  flexible: 'Flexible',
+  rotational: 'Rotating',
+};
+
+/** The shift form as the API stores it. */
+const shiftToApi = (data: any) => ({
+  name: data.name,
+  code: data.code,
+  type: API_SHIFT_TYPE[data.type as Shift['type']],
+  startTime: data.startTime,
+  endTime: data.endTime,
+  breakHours: Number(data.breakDuration ?? 0) / 60,
+  workingHours: Number(data.workingHours ?? 0),
+  graceMinutes: Number(data.gracePeriod ?? 0),
+  allowOvertime: Boolean(data.overtimeEligible),
+  isNightShift: Boolean(data.nightShiftAllowance),
+  status: data.status === 'inactive' ? 'Inactive' : 'Active',
+  workingDays: (data.daysApplicable as string[]).map((d) => DAY_NAMES.indexOf(d)),
+});
 
 function trimTime(t?: string): string {
   if (!t) return '';
@@ -411,21 +438,7 @@ export default function ShiftMasterPage() {
         onSubmit={async (data) => {
           const breakMinutes = Number(data.breakDuration ?? 0);
           try {
-            const saved = await HrPagesService.createShift<any>({
-              companyId: 'default-company-id',
-              name: data.name,
-              code: data.code,
-              type: data.type,
-              startTime: data.startTime,
-              endTime: data.endTime,
-              breakHours: breakMinutes / 60,
-              workingHours: Number(data.workingHours ?? 0),
-              graceMinutes: Number(data.gracePeriod ?? 0),
-              allowOvertime: Boolean(data.overtimeEligible),
-              isNightShift: Boolean(data.nightShiftAllowance),
-              status: data.status ?? 'active',
-              workingDays: (data.daysApplicable as string[]).map((d) => DAY_NAMES.indexOf(d)),
-            });
+            const saved = await HrPagesService.createShift<any>(shiftToApi(data));
             const created: Shift = {
               id: saved?.id ?? `SHIFT-${Date.now()}`,
               name: data.name,
@@ -446,7 +459,11 @@ export default function ShiftMasterPage() {
             setShifts((prev) => [...prev, created]);
             setIsCreateModalOpen(false);
           } catch (err) {
-            setLoadError(err instanceof Error ? err.message : 'Failed to create shift');
+            toast({
+              title: 'Failed to create shift',
+              description: err instanceof Error ? err.message : undefined,
+              variant: 'destructive',
+            });
           }
         }}
       />
@@ -476,20 +493,7 @@ export default function ShiftMasterPage() {
             const breakMinutes = Number(data.breakDuration ?? 0);
             const id = editShift.id;
             try {
-              await HrPagesService.updateShift<any>(id, {
-                name: data.name,
-                code: data.code,
-                type: data.type,
-                startTime: data.startTime,
-                endTime: data.endTime,
-                breakHours: breakMinutes / 60,
-                workingHours: Number(data.workingHours ?? 0),
-                graceMinutes: Number(data.gracePeriod ?? 0),
-                allowOvertime: Boolean(data.overtimeEligible),
-                isNightShift: Boolean(data.nightShiftAllowance),
-                status: data.status ?? 'active',
-                workingDays: (data.daysApplicable as string[]).map((d) => DAY_NAMES.indexOf(d)),
-              });
+              await HrPagesService.updateShift<any>(id, shiftToApi(data));
               setShifts((prev) =>
                 prev.map((s) =>
                   s.id === id
@@ -513,7 +517,11 @@ export default function ShiftMasterPage() {
               );
               setEditShift(null);
             } catch (err) {
-              setLoadError(err instanceof Error ? err.message : 'Failed to update shift');
+              toast({
+              title: 'Failed to update shift',
+              description: err instanceof Error ? err.message : undefined,
+              variant: 'destructive',
+            });
             }
           }}
         />

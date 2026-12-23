@@ -654,7 +654,7 @@ const InventoryMovementsPage = () => {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm text-gray-900 font-medium">
-                        {movement.quantity > 0 ? '+' : ''}{movement.quantity} {movement.unitOfMeasure}
+                        {movement.movementType === 'inbound' ? '+' : movement.movementType === 'outbound' ? '-' : ''}{movement.quantity} {movement.unitOfMeasure}
                       </div>
                     </td>
                     <td className="px-3 py-2">
