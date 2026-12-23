@@ -30,14 +30,23 @@ export const testUsers: Record<string, TestUser> = {
 };
 
 /**
+ * Open the login page and wait until React has taken it over: text typed
+ * before that is wiped when the fields become controlled.
+ */
+export async function openLogin(page: Page): Promise<void> {
+  await page.goto('/login');
+  await page.waitForLoadState('networkidle');
+}
+
+/**
  * Login helper function
  */
 export async function login(page: Page, user: TestUser): Promise<void> {
-  await page.goto('/login');
+  await openLogin(page);
   await page.fill('input[name="username"]', user.username);
   await page.fill('input[name="password"]', user.password);
   await page.click('button[type="submit"]');
-  await page.waitForURL('**/dashboard**', { timeout: 10000 });
+  await page.waitForURL('**/dashboard**', { timeout: 20000 });
 }
 
 /**
@@ -50,10 +59,14 @@ export async function logout(page: Page): Promise<void> {
 }
 
 /**
- * Wait for page to be fully loaded
+ * Wait until the screen shows its own content, below the breadcrumb, and not
+ * the error or "coming soon" screen (those have no page area). Not
+ * 'networkidle': one slow picture or prefetch would hold up the test.
  */
 export async function waitForPageLoad(page: Page): Promise<void> {
-  await page.waitForLoadState('networkidle');
+  const content = page.locator('main > div + *').first();
+  await expect(content).toContainText(/\w+\s+\w+/, { timeout: 20000 });
+  await expect(page.getByText(/something went wrong|application error/i)).toHaveCount(0);
 }
 
 /**
@@ -127,7 +140,7 @@ export async function searchInTable(page: Page, searchTerm: string): Promise<voi
  * Check page title
  */
 export async function expectPageTitle(page: Page, title: string): Promise<void> {
-  await expect(page.locator('h1, h2').first()).toContainText(title);
+  await expect(page.locator('main').getByRole('heading').first()).toContainText(title);
 }
 
 /**
@@ -137,4 +150,36 @@ export function generateTestData(prefix: string): string {
   const timestamp = Date.now();
   const random = Math.random().toString(36).substring(7);
   return `${prefix}_${timestamp}_${random}`;
+}
+
+const API_URL = process.env.API_URL || 'http://localhost:3001/api/v1';
+
+/** Call the API as the user signed in on this page. */
+export async function api<T = any>(
+  page: Page,
+  method: 'GET' | 'POST',
+  path: string,
+  data?: unknown,
+): Promise<T> {
+  const res = await page.request.fetch(`${API_URL}${path}`, {
+    method,
+    data,
+    headers: { origin: new URL(page.url()).origin },
+  });
+  expect(res.ok(), `${method} ${path}: ${res.status()} ${await res.text()}`).toBe(true);
+  return res.json();
+}
+
+/** A fresh database has no company; records belong to one, so make sure. */
+export async function useCompany(page: Page): Promise<void> {
+  const companies = await api<Array<{ id: string }>>(page, 'GET', '/companies');
+  const company =
+    companies[0] ??
+    (await api<{ id: string }>(page, 'POST', '/companies', {
+      code: 'E2E',
+      name: 'E2E Test Company',
+      taxId: 'E2E-TAX',
+      registrationNumber: 'E2E-REG',
+    }));
+  await api(page, 'POST', '/auth/active-company', { companyId: company.id });
 }

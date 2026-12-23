@@ -262,7 +262,8 @@ jobs:
   # E2E Tests (only on main and develop)
   e2e-tests:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    # Pinned: the repo's Playwright has no Chromium build for newer Ubuntu images.
+    runs-on: ubuntu-24.04
     needs: [backend-build, frontend-build]
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
 
@@ -326,9 +327,9 @@ jobs:
         working-directory: frontend
 
       - name: Start backend server
-        # NestJS reads DB_* (not DATABASE_*); DB_SYNCHRONIZE=true lets TypeORM
-        # create the schema in the ephemeral test DB and the admin-user seeder
-        # run, so the E2E login (admin + INITIAL_ADMIN_PASSWORD below) has something to authenticate.
+        # NestJS reads DB_* (not DATABASE_*). The migrations build the schema,
+        # as in every real deployment, and the admin seeder adds the account
+        # the specs sign in with (INITIAL_ADMIN_PASSWORD below).
         run: npm run start:prod > /tmp/backend.log 2>&1 &
         working-directory: backend
         env:
@@ -338,7 +339,8 @@ jobs:
           DB_USERNAME: test
           DB_PASSWORD: test
           DB_DATABASE: test_db
-          DB_SYNCHRONIZE: 'true'
+          DB_SSL: 'false'
+          DB_MIGRATIONS_RUN: 'true'
           BULL_REDIS_HOST: localhost
           BULL_REDIS_PORT: 6379
           REDIS_HOST: localhost
@@ -355,8 +357,8 @@ jobs:
           MFA_REQUIRED_FOR_ADMINS: 'false'
 
       - name: Wait for backend
-        # Schema sync (DB_SYNCHRONIZE) + seeders can take a while on first boot.
-        run: npx wait-on http://localhost:3001/health -t 120000
+        # Migrations + seeders can take a while on first boot.
+        run: npx wait-on http-get://localhost:3001/api/v1/health/live -t 180000
 
       - name: Backend logs (on failure)
         if: failure()
@@ -369,7 +371,7 @@ jobs:
           NEXT_PUBLIC_API_URL: http://localhost:3001
 
       - name: Wait for frontend
-        run: npx wait-on http://localhost:3000 -t 60000
+        run: npx wait-on http-get://localhost:3000/login -t 60000
 
       - name: Run E2E tests
         run: npm run test:e2e -- --project=chromium

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { testUsers, login, waitForPageLoad } from './utils/test-helpers';
+import { testUsers, login, openLogin } from './utils/test-helpers';
 
 test.describe('Authentication', () => {
   test.beforeEach(async ({ page }) => {
@@ -15,7 +15,7 @@ test.describe('Authentication', () => {
   });
 
   test('should show error for invalid credentials', async ({ page }) => {
-    await page.goto('/login');
+    await openLogin(page);
     await page.fill('input[name="username"]', 'invaliduser');
     await page.fill('input[name="password"]', 'wrongpassword');
     await page.click('button[type="submit"]');
@@ -25,13 +25,13 @@ test.describe('Authentication', () => {
     await expect(errorMessage).toBeVisible({ timeout: 5000 });
   });
 
-  test('should show validation errors for empty fields', async ({ page }) => {
-    await page.goto('/login');
+  test('should not submit empty fields', async ({ page }) => {
+    await openLogin(page);
     await page.click('button[type="submit"]');
 
-    // Check for validation messages
-    const validationErrors = page.locator('.error, [aria-invalid="true"], .text-red-500');
-    await expect(validationErrors.first()).toBeVisible({ timeout: 5000 });
+    // The browser holds the form back at the first required field.
+    await expect(page.locator('input[name="username"]:invalid')).toBeFocused();
+    await expect(page).toHaveURL(/.*login.*/);
   });
 
   test('should redirect to dashboard after successful login', async ({ page }) => {
@@ -42,26 +42,20 @@ test.describe('Authentication', () => {
   test('should persist session on page refresh', async ({ page }) => {
     await login(page, testUsers.admin);
     await page.reload();
-    await waitForPageLoad(page);
+    await expect(page.getByRole('heading', { name: 'Command Center' })).toBeVisible();
 
     // Should still be on dashboard, not redirected to login
     await expect(page).not.toHaveURL(/.*login.*/);
   });
 
-  test('should logout successfully', async ({ page }) => {
+  test('should sign out', async ({ page }) => {
     await login(page, testUsers.admin);
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page).toHaveURL(/.*login.*/);
 
-    // Find and click logout
-    const userMenu = page.locator('[data-testid="user-menu"], [aria-label="User menu"], button:has-text("Profile")');
-    if (await userMenu.isVisible()) {
-      await userMenu.click();
-    }
-
-    const logoutButton = page.locator('button:has-text("Logout"), a:has-text("Logout"), [data-testid="logout-button"]');
-    if (await logoutButton.isVisible()) {
-      await logoutButton.click();
-      await expect(page).toHaveURL(/.*login.*/);
-    }
+    // The session is over, not just out of sight.
+    await page.goto('/dashboard');
+    await expect(page).toHaveURL(/.*login.*/);
   });
 
   test('should protect dashboard route for unauthenticated users', async ({ page }) => {
